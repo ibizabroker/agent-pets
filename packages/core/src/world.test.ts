@@ -1,0 +1,164 @@
+import { describe, expect, test } from "bun:test";
+import { IDLE_MS, type PetId } from "./types";
+import { scene, step } from "./world";
+import { roster, run, seeded, testArt, worldWith } from "./testkit";
+
+const three = roster(["a", "mochi", "Mo"], ["b", "squeaky", "Duck"], ["c", "cherry", "Cheri"]);
+
+describe("roaming", () => {
+  test("pets stay in bounds, move, and turn at the edges", () => {
+    const rng = seeded(7);
+    const start = worldWith(three, rng, 60);
+    const seenFacing = new Set<string>();
+    const xs = new Set<number>();
+    run(start, 120_000, rng, (w) => {
+      for (const p of w.pets) {
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThanOrEqual(55);
+        seenFacing.add(p.facing);
+        xs.add(Math.round(p.x));
+      }
+      for (const p of scene(w, testArt).pets) {
+        expect(p.column).toBeGreaterThanOrEqual(0);
+        expect(p.column + 5).toBeLessThanOrEqual(60);
+        expect(Number.isInteger(p.column)).toBe(true);
+      }
+    });
+    expect(seenFacing.size).toBe(2);
+    expect(xs.size).toBeGreaterThan(20);
+  });
+
+  test("walking speed is about four columns per second", () => {
+    const rng = seeded(1);
+    let w = worldWith(roster(["a", "mochi", "Mo"]), rng, 200);
+    w = { ...w, pets: w.pets.map((p) => ({ ...p, x: 100, facing: "right", activity: { kind: "walk", untilMs: 10_000 } })) };
+    const after = run(w, 2000, rng);
+    expect((after.pets[0]?.x ?? 0) - 100).toBeCloseTo(8, 0);
+  });
+
+  test("picks varied activities over time", () => {
+    const rng = seeded(11);
+    const kinds = new Set<string>();
+    run(worldWith(three, rng), 300_000, rng, (w) => w.pets.forEach((p) => kinds.add(p.activity.kind)));
+    expect(kinds).toContain("walk");
+    expect(kinds).toContain("sit");
+    expect(kinds).toContain("nap");
+  });
+});
+
+describe("sleep", () => {
+  test("pets sleep after IDLE_MS and wake on session activity", () => {
+    const rng = seeded(2);
+    let w = run(worldWith(three, rng), IDLE_MS + 1000, rng);
+    expect(w.pets.every((p) => p.activity.kind === "sleep")).toBe(true);
+    expect(scene(w, testArt).pets.every((p) => p.pose === "sleep")).toBe(true);
+    w = step(w, { type: "session-active", nowMs: w.nowMs }, rng);
+    expect(w.pets.every((p) => p.activity.kind !== "sleep")).toBe(true);
+    w = run(w, 30_000, rng);
+    expect(w.pets.every((p) => p.activity.kind !== "sleep")).toBe(true);
+  });
+
+  test("working pets never doze off", () => {
+    const rng = seeded(2);
+    let w = worldWith(three, rng);
+    w = step(w, { type: "working", working: true, nowMs: 0 }, rng);
+    w = run(w, IDLE_MS * 2, rng);
+    expect(w.pets.some((p) => p.activity.kind === "sleep")).toBe(false);
+  });
+});
+
+describe("ball", () => {
+  test("a pet catches it, kicks it, and it expires", () => {
+    const rng = seeded(5);
+    let w = worldWith(three, rng);
+    w = step(w, { type: "throw-ball", nowMs: w.nowMs }, rng);
+    expect(w.ball).not.toBeNull();
+    expect(w.pets.every((p) => p.activity.kind === "chase")).toBe(true);
+    let maxKicks = 0;
+    let sawPlay = false;
+    let ballGone = false;
+    w = run(w, 30_000, rng, (cur) => {
+      maxKicks = Math.max(maxKicks, cur.ball?.kicks ?? 0);
+      if (cur.pets.some((p) => p.activity.kind === "play")) sawPlay = true;
+      if (cur.ball) {
+        expect(cur.ball.x).toBeGreaterThanOrEqual(0);
+        expect(cur.ball.x).toBeLessThanOrEqual(cur.columns);
+        expect(cur.ball.height).toBeGreaterThanOrEqual(0);
+        expect(cur.nowMs).toBeLessThanOrEqual(12_100);
+      } else ballGone = true;
+    });
+    expect(sawPlay).toBe(true);
+    expect(maxKicks).toBeGreaterThanOrEqual(1);
+    expect(maxKicks).toBeLessThanOrEqual(6);
+    expect(ballGone).toBe(true);
+    expect(w.pets.some((p) => p.activity.kind === "chase")).toBe(false);
+  });
+
+  test("sleeping pets ignore the ball", () => {
+    const rng = seeded(5);
+    let w = run(worldWith(three, rng), IDLE_MS + 1000, rng);
+    w = step(w, { type: "throw-ball", nowMs: w.nowMs }, rng);
+    expect(w.pets.every((p) => p.activity.kind === "sleep")).toBe(true);
+    w = run(w, 13_000, rng);
+    expect(w.ball).toBeNull();
+  });
+
+  test("scene exposes the ball with a row", () => {
+    const rng = seeded(5);
+    let w = worldWith(three, rng);
+    w = step(w, { type: "throw-ball", nowMs: w.nowMs }, rng);
+    const rows = new Set<number>();
+    run(w, 12_000, rng, (cur) => {
+      const b = scene(cur, testArt).ball;
+      if (b) rows.add(b.row);
+    });
+    expect(rows).toEqual(new Set([0, 1]));
+  });
+});
+
+describe("labels, roster and visibility", () => {
+  test("label shows for 3 s after spawn and after rename", () => {
+    const rng = seeded(4);
+    let w = worldWith(roster(["a", "mochi", "Mo"]), rng);
+    expect(scene(w, testArt).pets[0]?.label).toBe("Mo");
+    w = run(w, 3200, rng);
+    expect(scene(w, testArt).pets[0]?.label).toBeNull();
+    w = step(w, { type: "roster", roster: roster(["a", "mochi", "Momo"]), nowMs: w.nowMs }, rng);
+    expect(scene(w, testArt).pets[0]?.label).toBe("Momo");
+    expect(w.pets.length).toBe(1);
+  });
+
+  test("roster adds, keeps and drops pets", () => {
+    const rng = seeded(4);
+    let w = worldWith(roster(["a", "mochi", "Mo"], ["b", "cherry", "Cheri"]), rng);
+    const keptX = w.pets[0]?.x;
+    w = step(w, { type: "roster", roster: roster(["a", "mochi", "Mo"], ["c", "squeaky", "Duck"]), nowMs: 0 }, rng);
+    expect(w.pets.map((p) => p.id)).toEqual(["a", "c"] as PetId[]);
+    expect(w.pets[0]?.x).toBe(keptX);
+  });
+
+  test("hidden roster or a narrow terminal hides the strip", () => {
+    const rng = seeded(4);
+    const r = roster(["a", "mochi", "Mo"]);
+    expect(scene(worldWith(r, rng, 39), testArt).pets).toEqual([]);
+    expect(scene(worldWith(r, rng, 40), testArt).pets.length).toBe(1);
+    const hidden = step(worldWith(r, rng), { type: "roster", roster: { ...r, hidden: true }, nowMs: 0 }, rng);
+    expect(scene(hidden, testArt).pets).toEqual([]);
+  });
+
+  test("resize pulls pets back in bounds", () => {
+    const rng = seeded(4);
+    let w = worldWith(three, rng, 200);
+    w = step(w, { type: "resize", columns: 45 }, rng);
+    expect(w.pets.every((p) => p.x <= 40)).toBe(true);
+  });
+
+  test("animation frame advances with time and stays in range", () => {
+    const rng = seeded(4);
+    const w0 = worldWith(roster(["a", "mochi", "Mo"]), rng);
+    const w = { ...w0, pets: w0.pets.map((p) => ({ ...p, activity: { kind: "sit", untilMs: 1e9 } as const })) };
+    const frames = new Set<number>();
+    run(w, 4000, rng, (cur) => frames.add(scene(cur, testArt).pets[0]?.frame ?? -1));
+    expect(frames).toEqual(new Set([0, 1]));
+  });
+});
