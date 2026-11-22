@@ -2,18 +2,25 @@ import type { EngineInterface, On } from "claude-code";
 import {
   applyCommand,
   BALL_PATH,
+  composeGroup,
   createWorld,
+  decodePng,
   EMPTY_ROSTER,
   firstRunRoster,
   framePath,
+  groupOverlaps,
   parsePetCommand,
+  placeScene,
   parseRoster,
   scene,
   serializeRoster,
   step,
   USAGE,
   type ArtManifest,
+  type Bitmap,
+  type Group,
   type PetId,
+  type Placed,
   type Roster,
   type World,
   type WorldEvent,
@@ -29,8 +36,26 @@ let rosterPath = "";
 let rosterMtimeMs = 0;
 let ticks = 0;
 let started: Promise<void> | undefined;
-let artLoad: Promise<ArtManifest | null> | undefined;
-const pngs = new Map<string, string>();
+/** The strip's left edge sits under the hint line's indent, so it is this many columns narrower than the viewport. */
+const STRIP_INDENT = 2;
+const STRIP_ROWS = 2;
+const COMPOSED_CACHE_MAX = 300;
+
+type Assets = { art: ArtManifest; pngs: Map<string, string> };
+type Drawing = {
+  groups: Group[];
+  labels: { id: string; text: string; left: number; top: number }[];
+  /** Everything that needs a layout pass when it changes. Frame changes are not in it. */
+  layoutSig: string;
+};
+
+let assetsLoad: Promise<Assets | null> | undefined;
+let assets: Assets | null = null;
+const bitmaps = new Map<string, Bitmap>();
+const composed = new Map<string, { rgba: string; width: number; height: number }>();
+/** What the last render drew: its site, layout and the source each image shows now. */
+let renderId = "";
+let drawn: { layoutSig: string; sources: Map<string, string> } | null = null;
 
 const dispatch = (event: WorldEvent) => {
   world = step(world, event, rng);
@@ -79,7 +104,23 @@ async function syncRoster($: EngineInterface) {
 function onTick($: EngineInterface) {
   dispatch({ type: "tick", nowMs: Date.now() });
   if (++ticks % ROSTER_POLL_TICKS === 0) syncRoster($).catch(() => {});
-  $.ui.invalidate("ui.render");
+  if (!assets || !renderId) return $.ui.invalidate("ui.render");
+  const drawing = planDrawing(assets);
+  if (drawing.layoutSig !== (drawn?.layoutSig ?? "")) return $.ui.invalidate("ui.render");
+  for (const group of drawing.groups) {
+    const key = groupKey(group);
+    const sourceKey = frameKey(group);
+    if (drawn?.sources.get(key) === sourceKey) continue;
+    drawn?.sources.set(key, sourceKey);
+    $.ui
+      .blit({ requestId: renderId, key, source: sourceOf(assets, group) })
+      .then((result) => {
+        if (!("deny" in result)) return;
+        drawn = null;
+        $.ui.invalidate("ui.render");
+      })
+      .catch(() => {});
+  }
 }
 
 function ensureStarted($: EngineInterface): Promise<void> {
@@ -99,20 +140,77 @@ async function start($: EngineInterface) {
   $.clock.every(TICK_MS, () => onTick($));
 }
 
-function loadArt($: EngineInterface): Promise<ArtManifest | null> {
-  artLoad ??= $.fs
-    .read(`${$.plugin.root}/art/art.json`)
-    .then((text) => JSON.parse(text) as ArtManifest)
-    .catch(() => null);
-  return artLoad;
+// Reads the manifest and every frame up front so each tick can plan and swap frames synchronously.
+function loadAssets($: EngineInterface): Promise<Assets | null> {
+  assetsLoad ??= (async () => {
+    const root = `${$.plugin.root}/art`;
+    const art = JSON.parse(await $.fs.read(`${root}/art.json`)) as ArtManifest;
+    const files = [BALL_PATH];
+    for (const pet of Object.values(art.pets)) {
+      for (const [pose, { count }] of Object.entries(pet.poses)) {
+        for (const facing of ["left", "right"] as const) {
+          for (let i = 0; i < count; i++) files.push(framePath(pet.kind, pose as keyof typeof pet.poses, facing, i));
+        }
+      }
+    }
+    const pngs = new Map<string, string>();
+    await Promise.all(
+      files.map(async (file) => {
+        pngs.set(file, (await $.fs.read(`${root}/${file}`, { as: "bytes" })).base64);
+      }),
+    );
+    assets = { art, pngs };
+    return assets;
+  })().catch(() => null);
+  return assetsLoad;
 }
 
-async function png($: EngineInterface, path: string): Promise<string> {
-  const cached = pngs.get(path);
-  if (cached) return cached;
-  const { base64 } = await $.fs.read(`${$.plugin.root}/art/${path}`, { as: "bytes" });
-  pngs.set(path, base64);
-  return base64;
+const bytesOf = (base64: string): Uint8Array => (Uint8Array as unknown as { fromBase64(s: string): Uint8Array }).fromBase64(base64);
+const base64Of = (bytes: Uint8Array): string => (bytes as unknown as { toBase64(): string }).toBase64();
+
+function bitmapOf(a: Assets, file: string): Bitmap {
+  let bmp = bitmaps.get(file);
+  if (!bmp) {
+    bmp = decodePng(bytesOf(a.pngs.get(file) ?? ""));
+    bitmaps.set(file, bmp);
+  }
+  return bmp;
+}
+
+const isSingle = (group: Group) => group.items.length === 1;
+const groupKey = (group: Group) => (isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`);
+const frameKey = (group: Group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
+
+function sourceOf(a: Assets, group: Group): { png: string } | { rgba: string; width: number; height: number } {
+  const first = group.items[0] as Placed;
+  if (isSingle(group)) return { png: a.pngs.get(first.file) ?? "" };
+  const key = frameKey(group);
+  let source = composed.get(key);
+  if (!source) {
+    if (composed.size >= COMPOSED_CACHE_MAX) composed.clear();
+    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (file) => bitmapOf(a, file));
+    source = { rgba: base64Of(rgba), width, height };
+    composed.set(key, source);
+  }
+  return source;
+}
+
+function planDrawing(a: Assets): Drawing {
+  const view = scene(world, a.art);
+  const groups = groupOverlaps(placeScene(view, a.art));
+  const labels = view.pets.flatMap((p) => {
+    if (!p.label) return [];
+    const w = a.art.pets[p.kind].box.columns;
+    const width = p.label.length + 1;
+    const left = p.column + w + width <= world.columns ? p.column + w + 1 : p.column - width;
+    return [{ id: p.id, text: p.label, left: Math.max(0, left), top: STRIP_ROWS - 1 }];
+  });
+  const layoutSig = JSON.stringify([
+    world.columns,
+    groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])]),
+    labels,
+  ]);
+  return { groups, labels, layoutSig };
 }
 
 function logLines($: EngineInterface, lines: readonly string[]) {
@@ -154,51 +252,47 @@ export function register(on: On) {
     const engine = await next(e);
     if (e.surface !== "terminal") return engine;
     await ensureStarted($).catch(() => {});
-    const columns = e.viewport?.columns ?? 80;
+    const columns = Math.max(0, (e.viewport?.columns ?? 80) - STRIP_INDENT);
     if (columns !== world.columns) dispatch({ type: "resize", columns });
     if (e.props.isWorking !== world.working) {
       dispatch({ type: "working", working: e.props.isWorking, nowMs: Date.now() });
     }
-    const art = await loadArt($);
-    if (!art) return engine;
-    const view = scene(world, art);
-    if (view.pets.length === 0) return engine;
+    const a = await loadAssets($);
+    if (!a) return engine;
+    renderId = e.requestId;
+    const drawing = planDrawing(a);
+    drawn = {
+      layoutSig: drawing.layoutSig,
+      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)])),
+    };
+    if (drawing.groups.length === 0) return engine;
 
     const { Box, Text, Image } = $.ui.resolve(e);
-    const sprites = await Promise.all(
-      view.pets.map(async (p) => {
-        const petArt = art.pets[p.kind];
-        const source = { png: await png($, framePath(p.kind, p.pose, p.facing, p.frame)) };
-        const { columns: w, rows } = petArt.box;
-        const labelWidth = p.label ? p.label.length + 1 : 0;
-        const labelLeft = p.column + w + labelWidth <= columns ? p.column + w + 1 : p.column - labelWidth;
-        return (
-          <Box key={p.id} position="absolute" left={0} top={0} width={columns} height={rows}>
-            <Box position="absolute" left={p.column} top={0} width={w} height={rows}>
-              <Image source={source} columns={w} rows={rows} alt={petArt.emoji} />
-            </Box>
-            {p.label ? (
-              <Box position="absolute" left={Math.max(0, labelLeft)} top={rows - 1}>
-                <Text dimColor>{p.label}</Text>
-              </Box>
-            ) : null}
-          </Box>
-        );
-      }),
-    );
-    const ball = view.ball && (
-      <Box key="ball" position="absolute" left={view.ball.column} top={view.ball.row === 1 ? 0 : 1}>
-        <Image source={{ png: await png($, BALL_PATH) }} columns={1} rows={1} alt="●" />
-      </Box>
-    );
+    const sprites = drawing.groups.map((group) => {
+      const first = group.items[0] as Placed;
+      const single = isSingle(group);
+      const rows = single ? first.rows : STRIP_ROWS;
+      const emoji = group.items.map((i) => (i.id === "ball" ? "●" : a.art.pets[petKindOf(i.file)].emoji)).join("");
+      return (
+        <Box key={groupKey(group)} position="absolute" left={group.column} top={single ? first.top : 0} width={group.columns} height={rows}>
+          <Image key={groupKey(group)} source={sourceOf(a, group)} columns={group.columns} rows={rows} alt={emoji} />
+        </Box>
+      );
+    });
     return (
       <Box flexDirection="column">
         {engine}
-        <Box height={2} width={columns}>
+        <Box height={STRIP_ROWS} width={columns}>
           {sprites}
-          {ball}
+          {drawing.labels.map((l) => (
+            <Box key={`label:${l.id}`} position="absolute" left={l.left} top={l.top}>
+              <Text dimColor>{l.text}</Text>
+            </Box>
+          ))}
         </Box>
       </Box>
     );
   });
 }
+
+const petKindOf = (file: string) => file.split("/")[0] as keyof ArtManifest["pets"];

@@ -206,14 +206,16 @@ var applyCommand = (roster, cmd, newId, rng) => {
 // packages/core/src/world.ts
 var MIN_COLUMNS = 40;
 var PET_COLUMNS = 5;
+var ROOMIER_SIDE_ODDS = 0.65;
 var WALK_SPEED = 4;
 var CHASE_SPEED = 11;
 var LABEL_MS = 3000;
 var MAX_STEP_MS = 500;
 var CATCH_DISTANCE = 1.5;
 var PLAY_MS = 800;
-var BALL_LIFETIME_MS = 12000;
-var BALL_MAX_KICKS = 6;
+var BALL_LIFETIME_MS = 15000;
+var BALL_MAX_KICKS = 8;
+var BALL_KICK_COOLDOWN_MS = 700;
 var BALL_GRAVITY = 14;
 var BALL_GROUND_DRAG = 1.6;
 var BALL_AIR_DRAG = 0.4;
@@ -236,10 +238,12 @@ var start = (pet, activity, nowMs, facing = pet.facing) => ({
   activitySinceMs: nowMs,
   facing
 });
-var nextIdle = (pet, nowMs, rng) => {
+var nextIdle = (pet, nowMs, columns, rng) => {
   const roll = rng();
   if (roll < 0.5) {
-    const facing = rng() < 0.5 ? "left" : "right";
+    const moreRoomRight = pet.x < maxX(columns) / 2;
+    const towardRoom = rng() < ROOMIER_SIDE_ODDS;
+    const facing = moreRoomRight === towardRoom ? "right" : "left";
     return start(pet, { kind: "walk", untilMs: nowMs + between(rng, 2000, 6000) }, nowMs, facing);
   }
   if (roll < 0.9 || pet.activity.kind === "nap") {
@@ -284,25 +288,25 @@ var tickPet = (pet, world, nowMs, dtS, rng) => {
     case "chase": {
       const ball = world.ball;
       if (!ball)
-        return nextIdle(pet, nowMs, rng);
+        return nextIdle(pet, nowMs, world.columns, rng);
       const facing = ball.x >= petCenter(pet) ? "right" : "left";
       return movePet({ ...pet, facing }, dtS, CHASE_SPEED, world.columns);
     }
     case "play":
       if (nowMs < activity.untilMs)
         return pet;
-      return world.ball ? start(pet, { kind: "chase" }, nowMs) : nextIdle(pet, nowMs, rng);
+      return world.ball ? start(pet, { kind: "chase" }, nowMs) : nextIdle(pet, nowMs, world.columns, rng);
     case "walk":
       if (nowMs >= activity.untilMs)
-        return nextIdle(pet, nowMs, rng);
+        return nextIdle(pet, nowMs, world.columns, rng);
       return movePet(pet, dtS, WALK_SPEED, world.columns);
     case "sit":
     case "nap":
-      return nowMs >= activity.untilMs ? nextIdle(pet, nowMs, rng) : pet;
+      return nowMs >= activity.untilMs ? nextIdle(pet, nowMs, world.columns, rng) : pet;
   }
 };
-var catcherOf = (pets, ball) => {
-  if (ball.height > 1 || ball.kicks >= BALL_MAX_KICKS)
+var catcherOf = (pets, ball, nowMs) => {
+  if (ball.height > 1 || ball.kicks >= BALL_MAX_KICKS || nowMs - ball.lastKickMs < BALL_KICK_COOLDOWN_MS)
     return -1;
   let best = -1;
   let bestDist = CATCH_DISTANCE;
@@ -319,7 +323,7 @@ var kick = (ball, kicker, nowMs, rng) => {
   const away = ball.x >= petCenter(kicker) ? 1 : -1;
   return {
     ...ball,
-    vx: away * (8 + rng() * 6),
+    vx: away * (12 + rng() * 6),
     vh: 5 + rng() * 3,
     kicks: ball.kicks + 1,
     lastKickMs: nowMs
@@ -340,7 +344,7 @@ var tick = (world, nowMs, rng) => {
     return tickPet(p, { ...world, ball }, nowMs, dtS, rng);
   });
   if (ball) {
-    const i = catcherOf(pets, ball);
+    const i = catcherOf(pets, ball, nowMs);
     const catcher = pets[i];
     if (catcher) {
       ball = kick(ball, catcher, nowMs, rng);
@@ -444,6 +448,349 @@ var scene = (world, art) => {
     ball: world.ball ? { column: clamp(Math.round(world.ball.x), 0, world.columns - 1), row: world.ball.height >= 0.5 ? 1 : 0 } : null
   };
 };
+// packages/core/src/png.ts
+var LENGTH_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+var LENGTH_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+var DIST_BASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+var DIST_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+var CODE_LENGTH_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+var buildHuffman = (lengths) => {
+  const counts = new Uint16Array(16);
+  for (let i = 0;i < lengths.length; i++)
+    counts[lengths[i]]++;
+  counts[0] = 0;
+  const offsets = new Uint16Array(16);
+  for (let len = 1;len < 15; len++)
+    offsets[len + 1] = offsets[len] + counts[len];
+  const symbols = new Uint16Array(lengths.length);
+  for (let sym = 0;sym < lengths.length; sym++) {
+    const len = lengths[sym];
+    if (len !== 0)
+      symbols[offsets[len]++] = sym;
+  }
+  return { counts, symbols };
+};
+var FIXED_LITERALS = buildHuffman([
+  ...new Array(144).fill(8),
+  ...new Array(112).fill(9),
+  ...new Array(24).fill(7),
+  ...new Array(8).fill(8)
+]);
+var FIXED_DISTANCES = buildHuffman(new Array(30).fill(5));
+
+class Bits {
+  data;
+  pos;
+  bitBuf = 0;
+  bitCount = 0;
+  constructor(data, start) {
+    this.data = data;
+    this.pos = start;
+  }
+  bit() {
+    if (this.bitCount === 0) {
+      if (this.pos >= this.data.length)
+        throw new Error("png: truncated deflate stream");
+      this.bitBuf = this.data[this.pos++];
+      this.bitCount = 8;
+    }
+    const b = this.bitBuf & 1;
+    this.bitBuf >>= 1;
+    this.bitCount--;
+    return b;
+  }
+  bits(n) {
+    let v = 0;
+    for (let i = 0;i < n; i++)
+      v |= this.bit() << i;
+    return v;
+  }
+  alignToByte() {
+    this.bitCount = 0;
+  }
+  bytes(n) {
+    if (this.pos + n > this.data.length)
+      throw new Error("png: truncated stored block");
+    const out = this.data.subarray(this.pos, this.pos + n);
+    this.pos += n;
+    return out;
+  }
+  decode(h2) {
+    let code = 0;
+    let first = 0;
+    let index = 0;
+    for (let len = 1;len < 16; len++) {
+      code |= this.bit();
+      const count = h2.counts[len];
+      if (code - count < first)
+        return h2.symbols[index + (code - first)];
+      index += count;
+      first = first + count << 1;
+      code <<= 1;
+    }
+    throw new Error("png: bad huffman code");
+  }
+}
+
+class Output {
+  buf;
+  length = 0;
+  constructor(sizeHint) {
+    this.buf = new Uint8Array(Math.max(1024, sizeHint));
+  }
+  reserve(extra) {
+    if (this.length + extra <= this.buf.length)
+      return;
+    const next = new Uint8Array(Math.max(this.buf.length * 2, this.length + extra));
+    next.set(this.buf);
+    this.buf = next;
+  }
+  push(byte) {
+    this.reserve(1);
+    this.buf[this.length++] = byte;
+  }
+  pushAll(bytes) {
+    this.reserve(bytes.length);
+    this.buf.set(bytes, this.length);
+    this.length += bytes.length;
+  }
+  copyBack(distance, count) {
+    if (distance > this.length)
+      throw new Error("png: bad back-reference");
+    this.reserve(count);
+    for (let i = 0;i < count; i++) {
+      this.buf[this.length] = this.buf[this.length - distance];
+      this.length++;
+    }
+  }
+}
+var readDynamicTables = (bits) => {
+  const hlit = bits.bits(5) + 257;
+  const hdist = bits.bits(5) + 1;
+  const hclen = bits.bits(4) + 4;
+  const codeLengths = new Array(19).fill(0);
+  for (let i = 0;i < hclen; i++)
+    codeLengths[CODE_LENGTH_ORDER[i]] = bits.bits(3);
+  const lengthCode = buildHuffman(codeLengths);
+  const lengths = [];
+  while (lengths.length < hlit + hdist) {
+    const sym = bits.decode(lengthCode);
+    if (sym < 16)
+      lengths.push(sym);
+    else if (sym === 16) {
+      const prev = lengths[lengths.length - 1];
+      if (prev === undefined)
+        throw new Error("png: repeat with no previous length");
+      for (let n = 3 + bits.bits(2);n > 0; n--)
+        lengths.push(prev);
+    } else if (sym === 17)
+      for (let n = 3 + bits.bits(3);n > 0; n--)
+        lengths.push(0);
+    else
+      for (let n = 11 + bits.bits(7);n > 0; n--)
+        lengths.push(0);
+  }
+  return { literals: buildHuffman(lengths.slice(0, hlit)), distances: buildHuffman(lengths.slice(hlit, hlit + hdist)) };
+};
+var inflateZlib = (data, sizeHint = 0) => {
+  if (data.length < 2 || (data[0] & 15) !== 8)
+    throw new Error("png: not a zlib stream");
+  const bits = new Bits(data, 2);
+  const out = new Output(sizeHint);
+  for (let last = false;!last; ) {
+    last = bits.bit() === 1;
+    const type = bits.bits(2);
+    if (type === 0) {
+      bits.alignToByte();
+      const header = bits.bytes(4);
+      const len = header[0] | header[1] << 8;
+      out.pushAll(bits.bytes(len));
+      continue;
+    }
+    if (type === 3)
+      throw new Error("png: bad deflate block type");
+    const { literals, distances } = type === 1 ? { literals: FIXED_LITERALS, distances: FIXED_DISTANCES } : readDynamicTables(bits);
+    for (;; ) {
+      const sym = bits.decode(literals);
+      if (sym < 256)
+        out.push(sym);
+      else if (sym === 256)
+        break;
+      else {
+        const li = sym - 257;
+        if (li >= LENGTH_BASE.length)
+          throw new Error("png: bad length symbol");
+        const length = LENGTH_BASE[li] + bits.bits(LENGTH_EXTRA[li]);
+        const di = bits.decode(distances);
+        if (di >= DIST_BASE.length)
+          throw new Error("png: bad distance symbol");
+        out.copyBack(DIST_BASE[di] + bits.bits(DIST_EXTRA[di]), length);
+      }
+    }
+  }
+  return out.buf.subarray(0, out.length);
+};
+var SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
+var u32 = (b, at) => (b[at] << 24 | b[at + 1] << 16 | b[at + 2] << 8 | b[at + 3]) >>> 0;
+var paeth = (a, b, c) => {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+};
+var unfilter = (raw, width, height, bpp) => {
+  const stride = width * bpp;
+  const out = new Uint8Array(stride * height);
+  for (let y = 0;y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const src = y * (stride + 1) + 1;
+    const row = y * stride;
+    for (let x = 0;x < stride; x++) {
+      const cur = raw[src + x];
+      const left = x >= bpp ? out[row + x - bpp] : 0;
+      const up = y > 0 ? out[row - stride + x] : 0;
+      const upLeft = y > 0 && x >= bpp ? out[row - stride + x - bpp] : 0;
+      let v;
+      switch (filter) {
+        case 0:
+          v = cur;
+          break;
+        case 1:
+          v = cur + left;
+          break;
+        case 2:
+          v = cur + up;
+          break;
+        case 3:
+          v = cur + (left + up >> 1);
+          break;
+        case 4:
+          v = cur + paeth(left, up, upLeft);
+          break;
+        default:
+          throw new Error(`png: bad filter ${filter}`);
+      }
+      out[row + x] = v & 255;
+    }
+  }
+  return out;
+};
+var decodePng = (bytes) => {
+  if (bytes.length < 8 || SIGNATURE.some((v, i) => bytes[i] !== v))
+    throw new Error("png: bad signature");
+  let width = 0;
+  let height = 0;
+  let channels = 0;
+  const idat = [];
+  for (let pos = 8;pos + 8 <= bytes.length; ) {
+    const length = u32(bytes, pos);
+    const type = String.fromCharCode(...bytes.subarray(pos + 4, pos + 8));
+    const body = bytes.subarray(pos + 8, pos + 8 + length);
+    pos += 12 + length;
+    if (type === "IHDR") {
+      width = u32(body, 0);
+      height = u32(body, 4);
+      const depth = body[8];
+      const colorType = body[9];
+      const interlace = body[12];
+      if (depth !== 8 || colorType !== 6 && colorType !== 2 || interlace !== 0) {
+        throw new Error(`png: unsupported format (depth ${depth}, color ${colorType}, interlace ${interlace})`);
+      }
+      channels = colorType === 6 ? 4 : 3;
+    } else if (type === "IDAT")
+      idat.push(body);
+    else if (type === "IEND")
+      break;
+  }
+  if (width === 0 || height === 0 || idat.length === 0)
+    throw new Error("png: missing header or data");
+  const joined = new Uint8Array(idat.reduce((n, c) => n + c.length, 0));
+  idat.reduce((at, c) => (joined.set(c, at), at + c.length), 0);
+  const raw = inflateZlib(joined, (width * channels + 1) * height);
+  if (raw.length < (width * channels + 1) * height)
+    throw new Error("png: not enough pixel data");
+  const pixels = unfilter(raw, width, height, channels);
+  if (channels === 4)
+    return { width, height, rgba: pixels };
+  const rgba = new Uint8Array(width * height * 4);
+  for (let i = 0;i < width * height; i++) {
+    rgba[i * 4] = pixels[i * 3];
+    rgba[i * 4 + 1] = pixels[i * 3 + 1];
+    rgba[i * 4 + 2] = pixels[i * 3 + 2];
+    rgba[i * 4 + 3] = 255;
+  }
+  return { width, height, rgba };
+};
+// packages/core/src/compose.ts
+var groupOverlaps = (placed) => {
+  const byLeft = [...placed].sort((a, b) => a.column - b.column);
+  const clusters = [];
+  for (const item of byLeft) {
+    const last = clusters.at(-1);
+    if (last && item.column < last.end) {
+      last.end = Math.max(last.end, item.column + item.columns);
+      last.ids.add(item.id);
+    } else
+      clusters.push({ column: item.column, end: item.column + item.columns, ids: new Set([item.id]) });
+  }
+  return clusters.map((c) => ({
+    column: c.column,
+    columns: c.end - c.column,
+    items: placed.filter((p) => c.ids.has(p.id))
+  }));
+};
+var over = (dst, src, x0, y0) => {
+  for (let sy = 0;sy < src.height; sy++) {
+    const dy = y0 + sy;
+    if (dy < 0 || dy >= dst.height)
+      continue;
+    for (let sx = 0;sx < src.width; sx++) {
+      const dx = x0 + sx;
+      if (dx < 0 || dx >= dst.width)
+        continue;
+      const s = (sy * src.width + sx) * 4;
+      const sa = src.rgba[s + 3] / 255;
+      if (sa === 0)
+        continue;
+      const d = (dy * dst.width + dx) * 4;
+      const da = dst.rgba[d + 3] / 255;
+      const outA = sa + da * (1 - sa);
+      for (let c = 0;c < 3; c++) {
+        const sc = src.rgba[s + c];
+        const dc = dst.rgba[d + c];
+        dst.rgba[d + c] = Math.round((sc * sa + dc * da * (1 - sa)) / outA);
+      }
+      dst.rgba[d + 3] = Math.round(outA * 255);
+    }
+  }
+};
+var composeGroup = (group, rows, bitmapOf) => {
+  const first = group.items[0];
+  if (!first)
+    throw new Error("compose: empty group");
+  const firstBitmap = bitmapOf(first.file);
+  const pxPerColumn = firstBitmap.width / first.columns;
+  const pxPerRow = firstBitmap.height / first.rows;
+  const out = {
+    width: Math.round(group.columns * pxPerColumn),
+    height: Math.round(rows * pxPerRow),
+    rgba: new Uint8Array(Math.round(group.columns * pxPerColumn) * Math.round(rows * pxPerRow) * 4)
+  };
+  for (const item of group.items) {
+    const bmp = bitmapOf(item.file);
+    over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round(item.top * pxPerRow));
+  }
+  return out;
+};
+var placeScene = (scene, art) => {
+  const pets = scene.pets.map((p) => {
+    const { box } = art.pets[p.kind];
+    return { id: p.id, column: p.column, columns: box.columns, top: 0, rows: box.rows, file: framePath(p.kind, p.pose, p.facing, p.frame) };
+  });
+  const ball = scene.ball ? [{ id: "ball", column: scene.ball.column, columns: 1, top: scene.ball.row === 1 ? 0 : 1, rows: 1, file: BALL_PATH }] : [];
+  return [...pets, ...ball];
+};
 // harnesses/claude-code/src/register.tsx
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
@@ -454,8 +801,15 @@ var rosterPath = "";
 var rosterMtimeMs = 0;
 var ticks = 0;
 var started;
-var artLoad;
-var pngs = new Map;
+var STRIP_INDENT = 2;
+var STRIP_ROWS = 2;
+var COMPOSED_CACHE_MAX = 300;
+var assetsLoad;
+var assets = null;
+var bitmaps = new Map;
+var composed = new Map;
+var renderId = "";
+var drawn = null;
 var dispatch = (event) => {
   world2 = step(world2, event, rng);
 };
@@ -498,7 +852,24 @@ function onTick($) {
   dispatch({ type: "tick", nowMs: Date.now() });
   if (++ticks % ROSTER_POLL_TICKS === 0)
     syncRoster($).catch(() => {});
-  $.ui.invalidate("ui.render");
+  if (!assets || !renderId)
+    return $.ui.invalidate("ui.render");
+  const drawing = planDrawing(assets);
+  if (drawing.layoutSig !== (drawn?.layoutSig ?? ""))
+    return $.ui.invalidate("ui.render");
+  for (const group of drawing.groups) {
+    const key = groupKey(group);
+    const sourceKey = frameKey(group);
+    if (drawn?.sources.get(key) === sourceKey)
+      continue;
+    drawn?.sources.set(key, sourceKey);
+    $.ui.blit({ requestId: renderId, key, source: sourceOf(assets, group) }).then((result) => {
+      if (!("deny" in result))
+        return;
+      drawn = null;
+      $.ui.invalidate("ui.render");
+    }).catch(() => {});
+  }
 }
 function ensureStarted($) {
   if (!started) {
@@ -515,17 +886,73 @@ async function start2($) {
   await syncRoster($);
   $.clock.every(TICK_MS, () => onTick($));
 }
-function loadArt($) {
-  artLoad ??= $.fs.read(`${$.plugin.root}/art/art.json`).then((text) => JSON.parse(text)).catch(() => null);
-  return artLoad;
+function loadAssets($) {
+  assetsLoad ??= (async () => {
+    const root = `${$.plugin.root}/art`;
+    const art = JSON.parse(await $.fs.read(`${root}/art.json`));
+    const files = [BALL_PATH];
+    for (const pet of Object.values(art.pets)) {
+      for (const [pose, { count }] of Object.entries(pet.poses)) {
+        for (const facing of ["left", "right"]) {
+          for (let i = 0;i < count; i++)
+            files.push(framePath(pet.kind, pose, facing, i));
+        }
+      }
+    }
+    const pngs = new Map;
+    await Promise.all(files.map(async (file) => {
+      pngs.set(file, (await $.fs.read(`${root}/${file}`, { as: "bytes" })).base64);
+    }));
+    assets = { art, pngs };
+    return assets;
+  })().catch(() => null);
+  return assetsLoad;
 }
-async function png($, path) {
-  const cached = pngs.get(path);
-  if (cached)
-    return cached;
-  const { base64 } = await $.fs.read(`${$.plugin.root}/art/${path}`, { as: "bytes" });
-  pngs.set(path, base64);
-  return base64;
+var bytesOf = (base64) => Uint8Array.fromBase64(base64);
+var base64Of = (bytes) => bytes.toBase64();
+function bitmapOf(a, file) {
+  let bmp = bitmaps.get(file);
+  if (!bmp) {
+    bmp = decodePng(bytesOf(a.pngs.get(file) ?? ""));
+    bitmaps.set(file, bmp);
+  }
+  return bmp;
+}
+var isSingle = (group) => group.items.length === 1;
+var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
+var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
+function sourceOf(a, group) {
+  const first = group.items[0];
+  if (isSingle(group))
+    return { png: a.pngs.get(first.file) ?? "" };
+  const key = frameKey(group);
+  let source = composed.get(key);
+  if (!source) {
+    if (composed.size >= COMPOSED_CACHE_MAX)
+      composed.clear();
+    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (file) => bitmapOf(a, file));
+    source = { rgba: base64Of(rgba), width, height };
+    composed.set(key, source);
+  }
+  return source;
+}
+function planDrawing(a) {
+  const view = scene(world2, a.art);
+  const groups = groupOverlaps(placeScene(view, a.art));
+  const labels = view.pets.flatMap((p) => {
+    if (!p.label)
+      return [];
+    const w = a.art.pets[p.kind].box.columns;
+    const width = p.label.length + 1;
+    const left = p.column + w + width <= world2.columns ? p.column + w + 1 : p.column - width;
+    return [{ id: p.id, text: p.label, left: Math.max(0, left), top: STRIP_ROWS - 1 }];
+  });
+  const layoutSig = JSON.stringify([
+    world2.columns,
+    groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])]),
+    labels
+  ]);
+  return { groups, labels, layoutSig };
 }
 function logLines($, lines) {
   for (const line of lines)
@@ -570,70 +997,60 @@ function register(on) {
     if (e.surface !== "terminal")
       return engine;
     await ensureStarted($).catch(() => {});
-    const columns = e.viewport?.columns ?? 80;
+    const columns = Math.max(0, (e.viewport?.columns ?? 80) - STRIP_INDENT);
     if (columns !== world2.columns)
       dispatch({ type: "resize", columns });
     if (e.props.isWorking !== world2.working) {
       dispatch({ type: "working", working: e.props.isWorking, nowMs: Date.now() });
     }
-    const art = await loadArt($);
-    if (!art)
+    const a = await loadAssets($);
+    if (!a)
       return engine;
-    const view = scene(world2, art);
-    if (view.pets.length === 0)
+    renderId = e.requestId;
+    const drawing = planDrawing(a);
+    drawn = {
+      layoutSig: drawing.layoutSig,
+      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
+    };
+    if (drawing.groups.length === 0)
       return engine;
     const { Box, Text, Image } = $.ui.resolve(e);
-    const sprites = await Promise.all(view.pets.map(async (p) => {
-      const petArt = art.pets[p.kind];
-      const source = { png: await png($, framePath(p.kind, p.pose, p.facing, p.frame)) };
-      const { columns: w, rows } = petArt.box;
-      const labelWidth = p.label ? p.label.length + 1 : 0;
-      const labelLeft = p.column + w + labelWidth <= columns ? p.column + w + 1 : p.column - labelWidth;
+    const sprites = drawing.groups.map((group) => {
+      const first = group.items[0];
+      const single = isSingle(group);
+      const rows = single ? first.rows : STRIP_ROWS;
+      const emoji = group.items.map((i) => i.id === "ball" ? "●" : a.art.pets[petKindOf(i.file)].emoji).join("");
       return /* @__PURE__ */ h(Box, {
-        key: p.id,
+        key: groupKey(group),
         position: "absolute",
-        left: 0,
-        top: 0,
-        width: columns,
-        height: rows
-      }, /* @__PURE__ */ h(Box, {
-        position: "absolute",
-        left: p.column,
-        top: 0,
-        width: w,
+        left: group.column,
+        top: single ? first.top : 0,
+        width: group.columns,
         height: rows
       }, /* @__PURE__ */ h(Image, {
-        source,
-        columns: w,
+        key: groupKey(group),
+        source: sourceOf(a, group),
+        columns: group.columns,
         rows,
-        alt: petArt.emoji
-      })), p.label ? /* @__PURE__ */ h(Box, {
-        position: "absolute",
-        left: Math.max(0, labelLeft),
-        top: rows - 1
-      }, /* @__PURE__ */ h(Text, {
-        dimColor: true
-      }, p.label)) : null);
-    }));
-    const ball = view.ball && /* @__PURE__ */ h(Box, {
-      key: "ball",
-      position: "absolute",
-      left: view.ball.column,
-      top: view.ball.row === 1 ? 0 : 1
-    }, /* @__PURE__ */ h(Image, {
-      source: { png: await png($, BALL_PATH) },
-      columns: 1,
-      rows: 1,
-      alt: "●"
-    }));
+        alt: emoji
+      }));
+    });
     return /* @__PURE__ */ h(Box, {
       flexDirection: "column"
     }, engine, /* @__PURE__ */ h(Box, {
-      height: 2,
+      height: STRIP_ROWS,
       width: columns
-    }, sprites, ball));
+    }, sprites, drawing.labels.map((l) => /* @__PURE__ */ h(Box, {
+      key: `label:${l.id}`,
+      position: "absolute",
+      left: l.left,
+      top: l.top
+    }, /* @__PURE__ */ h(Text, {
+      dimColor: true
+    }, l.text)))));
   });
 }
+var petKindOf = (file) => file.split("/")[0];
 export {
   register
 };
