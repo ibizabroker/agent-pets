@@ -74,3 +74,25 @@ describe("composeGroup", () => {
     expect(px(out, 70, 60)).toEqual([255, 0, 0, 255]);
   });
 });
+
+describe("placeScene", () => {
+  test("pets keep their order and the ball comes last, in the top row when high", async () => {
+    const { placeScene } = await import("./compose");
+    const { testArt } = await import("./testkit");
+    const placed = placeScene(
+      {
+        pets: [
+          { id: "a" as never, kind: "mochi", column: 3, pose: "walk", frame: 1, facing: "left", label: null },
+          { id: "b" as never, kind: "cherry", column: 9, pose: "sit", frame: 0, facing: "right", label: null },
+        ],
+        ball: { column: 4, row: 1 },
+      },
+      testArt,
+    );
+    expect(placed.map((p) => [p.id, p.column, p.top, p.file])).toEqual([
+      ["a", 3, 0, "mochi/walk-left-1.png"],
+      ["b", 9, 0, "cherry/sit-right-0.png"],
+      ["ball", 4, 0, "ball.png"],
+    ]);
+  });
+});

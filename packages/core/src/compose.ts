@@ -1,3 +1,4 @@
+import { BALL_PATH, framePath, type ArtManifest, type Scene } from "./types";
 import type { Bitmap } from "./png";
 
 /** One thing drawn in the strip: a pet or the ball, as a box of cells. `top` 0 is the strip's top row. */
@@ -85,4 +86,16 @@ export const composeGroup = (group: Group, rows: number, bitmapOf: (file: string
     over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round(item.top * pxPerRow));
   }
   return out;
+};
+
+/** Every pet then the ball, in draw order, as boxes of cells. */
+export const placeScene = (scene: Scene, art: ArtManifest): Placed[] => {
+  const pets = scene.pets.map((p): Placed => {
+    const { box } = art.pets[p.kind];
+    return { id: p.id, column: p.column, columns: box.columns, top: 0, rows: box.rows, file: framePath(p.kind, p.pose, p.facing, p.frame) };
+  });
+  const ball = scene.ball
+    ? [{ id: "ball", column: scene.ball.column, columns: 1, top: scene.ball.row === 1 ? 0 : 1, rows: 1, file: BALL_PATH }]
+    : [];
+  return [...pets, ...ball];
 };
