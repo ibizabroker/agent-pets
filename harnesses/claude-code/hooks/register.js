@@ -90,14 +90,13 @@ var parsePetCommand = (args) => {
 };
 // packages/core/src/roster.ts
 var EMPTY_ROSTER = { version: 1, hidden: false, pets: [] };
-var CUTE_NAMES = [
+var PET_NAMES = [
   "Biscuit",
   "Pudding",
   "Noodle",
   "Pickle",
   "Waffles",
   "Button",
-  "Mochi Jr",
   "Peanut",
   "Dumpling",
   "Sprout",
@@ -106,7 +105,42 @@ var CUTE_NAMES = [
   "Pebble",
   "Bean",
   "Muffin",
-  "Nugget"
+  "Nugget",
+  "Cupcake",
+  "Pumpkin",
+  "Sesame",
+  "Truffle",
+  "Clover",
+  "Maple",
+  "Honey",
+  "Cookie",
+  "Bubbles",
+  "Sprinkles",
+  "Jellybean",
+  "Cinnamon",
+  "Pancake",
+  "Gizmo",
+  "Pixel",
+  "Poppy",
+  "Olive",
+  "Ziggy",
+  "Fudge",
+  "Butterscotch",
+  "Biscotti",
+  "Meringue",
+  "Pretzel",
+  "Taco",
+  "Churro",
+  "Mango",
+  "Kiwi",
+  "Peaches",
+  "Ginger",
+  "Toffee",
+  "Brownie",
+  "Cashew",
+  "Zephyr",
+  "Pippin",
+  "Wobble"
 ];
 var isKind = (v) => PET_KINDS.some((k) => k === v);
 var parseRoster = (json) => {
@@ -140,25 +174,20 @@ var serializeRoster = (roster) => JSON.stringify(roster, null, 2) + `
 `;
 var pick = (items, rng) => items[Math.floor(rng() * items.length)];
 var takenNames = (roster) => new Set(roster.pets.map((p) => p.name.toLowerCase()));
-var defaultName = (kind, roster, rng) => {
-  const own = KIND_INFO[kind].displayName;
-  return takenNames(roster).has(own.toLowerCase()) ? randomName(roster, rng) : own;
-};
 var randomName = (roster, rng) => {
   const taken = takenNames(roster);
-  const free = CUTE_NAMES.filter((n) => !taken.has(n.toLowerCase()));
+  const free = PET_NAMES.filter((n) => !taken.has(n.toLowerCase()));
   if (free.length > 0)
     return pick(free, rng);
   for (let i = 2;; i++) {
-    const candidate = `${pick(CUTE_NAMES, rng)} ${i}`;
+    const candidate = `${pick(PET_NAMES, rng)} ${i}`;
     if (!taken.has(candidate.toLowerCase()))
       return candidate;
   }
 };
-var FIRST_PET = "squeaky";
-var firstRunRoster = (newId) => ({
+var firstRunRoster = (newId, rng) => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: FIRST_PET, name: KIND_INFO[FIRST_PET].displayName }]
+  pets: [{ id: newId(), kind: "squeaky", name: randomName(EMPTY_ROSTER, rng) }]
 });
 var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
 var toast = (message) => ({ kind: "toast", lines: [message] });
@@ -171,7 +200,7 @@ var applyCommand = (roster, cmd, newId, rng) => {
     case "spawn": {
       if (roster.pets.length >= MAX_PETS)
         return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
-      const name = cmd.name ?? defaultName(cmd.kind, roster, rng);
+      const name = cmd.name ?? randomName(roster, rng);
       if (takenNames(roster).has(name.toLowerCase()))
         return fail(`You already have a pet named ${name}.`);
       const pet = { id: newId(), kind: cmd.kind, name };
@@ -992,7 +1021,7 @@ async function syncRoster($) {
   const stat = await $.fs.stat(rosterPath).catch(() => null);
   if (!stat) {
     if (rosterMtimeMs === 0) {
-      const roster = firstRunRoster(newId);
+      const roster = firstRunRoster(newId, rng);
       await writeRoster($, roster);
       dispatch({ type: "roster", roster, nowMs: Date.now() });
     }

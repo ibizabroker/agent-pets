@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { applyCommand, EMPTY_ROSTER, firstRunRoster, parseRoster, serializeRoster } from "./roster";
+import { applyCommand, EMPTY_ROSTER, firstRunRoster, parseRoster, PET_NAMES, randomName, serializeRoster } from "./roster";
+import { MAX_NAME_LENGTH } from "./commands";
 import { MAX_PETS, type PetId, type Roster } from "./types";
 import { roster, seeded } from "./testkit";
 
@@ -47,12 +48,24 @@ describe("applyCommand", () => {
     expect(new Set(r.pets.map((p) => p.name.toLowerCase())).size).toBe(MAX_PETS);
   });
 
-  test("spawn without a name uses the kind's display name unless taken", () => {
-    const first = applyCommand(EMPTY_ROSTER, { type: "spawn", kind: "mochi", name: null }, newId, rng);
-    expect(first.roster.pets[0]?.name).toBe("Mochi");
-    const second = applyCommand(first.roster, { type: "spawn", kind: "mochi", name: null }, newId, rng);
-    expect(second.roster.pets[1]?.name).not.toBe("Mochi");
-    expect(applyCommand(EMPTY_ROSTER, { type: "spawn", kind: "cherry", name: null }, newId, rng).roster.pets[0]?.name).toBe("Cherry");
+  test("spawn without a name draws a free name from PET_NAMES", () => {
+    let r: Roster = EMPTY_ROSTER;
+    for (let i = 0; i < MAX_PETS; i++) r = applyCommand(r, { type: "spawn", kind: "mochi", name: null }, newId, rng).roster;
+    for (const p of r.pets) expect(PET_NAMES).toContain(p.name);
+    expect(new Set(r.pets.map((p) => p.name)).size).toBe(MAX_PETS);
+  });
+
+  test("spawn skips taken names, then falls back to numbered ones when all are taken", () => {
+    const [first, ...rest] = PET_NAMES as [string, ...string[]];
+    const almost = roster(["a", "mochi", first], ["b", "mochi", rest[0] as string]);
+    const taken = new Set([first.toLowerCase(), (rest[0] as string).toLowerCase()]);
+    for (let seed = 0; seed < 20; seed++) {
+      const spawned = applyCommand(almost, { type: "spawn", kind: "squeaky", name: null }, newId, seeded(seed)).roster.pets[2]!;
+      expect(taken.has(spawned.name.toLowerCase())).toBe(false);
+      expect(PET_NAMES).toContain(spawned.name);
+    }
+    const everyName: Roster = { ...EMPTY_ROSTER, pets: PET_NAMES.map((name, i) => ({ id: `n${i}` as PetId, kind: "mochi", name })) };
+    expect(randomName(everyName, rng)).toMatch(/^\S+ 2$/);
   });
 
   test("enforces MAX_PETS and unique names case-insensitively", () => {
@@ -89,8 +102,16 @@ describe("applyCommand", () => {
   });
 });
 
-test("first run gives exactly one pet: Squeaky the duck", () => {
-  const r = firstRunRoster(newId);
-  expect(r.pets.map((p) => [p.kind, p.name])).toEqual([["squeaky", "Squeaky"]]);
+test("PET_NAMES holds exactly 50 unique names that fit the name limit", () => {
+  expect(PET_NAMES.length).toBe(50);
+  expect(new Set(PET_NAMES.map((n) => n.toLowerCase())).size).toBe(50);
+  for (const n of PET_NAMES) expect(n.length).toBeLessThanOrEqual(MAX_NAME_LENGTH);
+});
+
+test("first run gives exactly one duck with a name from PET_NAMES", () => {
+  const r = firstRunRoster(newId, seeded(3));
+  expect(r.pets.length).toBe(1);
+  expect(r.pets[0]?.kind).toBe("squeaky");
+  expect(PET_NAMES).toContain(r.pets[0]?.name as string);
   expect(r.hidden).toBe(false);
 });

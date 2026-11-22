@@ -13,9 +13,13 @@ import {
 
 export const EMPTY_ROSTER: Roster = { version: 1, hidden: false, pets: [] };
 
-const CUTE_NAMES = [
-  "Biscuit", "Pudding", "Noodle", "Pickle", "Waffles", "Button", "Mochi Jr", "Peanut",
-  "Dumpling", "Sprout", "Tofu", "Marshmallow", "Pebble", "Bean", "Muffin", "Nugget",
+/** Names that suit any species. A spawn without a name draws a free one. */
+export const PET_NAMES: readonly string[] = [
+  "Biscuit", "Pudding", "Noodle", "Pickle", "Waffles", "Button", "Peanut", "Dumpling", "Sprout", "Tofu",
+  "Marshmallow", "Pebble", "Bean", "Muffin", "Nugget", "Cupcake", "Pumpkin", "Sesame", "Truffle", "Clover",
+  "Maple", "Honey", "Cookie", "Bubbles", "Sprinkles", "Jellybean", "Cinnamon", "Pancake", "Gizmo", "Pixel",
+  "Poppy", "Olive", "Ziggy", "Fudge", "Butterscotch", "Biscotti", "Meringue", "Pretzel", "Taco", "Churro",
+  "Mango", "Kiwi", "Peaches", "Ginger", "Toffee", "Brownie", "Cashew", "Zephyr", "Pippin", "Wobble",
 ];
 
 const isKind = (v: unknown): v is PetKind => PET_KINDS.some((k) => k === v);
@@ -49,28 +53,21 @@ const pick = <T>(items: readonly T[], rng: Rng): T => items[Math.floor(rng() * i
 
 const takenNames = (roster: Roster): Set<string> => new Set(roster.pets.map((p) => p.name.toLowerCase()));
 
-const defaultName = (kind: PetKind, roster: Roster, rng: Rng): string => {
-  const own = KIND_INFO[kind].displayName;
-  return takenNames(roster).has(own.toLowerCase()) ? randomName(roster, rng) : own;
-};
-
-const randomName = (roster: Roster, rng: Rng): string => {
+/** A random name nobody in the roster has. When all of PET_NAMES are taken, a numbered one. */
+export const randomName = (roster: Roster, rng: Rng): string => {
   const taken = takenNames(roster);
-  const free = CUTE_NAMES.filter((n) => !taken.has(n.toLowerCase()));
+  const free = PET_NAMES.filter((n) => !taken.has(n.toLowerCase()));
   if (free.length > 0) return pick(free, rng);
   for (let i = 2; ; i++) {
-    const candidate = `${pick(CUTE_NAMES, rng)} ${i}`;
+    const candidate = `${pick(PET_NAMES, rng)} ${i}`;
     if (!taken.has(candidate.toLowerCase())) return candidate;
   }
 };
 
-/** What a person with no roster file gets on first load: one random pet. */
-/** Everyone starts with Squeaky the duck; more pets come from /pet spawn. */
-export const FIRST_PET: PetKind = "squeaky";
-
-export const firstRunRoster = (newId: () => PetId): Roster => ({
+/** What a person with no roster file gets on first load: one duck with a random name. More pets come from /pet spawn. */
+export const firstRunRoster = (newId: () => PetId, rng: Rng): Roster => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: FIRST_PET, name: KIND_INFO[FIRST_PET].displayName }],
+  pets: [{ id: newId(), kind: "squeaky", name: randomName(EMPTY_ROSTER, rng) }],
 });
 
 const findByName = (roster: Roster, name: string): RosterPet | undefined =>
@@ -96,7 +93,7 @@ export const applyCommand = (
   switch (cmd.type) {
     case "spawn": {
       if (roster.pets.length >= MAX_PETS) return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
-      const name = cmd.name ?? defaultName(cmd.kind, roster, rng);
+      const name = cmd.name ?? randomName(roster, rng);
       if (takenNames(roster).has(name.toLowerCase())) return fail(`You already have a pet named ${name}.`);
       const pet: RosterPet = { id: newId(), kind: cmd.kind, name };
       return { roster: { ...roster, pets: [...roster.pets, pet] }, reply: toast(`${name} joined the strip.`) };

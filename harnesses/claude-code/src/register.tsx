@@ -110,7 +110,7 @@ async function syncRoster($: EngineInterface) {
   const stat = await $.fs.stat(rosterPath).catch(() => null);
   if (!stat) {
     if (rosterMtimeMs === 0) {
-      const roster = firstRunRoster(newId);
+      const roster = firstRunRoster(newId, rng);
       await writeRoster($, roster);
       dispatch({ type: "roster", roster, nowMs: Date.now() });
     }
