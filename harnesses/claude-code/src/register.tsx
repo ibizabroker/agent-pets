@@ -1,7 +1,10 @@
 import type { EngineInterface, On } from "claude-code";
 import {
   applyCommand,
+  BALL_CELL,
   BALL_PATH,
+  cellFrameOf,
+  composeCells,
   composeGroup,
   createWorld,
   decodePng,
@@ -14,6 +17,7 @@ import {
   parsePetCommand,
   placeScene,
   parseRoster,
+  rasterWords,
   scene,
   serializeRoster,
   step,
@@ -21,8 +25,10 @@ import {
   USAGE,
   type ArtManifest,
   type Bitmap,
+  type CellLayer,
   type Group,
   type PetId,
+  type Placement,
   type Placed,
   type Roster,
   type World,
@@ -53,17 +59,24 @@ type Assets = { art: ArtManifest; pngs: Map<string, string> };
 type Drawing = {
   groups: Group[];
   labels: { id: string; text: string; left: number; top: number }[];
+  placements: Map<string, Placement>;
   /** Everything that needs a layout pass when it changes. Frame changes are not in it. */
   layoutSig: string;
 };
+
+/** What a pet is drawn with: pictures, cells, or the emoji where the surface has neither Image nor Raster. */
+type Mode = "picture" | "block" | "emoji";
 
 let assetsLoad: Promise<Assets | null> | undefined;
 let assets: Assets | null = null;
 const bitmaps = new Map<string, Bitmap>();
 const composed = new Map<string, { rgba: string; width: number; height: number }>();
+const rasters = new Map<string, string>();
 /** What the last render drew: its site, layout and the source each image shows now. */
 let renderId = "";
-let drawn: { layoutSig: string; sources: Map<string, string> } | null = null;
+let drawn: { mode: Mode; layoutSig: string; sources: Map<string, string> } | null = null;
+/** Set once an Image blit is refused: the terminal is drawing alts, so this session uses cells from then on. */
+let imagesDenied = false;
 
 const dispatch = (event: WorldEvent) => {
   world = step(world, event, rng);
@@ -115,16 +128,22 @@ function onTick($: EngineInterface) {
   if (!assets || !renderId) return $.ui.invalidate("ui.render");
   const drawing = planDrawing(assets);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? "")) return $.ui.invalidate("ui.render");
-  if (emojiOnly()) return;
+  if (drawn?.mode === "emoji") return;
   for (const group of drawing.groups) {
     const key = groupKey(group);
     const sourceKey = frameKey(group);
     if (drawn?.sources.get(key) === sourceKey) continue;
     drawn?.sources.set(key, sourceKey);
+    const picture = drawn?.mode === "picture";
     $.ui
-      .blit({ requestId: renderId, key, source: sourceOf(assets, group) })
+      .blit(
+        picture
+          ? { requestId: renderId, key, source: sourceOf(assets, group) }
+          : { requestId: renderId, key, cells: rasterOf(assets, group, drawing.placements) },
+      )
       .then((result) => {
         if (!("deny" in result)) return;
+        if (picture && result.deny?.includes(ALT_DENIAL)) imagesDenied = true;
         drawn = null;
         $.ui.invalidate("ui.render");
       })
@@ -208,6 +227,30 @@ function sourceOf(a: Assets, group: Group): { png: string } | { rgba: string; wi
   return source;
 }
 
+const cellsOf = (a: Assets, group: Group, placements: Map<string, Placement>): string => {
+  const layers = group.items.map((item): CellLayer => {
+    const pet = placements.get(item.id);
+    const top = isSingle(group) ? 0 : item.top;
+    if (!pet) return { column: item.column, top, frame: [[BALL_CELL]] };
+    const { count } = a.art.pets[pet.kind].poses[pet.pose];
+    return { column: item.column, top, frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing) };
+  });
+  const grid = composeCells(group.columns, isSingle(group) ? (group.items[0] as Placed).rows : STRIP_ROWS, group.column, layers);
+  return base64Of(new Uint8Array(rasterWords(grid).buffer));
+};
+
+/** Cells for a group, cached by the picture frames it would otherwise show. */
+function rasterOf(a: Assets, group: Group, placements: Map<string, Placement>): string {
+  const key = frameKey(group);
+  let cells = rasters.get(key);
+  if (!cells) {
+    if (rasters.size >= COMPOSED_CACHE_MAX) rasters.clear();
+    cells = cellsOf(a, group, placements);
+    rasters.set(key, cells);
+  }
+  return cells;
+}
+
 function planDrawing(a: Assets): Drawing {
   const view = scene(world, a.art);
   const groups = groupOverlaps(placeScene(view, a.art));
@@ -223,16 +266,22 @@ function planDrawing(a: Assets): Drawing {
     groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])]),
     labels,
   ]);
-  return { groups, labels, layoutSig };
+  return { groups, labels, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
 }
 
 function logLines($: EngineInterface, lines: readonly string[]) {
   for (const line of lines) $.ui.log(line);
 }
 
-// The flag makes Claude Code print kitty graphics even where the terminal cannot show them, so
-// when it is set, pets fall back to emoji outside the known image terminals.
-const emojiOnly = () => forceFlagSet && !supportsImages(termProgram);
+// Terminals that draw an Image without the force flag. With the flag, Claude Code draws it on
+// any terminal in IMAGE_TERMINALS, and prints garbage elsewhere. A refused blit corrects either guess.
+const NATIVE_IMAGE_TERMINALS: ReadonlySet<string> = new Set(["ghostty", "kitty"]);
+
+/** Claude Code words a blit refused because the terminal draws the Image's alt: "the Image draws its alt here: ...". */
+const ALT_DENIAL = "draws its alt";
+
+const picturesExpected = () =>
+  !imagesDenied && termProgram !== undefined && (NATIVE_IMAGE_TERMINALS.has(termProgram) || (forceFlagSet && supportsImages(termProgram)));
 
 async function setForceImage($: EngineInterface, enabled: boolean) {
   if (enabled && !supportsImages(termProgram)) {
@@ -261,7 +310,7 @@ export function register(on: On) {
     await registerCommand($);
     if (termProgram === "rex" && !forceFlagSet && !tipShown) {
       tipShown = true;
-      $.ui.log("Pets are showing as emoji. Run /pet force-image and restart to see them as pictures.");
+      $.ui.log("Pets are drawn from blocks. Run /pet force-image and restart to see them as pictures.");
     }
     return next(e);
   });
@@ -302,14 +351,16 @@ export function register(on: On) {
     const a = await loadAssets($);
     if (!a) return engine;
     renderId = e.requestId;
+    const { Box, Text, Image, Raster } = $.ui.resolve(e);
+    const mode: Mode = picturesExpected() ? "picture" : (Raster as unknown) !== undefined ? "block" : "emoji";
     const drawing = planDrawing(a);
     drawn = {
+      mode,
       layoutSig: drawing.layoutSig,
-      sources: new Map(emojiOnly() ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)])),
+      sources: new Map(mode === "emoji" ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)])),
     };
     if (drawing.groups.length === 0) return engine;
 
-    const { Box, Text, Image } = $.ui.resolve(e);
     const sprites = drawing.groups.map((group) => {
       const first = group.items[0] as Placed;
       const single = isSingle(group);
@@ -317,10 +368,12 @@ export function register(on: On) {
       const emoji = group.items.map((i) => (i.id === "ball" ? "●" : a.art.pets[petKindOf(i.file)].emoji)).join("");
       return (
         <Box key={groupKey(group)} position="absolute" left={group.column} top={single ? first.top : 0} width={group.columns} height={rows}>
-          {emojiOnly() ? (
-            <Text>{emoji}</Text>
-          ) : (
+          {mode === "picture" ? (
             <Image key={groupKey(group)} source={sourceOf(a, group)} columns={group.columns} rows={rows} alt={emoji} />
+          ) : mode === "block" ? (
+            <Raster key={groupKey(group)} columns={group.columns} rows={rows} cells={rasterOf(a, group, drawing.placements)} />
+          ) : (
+            <Text>{emoji}</Text>
           )}
         </Box>
       );

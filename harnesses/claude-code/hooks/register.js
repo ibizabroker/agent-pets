@@ -838,6 +838,109 @@ var editForceImage = (source, on) => {
   return { ok: true, text: `${JSON.stringify(settings, null, indent)}
 ` };
 };
+// packages/core/src/cells.ts
+var FLIP = {
+  "▌": "▐",
+  "▐": "▌",
+  "▘": "▝",
+  "▝": "▘",
+  "▖": "▗",
+  "▗": "▖",
+  "▚": "▞",
+  "▞": "▚",
+  "▙": "▟",
+  "▟": "▙",
+  "▛": "▜",
+  "▜": "▛",
+  "◢": "◣",
+  "◣": "◢",
+  "◤": "◥",
+  "◥": "◤",
+  "▶": "◀",
+  "◀": "▶",
+  "▸": "◂",
+  "◂": "▸"
+};
+var mirrorFrame = (frame) => frame.map((row) => [...row].reverse().map((c) => ({ ...c, ch: FLIP[c.ch] ?? c.ch })));
+var BALL_CELL = { ch: "●", fg: "#ff5d73", bg: null };
+var BLANK = { ch: " ", fg: null, bg: null };
+var CAT = { ".": null, o: "#f39a3c", s: "#c8641e", k: "#2a1a14", z: "#9ec9ff" };
+var DUCK = { ".": null, y: "#ffd84a", d: "#e0a92a", b: "#ff7f1e", k: "#2b1a12", z: "#9ec9ff" };
+var CRAB = { ".": null, r: "#ea4a3b", m: "#6e1b14", k: "#271716", e: "#efeae9", z: "#9ec9ff" };
+var frame = (pal, glyphs, fg, bg) => glyphs.map((row, r) => [...row].map((ch, i) => ({ ch, fg: pal[fg[r][i]] ?? null, bg: pal[bg[r][i]] ?? null })));
+var cat = () => {
+  const walkA = frame(CAT, ["▚  ▖▗", "▝▛▜••"], ["s..oo", "sookk"], [".....", "...oo"]);
+  const walkB = frame(CAT, ["▞  ▖▗", "▝▜▛••"], ["s..oo", "sookk"], [".....", "...oo"]);
+  const sitA = frame(CAT, ["   ▙▟", "▗▟█••"], ["...oo", "sookk"], [".....", "...oo"]);
+  const sitTail = frame(CAT, ["▗  ▙▟", "▐▟█••"], ["s..oo", "sookk"], [".....", "...oo"]);
+  const sitBlink = frame(CAT, ["   ▙▟", "▗▟█--"], ["...oo", "sookk"], [".....", "...oo"]);
+  const playA = frame(CAT, ["▗▟ ▖▗", "▝█▜••"], ["soo.o", "sookk"], [".....", "...oo"]);
+  const playB = frame(CAT, ["▖▙ ▖▗", "▝▜█••"], ["soo.o", "sookk"], [".....", "...oo"]);
+  return {
+    walk: [walkA, walkB],
+    sit: [sitA, sitA, sitA, sitA, sitTail, sitTail, sitA, sitA, sitA, sitBlink, sitA, sitA],
+    sleep: [frame(CAT, [" zZ▖▗", "▂▅▆--"], [".zzoo", "sookk"], [".....", "...oo"])],
+    play: [playA, playB]
+  };
+};
+var duck = () => {
+  const walkA = frame(DUCK, ["▖▂▟•▄", "▜▂█▛ "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const walkB = frame(DUCK, ["▂▂▟•▄", "▜▄█▛ "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const sitA = frame(DUCK, ["▂▂▟•▄", "▜▄█▛ "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const sitTail = frame(DUCK, ["▖▂▟•▄", "▜▄█▛ "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const sitBlink = frame(DUCK, ["▂▂▟˘▄", "▜▄█▛ "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const peck = frame(DUCK, ["▖▂▗  ", "▜▂█•▀"], ["yyy..", "yyykb"], [".....", ".d.y."]);
+  return {
+    walk: [walkA, walkB],
+    sit: [sitA, sitA, sitA, sitA, sitTail, sitTail, sitA, sitA, sitA, sitBlink, sitA, sitA],
+    sleep: [frame(DUCK, ["zZ▗▄ ", "▜▂█˘▀"], ["zzyy.", "yyykb"], [".....", ".d.y."])],
+    play: [walkA, peck]
+  };
+};
+var crab = () => {
+  const walkA = frame(CRAB, ["▙ʘ ʘ▟", "▞ ‿ ▚"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const walkB = frame(CRAB, ["▛ʘ ʘ▜", "▚ ‿ ▞"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const sitBlink = frame(CRAB, ["▙- -▟", "▞ ‿ ▚"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const swatA = frame(CRAB, ["▙ʘ ʘ▗", "▞ ‿ ▜"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const swatB = frame(CRAB, ["▖ʘ ʘ▟", "▛ ‿ ▚"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  return {
+    walk: [walkA, walkB],
+    sit: [walkA, walkA, walkA, walkA, walkB, walkB, walkA, walkA, walkA, sitBlink, walkA, walkA],
+    sleep: [frame(CRAB, [" ▖ ▗z", "▟ᴗ‿ᴗ▙"], [".r.rz", "rkmkr"], [".....", ".rrr."])],
+    play: [swatA, swatB]
+  };
+};
+var ART_OF = { mochi: cat, squeaky: duck, cherry: crab };
+var CELL_ART = {
+  mochi: ART_OF.mochi(),
+  squeaky: ART_OF.squeaky(),
+  cherry: ART_OF.cherry()
+};
+var cellFrameOf = (kind, pose, index, count, facing) => {
+  const frames = CELL_ART[kind][pose];
+  const picked = frames[Math.min(frames.length - 1, Math.floor(index * frames.length / Math.max(1, count)))];
+  return facing === "left" ? mirrorFrame(picked) : picked;
+};
+var blankCells = (columns, rows) => Array.from({ length: rows }, () => Array.from({ length: columns }, () => BLANK));
+var isClear = (c) => c.ch === " " && c.bg === null;
+var overlay = (base, top, column, row) => {
+  top.forEach((cells, r) => cells.forEach((cell, c) => {
+    const target = base[row + r]?.[column + c];
+    if (!target || isClear(cell))
+      return;
+    const below = base[row + r][column + c];
+    base[row + r][column + c] = cell.bg === null ? { ...cell, bg: below.bg } : cell;
+  }));
+};
+var composeCells = (columns, rows, origin, layers) => {
+  const grid = blankCells(columns, rows);
+  for (const layer of layers)
+    overlay(grid, layer.frame, layer.column - origin, layer.top);
+  return grid;
+};
+var TERMINAL_DEFAULT = 16777216;
+var colorOf = (hex) => hex === null ? TERMINAL_DEFAULT : parseInt(hex.slice(1), 16);
+var rasterWords = (grid) => Uint32Array.from(grid.flatMap((row) => row.flatMap((c) => [c.ch.codePointAt(0), colorOf(c.fg), colorOf(c.bg)])));
 // harnesses/claude-code/src/register.tsx
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
@@ -859,8 +962,10 @@ var assetsLoad;
 var assets = null;
 var bitmaps = new Map;
 var composed = new Map;
+var rasters = new Map;
 var renderId = "";
 var drawn = null;
+var imagesDenied = false;
 var dispatch = (event) => {
   world2 = step(world2, event, rng);
 };
@@ -908,7 +1013,7 @@ function onTick($) {
   const drawing = planDrawing(assets);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? ""))
     return $.ui.invalidate("ui.render");
-  if (emojiOnly())
+  if (drawn?.mode === "emoji")
     return;
   for (const group of drawing.groups) {
     const key = groupKey(group);
@@ -916,9 +1021,12 @@ function onTick($) {
     if (drawn?.sources.get(key) === sourceKey)
       continue;
     drawn?.sources.set(key, sourceKey);
-    $.ui.blit({ requestId: renderId, key, source: sourceOf(assets, group) }).then((result) => {
+    const picture = drawn?.mode === "picture";
+    $.ui.blit(picture ? { requestId: renderId, key, source: sourceOf(assets, group) } : { requestId: renderId, key, cells: rasterOf(assets, group, drawing.placements) }).then((result) => {
       if (!("deny" in result))
         return;
+      if (picture && result.deny?.includes(ALT_DENIAL))
+        imagesDenied = true;
       drawn = null;
       $.ui.invalidate("ui.render");
     }).catch(() => {});
@@ -993,6 +1101,29 @@ function sourceOf(a, group) {
   }
   return source;
 }
+var cellsOf = (a, group, placements) => {
+  const layers = group.items.map((item) => {
+    const pet = placements.get(item.id);
+    const top = isSingle(group) ? 0 : item.top;
+    if (!pet)
+      return { column: item.column, top, frame: [[BALL_CELL]] };
+    const { count } = a.art.pets[pet.kind].poses[pet.pose];
+    return { column: item.column, top, frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing) };
+  });
+  const grid = composeCells(group.columns, isSingle(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
+  return base64Of(new Uint8Array(rasterWords(grid).buffer));
+};
+function rasterOf(a, group, placements) {
+  const key = frameKey(group);
+  let cells = rasters.get(key);
+  if (!cells) {
+    if (rasters.size >= COMPOSED_CACHE_MAX)
+      rasters.clear();
+    cells = cellsOf(a, group, placements);
+    rasters.set(key, cells);
+  }
+  return cells;
+}
 function planDrawing(a) {
   const view = scene(world2, a.art);
   const groups = groupOverlaps(placeScene(view, a.art));
@@ -1009,13 +1140,15 @@ function planDrawing(a) {
     groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])]),
     labels
   ]);
-  return { groups, labels, layoutSig };
+  return { groups, labels, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
 }
 function logLines($, lines) {
   for (const line of lines)
     $.ui.log(line);
 }
-var emojiOnly = () => forceFlagSet && !supportsImages(termProgram);
+var NATIVE_IMAGE_TERMINALS = new Set(["ghostty", "kitty"]);
+var ALT_DENIAL = "draws its alt";
+var picturesExpected = () => !imagesDenied && termProgram !== undefined && (NATIVE_IMAGE_TERMINALS.has(termProgram) || forceFlagSet && supportsImages(termProgram));
 async function setForceImage($, enabled) {
   if (enabled && !supportsImages(termProgram)) {
     return $.ui.log(`Not turned on. ${termProgram ?? "This terminal"} is not known to support kitty graphics, and the flag would print garbage there.`);
@@ -1041,7 +1174,7 @@ function register(on) {
     await registerCommand($);
     if (termProgram === "rex" && !forceFlagSet && !tipShown) {
       tipShown = true;
-      $.ui.log("Pets are showing as emoji. Run /pet force-image and restart to see them as pictures.");
+      $.ui.log("Pets are drawn from blocks. Run /pet force-image and restart to see them as pictures.");
     }
     return next(e);
   });
@@ -1089,14 +1222,16 @@ function register(on) {
     if (!a)
       return engine;
     renderId = e.requestId;
+    const { Box, Text, Image, Raster } = $.ui.resolve(e);
+    const mode = picturesExpected() ? "picture" : Raster !== undefined ? "block" : "emoji";
     const drawing = planDrawing(a);
     drawn = {
+      mode,
       layoutSig: drawing.layoutSig,
-      sources: new Map(emojiOnly() ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
+      sources: new Map(mode === "emoji" ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
     };
     if (drawing.groups.length === 0)
       return engine;
-    const { Box, Text, Image } = $.ui.resolve(e);
     const sprites = drawing.groups.map((group) => {
       const first = group.items[0];
       const single = isSingle(group);
@@ -1109,13 +1244,18 @@ function register(on) {
         top: single ? first.top : 0,
         width: group.columns,
         height: rows
-      }, emojiOnly() ? /* @__PURE__ */ h(Text, null, emoji) : /* @__PURE__ */ h(Image, {
+      }, mode === "picture" ? /* @__PURE__ */ h(Image, {
         key: groupKey(group),
         source: sourceOf(a, group),
         columns: group.columns,
         rows,
         alt: emoji
-      }));
+      }) : mode === "block" ? /* @__PURE__ */ h(Raster, {
+        key: groupKey(group),
+        columns: group.columns,
+        rows,
+        cells: rasterOf(a, group, drawing.placements)
+      }) : /* @__PURE__ */ h(Text, null, emoji));
     });
     return /* @__PURE__ */ h(Box, {
       flexDirection: "column"
