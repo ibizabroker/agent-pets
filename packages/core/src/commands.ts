@@ -2,15 +2,22 @@ import { PET_KINDS, type PetCommand } from "./types";
 
 export const MAX_NAME_LENGTH = 16;
 
-export const USAGE = [
-  "/pet spawn [cat|duck|crab] [name]",
-  "/pet rename <name> <new name>",
-  "/pet remove <name>",
-  "/pet list",
-  "/pet ball",
-  "/pet hide | show",
-  "/pet force-image [on|off]",
-].join("\n");
+/** Every /pet command with a one-line description. USAGE and HELP are both drawn from it. */
+const COMMANDS: readonly { readonly usage: string; readonly about: string }[] = [
+  { usage: "/pet spawn [cat|duck|crab] [name]", about: "Add a pet. Kind and name are random if left out." },
+  { usage: "/pet rename <name> <new name>", about: "Give a pet a new name." },
+  { usage: "/pet remove <name>", about: "Send a pet home." },
+  { usage: "/pet list", about: "Show your pets." },
+  { usage: "/pet ball", about: "Throw a ball for your pets to chase." },
+  { usage: "/pet hide | show", about: "Hide the pets, or bring them back." },
+  { usage: "/pet force-image [on|off]", about: "Show pets as pictures in terminals like Rex." },
+];
+
+export const USAGE = COMMANDS.map((c) => c.usage).join("\n");
+
+const usageWidth = Math.max(...COMMANDS.map((c) => c.usage.length));
+/** /pet help: each command with its description in an aligned column. */
+export const HELP: readonly string[] = ["Pet commands:", ...COMMANDS.map((c) => `${c.usage.padEnd(usageWidth)}   ${c.about}`)];
 
 const validName = (raw: string): string | { error: string } => {
   const name = raw.trim().replace(/\s+/g, " ");

@@ -7,16 +7,19 @@ var MAX_PETS = 3;
 var IDLE_MS = 3 * 60000;
 // packages/core/src/commands.ts
 var MAX_NAME_LENGTH = 16;
-var USAGE = [
-  "/pet spawn [cat|duck|crab] [name]",
-  "/pet rename <name> <new name>",
-  "/pet remove <name>",
-  "/pet list",
-  "/pet ball",
-  "/pet hide | show",
-  "/pet force-image [on|off]"
-].join(`
+var COMMANDS = [
+  { usage: "/pet spawn [cat|duck|crab] [name]", about: "Add a pet. Kind and name are random if left out." },
+  { usage: "/pet rename <name> <new name>", about: "Give a pet a new name." },
+  { usage: "/pet remove <name>", about: "Send a pet home." },
+  { usage: "/pet list", about: "Show your pets." },
+  { usage: "/pet ball", about: "Throw a ball for your pets to chase." },
+  { usage: "/pet hide | show", about: "Hide the pets, or bring them back." },
+  { usage: "/pet force-image [on|off]", about: "Show pets as pictures in terminals like Rex." }
+];
+var USAGE = COMMANDS.map((c) => c.usage).join(`
 `);
+var usageWidth = Math.max(...COMMANDS.map((c) => c.usage.length));
+var HELP = ["Pet commands:", ...COMMANDS.map((c) => `${c.usage.padEnd(usageWidth)}   ${c.about}`)];
 var validName = (raw) => {
   const name = raw.trim().replace(/\s+/g, " ");
   if (name === "")
@@ -232,8 +235,7 @@ var applyCommand = (roster, cmd, newId, rng) => {
     case "force-image":
       return { roster, reply: log("force-image edits Claude Code settings, so only the harness handles it.") };
     case "help":
-      return { roster, reply: log(...USAGE.split(`
-`)) };
+      return { roster, reply: log(...HELP) };
   }
 };
 // packages/core/src/world.ts

@@ -1,4 +1,4 @@
-import { MAX_NAME_LENGTH, USAGE } from "./commands";
+import { HELP, MAX_NAME_LENGTH } from "./commands";
 import {
   KIND_EMOJI,
   MAX_PETS,
@@ -133,6 +133,6 @@ export const applyCommand = (
     case "force-image":
       return { roster, reply: log("force-image edits Claude Code settings, so only the harness handles it.") };
     case "help":
-      return { roster, reply: log(...USAGE.split("\n")) };
+      return { roster, reply: log(...HELP) };
   }
 };

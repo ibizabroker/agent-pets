@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { parsePetCommand } from "./commands";
+import { HELP, parsePetCommand, USAGE } from "./commands";
 
 describe("parsePetCommand", () => {
   test("empty and help show help", () => {
@@ -45,5 +45,17 @@ describe("parsePetCommand", () => {
     expect(parsePetCommand("rename Mo Mo Mo")).toEqual({ type: "rename", name: "Mo", newName: "Mo Mo" });
     expect(parsePetCommand("remove Mo")).toEqual({ type: "remove", name: "Mo" });
     for (const t of ["list", "ball", "hide", "show"] as const) expect(parsePetCommand(t)).toEqual({ type: t });
+  });
+});
+
+test("help lists every usage line with a description, aligned", () => {
+  const usages = USAGE.split("\n");
+  const [header, ...rows] = HELP;
+  expect(header).toBe("Pet commands:");
+  expect(rows.length).toBe(usages.length);
+  const width = Math.max(...usages.map((u) => u.length));
+  rows.forEach((line, i) => {
+    expect(line.startsWith(usages[i]!)).toBe(true);
+    expect(line.slice(width).trim().length).toBeGreaterThan(0);
   });
 });
