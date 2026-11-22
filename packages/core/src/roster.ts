@@ -1,5 +1,6 @@
 import { MAX_NAME_LENGTH, USAGE } from "./commands";
 import {
+  KIND_INFO,
   MAX_PETS,
   PET_KINDS,
   type PetCommand,
@@ -48,6 +49,11 @@ const pick = <T>(items: readonly T[], rng: Rng): T => items[Math.floor(rng() * i
 
 const takenNames = (roster: Roster): Set<string> => new Set(roster.pets.map((p) => p.name.toLowerCase()));
 
+const defaultName = (kind: PetKind, roster: Roster, rng: Rng): string => {
+  const own = KIND_INFO[kind].displayName;
+  return takenNames(roster).has(own.toLowerCase()) ? randomName(roster, rng) : own;
+};
+
 const randomName = (roster: Roster, rng: Rng): string => {
   const taken = takenNames(roster);
   const free = CUTE_NAMES.filter((n) => !taken.has(n.toLowerCase()));
@@ -67,52 +73,60 @@ export const firstRunRoster = (newId: () => PetId, rng: Rng): Roster => ({
 const findByName = (roster: Roster, name: string): RosterPet | undefined =>
   roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
 
+/** A short toast, or lines logged into the transcript so they stay readable. */
+export type Reply = { readonly kind: "toast" | "log"; readonly lines: readonly string[] };
+
+const toast = (message: string): Reply => ({ kind: "toast", lines: [message] });
+const log = (...lines: string[]): Reply => ({ kind: "log", lines });
+
+const namesOf = (roster: Roster): string =>
+  roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
+
 export const applyCommand = (
   roster: Roster,
   cmd: PetCommand,
   newId: () => PetId,
   rng: Rng,
-): { roster: Roster; message: string } => {
-  const fail = (message: string) => ({ roster, message });
+): { roster: Roster; reply: Reply } => {
+  const fail = (message: string) => ({ roster, reply: log(message) });
+  const noPet = (name: string) => ({ roster, reply: log(`No pet named ${name}.`, namesOf(roster)) });
   switch (cmd.type) {
     case "spawn": {
       if (roster.pets.length >= MAX_PETS) return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
-      const name = cmd.name ?? randomName(roster, rng);
+      const name = cmd.name ?? defaultName(cmd.kind, roster, rng);
       if (takenNames(roster).has(name.toLowerCase())) return fail(`You already have a pet named ${name}.`);
       const pet: RosterPet = { id: newId(), kind: cmd.kind, name };
-      return { roster: { ...roster, pets: [...roster.pets, pet] }, message: `${name} joined the strip.` };
+      return { roster: { ...roster, pets: [...roster.pets, pet] }, reply: toast(`${name} joined the strip.`) };
     }
     case "rename": {
       const pet = findByName(roster, cmd.name);
-      if (!pet) return fail(`No pet named ${cmd.name}.`);
+      if (!pet) return noPet(cmd.name);
       const clash = findByName(roster, cmd.newName);
       if (clash && clash.id !== pet.id) return fail(`You already have a pet named ${cmd.newName}.`);
       const pets = roster.pets.map((p) => (p.id === pet.id ? { ...p, name: cmd.newName } : p));
-      return { roster: { ...roster, pets }, message: `${pet.name} is now ${cmd.newName}.` };
+      return { roster: { ...roster, pets }, reply: toast(`${pet.name} is now ${cmd.newName}.`) };
     }
     case "remove": {
       const pet = findByName(roster, cmd.name);
-      if (!pet) return fail(`No pet named ${cmd.name}.`);
+      if (!pet) return noPet(cmd.name);
       return {
         roster: { ...roster, pets: roster.pets.filter((p) => p.id !== pet.id) },
-        message: `${pet.name} wandered off.`,
+        reply: toast(`${pet.name} wandered off.`),
       };
     }
-    case "list":
-      return {
-        roster,
-        message:
-          roster.pets.length === 0
-            ? "No pets yet. Try /pet spawn cat"
-            : roster.pets.map((p) => `${p.name} (${p.kind})`).join(", ") + (roster.hidden ? " [hidden]" : ""),
-      };
+    case "list": {
+      if (roster.pets.length === 0) return { roster, reply: log("No pets yet. Try /pet spawn cat") };
+      const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
+      const rows = roster.pets.map((p) => `${KIND_INFO[p.kind].emoji} ${p.name} · ${KIND_INFO[p.kind].species}`);
+      return { roster, reply: log(header, ...rows) };
+    }
     case "ball":
-      return { roster, message: "Threw a ball." };
+      return { roster, reply: toast("Threw a ball.") };
     case "hide":
-      return { roster: { ...roster, hidden: true }, message: "Pets hidden. /pet show brings them back." };
+      return { roster: { ...roster, hidden: true }, reply: toast("Pets hidden. /pet show brings them back.") };
     case "show":
-      return { roster: { ...roster, hidden: false }, message: "Pets are back." };
+      return { roster: { ...roster, hidden: false }, reply: toast("Pets are back.") };
     case "help":
-      return { roster, message: USAGE };
+      return { roster, reply: log(...USAGE.split("\n")) };
   }
 };

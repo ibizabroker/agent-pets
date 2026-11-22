@@ -4,6 +4,13 @@ export type Species = (typeof SPECIES)[number];
 export const PET_KINDS = ["mochi", "squeaky", "cherry"] as const;
 export type PetKind = (typeof PET_KINDS)[number];
 
+/** What a person sees for each kind: display name, species word and emoji. */
+export const KIND_INFO: Readonly<Record<PetKind, { readonly displayName: string; readonly species: Species; readonly emoji: string }>> = {
+  mochi: { displayName: "Mochi", species: "cat", emoji: "🐈" },
+  squeaky: { displayName: "Squeaky", species: "duck", emoji: "🦆" },
+  cherry: { displayName: "Cherry", species: "crab", emoji: "🦀" },
+};
+
 export const POSES = ["walk", "sit", "sleep", "play"] as const;
 export type Pose = (typeof POSES)[number];
 

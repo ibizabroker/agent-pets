@@ -47,6 +47,14 @@ describe("applyCommand", () => {
     expect(new Set(r.pets.map((p) => p.name.toLowerCase())).size).toBe(MAX_PETS);
   });
 
+  test("spawn without a name uses the kind's display name unless taken", () => {
+    const first = applyCommand(EMPTY_ROSTER, { type: "spawn", kind: "mochi", name: null }, newId, rng);
+    expect(first.roster.pets[0]?.name).toBe("Mochi");
+    const second = applyCommand(first.roster, { type: "spawn", kind: "mochi", name: null }, newId, rng);
+    expect(second.roster.pets[1]?.name).not.toBe("Mochi");
+    expect(applyCommand(EMPTY_ROSTER, { type: "spawn", kind: "cherry", name: null }, newId, rng).roster.pets[0]?.name).toBe("Cherry");
+  });
+
   test("enforces MAX_PETS and unique names case-insensitively", () => {
     let r = roster(["a", "mochi", "Mo"], ["b", "cherry", "Cheri"], ["c", "squeaky", "Duck"]);
     const full = applyCommand(r, { type: "spawn", kind: "mochi", name: null }, newId, rng);
@@ -54,7 +62,7 @@ describe("applyCommand", () => {
     r = roster(["a", "mochi", "Mo"]);
     const dup = applyCommand(r, { type: "spawn", kind: "cherry", name: "mo" }, newId, rng);
     expect(dup.roster.pets.length).toBe(1);
-    expect(dup.message).toContain("already");
+    expect(dup.reply.lines.join()).toContain("already");
   });
 
   test("rename and remove look names up case-insensitively", () => {
@@ -64,7 +72,9 @@ describe("applyCommand", () => {
     expect(renamed.roster.pets[0]?.id).toBe("a" as PetId);
     expect(applyCommand(r, { type: "rename", name: "Mo", newName: "cheri" }, newId, rng).roster).toBe(r);
     expect(applyCommand(r, { type: "remove", name: "cheri" }, newId, rng).roster.pets.map((p) => p.name)).toEqual(["Mo"]);
-    expect(applyCommand(r, { type: "remove", name: "nobody" }, newId, rng).message).toContain("No pet");
+    const missing = applyCommand(r, { type: "remove", name: "nobody" }, newId, rng).reply;
+    expect(missing.kind).toBe("log");
+    expect(missing.lines).toEqual(["No pet named nobody.", "Your pets: Mo, Cheri."]);
   });
 
   test("hide, show and list", () => {
@@ -72,7 +82,10 @@ describe("applyCommand", () => {
     const hidden = applyCommand(r, { type: "hide" }, newId, rng).roster;
     expect(hidden.hidden).toBe(true);
     expect(applyCommand(hidden, { type: "show" }, newId, rng).roster.hidden).toBe(false);
-    expect(applyCommand(r, { type: "list" }, newId, rng).message).toContain("Mo");
+    expect(applyCommand(r, { type: "list" }, newId, rng).reply).toEqual({
+      kind: "log",
+      lines: ["Your pets (1 of 3):", "🐈 Mo · cat"],
+    });
   });
 });
 

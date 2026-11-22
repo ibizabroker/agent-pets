@@ -1,5 +1,10 @@
 // packages/core/src/types.ts
 var PET_KINDS = ["mochi", "squeaky", "cherry"];
+var KIND_INFO = {
+  mochi: { displayName: "Mochi", species: "cat", emoji: "\uD83D\uDC08" },
+  squeaky: { displayName: "Squeaky", species: "duck", emoji: "\uD83E\uDD86" },
+  cherry: { displayName: "Cherry", species: "crab", emoji: "\uD83E\uDD80" }
+};
 var framePath = (kind, pose, facing, index) => `${kind}/${pose}-${facing}-${index}.png`;
 var BALL_PATH = "ball.png";
 var MAX_PETS = 3;
@@ -125,6 +130,10 @@ var serializeRoster = (roster) => JSON.stringify(roster, null, 2) + `
 `;
 var pick = (items, rng) => items[Math.floor(rng() * items.length)];
 var takenNames = (roster) => new Set(roster.pets.map((p) => p.name.toLowerCase()));
+var defaultName = (kind, roster, rng) => {
+  const own = KIND_INFO[kind].displayName;
+  return takenNames(roster).has(own.toLowerCase()) ? randomName(roster, rng) : own;
+};
 var randomName = (roster, rng) => {
   const taken = takenNames(roster);
   const free = CUTE_NAMES.filter((n) => !taken.has(n.toLowerCase()));
@@ -141,50 +150,57 @@ var firstRunRoster = (newId, rng) => ({
   pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }]
 });
 var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
+var toast = (message) => ({ kind: "toast", lines: [message] });
+var log = (...lines) => ({ kind: "log", lines });
+var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
 var applyCommand = (roster, cmd, newId, rng) => {
-  const fail = (message) => ({ roster, message });
+  const fail = (message) => ({ roster, reply: log(message) });
+  const noPet = (name) => ({ roster, reply: log(`No pet named ${name}.`, namesOf(roster)) });
   switch (cmd.type) {
     case "spawn": {
       if (roster.pets.length >= MAX_PETS)
         return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
-      const name = cmd.name ?? randomName(roster, rng);
+      const name = cmd.name ?? defaultName(cmd.kind, roster, rng);
       if (takenNames(roster).has(name.toLowerCase()))
         return fail(`You already have a pet named ${name}.`);
       const pet = { id: newId(), kind: cmd.kind, name };
-      return { roster: { ...roster, pets: [...roster.pets, pet] }, message: `${name} joined the strip.` };
+      return { roster: { ...roster, pets: [...roster.pets, pet] }, reply: toast(`${name} joined the strip.`) };
     }
     case "rename": {
       const pet = findByName(roster, cmd.name);
       if (!pet)
-        return fail(`No pet named ${cmd.name}.`);
+        return noPet(cmd.name);
       const clash = findByName(roster, cmd.newName);
       if (clash && clash.id !== pet.id)
         return fail(`You already have a pet named ${cmd.newName}.`);
       const pets = roster.pets.map((p) => p.id === pet.id ? { ...p, name: cmd.newName } : p);
-      return { roster: { ...roster, pets }, message: `${pet.name} is now ${cmd.newName}.` };
+      return { roster: { ...roster, pets }, reply: toast(`${pet.name} is now ${cmd.newName}.`) };
     }
     case "remove": {
       const pet = findByName(roster, cmd.name);
       if (!pet)
-        return fail(`No pet named ${cmd.name}.`);
+        return noPet(cmd.name);
       return {
         roster: { ...roster, pets: roster.pets.filter((p) => p.id !== pet.id) },
-        message: `${pet.name} wandered off.`
+        reply: toast(`${pet.name} wandered off.`)
       };
     }
-    case "list":
-      return {
-        roster,
-        message: roster.pets.length === 0 ? "No pets yet. Try /pet spawn cat" : roster.pets.map((p) => `${p.name} (${p.kind})`).join(", ") + (roster.hidden ? " [hidden]" : "")
-      };
+    case "list": {
+      if (roster.pets.length === 0)
+        return { roster, reply: log("No pets yet. Try /pet spawn cat") };
+      const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
+      const rows = roster.pets.map((p) => `${KIND_INFO[p.kind].emoji} ${p.name} · ${KIND_INFO[p.kind].species}`);
+      return { roster, reply: log(header, ...rows) };
+    }
     case "ball":
-      return { roster, message: "Threw a ball." };
+      return { roster, reply: toast("Threw a ball.") };
     case "hide":
-      return { roster: { ...roster, hidden: true }, message: "Pets hidden. /pet show brings them back." };
+      return { roster: { ...roster, hidden: true }, reply: toast("Pets hidden. /pet show brings them back.") };
     case "show":
-      return { roster: { ...roster, hidden: false }, message: "Pets are back." };
+      return { roster: { ...roster, hidden: false }, reply: toast("Pets are back.") };
     case "help":
-      return { roster, message: USAGE };
+      return { roster, reply: log(...USAGE.split(`
+`)) };
   }
 };
 // packages/core/src/world.ts
@@ -511,6 +527,10 @@ async function png($, path) {
   pngs.set(path, base64);
   return base64;
 }
+function logLines($, lines) {
+  for (const line of lines)
+    $.ui.log(line);
+}
 function noteActivity() {
   dispatch({ type: "session-active", nowMs: Date.now() });
 }
@@ -527,18 +547,22 @@ function register(on) {
     await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
-      $.ui.toast(`${cmd.error}
-${USAGE}`, { timeoutMs: 8000 });
+      logLines($, [cmd.error, ...USAGE.split(`
+`)]);
       return {};
     }
     const current = (await readRoster($)).roster;
-    const { roster, message } = applyCommand(current, cmd, newId, rng);
+    const { roster, reply } = applyCommand(current, cmd, newId, rng);
     if (roster !== current)
       await writeRoster($, roster);
     dispatch({ type: "roster", roster, nowMs: Date.now() });
     if (cmd.type === "ball")
       dispatch({ type: "throw-ball", nowMs: Date.now() });
-    $.ui.toast(message, { timeoutMs: cmd.type === "help" ? 8000 : 4000 });
+    if (reply.kind === "log")
+      logLines($, reply.lines);
+    else
+      $.ui.toast(reply.lines.join(`
+`), { timeoutMs: 4000 });
     return {};
   });
   on("ui.render", { component: "PromptHint" }, async ($, e, next) => {

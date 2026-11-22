@@ -115,6 +115,10 @@ async function png($: EngineInterface, path: string): Promise<string> {
   return base64;
 }
 
+function logLines($: EngineInterface, lines: readonly string[]) {
+  for (const line of lines) $.ui.log(line);
+}
+
 function noteActivity() {
   dispatch({ type: "session-active", nowMs: Date.now() });
 }
@@ -133,15 +137,16 @@ export function register(on: On) {
     await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
-      $.ui.toast(`${cmd.error}\n${USAGE}`, { timeoutMs: 8000 });
+      logLines($, [cmd.error, ...USAGE.split("\n")]);
       return {};
     }
     const current = (await readRoster($)).roster;
-    const { roster, message } = applyCommand(current, cmd, newId, rng);
+    const { roster, reply } = applyCommand(current, cmd, newId, rng);
     if (roster !== current) await writeRoster($, roster);
     dispatch({ type: "roster", roster, nowMs: Date.now() });
     if (cmd.type === "ball") dispatch({ type: "throw-ball", nowMs: Date.now() });
-    $.ui.toast(message, { timeoutMs: cmd.type === "help" ? 8000 : 4000 });
+    if (reply.kind === "log") logLines($, reply.lines);
+    else $.ui.toast(reply.lines.join("\n"), { timeoutMs: 4000 });
     return {};
   });
 
