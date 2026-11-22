@@ -17,7 +17,7 @@ const reference = async (path: string) => {
 };
 
 describe("decodePng on the shipped art", () => {
-  const sample = ["ball.png", ...["mochi", "squeaky", "cherry"].flatMap((k) => [artFiles(k)[0]!, artFiles(k).at(-1)!, artFiles(k)[17]!])];
+  const sample = ["ball.png", ...["cat", "duck", "crab"].flatMap((k) => [artFiles(k)[0]!, artFiles(k).at(-1)!, artFiles(k)[17]!])];
   for (const path of sample) {
     test(`${path} matches the canvas decoder pixel for pixel`, async () => {
       const ours = decodePng(new Uint8Array(readFileSync(`${ART}${path}`)));
@@ -29,7 +29,7 @@ describe("decodePng on the shipped art", () => {
 
   test("every art file decodes with the manifest's frame size", () => {
     const sizes = new Set<string>();
-    for (const kind of ["mochi", "squeaky", "cherry"]) {
+    for (const kind of ["cat", "duck", "crab"]) {
       for (const file of artFiles(kind)) {
         const bmp = decodePng(new Uint8Array(readFileSync(`${ART}${file}`)));
         sizes.add(`${bmp.width}x${bmp.height}`);

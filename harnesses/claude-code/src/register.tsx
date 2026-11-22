@@ -11,6 +11,7 @@ import {
   editForceImage,
   EMPTY_ROSTER,
   firstRunRoster,
+  KIND_EMOJI,
   FORCE_IMAGE_ENV,
   framePath,
   groupOverlaps,
@@ -362,7 +363,7 @@ export function register(on: On) {
       const first = group.items[0] as Placed;
       const single = isSingle(group);
       const rows = single ? first.rows : STRIP_ROWS;
-      const emoji = group.items.map((i) => (i.id === "ball" ? "●" : a.art.pets[petKindOf(i.file)].emoji)).join("");
+      const emoji = group.items.map((i) => (i.id === "ball" ? "●" : KIND_EMOJI[petKindOf(i.file)])).join("");
       return (
         <Box key={groupKey(group)} position="absolute" left={group.column} top={single ? first.top : 0} width={group.columns} height={rows}>
           {mode === "picture" ? (

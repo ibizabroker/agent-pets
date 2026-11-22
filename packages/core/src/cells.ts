@@ -79,13 +79,7 @@ const crab = (): Poses => {
   };
 };
 
-const ART_OF: Readonly<Record<PetKind, () => Poses>> = { mochi: cat, squeaky: duck, cherry: crab };
-
-export const CELL_ART: Readonly<Record<PetKind, Poses>> = {
-  mochi: ART_OF.mochi(),
-  squeaky: ART_OF.squeaky(),
-  cherry: ART_OF.cherry(),
-};
+export const CELL_ART: Readonly<Record<PetKind, Poses>> = { cat: cat(), duck: duck(), crab: crab() };
 
 /**
  * The cell frame for a picture frame: `index` of `count` picture frames maps proportionally onto the

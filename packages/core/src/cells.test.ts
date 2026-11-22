@@ -56,17 +56,17 @@ describe("cell art", () => {
 
 describe("cellFrameOf", () => {
   test("a pose with one cell frame always shows it", () => {
-    for (let i = 0; i < 6; i++) expect(cellFrameOf("mochi", "sleep", i, 6, "right")).toBe(CELL_ART.mochi.sleep[0] as CellFrame);
+    for (let i = 0; i < 6; i++) expect(cellFrameOf("cat", "sleep", i, 6, "right")).toBe(CELL_ART.cat.sleep[0] as CellFrame);
   });
 
   test("picture frames spread evenly over the cell frames", () => {
-    const [a, b] = CELL_ART.mochi.walk as [CellFrame, CellFrame];
-    const picked = [0, 1, 2, 3, 4, 5].map((i) => cellFrameOf("mochi", "walk", i, 6, "right"));
+    const [a, b] = CELL_ART.cat.walk as [CellFrame, CellFrame];
+    const picked = [0, 1, 2, 3, 4, 5].map((i) => cellFrameOf("cat", "walk", i, 6, "right"));
     expect(picked).toEqual([a, a, a, b, b, b]);
   });
 
   test("facing left is the mirror", () => {
-    expect(cellFrameOf("cherry", "walk", 0, 4, "left")).toEqual(mirrorFrame(CELL_ART.cherry.walk[0] as CellFrame));
+    expect(cellFrameOf("crab", "walk", 0, 4, "left")).toEqual(mirrorFrame(CELL_ART.crab.walk[0] as CellFrame));
   });
 });
 

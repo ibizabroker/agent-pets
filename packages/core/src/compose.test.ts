@@ -82,16 +82,16 @@ describe("placeScene", () => {
     const placed = placeScene(
       {
         pets: [
-          { id: "a" as never, kind: "mochi", column: 3, pose: "walk", frame: 1, facing: "left" },
-          { id: "b" as never, kind: "cherry", column: 9, pose: "sit", frame: 0, facing: "right" },
+          { id: "a" as never, kind: "cat", column: 3, pose: "walk", frame: 1, facing: "left" },
+          { id: "b" as never, kind: "crab", column: 9, pose: "sit", frame: 0, facing: "right" },
         ],
         ball: { column: 4, row: 1 },
       },
       testArt,
     );
     expect(placed.map((p) => [p.id, p.column, p.top, p.file])).toEqual([
-      ["a", 3, 0, "mochi/walk-left-1.png"],
-      ["b", 9, 0, "cherry/sit-right-0.png"],
+      ["a", 3, 0, "cat/walk-left-1.png"],
+      ["b", 9, 0, "crab/sit-right-0.png"],
       ["ball", 4, 0, "ball.png"],
     ]);
   });

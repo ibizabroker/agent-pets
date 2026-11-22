@@ -5,7 +5,7 @@ import {
   BALL_CELL,
   CELL_ART,
   composeCells,
-  KIND_INFO,
+  KIND_EMOJI,
   mirrorFrame,
   PET_KINDS,
   type Cell,
@@ -96,13 +96,13 @@ const uniqueFrames = (frames: readonly CellFrame[]) => [...new Set(frames)];
 const sections: { heading: string; items: Item[] }[] = PET_KINDS.map((kind) => {
   const art = CELL_ART[kind];
   const poses: Pose[] = ["walk", "sit", "sleep", "play"];
-  return { heading: `${KIND_INFO[kind].displayName} (${KIND_INFO[kind].species})`, items: poses.flatMap((p) => itemsOf(uniqueFrames(art[p]), p)) };
+  return { heading: `${KIND_EMOJI[kind]} ${kind}`, items: poses.flatMap((p) => itemsOf(uniqueFrames(art[p]), p)) };
 });
 
 const ball: CellLayer = { column: 0, top: 0, frame: [[BALL_CELL]] };
-const duck = CELL_ART.squeaky.walk[0] as CellFrame;
-const cat = CELL_ART.mochi.sit[0] as CellFrame;
-const crab = CELL_ART.cherry.play[0] as CellFrame;
+const duck = CELL_ART.duck.walk[0] as CellFrame;
+const cat = CELL_ART.cat.sit[0] as CellFrame;
+const crab = CELL_ART.crab.play[0] as CellFrame;
 
 sections.push({
   heading: "Ball and overlap",

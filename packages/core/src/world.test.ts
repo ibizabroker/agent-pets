@@ -3,7 +3,7 @@ import { IDLE_MS, type PetId } from "./types";
 import { scene, step } from "./world";
 import { roster, run, seeded, testArt, worldWith } from "./testkit";
 
-const three = roster(["a", "mochi", "Mo"], ["b", "squeaky", "Duck"], ["c", "cherry", "Cheri"]);
+const three = roster(["a", "cat", "Mo"], ["b", "duck", "Duck"], ["c", "crab", "Cheri"]);
 
 describe("roaming", () => {
   test("pets stay in bounds, move, and turn at the edges", () => {
@@ -30,7 +30,7 @@ describe("roaming", () => {
 
   test("walking speed is about four columns per second", () => {
     const rng = seeded(1);
-    let w = worldWith(roster(["a", "mochi", "Mo"]), rng, 200);
+    let w = worldWith(roster(["a", "cat", "Mo"]), rng, 200);
     w = { ...w, pets: w.pets.map((p) => ({ ...p, x: 100, facing: "right", activity: { kind: "walk", untilMs: 10_000 } })) };
     const after = run(w, 2000, rng);
     expect((after.pets[0]?.x ?? 0) - 100).toBeCloseTo(8, 0);
@@ -73,7 +73,7 @@ describe("walk direction", () => {
     let walks = 0;
     for (let seed = 1; seed <= 400; seed++) {
       const rng = seeded(seed);
-      let w = worldWith(roster(["a", "mochi", "Mo"]), rng);
+      let w = worldWith(roster(["a", "cat", "Mo"]), rng);
       w = { ...w, pets: w.pets.map((p) => ({ ...p, x: 10, activity: { kind: "sit", untilMs: 100 } })) };
       w = run(w, 200, rng);
       const pet = w.pets[0];
@@ -161,9 +161,9 @@ describe("ball", () => {
 describe("roster and visibility", () => {
   test("a rename keeps the same pet", () => {
     const rng = seeded(4);
-    let w = worldWith(roster(["a", "mochi", "Mo"]), rng);
+    let w = worldWith(roster(["a", "cat", "Mo"]), rng);
     const x = w.pets[0]?.x;
-    w = step(w, { type: "roster", roster: roster(["a", "mochi", "Momo"]), nowMs: w.nowMs }, rng);
+    w = step(w, { type: "roster", roster: roster(["a", "cat", "Momo"]), nowMs: w.nowMs }, rng);
     expect(w.pets.length).toBe(1);
     expect(w.pets[0]?.id).toBe("a" as PetId);
     expect(w.pets[0]?.name).toBe("Momo");
@@ -172,16 +172,16 @@ describe("roster and visibility", () => {
 
   test("roster adds, keeps and drops pets", () => {
     const rng = seeded(4);
-    let w = worldWith(roster(["a", "mochi", "Mo"], ["b", "cherry", "Cheri"]), rng);
+    let w = worldWith(roster(["a", "cat", "Mo"], ["b", "crab", "Cheri"]), rng);
     const keptX = w.pets[0]?.x;
-    w = step(w, { type: "roster", roster: roster(["a", "mochi", "Mo"], ["c", "squeaky", "Duck"]), nowMs: 0 }, rng);
+    w = step(w, { type: "roster", roster: roster(["a", "cat", "Mo"], ["c", "duck", "Duck"]), nowMs: 0 }, rng);
     expect(w.pets.map((p) => p.id)).toEqual(["a", "c"] as PetId[]);
     expect(w.pets[0]?.x).toBe(keptX);
   });
 
   test("hidden roster or a narrow terminal hides the strip", () => {
     const rng = seeded(4);
-    const r = roster(["a", "mochi", "Mo"]);
+    const r = roster(["a", "cat", "Mo"]);
     expect(scene(worldWith(r, rng, 39), testArt).pets).toEqual([]);
     expect(scene(worldWith(r, rng, 40), testArt).pets.length).toBe(1);
     const hidden = step(worldWith(r, rng), { type: "roster", roster: { ...r, hidden: true }, nowMs: 0 }, rng);
@@ -197,7 +197,7 @@ describe("roster and visibility", () => {
 
   test("animation frame advances with time and stays in range", () => {
     const rng = seeded(4);
-    const w0 = worldWith(roster(["a", "mochi", "Mo"]), rng);
+    const w0 = worldWith(roster(["a", "cat", "Mo"]), rng);
     const w = { ...w0, pets: w0.pets.map((p) => ({ ...p, activity: { kind: "sit", untilMs: 1e9 } as const })) };
     const frames = new Set<number>();
     run(w, 4000, rng, (cur) => frames.add(scene(cur, testArt).pets[0]?.frame ?? -1));

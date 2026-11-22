@@ -14,8 +14,6 @@ export const seeded = (seed: number): Rng => {
   };
 };
 
-const species = { mochi: "cat", squeaky: "duck", cherry: "crab" } as const;
-
 export const testArt: ArtManifest = {
   version: 1,
   pets: Object.fromEntries(
@@ -23,9 +21,6 @@ export const testArt: ArtManifest = {
       kind,
       {
         kind,
-        species: species[kind],
-        displayName: kind,
-        emoji: "?",
         box: { columns: 5, rows: 2 },
         poses: {
           walk: { fps: 4, count: 4 },

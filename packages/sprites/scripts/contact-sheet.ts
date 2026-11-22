@@ -27,7 +27,7 @@ export async function writeContactSheet(artDir: string): Promise<void> {
         const y = row * (ch + GAP);
         const { count, fps } = art.poses[pose];
         g.fillStyle = "#d7dae0";
-        g.fillText(`${art.displayName} ${pose}`, 8, y + 40);
+        g.fillText(`${art.kind} ${pose}`, 8, y + 40);
         g.fillStyle = "#7c818c";
         g.fillText(`${facing}  ${count}f @ ${fps}fps`, 8, y + 70);
         for (let i = 0; i < count; i++) {

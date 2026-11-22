@@ -1,15 +1,8 @@
-export const SPECIES = ["cat", "duck", "crab"] as const;
-export type Species = (typeof SPECIES)[number];
-
-export const PET_KINDS = ["mochi", "squeaky", "cherry"] as const;
+export const PET_KINDS = ["cat", "duck", "crab"] as const;
 export type PetKind = (typeof PET_KINDS)[number];
 
-/** What a person sees for each kind: display name, species word and emoji. */
-export const KIND_INFO: Readonly<Record<PetKind, { readonly displayName: string; readonly species: Species; readonly emoji: string }>> = {
-  mochi: { displayName: "Mochi", species: "cat", emoji: "🐈" },
-  squeaky: { displayName: "Squeaky", species: "duck", emoji: "🦆" },
-  cherry: { displayName: "Cherry", species: "crab", emoji: "🦀" },
-};
+/** Shown in /pet list and where a terminal cannot draw images. */
+export const KIND_EMOJI: Readonly<Record<PetKind, string>> = { cat: "🐈", duck: "🦆", crab: "🦀" };
 
 export const POSES = ["walk", "sit", "sleep", "play"] as const;
 export type Pose = (typeof POSES)[number];
@@ -28,10 +21,6 @@ export const BALL_PATH = "ball.png";
 /** Art for one pet kind. @agent-pets/sprites writes these, keyed by kind, to `art.json` beside the PNGs. */
 export type PetArt = {
   readonly kind: PetKind;
-  readonly species: Species;
-  readonly displayName: string;
-  /** Shown where a terminal cannot draw images. */
-  readonly emoji: string;
   /** The terminal cell box every frame is drawn into. */
   readonly box: { readonly columns: number; readonly rows: number };
   readonly poses: Readonly<Record<Pose, PoseFrames>>;

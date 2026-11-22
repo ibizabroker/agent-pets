@@ -1,6 +1,6 @@
 import { MAX_NAME_LENGTH, USAGE } from "./commands";
 import {
-  KIND_INFO,
+  KIND_EMOJI,
   MAX_PETS,
   PET_KINDS,
   type PetCommand,
@@ -13,7 +13,7 @@ import {
 
 export const EMPTY_ROSTER: Roster = { version: 1, hidden: false, pets: [] };
 
-/** Names that suit any species. A spawn without a name draws a free one. */
+/** Names that suit any kind of pet. A spawn without a name draws a free one. */
 export const PET_NAMES: readonly string[] = [
   "Biscuit", "Pudding", "Noodle", "Pickle", "Waffles", "Button", "Peanut", "Dumpling", "Sprout", "Tofu",
   "Marshmallow", "Pebble", "Bean", "Muffin", "Nugget", "Cupcake", "Pumpkin", "Sesame", "Truffle", "Clover",
@@ -22,7 +22,10 @@ export const PET_NAMES: readonly string[] = [
   "Mango", "Kiwi", "Peaches", "Ginger", "Toffee", "Brownie", "Cashew", "Zephyr", "Pippin", "Wobble",
 ];
 
-const isKind = (v: unknown): v is PetKind => PET_KINDS.some((k) => k === v);
+/** Kinds that older versions wrote to pets.json, before kinds stopped being names. */
+const LEGACY_KINDS: Readonly<Record<string, PetKind>> = { mochi: "cat", squeaky: "duck", cherry: "crab" };
+
+const parseKind = (v: unknown): PetKind | undefined => PET_KINDS.find((k) => k === v) ?? (typeof v === "string" ? LEGACY_KINDS[v] : undefined);
 
 /** Validates untrusted JSON. Anything malformed yields an empty roster, never a throw. */
 export const parseRoster = (json: unknown): Roster => {
@@ -35,8 +38,9 @@ export const parseRoster = (json: unknown): Roster => {
     for (const p of raw.pets) {
       if (pets.length >= MAX_PETS) break;
       if (typeof p !== "object" || p === null) continue;
-      const { id, kind, name } = p as Record<string, unknown>;
-      if (typeof id !== "string" || id === "" || !isKind(kind)) continue;
+      const { id, kind: rawKind, name } = p as Record<string, unknown>;
+      const kind = parseKind(rawKind);
+      if (typeof id !== "string" || id === "" || !kind) continue;
       if (typeof name !== "string" || name.trim() === "" || name.length > MAX_NAME_LENGTH) continue;
       if (seenIds.has(id) || seenNames.has(name.toLowerCase())) continue;
       seenIds.add(id);
@@ -64,10 +68,10 @@ export const randomName = (roster: Roster, rng: Rng): string => {
   }
 };
 
-/** What a person with no roster file gets on first load: one duck with a random name. More pets come from /pet spawn. */
+/** What a person with no roster file gets on first load: one pet of a random kind with a random name. More pets come from /pet spawn. */
 export const firstRunRoster = (newId: () => PetId, rng: Rng): Roster => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: "squeaky", name: randomName(EMPTY_ROSTER, rng) }],
+  pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }],
 });
 
 const findByName = (roster: Roster, name: string): RosterPet | undefined =>
@@ -117,7 +121,7 @@ export const applyCommand = (
     case "list": {
       if (roster.pets.length === 0) return { roster, reply: log("No pets yet. Try /pet spawn cat") };
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
-      const rows = roster.pets.map((p) => `${KIND_INFO[p.kind].emoji} ${p.name} · ${KIND_INFO[p.kind].species}`);
+      const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} · ${p.kind}`);
       return { roster, reply: log(header, ...rows) };
     }
     case "ball":

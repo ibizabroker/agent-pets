@@ -1,18 +1,9 @@
-import type { PetCommand, PetKind } from "./types";
+import { PET_KINDS, type PetCommand } from "./types";
 
 export const MAX_NAME_LENGTH = 16;
 
-const KIND_ALIASES: Readonly<Record<string, PetKind>> = {
-  mochi: "mochi",
-  cat: "mochi",
-  squeaky: "squeaky",
-  duck: "squeaky",
-  cherry: "cherry",
-  crab: "cherry",
-};
-
 export const USAGE = [
-  "/pet spawn <mochi|squeaky|cherry|cat|duck|crab> [name]",
+  "/pet spawn <cat|duck|crab> [name]",
   "/pet rename <name> <new name>",
   "/pet remove <name>",
   "/pet list",
@@ -55,8 +46,8 @@ export const parsePetCommand = (args: string): PetCommand | { error: string } =>
       return { error: "Usage: /pet force-image [on|off]" };
     }
     case "spawn": {
-      const kind = KIND_ALIASES[(rest[0] ?? "").toLowerCase()];
-      if (!kind) return { error: `Pick a species: mochi (cat), squeaky (duck) or cherry (crab).` };
+      const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
+      if (!kind) return { error: `Pick a kind: ${PET_KINDS.join(", ")}.` };
       const nameText = rest.slice(1).join(" ");
       if (nameText === "") return { type: "spawn", kind, name: null };
       const name = validName(nameText);

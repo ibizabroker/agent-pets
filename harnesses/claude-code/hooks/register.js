@@ -1,26 +1,14 @@
 // packages/core/src/types.ts
-var PET_KINDS = ["mochi", "squeaky", "cherry"];
-var KIND_INFO = {
-  mochi: { displayName: "Mochi", species: "cat", emoji: "\uD83D\uDC08" },
-  squeaky: { displayName: "Squeaky", species: "duck", emoji: "\uD83E\uDD86" },
-  cherry: { displayName: "Cherry", species: "crab", emoji: "\uD83E\uDD80" }
-};
+var PET_KINDS = ["cat", "duck", "crab"];
+var KIND_EMOJI = { cat: "\uD83D\uDC08", duck: "\uD83E\uDD86", crab: "\uD83E\uDD80" };
 var framePath = (kind, pose, facing, index) => `${kind}/${pose}-${facing}-${index}.png`;
 var BALL_PATH = "ball.png";
 var MAX_PETS = 3;
 var IDLE_MS = 3 * 60000;
 // packages/core/src/commands.ts
 var MAX_NAME_LENGTH = 16;
-var KIND_ALIASES = {
-  mochi: "mochi",
-  cat: "mochi",
-  squeaky: "squeaky",
-  duck: "squeaky",
-  cherry: "cherry",
-  crab: "cherry"
-};
 var USAGE = [
-  "/pet spawn <mochi|squeaky|cherry|cat|duck|crab> [name]",
+  "/pet spawn <cat|duck|crab> [name]",
   "/pet rename <name> <new name>",
   "/pet remove <name>",
   "/pet list",
@@ -66,9 +54,9 @@ var parsePetCommand = (args) => {
       return { error: "Usage: /pet force-image [on|off]" };
     }
     case "spawn": {
-      const kind = KIND_ALIASES[(rest[0] ?? "").toLowerCase()];
+      const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
       if (!kind)
-        return { error: `Pick a species: mochi (cat), squeaky (duck) or cherry (crab).` };
+        return { error: `Pick a kind: ${PET_KINDS.join(", ")}.` };
       const nameText = rest.slice(1).join(" ");
       if (nameText === "")
         return { type: "spawn", kind, name: null };
@@ -142,7 +130,8 @@ var PET_NAMES = [
   "Pippin",
   "Wobble"
 ];
-var isKind = (v) => PET_KINDS.some((k) => k === v);
+var LEGACY_KINDS = { mochi: "cat", squeaky: "duck", cherry: "crab" };
+var parseKind = (v) => PET_KINDS.find((k) => k === v) ?? (typeof v === "string" ? LEGACY_KINDS[v] : undefined);
 var parseRoster = (json) => {
   if (typeof json !== "object" || json === null)
     return EMPTY_ROSTER;
@@ -156,8 +145,9 @@ var parseRoster = (json) => {
         break;
       if (typeof p !== "object" || p === null)
         continue;
-      const { id, kind, name } = p;
-      if (typeof id !== "string" || id === "" || !isKind(kind))
+      const { id, kind: rawKind, name } = p;
+      const kind = parseKind(rawKind);
+      if (typeof id !== "string" || id === "" || !kind)
         continue;
       if (typeof name !== "string" || name.trim() === "" || name.length > MAX_NAME_LENGTH)
         continue;
@@ -187,7 +177,7 @@ var randomName = (roster, rng) => {
 };
 var firstRunRoster = (newId, rng) => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: "squeaky", name: randomName(EMPTY_ROSTER, rng) }]
+  pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }]
 });
 var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
 var toast = (message) => ({ kind: "toast", lines: [message] });
@@ -229,7 +219,7 @@ var applyCommand = (roster, cmd, newId, rng) => {
       if (roster.pets.length === 0)
         return { roster, reply: log("No pets yet. Try /pet spawn cat") };
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
-      const rows = roster.pets.map((p) => `${KIND_INFO[p.kind].emoji} ${p.name} · ${KIND_INFO[p.kind].species}`);
+      const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} · ${p.kind}`);
       return { roster, reply: log(header, ...rows) };
     }
     case "ball":
@@ -938,12 +928,7 @@ var crab = () => {
     play: [swatA, swatB]
   };
 };
-var ART_OF = { mochi: cat, squeaky: duck, cherry: crab };
-var CELL_ART = {
-  mochi: ART_OF.mochi(),
-  squeaky: ART_OF.squeaky(),
-  cherry: ART_OF.cherry()
-};
+var CELL_ART = { cat: cat(), duck: duck(), crab: crab() };
 var cellFrameOf = (kind, pose, index, count, facing) => {
   const frames = CELL_ART[kind][pose];
   const picked = frames[Math.min(frames.length - 1, Math.floor(index * frames.length / Math.max(1, count)))];
@@ -1258,7 +1243,7 @@ function register(on) {
       const first = group.items[0];
       const single = isSingle(group);
       const rows = single ? first.rows : STRIP_ROWS;
-      const emoji = group.items.map((i) => i.id === "ball" ? "●" : a.art.pets[petKindOf(i.file)].emoji).join("");
+      const emoji = group.items.map((i) => i.id === "ball" ? "●" : KIND_EMOJI[petKindOf(i.file)]).join("");
       return /* @__PURE__ */ h(Box, {
         key: groupKey(group),
         position: "absolute",

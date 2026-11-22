@@ -7,15 +7,18 @@ describe("parsePetCommand", () => {
     expect(parsePetCommand("  help ")).toEqual({ type: "help" });
   });
 
-  test("species aliases map to the kind", () => {
-    for (const [word, kind] of [["cat", "mochi"], ["duck", "squeaky"], ["crab", "cherry"], ["Mochi", "mochi"], ["CHERRY", "cherry"]] as const) {
+  test("spawn takes cat, duck or crab in any case and nothing else", () => {
+    for (const [word, kind] of [["cat", "cat"], ["duck", "duck"], ["crab", "crab"], ["CAT", "cat"]] as const) {
       expect(parsePetCommand(`spawn ${word}`)).toEqual({ type: "spawn", kind, name: null });
+    }
+    for (const word of ["dog", "", "kitten", "bird"]) {
+      expect("error" in (parsePetCommand(`spawn ${word}`) as object)).toBe(true);
     }
   });
 
   test("spawn takes an optional name, spaces allowed", () => {
-    expect(parsePetCommand("spawn duck Quackers")).toEqual({ type: "spawn", kind: "squeaky", name: "Quackers" });
-    expect(parsePetCommand("spawn duck Sir  Quacks")).toEqual({ type: "spawn", kind: "squeaky", name: "Sir Quacks" });
+    expect(parsePetCommand("spawn duck Quackers")).toEqual({ type: "spawn", kind: "duck", name: "Quackers" });
+    expect(parsePetCommand("spawn duck Sir  Quacks")).toEqual({ type: "spawn", kind: "duck", name: "Sir Quacks" });
   });
 
   test("force-image defaults to on and takes on or off", () => {
@@ -28,15 +31,15 @@ describe("parsePetCommand", () => {
   test("bad input returns an error", () => {
     expect("error" in (parsePetCommand("spawn dog") as object)).toBe(true);
     expect("error" in (parsePetCommand("spawn") as object)).toBe(true);
-    expect("error" in (parsePetCommand("rename Mochi") as object)).toBe(true);
+    expect("error" in (parsePetCommand("rename Mo") as object)).toBe(true);
     expect("error" in (parsePetCommand("remove") as object)).toBe(true);
     expect("error" in (parsePetCommand("dance") as object)).toBe(true);
     expect("error" in (parsePetCommand("spawn cat " + "x".repeat(40)) as object)).toBe(true);
   });
 
   test("rename, remove and the simple verbs", () => {
-    expect(parsePetCommand("rename Mochi Mo Mo")).toEqual({ type: "rename", name: "Mochi", newName: "Mo Mo" });
-    expect(parsePetCommand("remove Mochi")).toEqual({ type: "remove", name: "Mochi" });
+    expect(parsePetCommand("rename Mo Mo Mo")).toEqual({ type: "rename", name: "Mo", newName: "Mo Mo" });
+    expect(parsePetCommand("remove Mo")).toEqual({ type: "remove", name: "Mo" });
     for (const t of ["list", "ball", "hide", "show"] as const) expect(parsePetCommand(t)).toEqual({ type: t });
   });
 });

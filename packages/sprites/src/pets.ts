@@ -10,29 +10,29 @@ export const FRAME_H = 84;
 export const BALL_W = 20;
 export const BALL_H = 42;
 
-const MOCHI: CatDesign = { fur: "#F6A44C", furDark: "#DF8A35", stripe: "#D9772A", white: "#FFF4E4", pink: "#F7A3B6", nose: "#EE7F99", eye: "#2B1D14", line: "#5A3418", lw: 3, headRx: 27, headRy: 23, ear: 1, bodyRx: 24, bodyRy: 15, legW: 10, tailW: 8, eyeSize: 8.5, blush: "#FF8FA3" };
-const SQUEAKY: DuckDesign = { body: "#FFD43B", head: "#FFD43B", wing: "#F7BF1E", beak: "#FF8A1F", beakDark: "#E06A10", eye: "#2A1F0A", line: "#8A6408", lw: 3, headR: 22, bodyRx: 33, bodyRy: 20, eyeSize: 7.5, blush: "#FF9C8A" };
-const CHERRY: CrabDesign = { shell: "#EE4B3B", shellDark: "#C9352A", claw: "#EE4B3B", eye: "#1E0E0C", line: "#6E1B14", lw: 3, bodyRx: 30, bodyRy: 19, clawR: 10.5, stalk: 15, blush: "#FF9AA2" };
+const CAT_DESIGN: CatDesign = { fur: "#F6A44C", furDark: "#DF8A35", stripe: "#D9772A", white: "#FFF4E4", pink: "#F7A3B6", nose: "#EE7F99", eye: "#2B1D14", line: "#5A3418", lw: 3, headRx: 27, headRy: 23, ear: 1, bodyRx: 24, bodyRy: 15, legW: 10, tailW: 8, eyeSize: 8.5, blush: "#FF8FA3" };
+const DUCK_DESIGN: DuckDesign = { body: "#FFD43B", head: "#FFD43B", wing: "#F7BF1E", beak: "#FF8A1F", beakDark: "#E06A10", eye: "#2A1F0A", line: "#8A6408", lw: 3, headR: 22, bodyRx: 33, bodyRy: 20, eyeSize: 7.5, blush: "#FF9C8A" };
+const CRAB_DESIGN: CrabDesign = { shell: "#EE4B3B", shellDark: "#C9352A", claw: "#EE4B3B", eye: "#1E0E0C", line: "#6E1B14", lw: 3, bodyRx: 30, bodyRy: 19, clawR: 10.5, stalk: 15, blush: "#FF9AA2" };
 
 type PoseTiming = { readonly count: number };
-type Species<D> = { readonly periods: Record<Pose, number>; readonly timing: Record<Pose, PoseTiming>; readonly rig: Record<Pose, (c: Ctx2D, d: D, t: number) => void>; readonly design: D };
+type PetSpec<D> = { readonly periods: Record<Pose, number>; readonly timing: Record<Pose, PoseTiming>; readonly rig: Record<Pose, (c: Ctx2D, d: D, t: number) => void>; readonly design: D };
 
 /** Frame counts are the budget knob: fps follows from count and the rig's loop period. */
-const cat: Species<CatDesign> = { periods: CAT_PERIODS, rig: CAT, design: MOCHI, timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 8 } } };
-const duck: Species<DuckDesign> = { periods: DUCK_PERIODS, rig: DUCK, design: SQUEAKY, timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 6 } } };
-const crab: Species<CrabDesign> = { periods: CRAB_PERIODS, rig: CRAB, design: CHERRY, timing: { walk: { count: 4 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 6 } } };
+const cat: PetSpec<CatDesign> = { periods: CAT_PERIODS, rig: CAT, design: CAT_DESIGN, timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 8 } } };
+const duck: PetSpec<DuckDesign> = { periods: DUCK_PERIODS, rig: DUCK, design: DUCK_DESIGN, timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 6 } } };
+const crab: PetSpec<CrabDesign> = { periods: CRAB_PERIODS, rig: CRAB, design: CRAB_DESIGN, timing: { walk: { count: 4 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 6 } } };
 
-type Entry = { readonly species: PetArt["species"]; readonly displayName: string; readonly emoji: string; readonly draw: (c: Ctx2D, pose: Pose, t: number) => void; readonly spec: Species<unknown> };
+type Entry = { readonly draw: (c: Ctx2D, pose: Pose, t: number) => void; readonly spec: PetSpec<unknown> };
 
-const entry = <D>(s: Species<D>, species: Entry["species"], displayName: string, emoji: string): Entry => ({
-  species, displayName, emoji, spec: s as Species<unknown>,
+const entry = <D>(s: PetSpec<D>): Entry => ({
+  spec: s as PetSpec<unknown>,
   draw: (c, pose, t) => s.rig[pose](c, s.design, t),
 });
 
 const PETS: Record<PetKind, Entry> = {
-  mochi: entry(cat, "cat", "Mochi", "🐈"),
-  squeaky: entry(duck, "duck", "Squeaky", "🦆"),
-  cherry: entry(crab, "crab", "Cherry", "🦀"),
+  cat: entry(cat),
+  duck: entry(duck),
+  crab: entry(crab),
 };
 
 export const BOX = { columns: 5, rows: 2 } as const;
@@ -45,7 +45,7 @@ export function petArt(kind: PetKind): PetArt {
       return [p, { count, fps: Math.round((count / e.spec.periods[p]) * 10) / 10 }];
     }),
   ) as PetArt["poses"];
-  return { kind, species: e.species, displayName: e.displayName, emoji: e.emoji, box: BOX, poses };
+  return { kind, box: BOX, poses };
 }
 
 /** Drawn on the 120x96-unit art box before the pet is scaled in. */
