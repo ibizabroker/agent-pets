@@ -293,11 +293,18 @@ async function setForceImage($: EngineInterface, enabled: boolean) {
   const edit = editForceImage(source, enabled);
   if (!edit.ok) return $.ui.log(`${settingsPath} is not valid JSON, so it was left untouched. Fix it and try again.`);
   if (edit.text !== null) await $.fs.write(settingsPath, edit.text);
-  if (enabled) {
-    $.ui.log(`Image mode is on (${FORCE_IMAGE_ENV}=1 in ${settingsPath}). Restart Claude Code to see pets as pictures.`);
-  } else {
-    $.ui.log("Image mode is off. Restart Claude Code for it to take effect.");
-  }
+  const state = enabled ? "on" : "off";
+  // The flag is read at startup, so this session runs with `forceFlagSet` until it restarts.
+  if (enabled === forceFlagSet) return $.ui.log(`Image mode is already ${state}.`);
+  // Claude Code refuses a /restart a plugin runs, so put it in the prompt box for one Enter. The fill waits for
+  // /pet to return, since the prompt box is cleared as the command runs.
+  $.ui.log(`Image mode is ${state}. Press Enter to restart Claude Code and apply it.`);
+  $.clock.after(100, () => fillRestart($));
+}
+
+async function fillRestart($: EngineInterface) {
+  const { isFilled } = await $.prompt.fill({ text: "/restart" });
+  if (!isFilled) $.ui.log("Run /restart to apply image mode.");
 }
 
 function noteActivity() {
