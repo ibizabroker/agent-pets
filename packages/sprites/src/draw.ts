@@ -3,7 +3,6 @@ import type { Ctx2D } from './ctx';
 export const TAU = Math.PI * 2;
 export type Pt = readonly [number, number];
 
-/** Outline style shared by every design; `lw` 0 means no outline. */
 export type Outline = { readonly lw: number; readonly line: string };
 
 export const lerp = (a: Pt, b: Pt, t: number): Pt => [
@@ -121,7 +120,6 @@ export function blush(c: Ctx2D, x: number, y: number, rx: number, ry: number, co
 
 export type EyeState = 'open' | 'blink' | 'happy' | 'sleep';
 
-/** The "shiny" eye every chosen design uses. */
 export function eye(
   c: Ctx2D,
   color: string,
@@ -158,6 +156,5 @@ export function eye(
   c.fill();
 }
 
-/** One blink per loop: eyes close while `t` is inside [at, at + width). */
 export const blinkAt = (t: number, at: number, width = 0.25): EyeState =>
   t >= at && t < at + width ? 'blink' : 'open';

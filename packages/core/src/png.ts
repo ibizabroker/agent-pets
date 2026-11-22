@@ -1,4 +1,3 @@
-/** A decoded picture: `rgba` is `width * height * 4` bytes, row by row. */
 export type Bitmap = { readonly width: number; readonly height: number; readonly rgba: Uint8Array };
 
 const LENGTH_BASE = [
@@ -17,7 +16,6 @@ const DIST_EXTRA = [
 ];
 const CODE_LENGTH_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
 
-/** Canonical Huffman table: for each code length, the first code and where its symbols start. */
 type Huffman = { readonly counts: Uint16Array; readonly symbols: Uint16Array };
 
 const buildHuffman = (lengths: ArrayLike<number>): Huffman => {
@@ -180,7 +178,6 @@ const readDynamicTables = (bits: Bits): { literals: Huffman; distances: Huffman 
   };
 };
 
-/** Inflates a zlib stream (RFC 1950 header, RFC 1951 deflate: stored, fixed and dynamic blocks). */
 export const inflateZlib = (data: Uint8Array, sizeHint = 0): Uint8Array => {
   if (data.length < 2 || ((data[0] as number) & 0x0f) !== 8) {
     throw new Error('png: not a zlib stream');
@@ -244,7 +241,6 @@ const paeth = (a: number, b: number, c: number) => {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 };
 
-/** Reverses PNG row filters in place. `raw` is `height` rows of one filter byte plus `stride` bytes. */
 const unfilter = (raw: Uint8Array, width: number, height: number, bpp: number): Uint8Array => {
   const stride = width * bpp;
   const out = new Uint8Array(stride * height);
@@ -283,7 +279,6 @@ const unfilter = (raw: Uint8Array, width: number, height: number, bpp: number): 
   return out;
 };
 
-/** Decodes an 8-bit RGBA or RGB, non-interlaced PNG: what @napi-rs/canvas writes. */
 export const decodePng = (bytes: Uint8Array): Bitmap => {
   if (bytes.length < 8 || SIGNATURE.some((v, i) => bytes[i] !== v)) {
     throw new Error('png: bad signature');

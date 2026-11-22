@@ -1,7 +1,6 @@
 export const FORCE_IMAGE_ENV = 'CLAUDE_CODE_FORCE_TERMINAL_IMAGES';
 
-/** TERM_PROGRAM values of terminals that speak the kitty graphics protocol. */
-const IMAGE_TERMINALS: ReadonlySet<string> = new Set([
+const KITTY_GRAPHICS_TERM_PROGRAMS: ReadonlySet<string> = new Set([
   'rex',
   'ghostty',
   'kitty',
@@ -10,17 +9,13 @@ const IMAGE_TERMINALS: ReadonlySet<string> = new Set([
 ]);
 
 export const supportsImages = (termProgram: string | undefined): boolean =>
-  termProgram !== undefined && IMAGE_TERMINALS.has(termProgram);
+  termProgram !== undefined && KITTY_GRAPHICS_TERM_PROGRAMS.has(termProgram);
 
 export type SettingsEdit = { ok: true; text: string | null } | { ok: false };
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/**
- * Sets or removes the force-image env key in the text of a settings.json (null when the file is missing).
- * `text: null` in the result means there is nothing to write. Every other key is kept.
- */
 export const editForceImage = (source: string | null, on: boolean): SettingsEdit => {
   let settings: Record<string, unknown> = {};
   if (source !== null && source.trim() !== '') {

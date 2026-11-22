@@ -2,7 +2,6 @@ import { PET_KINDS, type PetCommand } from './types';
 
 export const MAX_NAME_LENGTH = 16;
 
-/** Every /pet command with a one-line description. USAGE and HELP are both drawn from it. */
 const COMMANDS: readonly { readonly usage: string; readonly about: string }[] = [
   {
     usage: '/pet spawn [cat|duck|crab] [name]',
@@ -19,11 +18,15 @@ const COMMANDS: readonly { readonly usage: string; readonly about: string }[] = 
 export const USAGE = COMMANDS.map((c) => c.usage).join('\n');
 
 const usageWidth = Math.max(...COMMANDS.map((c) => c.usage.length));
-/** /pet help: each command with its description in an aligned column. */
 export const HELP: readonly string[] = [
   'Pet commands:',
   ...COMMANDS.map((c) => `${c.usage.padEnd(usageWidth)}   ${c.about}`),
 ];
+
+const isControlCharacter = (ch: string): boolean => {
+  const code = ch.codePointAt(0)!;
+  return code <= 0x1f || code === 0x7f;
+};
 
 const validName = (raw: string): string | { error: string } => {
   const name = raw.trim().replace(/\s+/g, ' ');
@@ -33,8 +36,7 @@ const validName = (raw: string): string | { error: string } => {
   if (name.length > MAX_NAME_LENGTH) {
     return { error: `Names are at most ${MAX_NAME_LENGTH} characters.` };
   }
-  // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f]/.test(name)) {
+  if ([...name].some(isControlCharacter)) {
     return { error: 'Names cannot contain control characters.' };
   }
   return name;

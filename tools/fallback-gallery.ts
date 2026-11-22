@@ -1,5 +1,3 @@
-// Renders every block-pet fallback case into one PNG: bun tools/fallback-gallery.ts [OUT.png]
-// Block elements are drawn geometrically the way terminals draw them; other glyphs come from the font.
 import { createCanvas } from '@napi-rs/canvas';
 import {
   BALL_CELL,

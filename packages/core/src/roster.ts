@@ -13,7 +13,6 @@ import {
 
 export const EMPTY_ROSTER: Roster = { version: 1, hidden: false, pets: [] };
 
-/** Names that suit any kind of pet. A spawn without a name draws a free one. */
 export const PET_NAMES: readonly string[] = [
   'Biscuit',
   'Pudding',
@@ -67,7 +66,6 @@ export const PET_NAMES: readonly string[] = [
   'Wobble',
 ];
 
-/** Kinds that older versions wrote to pets.json, before kinds stopped being names. */
 const LEGACY_KINDS: Readonly<Record<string, PetKind>> = {
   mochi: 'cat',
   squeaky: 'duck',
@@ -77,7 +75,6 @@ const LEGACY_KINDS: Readonly<Record<string, PetKind>> = {
 const parseKind = (v: unknown): PetKind | undefined =>
   PET_KINDS.find((k) => k === v) ?? (typeof v === 'string' ? LEGACY_KINDS[v] : undefined);
 
-/** Validates untrusted JSON. Anything malformed yields an empty roster, never a throw. */
 export const parseRoster = (json: unknown): Roster => {
   if (typeof json !== 'object' || json === null) {
     return EMPTY_ROSTER;
@@ -120,7 +117,6 @@ const pick = <T>(items: readonly T[], rng: Rng): T => items[Math.floor(rng() * i
 const takenNames = (roster: Roster): Set<string> =>
   new Set(roster.pets.map((p) => p.name.toLowerCase()));
 
-/** A random name nobody in the roster has. When all of PET_NAMES are taken, a numbered one. */
 export const randomName = (roster: Roster, rng: Rng): string => {
   const taken = takenNames(roster);
   const free = PET_NAMES.filter((n) => !taken.has(n.toLowerCase()));
@@ -135,7 +131,6 @@ export const randomName = (roster: Roster, rng: Rng): string => {
   }
 };
 
-/** What a person with no roster file gets on first load: one pet of a random kind with a random name. More pets come from /pet spawn. */
 export const firstRunRoster = (newId: () => PetId, rng: Rng): Roster => ({
   ...EMPTY_ROSTER,
   pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }],
@@ -144,7 +139,6 @@ export const firstRunRoster = (newId: () => PetId, rng: Rng): Roster => ({
 const findByName = (roster: Roster, name: string): RosterPet | undefined =>
   roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
 
-/** A short toast, or lines logged into the transcript so they stay readable. */
 export type Reply = { readonly kind: 'toast' | 'log'; readonly lines: readonly string[] };
 
 const toast = (message: string): Reply => ({ kind: 'toast', lines: [message] });

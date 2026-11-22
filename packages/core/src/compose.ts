@@ -1,30 +1,21 @@
 import { BALL_PATH, framePath, type ArtManifest, type Scene } from './types';
 import type { Bitmap } from './png';
 
-/** One thing drawn in the strip: a pet or the ball, as a box of cells. `top` 0 is the strip's top row. */
 export type Placed = {
   readonly id: string;
   readonly column: number;
   readonly columns: number;
   readonly top: number;
   readonly rows: number;
-  /** Art file relative to the art directory. */
   readonly file: string;
 };
 
-/** Placed items whose column ranges overlap, directly or through each other. */
 export type Group = {
   readonly column: number;
   readonly columns: number;
-  /** In draw order: the order given to `groupOverlaps`, so the last item is on top. */
   readonly items: readonly Placed[];
 };
 
-/**
- * Terminal images own whole cells, so where two image boxes overlap one of them disappears.
- * Grouping the overlapping items lets the caller draw each group as a single picture.
- * Groups are ordered left to right.
- */
 export const groupOverlaps = (placed: readonly Placed[]): Group[] => {
   const byLeft = [...placed].sort((a, b) => a.column - b.column);
   const clusters: { column: number; end: number; ids: Set<string> }[] = [];
@@ -48,7 +39,6 @@ export const groupOverlaps = (placed: readonly Placed[]): Group[] => {
   }));
 };
 
-/** Draws `src` over `dst` at pixel offset (x, y) with straight-alpha "over". Clips to `dst`. */
 const over = (dst: Bitmap, src: Bitmap, x0: number, y0: number) => {
   for (let sy = 0; sy < src.height; sy++) {
     const dy = y0 + sy;
@@ -78,10 +68,6 @@ const over = (dst: Bitmap, src: Bitmap, x0: number, y0: number) => {
   }
 };
 
-/**
- * One picture for a group: its columns by `rows` cells, with every item drawn over the ones before it.
- * Pixels per cell come from the first item's bitmap; all items must share that scale.
- */
 export const composeGroup = (
   group: Group,
   rows: number,
@@ -111,7 +97,6 @@ export const composeGroup = (
   return out;
 };
 
-/** Every pet then the ball, in draw order, as boxes of cells. */
 export const placeScene = (scene: Scene, art: ArtManifest): Placed[] => {
   const pets = scene.pets.map((p): Placed => {
     const { box } = art.pets[p.kind];

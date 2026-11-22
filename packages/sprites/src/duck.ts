@@ -34,9 +34,11 @@ type DuckPose = {
   eyes?: EyeState;
 };
 
+const LEGLESS_BODY_DROP = 3;
+const WING_FLAPS_PER_HOP = 3;
+
 function duck(c: Ctx2D, d: DuckDesign, P: DuckPose): void {
-  // Legless: the body sits 3 units lower than a legged duck would.
-  const b = (P.bob ?? 0) + 3;
+  const b = (P.bob ?? 0) + LEGLESS_BODY_DROP;
   c.save();
   if (P.y) {
     c.translate(0, P.y);
@@ -150,10 +152,9 @@ export const DUCK = {
     const ph = (t / DUCK_PERIODS.play) * TAU,
       hop = Math.abs(Math.sin(ph)),
       q = Math.sin(ph) > 0.25;
-    // Three wing flaps per hop cycle keeps the flap periodic over the loop.
     duck(c, d, {
       y: -hop * 10,
-      wing: -0.9 * (0.5 + 0.5 * Math.sin(ph * 3)),
+      wing: -0.9 * (0.5 + 0.5 * Math.sin(ph * WING_FLAPS_PER_HOP)),
       quack: q,
       eyes: q ? 'happy' : 'open',
       rot: Math.sin(ph) * 0.08,

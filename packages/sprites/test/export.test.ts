@@ -25,7 +25,9 @@ async function alphaRows(path: string) {
   const opaque = (y0: number, y1: number) => {
     for (let y = y0; y < y1; y++) {
       for (let x = 0; x < img.width; x++) {
-        if (data[(y * img.width + x) * 4 + 3]! > 0) return true;
+        if (data[(y * img.width + x) * 4 + 3]! > 0) {
+          return true;
+        }
       }
     }
     return false;

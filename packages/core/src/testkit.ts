@@ -2,7 +2,6 @@ import type { ArtManifest, PetId, PetKind, PetArt, Rng, Roster, World, WorldEven
 import { PET_KINDS } from './types';
 import { createWorld, step } from './world';
 
-/** mulberry32: small, seedable, good enough for tests. */
 export const seeded = (seed: number): Rng => {
   let a = seed >>> 0;
   return () => {
@@ -39,7 +38,6 @@ export const roster = (...pets: [string, PetKind, string][]): Roster => ({
   pets: pets.map(([id, kind, name]) => ({ id: id as PetId, kind, name })),
 });
 
-/** Runs the world forward in 100 ms ticks. */
 export const run = (world: World, ms: number, rng: Rng, onTick?: (w: World) => void): World => {
   let w = world;
   const end = w.nowMs + ms;

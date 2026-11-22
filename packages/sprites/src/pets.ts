@@ -67,7 +67,6 @@ type PetSpec<D> = {
   readonly design: D;
 };
 
-/** Frame counts are the budget knob: fps follows from count and the rig's loop period. */
 const cat: PetSpec<CatDesign> = {
   periods: CAT_PERIODS,
   rig: CAT,
@@ -116,7 +115,6 @@ export function petArt(kind: PetKind): PetArt {
   return { kind, box: BOX, poses };
 }
 
-/** Drawn on the 120x96-unit art box before the pet is scaled in. */
 function drawShadow(c: Ctx2D): void {
   c.save();
   el(c, 60, 90.5, 30, 3.4);
@@ -149,7 +147,6 @@ function drawZ(c: Ctx2D, x: number, y: number, size: number, alpha: number): voi
   c.restore();
 }
 
-/** Two z's drift up and fade out half a loop apart, so frame 0 and the frame after the last match. */
 function drawSleepZs(c: Ctx2D, loopPhase: number, facing: Facing): void {
   for (let k = 0; k < 2; k++) {
     const s = (loopPhase + k * 0.5) % 1;
@@ -159,7 +156,6 @@ function drawSleepZs(c: Ctx2D, loopPhase: number, facing: Facing): void {
   }
 }
 
-/** Draws one frame onto a cleared FRAME_W x FRAME_H context. Left is the right-facing art mirrored. */
 export function drawFrame(
   c: Ctx2D,
   kind: PetKind,

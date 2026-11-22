@@ -37,7 +37,6 @@ export type CatDesign = Outline & {
   eyeSize: number;
 };
 
-/** Seconds per seamless loop. Every time-driven motion in a rig repeats a whole number of times inside it. */
 export const CAT_PERIODS: Record<Pose, number> = {
   walk: 1 / 1.7,
   sit: 3,

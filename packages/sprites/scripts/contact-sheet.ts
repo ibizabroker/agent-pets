@@ -8,7 +8,6 @@ const SCALE = 2;
 const LABEL_W = 190;
 const GAP = 6;
 
-/** Every frame of every pose, both facings, labeled on a dark background at 2x. */
 export async function writeContactSheet(artDir: string): Promise<void> {
   const manifest = JSON.parse(readFileSync(join(artDir, 'art.json'), 'utf8')) as ArtManifest;
   const pets = Object.values(manifest.pets);

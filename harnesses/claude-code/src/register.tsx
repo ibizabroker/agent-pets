@@ -49,11 +49,9 @@ let ticks = 0;
 let started: Promise<void> | undefined;
 let settingsPath = '';
 let termProgram: string | undefined;
-/** Claude Code reads the flag at startup, so the value in the environment is what this session runs with. */
-let forceFlagSet = false;
+let forceFlagAtStartup = false;
 let tipShown = false;
-/** The strip's left edge sits under the hint line's indent, so it is this many columns narrower than the viewport. */
-const STRIP_INDENT = 2;
+const HINT_LINE_INDENT_COLUMNS = 2;
 const STRIP_ROWS = 2;
 const COMPOSED_CACHE_MAX = 300;
 
@@ -61,11 +59,9 @@ type Assets = { art: ArtManifest; pngs: Map<string, string> };
 type Drawing = {
   groups: Group[];
   placements: Map<string, Placement>;
-  /** Everything that needs a layout pass when it changes. Frame changes are not in it. */
   layoutSig: string;
 };
 
-/** What a pet is drawn with: pictures where the terminal draws them, block cells everywhere else. */
 type Mode = 'picture' | 'block';
 
 let assetsLoad: Promise<Assets | null> | undefined;
@@ -76,14 +72,12 @@ const composed = new Map<
   { rgba: string; width: number; height: number }
 >();
 const rasters = new Map<string, string>();
-/** What the last render drew: its site, layout and the source each image shows now. */
 let renderId = '';
 let drawn: {
   mode: Mode;
   layoutSig: string;
   sources: Map<string, string>;
 } | null = null;
-/** Set once an Image blit is refused: the terminal is drawing alts, so this session uses cells from then on. */
 let imagesDenied = false;
 
 const dispatch = (event: WorldEvent) => {
@@ -99,7 +93,6 @@ function registerCommand($: EngineInterface) {
   });
 }
 
-// A missing file is a first run. Anything unreadable is an empty roster, per parseRoster.
 async function readRoster(
   $: EngineInterface,
 ): Promise<{ roster: Roster; exists: boolean }> {
@@ -121,8 +114,6 @@ async function writeRoster($: EngineInterface, roster: Roster) {
   rosterMtimeMs = (await $.fs.stat(rosterPath)).mtimeMs;
 }
 
-// Several sessions share one file. Only /pet commands write, each re-reading right before it
-// writes, so the last writer wins on concurrent commands and nothing else is ever clobbered.
 async function syncRoster($: EngineInterface) {
   const stat = await $.fs.stat(rosterPath).catch(() => null);
   if (!stat) {
@@ -178,7 +169,7 @@ function onTick($: EngineInterface) {
         if (!('deny' in result)) {
           return;
         }
-        if (picture && result.deny?.includes(ALT_DENIAL)) {
+        if (picture && result.deny?.includes(CLAUDE_CODE_ALT_DENIAL_TEXT)) {
           imagesDenied = true;
         }
         drawn = null;
@@ -204,12 +195,12 @@ async function start($: EngineInterface) {
   rosterPath = `${home}/.agent-pets/pets.json`;
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get('TERM_PROGRAM');
-  forceFlagSet = (await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')) === '1';
+  forceFlagAtStartup =
+    (await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')) === '1';
   await syncRoster($);
   $.clock.every(TICK_MS, () => onTick($));
 }
 
-// Reads the manifest and every frame up front so each tick can plan and swap frames synchronously.
 function loadAssets($: EngineInterface): Promise<Assets | null> {
   assetsLoad ??= (async () => {
     const root = `${$.plugin.root}/art`;
@@ -315,7 +306,6 @@ const cellsOf = (
   return base64Of(new Uint8Array(rasterWords(grid).buffer));
 };
 
-/** Cells for a group, cached by the picture frames it would otherwise show. */
 function rasterOf(
   a: Assets,
   group: Group,
@@ -352,27 +342,21 @@ function planDrawing(a: Assets): Drawing {
   };
 }
 
-/** Command output drawn under the command like a built-in's, for the person only: it goes in no model request. */
 const shown = (lines: readonly string[]) => ({
   text: lines.join('\n'),
   isTextDisplayOnly: true as const,
 });
 
-// Terminals that draw an Image without the force flag. With the flag, Claude Code draws it on
-// any terminal in IMAGE_TERMINALS, and prints garbage elsewhere. A refused blit corrects either guess.
-const NATIVE_IMAGE_TERMINALS: ReadonlySet<string> = new Set([
-  'ghostty',
-  'kitty',
-]);
+const TERMINALS_DRAWING_IMAGES_WITHOUT_FORCE_FLAG: ReadonlySet<string> =
+  new Set(['ghostty', 'kitty']);
 
-/** Claude Code words a blit refused because the terminal draws the Image's alt: "the Image draws its alt here: ...". */
-const ALT_DENIAL = 'draws its alt';
+const CLAUDE_CODE_ALT_DENIAL_TEXT = 'draws its alt';
 
 const picturesExpected = () =>
   !imagesDenied &&
   termProgram !== undefined &&
-  (NATIVE_IMAGE_TERMINALS.has(termProgram) ||
-    (forceFlagSet && supportsImages(termProgram)));
+  (TERMINALS_DRAWING_IMAGES_WITHOUT_FORCE_FLAG.has(termProgram) ||
+    (forceFlagAtStartup && supportsImages(termProgram)));
 
 async function setForceImage($: EngineInterface, enabled: boolean) {
   if (enabled && !supportsImages(termProgram)) {
@@ -393,19 +377,16 @@ async function setForceImage($: EngineInterface, enabled: boolean) {
     await $.fs.write(settingsPath, edit.text);
   }
   const state = enabled ? 'on' : 'off';
-  // The flag is read at startup, so this session runs with `forceFlagSet` until it restarts.
-  if (enabled === forceFlagSet) {
+  if (enabled === forceFlagAtStartup) {
     return $.ui.log(`Image mode is already ${state}.`);
   }
-  // Claude Code refuses a /restart a plugin runs, so put it in the prompt box for one Enter. The fill waits for
-  // /pet to return, since the prompt box is cleared as the command runs.
   $.ui.log(
     `Image mode is ${state}. Press Enter to restart Claude Code and apply it.`,
   );
-  $.clock.after(100, () => fillRestart($));
+  $.clock.after(100, () => prefillRestartAfterCommandReturns($));
 }
 
-async function fillRestart($: EngineInterface) {
+async function prefillRestartAfterCommandReturns($: EngineInterface) {
   const { isFilled } = await $.prompt.fill({ text: '/restart' });
   if (!isFilled) {
     $.ui.log('Run /restart to apply image mode.');
@@ -420,7 +401,7 @@ export function register(on: On) {
   on('session.start', async ($, e, next) => {
     await ensureStarted($).catch(() => {});
     await registerCommand($);
-    if (termProgram === 'rex' && !forceFlagSet && !tipShown) {
+    if (termProgram === 'rex' && !forceFlagAtStartup && !tipShown) {
       tipShown = true;
       $.ui.log(
         'Pets are drawn from blocks. Run /pet force-image and restart to see them as pictures.',
@@ -464,7 +445,10 @@ export function register(on: On) {
       return engine;
     }
     await ensureStarted($).catch(() => {});
-    const columns = Math.max(0, (e.viewport?.columns ?? 80) - STRIP_INDENT);
+    const columns = Math.max(
+      0,
+      (e.viewport?.columns ?? 80) - HINT_LINE_INDENT_COLUMNS,
+    );
     if (columns !== world.columns) {
       dispatch({ type: 'resize', columns });
     }

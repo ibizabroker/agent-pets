@@ -1,13 +1,11 @@
 import type { Facing, PetKind, Pose } from './types';
 
-/** One terminal cell as `Raster` draws it: a width-1 BMP glyph, a foreground and a background (null is the terminal's own). */
 export type Cell = { readonly ch: string; readonly fg: string | null; readonly bg: string | null };
 export type CellFrame = readonly (readonly Cell[])[];
 
 export const CELL_COLUMNS = 5;
 export const CELL_ROWS = 2;
 
-/** Pairs that swap when a frame faces left. Glyphs not listed look the same mirrored. */
 export const FLIP: Readonly<Record<string, string>> = {
   '▌': '▐',
   '▐': '▌',
@@ -58,7 +56,6 @@ const CRAB: Palette = {
   z: '#9ec9ff',
 };
 
-/** Two glyph rows, then the matching foreground and background colour keys, each exactly five long. */
 const frame = (
   pal: Palette,
   glyphs: [string, string],
@@ -73,7 +70,6 @@ const frame = (
     })),
   );
 
-/** Which frame to draw: each pose's frames loop evenly over the art's frame count for that pose. */
 type Poses = Readonly<Record<Pose, readonly CellFrame[]>>;
 
 const cat = (): Poses => {
@@ -127,10 +123,6 @@ export const CELL_ART: Readonly<Record<PetKind, Poses>> = {
   crab: crab(),
 };
 
-/**
- * The cell frame for a picture frame: `index` of `count` picture frames maps proportionally onto the
- * pose's cell frames, so a pose keeps its tempo whatever its frame count.
- */
 export const cellFrameOf = (
   kind: PetKind,
   pose: Pose,
@@ -145,13 +137,11 @@ export const cellFrameOf = (
   return facing === 'left' ? mirrorFrame(picked) : picked;
 };
 
-/** A cell grid of `columns` by `rows`, all transparent. */
 export const blankCells = (columns: number, rows: number): Cell[][] =>
   Array.from({ length: rows }, () => Array.from({ length: columns }, () => BLANK));
 
 const isClear = (c: Cell) => c.ch === ' ' && c.bg === null;
 
-/** Draws `top` over `base` cell by cell. A clear cell shows what is below; a glyph on no background keeps the background below. */
 export const overlay = (base: Cell[][], top: CellFrame, column: number, row: number): void => {
   top.forEach((cells, r) =>
     cells.forEach((cell, c) => {
@@ -171,7 +161,6 @@ export type CellLayer = {
   readonly frame: CellFrame;
 };
 
-/** Layers drawn in order into a `columns` by `rows` grid whose left edge is `origin`. */
 export const composeCells = (
   columns: number,
   rows: number,
@@ -189,7 +178,6 @@ const TERMINAL_DEFAULT = 0x01000000;
 const colorOf = (hex: string | null) =>
   hex === null ? TERMINAL_DEFAULT : parseInt(hex.slice(1), 16);
 
-/** The `[codePoint, foreground, background]` u32 triplets `Raster` takes as `cells`, row-major. */
 export const rasterWords = (grid: readonly (readonly Cell[])[]): Uint32Array =>
   Uint32Array.from(
     grid.flatMap((row) =>

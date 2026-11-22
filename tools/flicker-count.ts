@@ -1,9 +1,11 @@
-// usage: bun tools/flicker-count.ts <dir of png shots>
-// Counts pet-colored pixels per shot in the bottom strip, by hue: crab red, duck yellow, cat orange.
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { readdirSync } from 'node:fs';
 
-const dir = process.argv[2]!;
+const dir = process.argv[2];
+if (!dir) {
+  console.error('usage: bun tools/flicker-count.ts <dir of png shots>');
+  process.exit(1);
+}
 const files = readdirSync(dir)
   .filter((f) => f.endsWith('.png'))
   .sort();

@@ -7,7 +7,6 @@ import { decodePng, inflateZlib } from './png';
 const ART = new URL('../../../harnesses/claude-code/art/', import.meta.url).pathname;
 const artFiles = (dir: string) => readdirSync(`${ART}${dir}`).map((f) => `${dir}/${f}`);
 
-/** Ground truth: a second decoder, via @napi-rs/canvas. */
 const reference = async (path: string) => {
   const img = await loadImage(readFileSync(`${ART}${path}`));
   const canvas = createCanvas(img.width, img.height);
@@ -96,7 +95,6 @@ describe('decodePng filters and formats', () => {
   };
 
   test('sub, up, average and paeth filters reconstruct the rows', () => {
-    // 2x4 RGB; row r is filtered with filter r+1. Pixels: row0 (10,20,30)(11,21,31) ...
     const px = [
       [10, 20, 30, 11, 21, 31],
       [40, 50, 60, 45, 55, 65],

@@ -12,11 +12,9 @@ import {
   type WorldEvent,
 } from './types';
 
-/** Narrower than this and the strip is hidden. */
-export const MIN_COLUMNS = 40;
+export const MIN_COLUMNS_FOR_STRIP = 40;
 export const PET_COLUMNS = 5;
 
-/** A walk starts toward the side with more room this often; the rest of the time it is a coin flip away. */
 const ROOMIER_SIDE_ODDS = 0.65;
 const WALK_SPEED = 4;
 const CHASE_SPEED = 11;
@@ -25,7 +23,6 @@ const CATCH_DISTANCE = 1.5;
 const PLAY_MS = 800;
 const BALL_LIFETIME_MS = 15_000;
 const BALL_MAX_KICKS = 8;
-/** One kick per this long for the whole ball, so a cluster of pets cannot burn every kick at once. */
 const BALL_KICK_COOLDOWN_MS = 700;
 const BALL_GRAVITY = 14;
 const BALL_GROUND_DRAG = 1.6;
@@ -58,7 +55,6 @@ const start = (
   facing,
 });
 
-/** Picks the next idle activity: mostly walking, sometimes sitting, occasionally napping. */
 const nextIdle = (pet: PetState, nowMs: number, columns: number, rng: Rng): PetState => {
   const roll = rng();
   if (roll < 0.5) {
@@ -140,7 +136,6 @@ const tickPet = (pet: PetState, world: World, nowMs: number, dtS: number, rng: R
   }
 };
 
-/** The chaser closest to the ball, if it is within reach of a ground-level ball. */
 const catcherOf = (pets: readonly PetState[], ball: Ball, nowMs: number): number => {
   if (
     ball.height > 1 ||
@@ -288,7 +283,7 @@ const POSE_OF: Readonly<Record<Activity['kind'], Pose>> = {
 };
 
 export const isStripVisible = (world: World): boolean =>
-  !world.hidden && world.columns >= MIN_COLUMNS;
+  !world.hidden && world.columns >= MIN_COLUMNS_FOR_STRIP;
 
 export const scene = (world: World, art: ArtManifest): Scene => {
   if (!isStripVisible(world)) {

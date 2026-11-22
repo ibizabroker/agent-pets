@@ -1,4 +1,3 @@
-/** The CanvasRenderingContext2D subset the rigs use, so the same code draws in a browser and under @napi-rs/canvas. */
 export interface Ctx2D {
   fillStyle: string | CanvasGradient | CanvasPattern;
   strokeStyle: string | CanvasGradient | CanvasPattern;

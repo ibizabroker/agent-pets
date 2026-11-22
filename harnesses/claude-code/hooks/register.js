@@ -8,7 +8,10 @@ var IDLE_MS = 3 * 60000;
 // packages/core/src/commands.ts
 var MAX_NAME_LENGTH = 16;
 var COMMANDS = [
-  { usage: "/pet spawn [cat|duck|crab] [name]", about: "Add a pet. Kind and name are random if left out." },
+  {
+    usage: "/pet spawn [cat|duck|crab] [name]",
+    about: "Add a pet. Kind and name are random if left out."
+  },
   { usage: "/pet rename <name> <new name>", about: "Give a pet a new name." },
   { usage: "/pet remove <name>", about: "Send a pet home." },
   { usage: "/pet list", about: "Show your pets." },
@@ -19,21 +22,32 @@ var COMMANDS = [
 var USAGE = COMMANDS.map((c) => c.usage).join(`
 `);
 var usageWidth = Math.max(...COMMANDS.map((c) => c.usage.length));
-var HELP = ["Pet commands:", ...COMMANDS.map((c) => `${c.usage.padEnd(usageWidth)}   ${c.about}`)];
+var HELP = [
+  "Pet commands:",
+  ...COMMANDS.map((c) => `${c.usage.padEnd(usageWidth)}   ${c.about}`)
+];
+var isControlCharacter = (ch) => {
+  const code = ch.codePointAt(0);
+  return code <= 31 || code === 127;
+};
 var validName = (raw) => {
   const name = raw.trim().replace(/\s+/g, " ");
-  if (name === "")
+  if (name === "") {
     return { error: "Names cannot be empty." };
-  if (name.length > MAX_NAME_LENGTH)
+  }
+  if (name.length > MAX_NAME_LENGTH) {
     return { error: `Names are at most ${MAX_NAME_LENGTH} characters.` };
-  if (/[\u0000-\u001f\u007f]/.test(name))
+  }
+  if ([...name].some(isControlCharacter)) {
     return { error: "Names cannot contain control characters." };
+  }
   return name;
 };
 var parsePetCommand = (args) => {
   const text = args.trim();
-  if (text === "")
+  if (text === "") {
     return { type: "help" };
+  }
   const [verb = "", ...rest] = text.split(/\s+/);
   const tail = rest.join(" ");
   switch (verb.toLowerCase()) {
@@ -49,28 +63,34 @@ var parsePetCommand = (args) => {
       return { type: "show" };
     case "force-image": {
       const arg = tail.toLowerCase();
-      if (arg === "" || arg === "on")
+      if (arg === "" || arg === "on") {
         return { type: "force-image", enabled: true };
-      if (arg === "off")
+      }
+      if (arg === "off") {
         return { type: "force-image", enabled: false };
+      }
       return { error: "Usage: /pet force-image [on|off]" };
     }
     case "spawn": {
-      if (rest.length === 0)
+      if (rest.length === 0) {
         return { type: "spawn", kind: null, name: null };
+      }
       const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
-      if (!kind)
+      if (!kind) {
         return { error: `Pick a kind: ${PET_KINDS.join(", ")}.` };
+      }
       const nameText = rest.slice(1).join(" ");
-      if (nameText === "")
+      if (nameText === "") {
         return { type: "spawn", kind, name: null };
+      }
       const name = validName(nameText);
       return typeof name === "string" ? { type: "spawn", kind, name } : name;
     }
     case "rename": {
       const [name, ...newParts] = rest;
-      if (!name || newParts.length === 0)
+      if (!name || newParts.length === 0) {
         return { error: "Usage: /pet rename <name> <new name>" };
+      }
       const newName = validName(newParts.join(" "));
       return typeof newName === "string" ? { type: "rename", name, newName } : newName;
     }
@@ -134,29 +154,39 @@ var PET_NAMES = [
   "Pippin",
   "Wobble"
 ];
-var LEGACY_KINDS = { mochi: "cat", squeaky: "duck", cherry: "crab" };
+var LEGACY_KINDS = {
+  mochi: "cat",
+  squeaky: "duck",
+  cherry: "crab"
+};
 var parseKind = (v) => PET_KINDS.find((k) => k === v) ?? (typeof v === "string" ? LEGACY_KINDS[v] : undefined);
 var parseRoster = (json) => {
-  if (typeof json !== "object" || json === null)
+  if (typeof json !== "object" || json === null) {
     return EMPTY_ROSTER;
+  }
   const raw = json;
   const pets = [];
   const seenIds = new Set;
   const seenNames = new Set;
   if (Array.isArray(raw.pets)) {
     for (const p of raw.pets) {
-      if (pets.length >= MAX_PETS)
+      if (pets.length >= MAX_PETS) {
         break;
-      if (typeof p !== "object" || p === null)
+      }
+      if (typeof p !== "object" || p === null) {
         continue;
+      }
       const { id, kind: rawKind, name } = p;
       const kind = parseKind(rawKind);
-      if (typeof id !== "string" || id === "" || !kind)
+      if (typeof id !== "string" || id === "" || !kind) {
         continue;
-      if (typeof name !== "string" || name.trim() === "" || name.length > MAX_NAME_LENGTH)
+      }
+      if (typeof name !== "string" || name.trim() === "" || name.length > MAX_NAME_LENGTH) {
         continue;
-      if (seenIds.has(id) || seenNames.has(name.toLowerCase()))
+      }
+      if (seenIds.has(id) || seenNames.has(name.toLowerCase())) {
         continue;
+      }
       seenIds.add(id);
       seenNames.add(name.toLowerCase());
       pets.push({ id, kind, name });
@@ -171,12 +201,14 @@ var takenNames = (roster) => new Set(roster.pets.map((p) => p.name.toLowerCase()
 var randomName = (roster, rng) => {
   const taken = takenNames(roster);
   const free = PET_NAMES.filter((n) => !taken.has(n.toLowerCase()));
-  if (free.length > 0)
+  if (free.length > 0) {
     return pick(free, rng);
+  }
   for (let i = 2;; i++) {
     const candidate = `${pick(PET_NAMES, rng)} ${i}`;
-    if (!taken.has(candidate.toLowerCase()))
+    if (!taken.has(candidate.toLowerCase())) {
       return candidate;
+    }
   }
 };
 var firstRunRoster = (newId, rng) => ({
@@ -189,39 +221,51 @@ var log = (...lines) => ({ kind: "log", lines });
 var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
 var applyCommand = (roster, cmd, newId, rng) => {
   const fail = (message) => ({ roster, reply: log(message) });
-  const noPet = (name) => ({ roster, reply: log(`No pet named ${name}.`, namesOf(roster)) });
+  const noPet = (name) => ({
+    roster,
+    reply: log(`No pet named ${name}.`, namesOf(roster))
+  });
   switch (cmd.type) {
     case "spawn": {
-      if (roster.pets.length >= MAX_PETS)
+      if (roster.pets.length >= MAX_PETS) {
         return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
+      }
       const name = cmd.name ?? randomName(roster, rng);
-      if (takenNames(roster).has(name.toLowerCase()))
+      if (takenNames(roster).has(name.toLowerCase())) {
         return fail(`You already have a pet named ${name}.`);
+      }
       const pet = { id: newId(), kind: cmd.kind ?? pick(PET_KINDS, rng), name };
-      return { roster: { ...roster, pets: [...roster.pets, pet] }, reply: toast(`${name} joined the strip.`) };
+      return {
+        roster: { ...roster, pets: [...roster.pets, pet] },
+        reply: toast(`${name} joined the strip.`)
+      };
     }
     case "rename": {
       const pet = findByName(roster, cmd.name);
-      if (!pet)
+      if (!pet) {
         return noPet(cmd.name);
+      }
       const clash = findByName(roster, cmd.newName);
-      if (clash && clash.id !== pet.id)
+      if (clash && clash.id !== pet.id) {
         return fail(`You already have a pet named ${cmd.newName}.`);
+      }
       const pets = roster.pets.map((p) => p.id === pet.id ? { ...p, name: cmd.newName } : p);
       return { roster: { ...roster, pets }, reply: toast(`${pet.name} is now ${cmd.newName}.`) };
     }
     case "remove": {
       const pet = findByName(roster, cmd.name);
-      if (!pet)
+      if (!pet) {
         return noPet(cmd.name);
+      }
       return {
         roster: { ...roster, pets: roster.pets.filter((p) => p.id !== pet.id) },
         reply: toast(`${pet.name} wandered off.`)
       };
     }
     case "list": {
-      if (roster.pets.length === 0)
+      if (roster.pets.length === 0) {
         return { roster, reply: log("No pets yet. Try /pet spawn cat") };
+      }
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
       const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} · ${p.kind}`);
       return { roster, reply: log(header, ...rows) };
@@ -229,17 +273,23 @@ var applyCommand = (roster, cmd, newId, rng) => {
     case "ball":
       return { roster, reply: toast("Threw a ball.") };
     case "hide":
-      return { roster: { ...roster, hidden: true }, reply: toast("Pets hidden. /pet show brings them back.") };
+      return {
+        roster: { ...roster, hidden: true },
+        reply: toast("Pets hidden. /pet show brings them back.")
+      };
     case "show":
       return { roster: { ...roster, hidden: false }, reply: toast("Pets are back.") };
     case "force-image":
-      return { roster, reply: log("force-image edits Claude Code settings, so only the harness handles it.") };
+      return {
+        roster,
+        reply: log("force-image edits Claude Code settings, so only the harness handles it.")
+      };
     case "help":
       return { roster, reply: log(...HELP) };
   }
 };
 // packages/core/src/world.ts
-var MIN_COLUMNS = 40;
+var MIN_COLUMNS_FOR_STRIP = 40;
 var PET_COLUMNS = 5;
 var ROOMIER_SIDE_ODDS = 0.65;
 var WALK_SPEED = 4;
@@ -289,10 +339,12 @@ var petCenter = (pet) => pet.x + PET_COLUMNS / 2;
 var advanceBall = (ball, dtS, columns) => {
   let { x, height, vx, vh } = ball;
   x += vx * dtS;
-  if (x < 0)
+  if (x < 0) {
     x = 0, vx = Math.abs(vx);
-  if (x > columns)
+  }
+  if (x > columns) {
     x = columns, vx = -Math.abs(vx);
+  }
   vh -= BALL_GRAVITY * dtS;
   height += vh * dtS;
   if (height <= 0) {
@@ -308,10 +360,12 @@ var movePet = (pet, dtS, speed, columns) => {
   const dir = pet.facing === "right" ? 1 : -1;
   const x = pet.x + dir * speed * dtS;
   const hi = maxX(columns);
-  if (x <= 0)
+  if (x <= 0) {
     return { ...pet, x: 0, facing: "right" };
-  if (x >= hi)
+  }
+  if (x >= hi) {
     return { ...pet, x: hi, facing: "left" };
+  }
   return { ...pet, x };
 };
 var tickPet = (pet, world, nowMs, dtS, rng) => {
@@ -321,18 +375,21 @@ var tickPet = (pet, world, nowMs, dtS, rng) => {
       return pet;
     case "chase": {
       const ball = world.ball;
-      if (!ball)
+      if (!ball) {
         return nextIdle(pet, nowMs, world.columns, rng);
+      }
       const facing = ball.x >= petCenter(pet) ? "right" : "left";
       return movePet({ ...pet, facing }, dtS, CHASE_SPEED, world.columns);
     }
     case "play":
-      if (nowMs < activity.untilMs)
+      if (nowMs < activity.untilMs) {
         return pet;
+      }
       return world.ball ? start(pet, { kind: "chase" }, nowMs) : nextIdle(pet, nowMs, world.columns, rng);
     case "walk":
-      if (nowMs >= activity.untilMs)
+      if (nowMs >= activity.untilMs) {
         return nextIdle(pet, nowMs, world.columns, rng);
+      }
       return movePet(pet, dtS, WALK_SPEED, world.columns);
     case "sit":
     case "nap":
@@ -340,16 +397,19 @@ var tickPet = (pet, world, nowMs, dtS, rng) => {
   }
 };
 var catcherOf = (pets, ball, nowMs) => {
-  if (ball.height > 1 || ball.kicks >= BALL_MAX_KICKS || nowMs - ball.lastKickMs < BALL_KICK_COOLDOWN_MS)
+  if (ball.height > 1 || ball.kicks >= BALL_MAX_KICKS || nowMs - ball.lastKickMs < BALL_KICK_COOLDOWN_MS) {
     return -1;
+  }
   let best = -1;
   let bestDist = CATCH_DISTANCE;
   pets.forEach((p, i) => {
-    if (p.activity.kind !== "chase")
+    if (p.activity.kind !== "chase") {
       return;
+    }
     const d = Math.abs(petCenter(p) - ball.x);
-    if (d < bestDist)
+    if (d < bestDist) {
       best = i, bestDist = d;
+    }
   });
   return best;
 };
@@ -364,8 +424,9 @@ var kick = (ball, kicker, nowMs, rng) => {
   };
 };
 var tick = (world, nowMs, rng) => {
-  if (nowMs <= world.nowMs)
+  if (nowMs <= world.nowMs) {
     return world;
+  }
   const dtS = Math.min(nowMs - world.nowMs, MAX_STEP_MS) / 1000;
   let ball = world.ball ? advanceBall(world.ball, dtS, world.columns) : null;
   if (ball && (nowMs >= ball.expiresMs || ball.kicks >= BALL_MAX_KICKS && nowMs - ball.lastKickMs > 1000)) {
@@ -373,8 +434,9 @@ var tick = (world, nowMs, rng) => {
   }
   const shouldSleep = !world.working && nowMs - world.lastActivityMs >= IDLE_MS;
   let pets = world.pets.map((p) => {
-    if (shouldSleep && p.activity.kind !== "sleep")
+    if (shouldSleep && p.activity.kind !== "sleep") {
       return start(p, { kind: "sleep" }, nowMs);
+    }
     return tickPet(p, { ...world, ball }, nowMs, dtS, rng);
   });
   if (ball) {
@@ -458,10 +520,11 @@ var POSE_OF = {
   sleep: "sleep",
   play: "play"
 };
-var isStripVisible = (world) => !world.hidden && world.columns >= MIN_COLUMNS;
+var isStripVisible = (world) => !world.hidden && world.columns >= MIN_COLUMNS_FOR_STRIP;
 var scene = (world, art) => {
-  if (!isStripVisible(world))
+  if (!isStripVisible(world)) {
     return { pets: [], ball: null };
+  }
   return {
     pets: world.pets.map((p) => {
       const petArt = art.pets[p.kind];
@@ -477,28 +540,156 @@ var scene = (world, art) => {
         facing: p.facing
       };
     }),
-    ball: world.ball ? { column: clamp(Math.round(world.ball.x), 0, world.columns - 1), row: world.ball.height >= 0.5 ? 1 : 0 } : null
+    ball: world.ball ? {
+      column: clamp(Math.round(world.ball.x), 0, world.columns - 1),
+      row: world.ball.height >= 0.5 ? 1 : 0
+    } : null
   };
 };
 // packages/core/src/png.ts
-var LENGTH_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
-var LENGTH_EXTRA = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
-var DIST_BASE = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
-var DIST_EXTRA = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+var LENGTH_BASE = [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  15,
+  17,
+  19,
+  23,
+  27,
+  31,
+  35,
+  43,
+  51,
+  59,
+  67,
+  83,
+  99,
+  115,
+  131,
+  163,
+  195,
+  227,
+  258
+];
+var LENGTH_EXTRA = [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  5,
+  5,
+  5,
+  5,
+  0
+];
+var DIST_BASE = [
+  1,
+  2,
+  3,
+  4,
+  5,
+  7,
+  9,
+  13,
+  17,
+  25,
+  33,
+  49,
+  65,
+  97,
+  129,
+  193,
+  257,
+  385,
+  513,
+  769,
+  1025,
+  1537,
+  2049,
+  3073,
+  4097,
+  6145,
+  8193,
+  12289,
+  16385,
+  24577
+];
+var DIST_EXTRA = [
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  6,
+  6,
+  7,
+  7,
+  8,
+  8,
+  9,
+  9,
+  10,
+  10,
+  11,
+  11,
+  12,
+  12,
+  13,
+  13
+];
 var CODE_LENGTH_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
 var buildHuffman = (lengths) => {
   const counts = new Uint16Array(16);
-  for (let i = 0;i < lengths.length; i++)
+  for (let i = 0;i < lengths.length; i++) {
     counts[lengths[i]]++;
+  }
   counts[0] = 0;
   const offsets = new Uint16Array(16);
-  for (let len = 1;len < 15; len++)
+  for (let len = 1;len < 15; len++) {
     offsets[len + 1] = offsets[len] + counts[len];
+  }
   const symbols = new Uint16Array(lengths.length);
   for (let sym = 0;sym < lengths.length; sym++) {
     const len = lengths[sym];
-    if (len !== 0)
+    if (len !== 0) {
       symbols[offsets[len]++] = sym;
+    }
   }
   return { counts, symbols };
 };
@@ -521,8 +712,9 @@ class Bits {
   }
   bit() {
     if (this.bitCount === 0) {
-      if (this.pos >= this.data.length)
+      if (this.pos >= this.data.length) {
         throw new Error("png: truncated deflate stream");
+      }
       this.bitBuf = this.data[this.pos++];
       this.bitCount = 8;
     }
@@ -533,16 +725,18 @@ class Bits {
   }
   bits(n) {
     let v = 0;
-    for (let i = 0;i < n; i++)
+    for (let i = 0;i < n; i++) {
       v |= this.bit() << i;
+    }
     return v;
   }
   alignToByte() {
     this.bitCount = 0;
   }
   bytes(n) {
-    if (this.pos + n > this.data.length)
+    if (this.pos + n > this.data.length) {
       throw new Error("png: truncated stored block");
+    }
     const out = this.data.subarray(this.pos, this.pos + n);
     this.pos += n;
     return out;
@@ -554,8 +748,9 @@ class Bits {
     for (let len = 1;len < 16; len++) {
       code |= this.bit();
       const count = h2.counts[len];
-      if (code - count < first)
+      if (code - count < first) {
         return h2.symbols[index + (code - first)];
+      }
       index += count;
       first = first + count << 1;
       code <<= 1;
@@ -571,8 +766,9 @@ class Output {
     this.buf = new Uint8Array(Math.max(1024, sizeHint));
   }
   reserve(extra) {
-    if (this.length + extra <= this.buf.length)
+    if (this.length + extra <= this.buf.length) {
       return;
+    }
     const next = new Uint8Array(Math.max(this.buf.length * 2, this.length + extra));
     next.set(this.buf);
     this.buf = next;
@@ -587,8 +783,9 @@ class Output {
     this.length += bytes.length;
   }
   copyBack(distance, count) {
-    if (distance > this.length)
+    if (distance > this.length) {
       throw new Error("png: bad back-reference");
+    }
     this.reserve(count);
     for (let i = 0;i < count; i++) {
       this.buf[this.length] = this.buf[this.length - distance];
@@ -601,32 +798,42 @@ var readDynamicTables = (bits) => {
   const hdist = bits.bits(5) + 1;
   const hclen = bits.bits(4) + 4;
   const codeLengths = new Array(19).fill(0);
-  for (let i = 0;i < hclen; i++)
+  for (let i = 0;i < hclen; i++) {
     codeLengths[CODE_LENGTH_ORDER[i]] = bits.bits(3);
+  }
   const lengthCode = buildHuffman(codeLengths);
   const lengths = [];
   while (lengths.length < hlit + hdist) {
     const sym = bits.decode(lengthCode);
-    if (sym < 16)
+    if (sym < 16) {
       lengths.push(sym);
-    else if (sym === 16) {
+    } else if (sym === 16) {
       const prev = lengths[lengths.length - 1];
-      if (prev === undefined)
+      if (prev === undefined) {
         throw new Error("png: repeat with no previous length");
-      for (let n = 3 + bits.bits(2);n > 0; n--)
+      }
+      for (let n = 3 + bits.bits(2);n > 0; n--) {
         lengths.push(prev);
-    } else if (sym === 17)
-      for (let n = 3 + bits.bits(3);n > 0; n--)
+      }
+    } else if (sym === 17) {
+      for (let n = 3 + bits.bits(3);n > 0; n--) {
         lengths.push(0);
-    else
-      for (let n = 11 + bits.bits(7);n > 0; n--)
+      }
+    } else {
+      for (let n = 11 + bits.bits(7);n > 0; n--) {
         lengths.push(0);
+      }
+    }
   }
-  return { literals: buildHuffman(lengths.slice(0, hlit)), distances: buildHuffman(lengths.slice(hlit, hlit + hdist)) };
+  return {
+    literals: buildHuffman(lengths.slice(0, hlit)),
+    distances: buildHuffman(lengths.slice(hlit, hlit + hdist))
+  };
 };
 var inflateZlib = (data, sizeHint = 0) => {
-  if (data.length < 2 || (data[0] & 15) !== 8)
+  if (data.length < 2 || (data[0] & 15) !== 8) {
     throw new Error("png: not a zlib stream");
+  }
   const bits = new Bits(data, 2);
   const out = new Output(sizeHint);
   for (let last = false;!last; ) {
@@ -639,23 +846,26 @@ var inflateZlib = (data, sizeHint = 0) => {
       out.pushAll(bits.bytes(len));
       continue;
     }
-    if (type === 3)
+    if (type === 3) {
       throw new Error("png: bad deflate block type");
+    }
     const { literals, distances } = type === 1 ? { literals: FIXED_LITERALS, distances: FIXED_DISTANCES } : readDynamicTables(bits);
     for (;; ) {
       const sym = bits.decode(literals);
-      if (sym < 256)
+      if (sym < 256) {
         out.push(sym);
-      else if (sym === 256)
+      } else if (sym === 256) {
         break;
-      else {
+      } else {
         const li = sym - 257;
-        if (li >= LENGTH_BASE.length)
+        if (li >= LENGTH_BASE.length) {
           throw new Error("png: bad length symbol");
+        }
         const length = LENGTH_BASE[li] + bits.bits(LENGTH_EXTRA[li]);
         const di = bits.decode(distances);
-        if (di >= DIST_BASE.length)
+        if (di >= DIST_BASE.length) {
           throw new Error("png: bad distance symbol");
+        }
         out.copyBack(DIST_BASE[di] + bits.bits(DIST_EXTRA[di]), length);
       }
     }
@@ -709,8 +919,9 @@ var unfilter = (raw, width, height, bpp) => {
   return out;
 };
 var decodePng = (bytes) => {
-  if (bytes.length < 8 || SIGNATURE.some((v, i) => bytes[i] !== v))
+  if (bytes.length < 8 || SIGNATURE.some((v, i) => bytes[i] !== v)) {
     throw new Error("png: bad signature");
+  }
   let width = 0;
   let height = 0;
   let channels = 0;
@@ -730,21 +941,25 @@ var decodePng = (bytes) => {
         throw new Error(`png: unsupported format (depth ${depth}, color ${colorType}, interlace ${interlace})`);
       }
       channels = colorType === 6 ? 4 : 3;
-    } else if (type === "IDAT")
+    } else if (type === "IDAT") {
       idat.push(body);
-    else if (type === "IEND")
+    } else if (type === "IEND") {
       break;
+    }
   }
-  if (width === 0 || height === 0 || idat.length === 0)
+  if (width === 0 || height === 0 || idat.length === 0) {
     throw new Error("png: missing header or data");
+  }
   const joined = new Uint8Array(idat.reduce((n, c) => n + c.length, 0));
   idat.reduce((at, c) => (joined.set(c, at), at + c.length), 0);
   const raw = inflateZlib(joined, (width * channels + 1) * height);
-  if (raw.length < (width * channels + 1) * height)
+  if (raw.length < (width * channels + 1) * height) {
     throw new Error("png: not enough pixel data");
+  }
   const pixels = unfilter(raw, width, height, channels);
-  if (channels === 4)
+  if (channels === 4) {
     return { width, height, rgba: pixels };
+  }
   const rgba = new Uint8Array(width * height * 4);
   for (let i = 0;i < width * height; i++) {
     rgba[i * 4] = pixels[i * 3];
@@ -763,8 +978,13 @@ var groupOverlaps = (placed) => {
     if (last && item.column < last.end) {
       last.end = Math.max(last.end, item.column + item.columns);
       last.ids.add(item.id);
-    } else
-      clusters.push({ column: item.column, end: item.column + item.columns, ids: new Set([item.id]) });
+    } else {
+      clusters.push({
+        column: item.column,
+        end: item.column + item.columns,
+        ids: new Set([item.id])
+      });
+    }
   }
   return clusters.map((c) => ({
     column: c.column,
@@ -775,16 +995,19 @@ var groupOverlaps = (placed) => {
 var over = (dst, src, x0, y0) => {
   for (let sy = 0;sy < src.height; sy++) {
     const dy = y0 + sy;
-    if (dy < 0 || dy >= dst.height)
+    if (dy < 0 || dy >= dst.height) {
       continue;
+    }
     for (let sx = 0;sx < src.width; sx++) {
       const dx = x0 + sx;
-      if (dx < 0 || dx >= dst.width)
+      if (dx < 0 || dx >= dst.width) {
         continue;
+      }
       const s = (sy * src.width + sx) * 4;
       const sa = src.rgba[s + 3] / 255;
-      if (sa === 0)
+      if (sa === 0) {
         continue;
+      }
       const d = (dy * dst.width + dx) * 4;
       const da = dst.rgba[d + 3] / 255;
       const outA = sa + da * (1 - sa);
@@ -799,8 +1022,9 @@ var over = (dst, src, x0, y0) => {
 };
 var composeGroup = (group, rows, bitmapOf) => {
   const first = group.items[0];
-  if (!first)
+  if (!first) {
     throw new Error("compose: empty group");
+  }
   const firstBitmap = bitmapOf(first.file);
   const pxPerColumn = firstBitmap.width / first.columns;
   const pxPerRow = firstBitmap.height / first.rows;
@@ -818,15 +1042,37 @@ var composeGroup = (group, rows, bitmapOf) => {
 var placeScene = (scene, art) => {
   const pets = scene.pets.map((p) => {
     const { box } = art.pets[p.kind];
-    return { id: p.id, column: p.column, columns: box.columns, top: 0, rows: box.rows, file: framePath(p.kind, p.pose, p.facing, p.frame) };
+    return {
+      id: p.id,
+      column: p.column,
+      columns: box.columns,
+      top: 0,
+      rows: box.rows,
+      file: framePath(p.kind, p.pose, p.facing, p.frame)
+    };
   });
-  const ball = scene.ball ? [{ id: "ball", column: scene.ball.column, columns: 1, top: scene.ball.row === 1 ? 0 : 1, rows: 1, file: BALL_PATH }] : [];
+  const ball = scene.ball ? [
+    {
+      id: "ball",
+      column: scene.ball.column,
+      columns: 1,
+      top: scene.ball.row === 1 ? 0 : 1,
+      rows: 1,
+      file: BALL_PATH
+    }
+  ] : [];
   return [...pets, ...ball];
 };
 // packages/core/src/forceImage.ts
 var FORCE_IMAGE_ENV = "CLAUDE_CODE_FORCE_TERMINAL_IMAGES";
-var IMAGE_TERMINALS = new Set(["rex", "ghostty", "kitty", "WezTerm", "iTerm.app"]);
-var supportsImages = (termProgram) => termProgram !== undefined && IMAGE_TERMINALS.has(termProgram);
+var KITTY_GRAPHICS_TERM_PROGRAMS = new Set([
+  "rex",
+  "ghostty",
+  "kitty",
+  "WezTerm",
+  "iTerm.app"
+]);
+var supportsImages = (termProgram) => termProgram !== undefined && KITTY_GRAPHICS_TERM_PROGRAMS.has(termProgram);
 var isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 var editForceImage = (source, on) => {
   let settings = {};
@@ -837,20 +1083,24 @@ var editForceImage = (source, on) => {
     } catch {
       return { ok: false };
     }
-    if (!isObject(parsed))
+    if (!isObject(parsed)) {
       return { ok: false };
+    }
     settings = parsed;
   }
   const env = settings.env;
-  if (env !== undefined && !isObject(env))
+  if (env !== undefined && !isObject(env)) {
     return { ok: false };
+  }
   if (on) {
-    if (env?.[FORCE_IMAGE_ENV] === "1")
+    if (env?.[FORCE_IMAGE_ENV] === "1") {
       return { ok: true, text: null };
+    }
     settings = { ...settings, env: { ...env, [FORCE_IMAGE_ENV]: "1" } };
   } else {
-    if (env === undefined || !(FORCE_IMAGE_ENV in env))
+    if (env === undefined || !(FORCE_IMAGE_ENV in env)) {
       return { ok: true, text: null };
+    }
     const { [FORCE_IMAGE_ENV]: _removed, ...rest } = env;
     const { env: _env, ...others } = settings;
     settings = Object.keys(rest).length === 0 ? others : { ...others, env: rest };
@@ -886,9 +1136,27 @@ var mirrorFrame = (frame) => frame.map((row) => [...row].reverse().map((c) => ({
 var BALL_CELL = { ch: "●", fg: "#ff5d73", bg: null };
 var BLANK = { ch: " ", fg: null, bg: null };
 var CAT = { ".": null, o: "#f39a3c", s: "#c8641e", k: "#2a1a14", z: "#9ec9ff" };
-var DUCK = { ".": null, y: "#ffd84a", d: "#e0a92a", b: "#ff7f1e", k: "#2b1a12", z: "#9ec9ff" };
-var CRAB = { ".": null, r: "#ea4a3b", m: "#6e1b14", k: "#271716", e: "#efeae9", z: "#9ec9ff" };
-var frame = (pal, glyphs, fg, bg) => glyphs.map((row, r) => [...row].map((ch, i) => ({ ch, fg: pal[fg[r][i]] ?? null, bg: pal[bg[r][i]] ?? null })));
+var DUCK = {
+  ".": null,
+  y: "#ffd84a",
+  d: "#e0a92a",
+  b: "#ff7f1e",
+  k: "#2b1a12",
+  z: "#9ec9ff"
+};
+var CRAB = {
+  ".": null,
+  r: "#ea4a3b",
+  m: "#6e1b14",
+  k: "#271716",
+  e: "#efeae9",
+  z: "#9ec9ff"
+};
+var frame = (pal, glyphs, fg, bg) => glyphs.map((row, r) => [...row].map((ch, i) => ({
+  ch,
+  fg: pal[fg[r][i]] ?? null,
+  bg: pal[bg[r][i]] ?? null
+})));
 var cat = () => {
   const walkA = frame(CAT, ["▚  ▖▗", "▝▛▜••"], ["s..oo", "sookk"], [".....", "...oo"]);
   const walkB = frame(CAT, ["▞  ▖▗", "▝▜▛••"], ["s..oo", "sookk"], [".....", "...oo"]);
@@ -931,7 +1199,11 @@ var crab = () => {
     play: [swatA, swatB]
   };
 };
-var CELL_ART = { cat: cat(), duck: duck(), crab: crab() };
+var CELL_ART = {
+  cat: cat(),
+  duck: duck(),
+  crab: crab()
+};
 var cellFrameOf = (kind, pose, index, count, facing) => {
   const frames = CELL_ART[kind][pose];
   const picked = frames[Math.min(frames.length - 1, Math.floor(index * frames.length / Math.max(1, count)))];
@@ -942,16 +1214,18 @@ var isClear = (c) => c.ch === " " && c.bg === null;
 var overlay = (base, top, column, row) => {
   top.forEach((cells, r) => cells.forEach((cell, c) => {
     const target = base[row + r]?.[column + c];
-    if (!target || isClear(cell))
+    if (!target || isClear(cell)) {
       return;
+    }
     const below = base[row + r][column + c];
     base[row + r][column + c] = cell.bg === null ? { ...cell, bg: below.bg } : cell;
   }));
 };
 var composeCells = (columns, rows, origin, layers) => {
   const grid = blankCells(columns, rows);
-  for (const layer of layers)
+  for (const layer of layers) {
     overlay(grid, layer.frame, layer.column - origin, layer.top);
+  }
   return grid;
 };
 var TERMINAL_DEFAULT = 16777216;
@@ -969,9 +1243,9 @@ var ticks = 0;
 var started;
 var settingsPath = "";
 var termProgram;
-var forceFlagSet = false;
+var forceFlagAtStartup = false;
 var tipShown = false;
-var STRIP_INDENT = 2;
+var HINT_LINE_INDENT_COLUMNS = 2;
 var STRIP_ROWS = 2;
 var COMPOSED_CACHE_MAX = 300;
 var assetsLoad;
@@ -993,10 +1267,14 @@ function registerCommand($) {
   });
 }
 async function readRoster($) {
-  if (!await $.fs.exists(rosterPath))
+  if (!await $.fs.exists(rosterPath)) {
     return { roster: EMPTY_ROSTER, exists: false };
+  }
   try {
-    return { roster: parseRoster(JSON.parse(await $.fs.read(rosterPath))), exists: true };
+    return {
+      roster: parseRoster(JSON.parse(await $.fs.read(rosterPath))),
+      exists: true
+    };
   } catch {
     return { roster: EMPTY_ROSTER, exists: true };
   }
@@ -1015,32 +1293,47 @@ async function syncRoster($) {
     }
     return;
   }
-  if (stat.mtimeMs === rosterMtimeMs)
+  if (stat.mtimeMs === rosterMtimeMs) {
     return;
+  }
   rosterMtimeMs = stat.mtimeMs;
-  dispatch({ type: "roster", roster: (await readRoster($)).roster, nowMs: Date.now() });
+  dispatch({
+    type: "roster",
+    roster: (await readRoster($)).roster,
+    nowMs: Date.now()
+  });
 }
 function onTick($) {
   dispatch({ type: "tick", nowMs: Date.now() });
-  if (++ticks % ROSTER_POLL_TICKS === 0)
+  if (++ticks % ROSTER_POLL_TICKS === 0) {
     syncRoster($).catch(() => {});
-  if (!assets || !renderId)
+  }
+  if (!assets || !renderId) {
     return $.ui.invalidate("ui.render");
+  }
   const drawing = planDrawing(assets);
-  if (drawing.layoutSig !== (drawn?.layoutSig ?? ""))
+  if (drawing.layoutSig !== (drawn?.layoutSig ?? "")) {
     return $.ui.invalidate("ui.render");
+  }
   for (const group of drawing.groups) {
     const key = groupKey(group);
     const sourceKey = frameKey(group);
-    if (drawn?.sources.get(key) === sourceKey)
+    if (drawn?.sources.get(key) === sourceKey) {
       continue;
+    }
     drawn?.sources.set(key, sourceKey);
     const picture = drawn?.mode === "picture";
-    $.ui.blit(picture ? { requestId: renderId, key, source: sourceOf(assets, group) } : { requestId: renderId, key, cells: rasterOf(assets, group, drawing.placements) }).then((result) => {
-      if (!("deny" in result))
+    $.ui.blit(picture ? { requestId: renderId, key, source: sourceOf(assets, group) } : {
+      requestId: renderId,
+      key,
+      cells: rasterOf(assets, group, drawing.placements)
+    }).then((result) => {
+      if (!("deny" in result)) {
         return;
-      if (picture && result.deny?.includes(ALT_DENIAL))
+      }
+      if (picture && result.deny?.includes(CLAUDE_CODE_ALT_DENIAL_TEXT)) {
         imagesDenied = true;
+      }
       drawn = null;
       $.ui.invalidate("ui.render");
     }).catch(() => {});
@@ -1061,7 +1354,7 @@ async function start2($) {
   rosterPath = `${home}/.agent-pets/pets.json`;
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get("TERM_PROGRAM");
-  forceFlagSet = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
+  forceFlagAtStartup = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
   await syncRoster($);
   $.clock.every(TICK_MS, () => onTick($));
 }
@@ -1073,8 +1366,9 @@ function loadAssets($) {
     for (const pet of Object.values(art.pets)) {
       for (const [pose, { count }] of Object.entries(pet.poses)) {
         for (const facing of ["left", "right"]) {
-          for (let i = 0;i < count; i++)
+          for (let i = 0;i < count; i++) {
             files.push(framePath(pet.kind, pose, facing, i));
+          }
         }
       }
     }
@@ -1102,13 +1396,15 @@ var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${gro
 var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
 function sourceOf(a, group) {
   const first = group.items[0];
-  if (isSingle(group))
+  if (isSingle(group)) {
     return { png: a.pngs.get(first.file) ?? "" };
+  }
   const key = frameKey(group);
   let source = composed.get(key);
   if (!source) {
-    if (composed.size >= COMPOSED_CACHE_MAX)
+    if (composed.size >= COMPOSED_CACHE_MAX) {
       composed.clear();
+    }
     const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (file) => bitmapOf(a, file));
     source = { rgba: base64Of(rgba), width, height };
     composed.set(key, source);
@@ -1119,10 +1415,15 @@ var cellsOf = (a, group, placements) => {
   const layers = group.items.map((item) => {
     const pet = placements.get(item.id);
     const top = isSingle(group) ? 0 : item.top;
-    if (!pet)
+    if (!pet) {
       return { column: item.column, top, frame: [[BALL_CELL]] };
+    }
     const { count } = a.art.pets[pet.kind].poses[pet.pose];
-    return { column: item.column, top, frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing) };
+    return {
+      column: item.column,
+      top,
+      frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
+    };
   });
   const grid = composeCells(group.columns, isSingle(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
   return base64Of(new Uint8Array(rasterWords(grid).buffer));
@@ -1131,8 +1432,9 @@ function rasterOf(a, group, placements) {
   const key = frameKey(group);
   let cells = rasters.get(key);
   if (!cells) {
-    if (rasters.size >= COMPOSED_CACHE_MAX)
+    if (rasters.size >= COMPOSED_CACHE_MAX) {
       rasters.clear();
+    }
     cells = cellsOf(a, group, placements);
     rasters.set(key, cells);
   }
@@ -1143,35 +1445,51 @@ function planDrawing(a) {
   const groups = groupOverlaps(placeScene(view, a.art));
   const layoutSig = JSON.stringify([
     world2.columns,
-    groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])])
+    groups.map((g) => [
+      groupKey(g),
+      g.column,
+      g.columns,
+      ...g.items.map((i) => [i.top, i.rows])
+    ])
   ]);
-  return { groups, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
+  return {
+    groups,
+    placements: new Map(view.pets.map((p) => [p.id, p])),
+    layoutSig
+  };
 }
-var shown = (lines) => ({ text: lines.join(`
-`), isTextDisplayOnly: true });
-var NATIVE_IMAGE_TERMINALS = new Set(["ghostty", "kitty"]);
-var ALT_DENIAL = "draws its alt";
-var picturesExpected = () => !imagesDenied && termProgram !== undefined && (NATIVE_IMAGE_TERMINALS.has(termProgram) || forceFlagSet && supportsImages(termProgram));
+var shown = (lines) => ({
+  text: lines.join(`
+`),
+  isTextDisplayOnly: true
+});
+var TERMINALS_DRAWING_IMAGES_WITHOUT_FORCE_FLAG = new Set(["ghostty", "kitty"]);
+var CLAUDE_CODE_ALT_DENIAL_TEXT = "draws its alt";
+var picturesExpected = () => !imagesDenied && termProgram !== undefined && (TERMINALS_DRAWING_IMAGES_WITHOUT_FORCE_FLAG.has(termProgram) || forceFlagAtStartup && supportsImages(termProgram));
 async function setForceImage($, enabled) {
   if (enabled && !supportsImages(termProgram)) {
     return $.ui.log(`Not turned on. ${termProgram ?? "This terminal"} is not known to support kitty graphics, and the flag would print garbage there.`);
   }
   const source = await $.fs.exists(settingsPath) ? await $.fs.read(settingsPath) : null;
   const edit = editForceImage(source, enabled);
-  if (!edit.ok)
+  if (!edit.ok) {
     return $.ui.log(`${settingsPath} is not valid JSON, so it was left untouched. Fix it and try again.`);
-  if (edit.text !== null)
+  }
+  if (edit.text !== null) {
     await $.fs.write(settingsPath, edit.text);
+  }
   const state = enabled ? "on" : "off";
-  if (enabled === forceFlagSet)
+  if (enabled === forceFlagAtStartup) {
     return $.ui.log(`Image mode is already ${state}.`);
+  }
   $.ui.log(`Image mode is ${state}. Press Enter to restart Claude Code and apply it.`);
-  $.clock.after(100, () => fillRestart($));
+  $.clock.after(100, () => prefillRestartAfterCommandReturns($));
 }
-async function fillRestart($) {
+async function prefillRestartAfterCommandReturns($) {
   const { isFilled } = await $.prompt.fill({ text: "/restart" });
-  if (!isFilled)
+  if (!isFilled) {
     $.ui.log("Run /restart to apply image mode.");
+  }
 }
 function noteActivity() {
   dispatch({ type: "session-active", nowMs: Date.now() });
@@ -1180,7 +1498,7 @@ function register(on) {
   on("session.start", async ($, e, next) => {
     await ensureStarted($).catch(() => {});
     await registerCommand($);
-    if (termProgram === "rex" && !forceFlagSet && !tipShown) {
+    if (termProgram === "rex" && !forceFlagAtStartup && !tipShown) {
       tipShown = true;
       $.ui.log("Pets are drawn from blocks. Run /pet force-image and restart to see them as pictures.");
     }
@@ -1202,31 +1520,41 @@ function register(on) {
     }
     const current = (await readRoster($)).roster;
     const { roster, reply } = applyCommand(current, cmd, newId, rng);
-    if (roster !== current)
+    if (roster !== current) {
       await writeRoster($, roster);
+    }
     dispatch({ type: "roster", roster, nowMs: Date.now() });
-    if (cmd.type === "ball")
+    if (cmd.type === "ball") {
       dispatch({ type: "throw-ball", nowMs: Date.now() });
-    if (reply.kind === "log")
+    }
+    if (reply.kind === "log") {
       return shown(reply.lines);
+    }
     $.ui.toast(reply.lines.join(`
 `), { timeoutMs: 4000 });
     return {};
   });
   on("ui.render", { component: "PromptHint" }, async ($, e, next) => {
     const engine = await next(e);
-    if (e.surface !== "terminal")
+    if (e.surface !== "terminal") {
       return engine;
+    }
     await ensureStarted($).catch(() => {});
-    const columns = Math.max(0, (e.viewport?.columns ?? 80) - STRIP_INDENT);
-    if (columns !== world2.columns)
+    const columns = Math.max(0, (e.viewport?.columns ?? 80) - HINT_LINE_INDENT_COLUMNS);
+    if (columns !== world2.columns) {
       dispatch({ type: "resize", columns });
+    }
     if (e.props.isWorking !== world2.working) {
-      dispatch({ type: "working", working: e.props.isWorking, nowMs: Date.now() });
+      dispatch({
+        type: "working",
+        working: e.props.isWorking,
+        nowMs: Date.now()
+      });
     }
     const a = await loadAssets($);
-    if (!a)
+    if (!a) {
       return engine;
+    }
     renderId = e.requestId;
     const { Box, Text, Image, Raster } = $.ui.resolve(e);
     const mode = picturesExpected() ? "picture" : "block";
@@ -1236,8 +1564,9 @@ function register(on) {
       layoutSig: drawing.layoutSig,
       sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
     };
-    if (drawing.groups.length === 0)
+    if (drawing.groups.length === 0) {
       return engine;
+    }
     const sprites = drawing.groups.map((group) => {
       const first = group.items[0];
       const single = isSingle(group);
