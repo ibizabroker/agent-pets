@@ -1,4 +1,4 @@
-import type { Ctx2D } from "./ctx";
+import type { Ctx2D } from './ctx';
 
 export const TAU = Math.PI * 2;
 export type Pt = readonly [number, number];
@@ -6,7 +6,10 @@ export type Pt = readonly [number, number];
 /** Outline style shared by every design; `lw` 0 means no outline. */
 export type Outline = { readonly lw: number; readonly line: string };
 
-export const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+export const lerp = (a: Pt, b: Pt, t: number): Pt => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+];
 
 export function el(c: Ctx2D, x: number, y: number, rx: number, ry: number, rot = 0): void {
   c.beginPath();
@@ -21,12 +24,21 @@ export function paint(c: Ctx2D, fill: string | null, d: Outline, noStroke = fals
   if (!noStroke && d.lw) {
     c.lineWidth = d.lw;
     c.strokeStyle = d.line;
-    c.lineJoin = "round";
+    c.lineJoin = 'round';
     c.stroke();
   }
 }
 
-export function blob(c: Ctx2D, d: Outline, x: number, y: number, rx: number, ry: number, fill: string, rot = 0): void {
+export function blob(
+  c: Ctx2D,
+  d: Outline,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  fill: string,
+  rot = 0,
+): void {
   el(c, x, y, rx, ry, rot);
   paint(c, fill, d);
 }
@@ -37,11 +49,14 @@ export function limb(c: Ctx2D, d: Outline, pts: readonly Pt[], w: number, fill: 
   const path = () => {
     c.beginPath();
     c.moveTo(p0[0], p0[1]);
-    if (pts.length === 2) c.lineTo(p1[0], p1[1]);
-    else c.quadraticCurveTo(p1[0], p1[1], pts[2]![0], pts[2]![1]);
+    if (pts.length === 2) {
+      c.lineTo(p1[0], p1[1]);
+    } else {
+      c.quadraticCurveTo(p1[0], p1[1], pts[2]![0], pts[2]![1]);
+    }
   };
-  c.lineCap = "round";
-  c.lineJoin = "round";
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
   if (d.lw) {
     path();
     c.strokeStyle = d.line;
@@ -56,11 +71,22 @@ export function limb(c: Ctx2D, d: Outline, pts: readonly Pt[], w: number, fill: 
 
 export function qpt(p0: Pt, p1: Pt, p2: Pt, t: number): Pt {
   const u = 1 - t;
-  return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]];
+  return [
+    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
+    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
+  ];
 }
 
-export function tailTip(c: Ctx2D, p0: Pt, p1: Pt, p2: Pt, t0: number, w: number, fill: string): void {
-  limb(c, { lw: 0, line: "" }, [qpt(p0, p1, p2, t0), lerp(p1, p2, t0), p2], w, fill);
+export function tailTip(
+  c: Ctx2D,
+  p0: Pt,
+  p1: Pt,
+  p2: Pt,
+  t0: number,
+  w: number,
+  fill: string,
+): void {
+  limb(c, { lw: 0, line: '' }, [qpt(p0, p1, p2, t0), lerp(p1, p2, t0), p2], w, fill);
 }
 
 export function clipped(c: Ctx2D, pathFn: () => void, drawFn: () => void, d: Outline): void {
@@ -93,23 +119,30 @@ export function blush(c: Ctx2D, x: number, y: number, rx: number, ry: number, co
   c.restore();
 }
 
-export type EyeState = "open" | "blink" | "happy" | "sleep";
+export type EyeState = 'open' | 'blink' | 'happy' | 'sleep';
 
 /** The "shiny" eye every chosen design uses. */
-export function eye(c: Ctx2D, color: string, x: number, y: number, s: number, state: EyeState): void {
-  if (state !== "open") {
+export function eye(
+  c: Ctx2D,
+  color: string,
+  x: number,
+  y: number,
+  s: number,
+  state: EyeState,
+): void {
+  if (state !== 'open') {
     c.beginPath();
-    if (state === "happy") {
+    if (state === 'happy') {
       c.moveTo(x - s * 0.65, y + s * 0.25);
       c.quadraticCurveTo(x, y - s * 0.75, x + s * 0.65, y + s * 0.25);
-    } else if (state === "sleep") {
+    } else if (state === 'sleep') {
       c.moveTo(x - s * 0.65, y - s * 0.05);
       c.quadraticCurveTo(x, y + s * 0.7, x + s * 0.65, y - s * 0.05);
     } else {
       c.moveTo(x - s * 0.6, y + s * 0.1);
       c.lineTo(x + s * 0.6, y + s * 0.1);
     }
-    c.lineCap = "round";
+    c.lineCap = 'round';
     c.strokeStyle = color;
     c.lineWidth = Math.max(1.8, s * 0.3);
     c.stroke();
@@ -119,11 +152,12 @@ export function eye(c: Ctx2D, color: string, x: number, y: number, s: number, st
   c.fillStyle = color;
   c.fill();
   el(c, x - s * 0.2, y - s * 0.26, s * 0.23, s * 0.23);
-  c.fillStyle = "#fff";
+  c.fillStyle = '#fff';
   c.fill();
   el(c, x + s * 0.22, y + s * 0.28, s * 0.1, s * 0.1);
   c.fill();
 }
 
 /** One blink per loop: eyes close while `t` is inside [at, at + width). */
-export const blinkAt = (t: number, at: number, width = 0.25): EyeState => (t >= at && t < at + width ? "blink" : "open");
+export const blinkAt = (t: number, at: number, width = 0.25): EyeState =>
+  t >= at && t < at + width ? 'blink' : 'open';

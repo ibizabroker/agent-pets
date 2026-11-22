@@ -1,6 +1,6 @@
-import type { ArtManifest, PetId, PetKind, PetArt, Rng, Roster, World, WorldEvent } from "./types";
-import { PET_KINDS } from "./types";
-import { createWorld, step } from "./world";
+import type { ArtManifest, PetId, PetKind, PetArt, Rng, Roster, World, WorldEvent } from './types';
+import { PET_KINDS } from './types';
+import { createWorld, step } from './world';
 
 /** mulberry32: small, seedable, good enough for tests. */
 export const seeded = (seed: number): Rng => {
@@ -30,7 +30,7 @@ export const testArt: ArtManifest = {
         },
       },
     ]),
-  ) as ArtManifest["pets"],
+  ) as ArtManifest['pets'],
 };
 
 export const roster = (...pets: [string, PetKind, string][]): Roster => ({
@@ -44,11 +44,11 @@ export const run = (world: World, ms: number, rng: Rng, onTick?: (w: World) => v
   let w = world;
   const end = w.nowMs + ms;
   while (w.nowMs < end) {
-    w = step(w, { type: "tick", nowMs: w.nowMs + 100 }, rng);
+    w = step(w, { type: 'tick', nowMs: w.nowMs + 100 }, rng);
     onTick?.(w);
   }
   return w;
 };
 
 export const worldWith = (r: Roster, rng: Rng, columns = 80, nowMs = 0): World =>
-  step(createWorld(nowMs, columns), { type: "roster", roster: r, nowMs } satisfies WorldEvent, rng);
+  step(createWorld(nowMs, columns), { type: 'roster', roster: r, nowMs } satisfies WorldEvent, rng);

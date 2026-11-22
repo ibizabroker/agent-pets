@@ -2,6 +2,10 @@
   "name": "@agent-pets/sprites",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@agent-pets/core": "workspace:*" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-pets/core": "workspace:*"
+  }
 }

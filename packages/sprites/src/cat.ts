@@ -1,18 +1,56 @@
-import type { Pose } from "@agent-pets/core";
-import type { Ctx2D } from "./ctx";
-import { TAU, blob, blush, blinkAt, clipped, el, eye, lerp, limb, paint, roundedTri, tailTip, type EyeState, type Outline, type Pt } from "./draw";
+import type { Pose } from '@agent-pets/core';
+import type { Ctx2D } from './ctx';
+import {
+  TAU,
+  blob,
+  blush,
+  blinkAt,
+  clipped,
+  el,
+  eye,
+  lerp,
+  limb,
+  paint,
+  roundedTri,
+  tailTip,
+  type EyeState,
+  type Outline,
+  type Pt,
+} from './draw';
 
 export type CatDesign = Outline & {
-  fur: string; furDark: string; stripe: string; white: string; pink: string; nose: string; eye: string; blush: string;
-  headRx: number; headRy: number; ear: number; bodyRx: number; bodyRy: number; legW: number; tailW: number; eyeSize: number;
+  fur: string;
+  furDark: string;
+  stripe: string;
+  white: string;
+  pink: string;
+  nose: string;
+  eye: string;
+  blush: string;
+  headRx: number;
+  headRy: number;
+  ear: number;
+  bodyRx: number;
+  bodyRy: number;
+  legW: number;
+  tailW: number;
+  eyeSize: number;
 };
 
 /** Seconds per seamless loop. Every time-driven motion in a rig repeats a whole number of times inside it. */
-export const CAT_PERIODS: Record<Pose, number> = { walk: 1 / 1.7, sit: 3, sleep: 1 / 0.32, play: 1.4 };
+export const CAT_PERIODS: Record<Pose, number> = {
+  walk: 1 / 1.7,
+  sit: 3,
+  sleep: 1 / 0.32,
+  play: 1.4,
+};
 
 function catEar(c: Ctx2D, d: CatDesign, hx: number, hy: number, s: number, es: number): void {
-  const rx = d.headRx, ry = d.headRy;
-  const b1: Pt = [hx + s * rx * 0.95, hy - ry * 0.2], b2: Pt = [hx + s * rx * 0.1, hy - ry * 0.88], a: Pt = [hx + s * rx * 0.82, hy - ry * (0.88 + 0.72 * es)];
+  const rx = d.headRx,
+    ry = d.headRy;
+  const b1: Pt = [hx + s * rx * 0.95, hy - ry * 0.2],
+    b2: Pt = [hx + s * rx * 0.1, hy - ry * 0.88],
+    a: Pt = [hx + s * rx * 0.82, hy - ry * (0.88 + 0.72 * es)];
   roundedTri(c, b1, a, b2, 0.26);
   paint(c, d.fur, d);
   const g: Pt = [(b1[0] + a[0] + b2[0]) / 3, (b1[1] + a[1] + b2[1]) / 3 + 2];
@@ -23,37 +61,49 @@ function catEar(c: Ctx2D, d: CatDesign, hx: number, hy: number, s: number, es: n
 }
 
 function catHead(c: Ctx2D, d: CatDesign, hx: number, hy: number, eyes: EyeState, es = 1): void {
-  const rx = d.headRx, ry = d.headRy;
+  const rx = d.headRx,
+    ry = d.headRy;
   catEar(c, d, hx, hy, -1, es * d.ear);
   catEar(c, d, hx, hy, 1, es * d.ear);
   const head = () => el(c, hx, hy, rx, ry);
   head();
   c.fillStyle = d.fur;
   c.fill();
-  clipped(c, head, () => {
-    c.strokeStyle = d.stripe;
-    c.lineWidth = 3;
-    c.lineCap = "round";
-    for (const [x1, y1, x2, y2] of [[-6, -1, -5, 7], [0, -2, 0, 9], [6, -1, 5, 7]] as const) {
-      c.beginPath();
-      c.moveTo(hx + x1, hy - ry + y1);
-      c.lineTo(hx + x2, hy - ry + y2);
-      c.stroke();
-    }
-    el(c, hx - rx * 0.95, hy + 2, 5, 2);
-    c.fillStyle = d.stripe;
-    c.fill();
-    el(c, hx + rx * 0.95, hy + 2, 5, 2);
-    c.fill();
-    el(c, hx + 1.5, hy + ry * 0.45, rx * 0.4, ry * 0.3);
-    c.fillStyle = d.white;
-    c.fill();
-  }, d);
-  const fx = hx + 1.5, ey = hy + ry * 0.05, ex = rx * 0.42;
+  clipped(
+    c,
+    head,
+    () => {
+      c.strokeStyle = d.stripe;
+      c.lineWidth = 3;
+      c.lineCap = 'round';
+      for (const [x1, y1, x2, y2] of [
+        [-6, -1, -5, 7],
+        [0, -2, 0, 9],
+        [6, -1, 5, 7],
+      ] as const) {
+        c.beginPath();
+        c.moveTo(hx + x1, hy - ry + y1);
+        c.lineTo(hx + x2, hy - ry + y2);
+        c.stroke();
+      }
+      el(c, hx - rx * 0.95, hy + 2, 5, 2);
+      c.fillStyle = d.stripe;
+      c.fill();
+      el(c, hx + rx * 0.95, hy + 2, 5, 2);
+      c.fill();
+      el(c, hx + 1.5, hy + ry * 0.45, rx * 0.4, ry * 0.3);
+      c.fillStyle = d.white;
+      c.fill();
+    },
+    d,
+  );
+  const fx = hx + 1.5,
+    ey = hy + ry * 0.05,
+    ex = rx * 0.42;
   eye(c, d.eye, fx - ex, ey, d.eyeSize, eyes);
   eye(c, d.eye, fx + ex, ey, d.eyeSize, eyes);
-  const by = eyes === "sleep" ? hy + ry * 0.38 : hy + ry * 0.4;
-  const bry = eyes === "sleep" ? 2.5 : 2.7;
+  const by = eyes === 'sleep' ? hy + ry * 0.38 : hy + ry * 0.4;
+  const bry = eyes === 'sleep' ? 2.5 : 2.7;
   blush(c, fx - rx * 0.7, by, 4.6, bry, d.blush);
   blush(c, fx + rx * 0.7, by, 4.6, bry, d.blush);
   const ny = hy + ry * 0.3;
@@ -70,14 +120,14 @@ function catHead(c: Ctx2D, d: CatDesign, hx: number, hy: number, eyes: EyeState,
   c.quadraticCurveTo(fx + 2.3, ny + 6, fx + 4.6, ny + 3.6);
   c.strokeStyle = d.line;
   c.lineWidth = 1.6;
-  c.lineCap = "round";
+  c.lineCap = 'round';
   c.stroke();
 }
 
 function catBodyPattern(c: Ctx2D, d: CatDesign, cx: number, cy: number): void {
   c.strokeStyle = d.stripe;
   c.lineWidth = 3.4;
-  c.lineCap = "round";
+  c.lineCap = 'round';
   for (const i of [-1, 0, 1]) {
     c.beginPath();
     c.moveTo(cx + i * 10 - 2, cy - d.bodyRy - 1);
@@ -86,8 +136,25 @@ function catBodyPattern(c: Ctx2D, d: CatDesign, cx: number, cy: number): void {
   }
 }
 
-function catLeg(c: Ctx2D, d: CatDesign, x: number, y0: number, fx: number, fy: number, far: boolean): void {
-  limb(c, d, [[x, y0], [fx, fy]], d.legW, far ? d.furDark : d.fur);
+function catLeg(
+  c: Ctx2D,
+  d: CatDesign,
+  x: number,
+  y0: number,
+  fx: number,
+  fy: number,
+  far: boolean,
+): void {
+  limb(
+    c,
+    d,
+    [
+      [x, y0],
+      [fx, fy],
+    ],
+    d.legW,
+    far ? d.furDark : d.fur,
+  );
 }
 
 function catTail(c: Ctx2D, d: CatDesign, p0: Pt, p1: Pt, p2: Pt): void {
@@ -95,23 +162,49 @@ function catTail(c: Ctx2D, d: CatDesign, p0: Pt, p1: Pt, p2: Pt): void {
   tailTip(c, p0, p1, p2, 0.72, d.tailW, d.stripe);
 }
 
-type Stand = { bob?: number; dx?: number; y?: number; rot?: number; legs?: Pt[]; tailLift?: number; sway?: number; hdx?: number; hdy?: number; eyes?: EyeState };
+type Stand = {
+  bob?: number;
+  dx?: number;
+  y?: number;
+  rot?: number;
+  legs?: Pt[];
+  tailLift?: number;
+  sway?: number;
+  hdx?: number;
+  hdy?: number;
+  eyes?: EyeState;
+};
 
 function catStand(c: Ctx2D, d: CatDesign, P: Stand): void {
-  const b = P.bob ?? 0, dx = P.dx ?? 0;
+  const b = P.bob ?? 0,
+    dx = P.dx ?? 0;
   c.save();
-  if (P.y) c.translate(0, P.y);
+  if (P.y) {
+    c.translate(0, P.y);
+  }
   if (P.rot) {
     c.translate(56, 70);
     c.rotate(P.rot);
     c.translate(-56, -70);
   }
-  const L = P.legs ?? [[0, 0], [0, 0], [0, 0], [0, 0]];
+  const L = P.legs ?? [
+    [0, 0],
+    [0, 0],
+    [0, 0],
+    [0, 0],
+  ];
   const l = (i: number): Pt => L[i] ?? [0, 0];
   catLeg(c, d, 44 + dx, 68 + b, 44 + dx + l(0)[0], 83 - l(0)[1], true);
   catLeg(c, d, 70 + dx, 68 + b, 70 + dx + l(1)[0], 83 - l(1)[1], true);
-  const lift = P.tailLift ?? 0, sw = P.sway ?? 0;
-  catTail(c, d, [32 + dx, 62 + b], [10 + dx, 60 + b - lift * 0.4], [14 + dx + sw * 9, 62 + b - 30 - lift]);
+  const lift = P.tailLift ?? 0,
+    sw = P.sway ?? 0;
+  catTail(
+    c,
+    d,
+    [32 + dx, 62 + b],
+    [10 + dx, 60 + b - lift * 0.4],
+    [14 + dx + sw * 9, 62 + b - 30 - lift],
+  );
   const body = () => el(c, 56 + dx, 64 + b, d.bodyRx, d.bodyRy);
   body();
   c.fillStyle = d.fur;
@@ -119,7 +212,7 @@ function catStand(c: Ctx2D, d: CatDesign, P: Stand): void {
   clipped(c, body, () => catBodyPattern(c, d, 56 + dx, 64 + b), d);
   catLeg(c, d, 38 + dx, 70 + b, 38 + dx + l(2)[0], 83 - l(2)[1], false);
   catLeg(c, d, 66 + dx, 70 + b, 66 + dx + l(3)[0], 83 - l(3)[1], false);
-  catHead(c, d, 82 + dx + (P.hdx ?? 0), 41 + b + (P.hdy ?? 0), P.eyes ?? "open");
+  catHead(c, d, 82 + dx + (P.hdx ?? 0), 41 + b + (P.hdy ?? 0), P.eyes ?? 'open');
   c.restore();
 }
 
@@ -129,24 +222,38 @@ export const CAT = {
   walk(c: Ctx2D, d: CatDesign, t: number): void {
     const ph = (t / CAT_PERIODS.walk) * TAU;
     const leg = (o: number): Pt => [Math.sin(ph + o) * 5, Math.max(0, Math.cos(ph + o)) * 4];
-    catStand(c, d, { bob: -Math.abs(Math.sin(ph)) * 1.8, legs: [leg(Math.PI), leg(0), leg(0), leg(Math.PI)], sway: Math.sin(ph) });
+    catStand(c, d, {
+      bob: -Math.abs(Math.sin(ph)) * 1.8,
+      legs: [leg(Math.PI), leg(0), leg(0), leg(Math.PI)],
+      sway: Math.sin(ph),
+    });
   },
   sit(c: Ctx2D, d: CatDesign, t: number): void {
     const w = (t / CAT_PERIODS.sit) * TAU;
     const sw = Math.sin(w);
     el(c, 48, 74, 22, 15);
     paint(c, d.fur, d);
-    clipped(c, () => el(c, 48, 74, 22, 15), () => catBodyPattern(c, d, 48, 76), d);
+    clipped(
+      c,
+      () => el(c, 48, 74, 22, 15),
+      () => catBodyPattern(c, d, 48, 76),
+      d,
+    );
     blob(c, d, 36, 85.5, 8, 4.5, d.fur);
     const torso = () => el(c, 63, 63, 15, 19);
     torso();
     c.fillStyle = d.fur;
     c.fill();
-    clipped(c, torso, () => {
-      el(c, 68, 66, 9, 12);
-      c.fillStyle = d.white;
-      c.fill();
-    }, d);
+    clipped(
+      c,
+      torso,
+      () => {
+        el(c, 68, 66, 9, 12);
+        c.fillStyle = d.white;
+        c.fill();
+      },
+      d,
+    );
     catLeg(c, d, 58, 68, 58, 84, true);
     catLeg(c, d, 68, 68, 68, 84, false);
     catTail(c, d, [30, 80], [20, 95], [54 + sw * 3, 89]);
@@ -161,14 +268,38 @@ export const CAT = {
     clipped(c, body, () => catBodyPattern(c, d, 52, 80), d);
     catTail(c, d, [22, 82], [34, 98], [74, 89]);
     blob(c, d, 72, 88, 6, 3.6, d.fur);
-    catHead(c, d, 84, 66 + br * 0.4, "sleep", 0.8);
+    catHead(c, d, 84, 66 + br * 0.4, 'sleep', 0.8);
   },
   play(c: Ctx2D, d: CatDesign, t: number): void {
-    const T = CAT_PERIODS.play, p = t / T, z: Pt = [0, 0];
-    if (p < 0.45) catStand(c, d, { bob: 5, dx: Math.sin(p * TAU * 3) * 1.2, legs: [z, z, z, z], hdy: 3, tailLift: 8, sway: Math.sin(p * TAU * 2) * 0.6, eyes: "open" });
-    else if (p < 0.8) {
+    const T = CAT_PERIODS.play,
+      p = t / T,
+      z: Pt = [0, 0];
+    if (p < 0.45) {
+      catStand(c, d, {
+        bob: 5,
+        dx: Math.sin(p * TAU * 3) * 1.2,
+        legs: [z, z, z, z],
+        hdy: 3,
+        tailLift: 8,
+        sway: Math.sin(p * TAU * 2) * 0.6,
+        eyes: 'open',
+      });
+    } else if (p < 0.8) {
       const q = Math.sin(((p - 0.45) / 0.35) * Math.PI);
-      catStand(c, d, { y: -q * 16, rot: -0.18 * q, legs: [[-7, 0], [9, 6], [-6, 0], [10, 7]], hdy: -2, eyes: "happy" });
-    } else catStand(c, d, { bob: 2, legs: [z, z, z, z], eyes: "happy" });
+      catStand(c, d, {
+        y: -q * 16,
+        rot: -0.18 * q,
+        legs: [
+          [-7, 0],
+          [9, 6],
+          [-6, 0],
+          [10, 7],
+        ],
+        hdy: -2,
+        eyes: 'happy',
+      });
+    } else {
+      catStand(c, d, { bob: 2, legs: [z, z, z, z], eyes: 'happy' });
+    }
   },
 } satisfies Record<Pose, (c: Ctx2D, d: CatDesign, t: number) => void>;

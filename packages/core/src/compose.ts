@@ -1,5 +1,5 @@
-import { BALL_PATH, framePath, type ArtManifest, type Scene } from "./types";
-import type { Bitmap } from "./png";
+import { BALL_PATH, framePath, type ArtManifest, type Scene } from './types';
+import type { Bitmap } from './png';
 
 /** One thing drawn in the strip: a pet or the ball, as a box of cells. `top` 0 is the strip's top row. */
 export type Placed = {
@@ -33,7 +33,13 @@ export const groupOverlaps = (placed: readonly Placed[]): Group[] => {
     if (last && item.column < last.end) {
       last.end = Math.max(last.end, item.column + item.columns);
       last.ids.add(item.id);
-    } else clusters.push({ column: item.column, end: item.column + item.columns, ids: new Set([item.id]) });
+    } else {
+      clusters.push({
+        column: item.column,
+        end: item.column + item.columns,
+        ids: new Set([item.id]),
+      });
+    }
   }
   return clusters.map((c) => ({
     column: c.column,
@@ -46,13 +52,19 @@ export const groupOverlaps = (placed: readonly Placed[]): Group[] => {
 const over = (dst: Bitmap, src: Bitmap, x0: number, y0: number) => {
   for (let sy = 0; sy < src.height; sy++) {
     const dy = y0 + sy;
-    if (dy < 0 || dy >= dst.height) continue;
+    if (dy < 0 || dy >= dst.height) {
+      continue;
+    }
     for (let sx = 0; sx < src.width; sx++) {
       const dx = x0 + sx;
-      if (dx < 0 || dx >= dst.width) continue;
+      if (dx < 0 || dx >= dst.width) {
+        continue;
+      }
       const s = (sy * src.width + sx) * 4;
       const sa = (src.rgba[s + 3] as number) / 255;
-      if (sa === 0) continue;
+      if (sa === 0) {
+        continue;
+      }
       const d = (dy * dst.width + dx) * 4;
       const da = (dst.rgba[d + 3] as number) / 255;
       const outA = sa + da * (1 - sa);
@@ -70,9 +82,15 @@ const over = (dst: Bitmap, src: Bitmap, x0: number, y0: number) => {
  * One picture for a group: its columns by `rows` cells, with every item drawn over the ones before it.
  * Pixels per cell come from the first item's bitmap; all items must share that scale.
  */
-export const composeGroup = (group: Group, rows: number, bitmapOf: (file: string) => Bitmap): Bitmap => {
+export const composeGroup = (
+  group: Group,
+  rows: number,
+  bitmapOf: (file: string) => Bitmap,
+): Bitmap => {
   const first = group.items[0];
-  if (!first) throw new Error("compose: empty group");
+  if (!first) {
+    throw new Error('compose: empty group');
+  }
   const firstBitmap = bitmapOf(first.file);
   const pxPerColumn = firstBitmap.width / first.columns;
   const pxPerRow = firstBitmap.height / first.rows;
@@ -83,7 +101,12 @@ export const composeGroup = (group: Group, rows: number, bitmapOf: (file: string
   };
   for (const item of group.items) {
     const bmp = bitmapOf(item.file);
-    over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round(item.top * pxPerRow));
+    over(
+      out,
+      bmp,
+      Math.round((item.column - group.column) * pxPerColumn),
+      Math.round(item.top * pxPerRow),
+    );
   }
   return out;
 };
@@ -92,10 +115,26 @@ export const composeGroup = (group: Group, rows: number, bitmapOf: (file: string
 export const placeScene = (scene: Scene, art: ArtManifest): Placed[] => {
   const pets = scene.pets.map((p): Placed => {
     const { box } = art.pets[p.kind];
-    return { id: p.id, column: p.column, columns: box.columns, top: 0, rows: box.rows, file: framePath(p.kind, p.pose, p.facing, p.frame) };
+    return {
+      id: p.id,
+      column: p.column,
+      columns: box.columns,
+      top: 0,
+      rows: box.rows,
+      file: framePath(p.kind, p.pose, p.facing, p.frame),
+    };
   });
   const ball = scene.ball
-    ? [{ id: "ball", column: scene.ball.column, columns: 1, top: scene.ball.row === 1 ? 0 : 1, rows: 1, file: BALL_PATH }]
+    ? [
+        {
+          id: 'ball',
+          column: scene.ball.column,
+          columns: 1,
+          top: scene.ball.row === 1 ? 0 : 1,
+          rows: 1,
+          file: BALL_PATH,
+        },
+      ]
     : [];
   return [...pets, ...ball];
 };

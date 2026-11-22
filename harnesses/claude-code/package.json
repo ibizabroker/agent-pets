@@ -2,5 +2,7 @@
   "name": "@agent-pets/claude-code",
   "private": true,
   "type": "module",
-  "dependencies": { "@agent-pets/core": "workspace:*" }
+  "dependencies": {
+    "@agent-pets/core": "workspace:*"
+  }
 }

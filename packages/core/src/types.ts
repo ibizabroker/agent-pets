@@ -1,13 +1,13 @@
-export const PET_KINDS = ["cat", "duck", "crab"] as const;
+export const PET_KINDS = ['cat', 'duck', 'crab'] as const;
 export type PetKind = (typeof PET_KINDS)[number];
 
 /** Shown in /pet list and where a terminal cannot draw images. */
-export const KIND_EMOJI: Readonly<Record<PetKind, string>> = { cat: "🐈", duck: "🦆", crab: "🦀" };
+export const KIND_EMOJI: Readonly<Record<PetKind, string>> = { cat: '🐈', duck: '🦆', crab: '🦀' };
 
-export const POSES = ["walk", "sit", "sleep", "play"] as const;
+export const POSES = ['walk', 'sit', 'sleep', 'play'] as const;
 export type Pose = (typeof POSES)[number];
 
-export type Facing = "left" | "right";
+export type Facing = 'left' | 'right';
 
 /** One looping animation: `count` PNG frames per facing, at `fps`. Files live at `framePath(...)`. */
 export type PoseFrames = { readonly fps: number; readonly count: number };
@@ -16,7 +16,7 @@ export type PoseFrames = { readonly fps: number; readonly count: number };
 export const framePath = (kind: PetKind, pose: Pose, facing: Facing, index: number): string =>
   `${kind}/${pose}-${facing}-${index}.png`;
 
-export const BALL_PATH = "ball.png";
+export const BALL_PATH = 'ball.png';
 
 /** Art for one pet kind. @agent-pets/sprites writes these, keyed by kind, to `art.json` beside the PNGs. */
 export type PetArt = {
@@ -28,7 +28,7 @@ export type PetArt = {
 
 export type ArtManifest = { readonly version: 1; readonly pets: Readonly<Record<PetKind, PetArt>> };
 
-export type PetId = string & { readonly __brand: "PetId" };
+export type PetId = string & { readonly __brand: 'PetId' };
 
 /** A pet the person owns. Persisted at ~/.agent-pets/pets.json and shared by every session and harness. */
 export type RosterPet = { readonly id: PetId; readonly kind: PetKind; readonly name: string };
@@ -43,12 +43,12 @@ export type Roster = {
 
 /** What a pet is doing right now. Times are absolute milliseconds. */
 export type Activity =
-  | { readonly kind: "walk"; readonly untilMs: number }
-  | { readonly kind: "sit"; readonly untilMs: number }
-  | { readonly kind: "nap"; readonly untilMs: number }
-  | { readonly kind: "sleep" }
-  | { readonly kind: "chase" }
-  | { readonly kind: "play"; readonly untilMs: number };
+  | { readonly kind: 'walk'; readonly untilMs: number }
+  | { readonly kind: 'sit'; readonly untilMs: number }
+  | { readonly kind: 'nap'; readonly untilMs: number }
+  | { readonly kind: 'sleep' }
+  | { readonly kind: 'chase' }
+  | { readonly kind: 'play'; readonly untilMs: number };
 
 export type PetState = {
   readonly id: PetId;
@@ -88,12 +88,12 @@ export type World = {
 export const IDLE_MS = 3 * 60_000;
 
 export type WorldEvent =
-  | { readonly type: "tick"; readonly nowMs: number }
-  | { readonly type: "resize"; readonly columns: number }
-  | { readonly type: "roster"; readonly roster: Roster; readonly nowMs: number }
-  | { readonly type: "session-active"; readonly nowMs: number }
-  | { readonly type: "working"; readonly working: boolean; readonly nowMs: number }
-  | { readonly type: "throw-ball"; readonly nowMs: number };
+  | { readonly type: 'tick'; readonly nowMs: number }
+  | { readonly type: 'resize'; readonly columns: number }
+  | { readonly type: 'roster'; readonly roster: Roster; readonly nowMs: number }
+  | { readonly type: 'session-active'; readonly nowMs: number }
+  | { readonly type: 'working'; readonly working: boolean; readonly nowMs: number }
+  | { readonly type: 'throw-ball'; readonly nowMs: number };
 
 /** A random source in [0, 1). Injected so the reducer stays pure and testable. */
 export type Rng = () => number;
@@ -117,12 +117,12 @@ export type Scene = {
 /** A parsed `/pet` command. */
 export type PetCommand =
   /** `kind` null means a random kind. */
-  | { readonly type: "spawn"; readonly kind: PetKind | null; readonly name: string | null }
-  | { readonly type: "rename"; readonly name: string; readonly newName: string }
-  | { readonly type: "remove"; readonly name: string }
-  | { readonly type: "list" }
-  | { readonly type: "ball" }
-  | { readonly type: "hide" }
-  | { readonly type: "show" }
-  | { readonly type: "force-image"; readonly enabled: boolean }
-  | { readonly type: "help" };
+  | { readonly type: 'spawn'; readonly kind: PetKind | null; readonly name: string | null }
+  | { readonly type: 'rename'; readonly name: string; readonly newName: string }
+  | { readonly type: 'remove'; readonly name: string }
+  | { readonly type: 'list' }
+  | { readonly type: 'ball' }
+  | { readonly type: 'hide' }
+  | { readonly type: 'show' }
+  | { readonly type: 'force-image'; readonly enabled: boolean }
+  | { readonly type: 'help' };

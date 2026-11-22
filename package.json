@@ -1,11 +1,11 @@
 {
   "name": "agent-pets",
   "private": true,
-  "type": "module",
   "workspaces": [
     "packages/*",
     "harnesses/*"
   ],
+  "type": "module",
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc -p packages/core && tsc -p packages/sprites && tsc -p harnesses/claude-code",
