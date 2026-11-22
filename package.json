@@ -2,10 +2,14 @@
   "name": "agent-pets",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "harnesses/*"],
+  "workspaces": [
+    "packages/*",
+    "harnesses/*"
+  ],
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc -p packages/core && tsc -p packages/sprites"
+    "typecheck": "tsc -p packages/core && tsc -p packages/sprites && tsc -p harnesses/claude-code",
+    "build:claude": "bun build harnesses/claude-code/src/register.tsx --outfile harnesses/claude-code/hooks/register.js --format esm --target browser --external claude-code --jsx-factory h --jsx-fragment Fragment && ! grep -qE '\\bh[0-9]+\\(' harnesses/claude-code/hooks/register.js"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.0",

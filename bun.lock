@@ -10,6 +10,12 @@
         "typescript": "^5.6.3",
       },
     },
+    "harnesses/claude-code": {
+      "name": "@agent-pets/claude-code",
+      "dependencies": {
+        "@agent-pets/core": "workspace:*",
+      },
+    },
     "packages/core": {
       "name": "@agent-pets/core",
     },
@@ -21,6 +27,8 @@
     },
   },
   "packages": {
+    "@agent-pets/claude-code": ["@agent-pets/claude-code@workspace:harnesses/claude-code"],
+
     "@agent-pets/core": ["@agent-pets/core@workspace:packages/core"],
 
     "@agent-pets/sprites": ["@agent-pets/sprites@workspace:packages/sprites"],
