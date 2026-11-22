@@ -8,7 +8,7 @@ var IDLE_MS = 3 * 60000;
 // packages/core/src/commands.ts
 var MAX_NAME_LENGTH = 16;
 var USAGE = [
-  "/pet spawn <cat|duck|crab> [name]",
+  "/pet spawn [cat|duck|crab] [name]",
   "/pet rename <name> <new name>",
   "/pet remove <name>",
   "/pet list",
@@ -54,6 +54,8 @@ var parsePetCommand = (args) => {
       return { error: "Usage: /pet force-image [on|off]" };
     }
     case "spawn": {
+      if (rest.length === 0)
+        return { type: "spawn", kind: null, name: null };
       const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
       if (!kind)
         return { error: `Pick a kind: ${PET_KINDS.join(", ")}.` };
@@ -193,7 +195,7 @@ var applyCommand = (roster, cmd, newId, rng) => {
       const name = cmd.name ?? randomName(roster, rng);
       if (takenNames(roster).has(name.toLowerCase()))
         return fail(`You already have a pet named ${name}.`);
-      const pet = { id: newId(), kind: cmd.kind, name };
+      const pet = { id: newId(), kind: cmd.kind ?? pick(PET_KINDS, rng), name };
       return { roster: { ...roster, pets: [...roster.pets, pet] }, reply: toast(`${name} joined the strip.`) };
     }
     case "rename": {

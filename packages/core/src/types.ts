@@ -116,7 +116,8 @@ export type Scene = {
 
 /** A parsed `/pet` command. */
 export type PetCommand =
-  | { readonly type: "spawn"; readonly kind: PetKind; readonly name: string | null }
+  /** `kind` null means a random kind. */
+  | { readonly type: "spawn"; readonly kind: PetKind | null; readonly name: string | null }
   | { readonly type: "rename"; readonly name: string; readonly newName: string }
   | { readonly type: "remove"; readonly name: string }
   | { readonly type: "list" }

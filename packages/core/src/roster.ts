@@ -99,7 +99,7 @@ export const applyCommand = (
       if (roster.pets.length >= MAX_PETS) return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
       const name = cmd.name ?? randomName(roster, rng);
       if (takenNames(roster).has(name.toLowerCase())) return fail(`You already have a pet named ${name}.`);
-      const pet: RosterPet = { id: newId(), kind: cmd.kind, name };
+      const pet: RosterPet = { id: newId(), kind: cmd.kind ?? pick(PET_KINDS, rng), name };
       return { roster: { ...roster, pets: [...roster.pets, pet] }, reply: toast(`${name} joined the strip.`) };
     }
     case "rename": {

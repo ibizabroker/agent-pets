@@ -11,9 +11,14 @@ describe("parsePetCommand", () => {
     for (const [word, kind] of [["cat", "cat"], ["duck", "duck"], ["crab", "crab"], ["CAT", "cat"]] as const) {
       expect(parsePetCommand(`spawn ${word}`)).toEqual({ type: "spawn", kind, name: null });
     }
-    for (const word of ["dog", "", "kitten", "bird"]) {
+    for (const word of ["dog", "kitten", "bird"]) {
       expect("error" in (parsePetCommand(`spawn ${word}`) as object)).toBe(true);
     }
+  });
+
+  test("bare spawn asks for a random kind", () => {
+    expect(parsePetCommand("spawn")).toEqual({ type: "spawn", kind: null, name: null });
+    expect(parsePetCommand("spawn  ")).toEqual({ type: "spawn", kind: null, name: null });
   });
 
   test("spawn takes an optional name, spaces allowed", () => {
@@ -30,7 +35,6 @@ describe("parsePetCommand", () => {
 
   test("bad input returns an error", () => {
     expect("error" in (parsePetCommand("spawn dog") as object)).toBe(true);
-    expect("error" in (parsePetCommand("spawn") as object)).toBe(true);
     expect("error" in (parsePetCommand("rename Mo") as object)).toBe(true);
     expect("error" in (parsePetCommand("remove") as object)).toBe(true);
     expect("error" in (parsePetCommand("dance") as object)).toBe(true);

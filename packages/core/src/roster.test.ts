@@ -48,6 +48,16 @@ describe("applyCommand", () => {
     expect(new Set(r.pets.map((p) => p.name.toLowerCase())).size).toBe(MAX_PETS);
   });
 
+  test("spawn without a kind picks a random kind, and every kind comes up", () => {
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const { roster } = applyCommand(EMPTY_ROSTER, { type: "spawn", kind: null, name: null }, newId, seeded(seed));
+      expect(roster.pets.length).toBe(1);
+      kinds.add(roster.pets[0]!.kind);
+    }
+    expect([...kinds].sort()).toEqual([...PET_KINDS].sort());
+  });
+
   test("spawn without a name draws a free name from PET_NAMES", () => {
     let r: Roster = EMPTY_ROSTER;
     for (let i = 0; i < MAX_PETS; i++) r = applyCommand(r, { type: "spawn", kind: "cat", name: null }, newId, rng).roster;

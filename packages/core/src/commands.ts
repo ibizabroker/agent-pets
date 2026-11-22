@@ -3,7 +3,7 @@ import { PET_KINDS, type PetCommand } from "./types";
 export const MAX_NAME_LENGTH = 16;
 
 export const USAGE = [
-  "/pet spawn <cat|duck|crab> [name]",
+  "/pet spawn [cat|duck|crab] [name]",
   "/pet rename <name> <new name>",
   "/pet remove <name>",
   "/pet list",
@@ -46,6 +46,7 @@ export const parsePetCommand = (args: string): PetCommand | { error: string } =>
       return { error: "Usage: /pet force-image [on|off]" };
     }
     case "spawn": {
+      if (rest.length === 0) return { type: "spawn", kind: null, name: null };
       const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
       if (!kind) return { error: `Pick a kind: ${PET_KINDS.join(", ")}.` };
       const nameText = rest.slice(1).join(" ");
