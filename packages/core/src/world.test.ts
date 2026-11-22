@@ -102,12 +102,15 @@ describe("ball", () => {
       w = step(w, { type: "throw-ball", nowMs: w.nowMs }, rng);
       const thrownAt = w.nowMs;
       let goneAtMs: number | null = null;
+      let firstKickAtMs: number | null = null;
       let maxKicks = 0;
       w = run(w, 20_000, rng, (cur) => {
         maxKicks = Math.max(maxKicks, cur.ball?.kicks ?? 0);
+        if (cur.ball && cur.ball.kicks > 0 && firstKickAtMs === null) firstKickAtMs = cur.nowMs;
         if (!cur.ball && goneAtMs === null) goneAtMs = cur.nowMs - thrownAt;
       });
       expect(goneAtMs).toBeGreaterThanOrEqual(5000);
+      expect(goneAtMs! + thrownAt - firstKickAtMs!).toBeGreaterThanOrEqual(5000);
       expect(maxKicks).toBeGreaterThanOrEqual(4);
       expect(w.ball).toBeNull();
     }
