@@ -137,4 +137,5 @@ export type PetCommand =
   | { readonly type: "ball" }
   | { readonly type: "hide" }
   | { readonly type: "show" }
+  | { readonly type: "force-image"; readonly enabled: boolean }
   | { readonly type: "help" };

@@ -18,6 +18,13 @@ describe("parsePetCommand", () => {
     expect(parsePetCommand("spawn duck Sir  Quacks")).toEqual({ type: "spawn", kind: "squeaky", name: "Sir Quacks" });
   });
 
+  test("force-image defaults to on and takes on or off", () => {
+    expect(parsePetCommand("force-image")).toEqual({ type: "force-image", enabled: true });
+    expect(parsePetCommand("force-image on")).toEqual({ type: "force-image", enabled: true });
+    expect(parsePetCommand("Force-Image OFF")).toEqual({ type: "force-image", enabled: false });
+    expect("error" in (parsePetCommand("force-image maybe") as object)).toBe(true);
+  });
+
   test("bad input returns an error", () => {
     expect("error" in (parsePetCommand("spawn dog") as object)).toBe(true);
     expect("error" in (parsePetCommand("spawn") as object)).toBe(true);

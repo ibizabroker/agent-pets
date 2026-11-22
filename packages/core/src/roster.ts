@@ -126,6 +126,8 @@ export const applyCommand = (
       return { roster: { ...roster, hidden: true }, reply: toast("Pets hidden. /pet show brings them back.") };
     case "show":
       return { roster: { ...roster, hidden: false }, reply: toast("Pets are back.") };
+    case "force-image":
+      return { roster, reply: log("force-image edits Claude Code settings, so only the harness handles it.") };
     case "help":
       return { roster, reply: log(...USAGE.split("\n")) };
   }

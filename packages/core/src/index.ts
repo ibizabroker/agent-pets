@@ -4,3 +4,4 @@ export * from "./roster";
 export * from "./world";
 export * from "./png";
 export * from "./compose";
+export * from "./forceImage";

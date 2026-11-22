@@ -18,6 +18,7 @@ export const USAGE = [
   "/pet list",
   "/pet ball",
   "/pet hide | show",
+  "/pet force-image [on|off]",
 ].join("\n");
 
 const validName = (raw: string): string | { error: string } => {
@@ -46,6 +47,12 @@ export const parsePetCommand = (args: string): PetCommand | { error: string } =>
       return { type: "hide" };
     case "show":
       return { type: "show" };
+    case "force-image": {
+      const arg = tail.toLowerCase();
+      if (arg === "" || arg === "on") return { type: "force-image", enabled: true };
+      if (arg === "off") return { type: "force-image", enabled: false };
+      return { error: "Usage: /pet force-image [on|off]" };
+    }
     case "spawn": {
       const kind = KIND_ALIASES[(rest[0] ?? "").toLowerCase()];
       if (!kind) return { error: `Pick a species: mochi (cat), squeaky (duck) or cherry (crab).` };
