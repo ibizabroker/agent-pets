@@ -9,14 +9,16 @@ export type Pose = (typeof POSES)[number];
 
 export type Facing = "left" | "right";
 
-/** One looping animation. Each frame is a base64 PNG; `left` mirrors `right`. */
-export type PoseFrames = {
-  readonly fps: number;
-  readonly right: readonly string[];
-  readonly left: readonly string[];
-};
+/** One looping animation: `count` PNG frames per facing, at `fps`. Files live at `framePath(...)`. */
+export type PoseFrames = { readonly fps: number; readonly count: number };
 
-/** Art for one pet kind, produced by @agent-pets/sprites and consumed by harnesses. */
+/** `<kind>/<pose>-<facing>-<index>.png`, relative to an art directory that holds `art.json`. */
+export const framePath = (kind: PetKind, pose: Pose, facing: Facing, index: number): string =>
+  `${kind}/${pose}-${facing}-${index}.png`;
+
+export const BALL_PATH = "ball.png";
+
+/** Art for one pet kind. @agent-pets/sprites writes these, keyed by kind, to `art.json` beside the PNGs. */
 export type PetArt = {
   readonly kind: PetKind;
   readonly species: Species;
@@ -27,6 +29,8 @@ export type PetArt = {
   readonly box: { readonly columns: number; readonly rows: number };
   readonly poses: Readonly<Record<Pose, PoseFrames>>;
 };
+
+export type ArtManifest = { readonly version: 1; readonly pets: Readonly<Record<PetKind, PetArt>> };
 
 export type PetId = string & { readonly __brand: "PetId" };
 
