@@ -5,8 +5,10 @@ import {
   composeGroup,
   createWorld,
   decodePng,
+  editForceImage,
   EMPTY_ROSTER,
   firstRunRoster,
+  FORCE_IMAGE_ENV,
   framePath,
   groupOverlaps,
   parsePetCommand,
@@ -15,6 +17,7 @@ import {
   scene,
   serializeRoster,
   step,
+  supportsImages,
   USAGE,
   type ArtManifest,
   type Bitmap,
@@ -36,6 +39,11 @@ let rosterPath = "";
 let rosterMtimeMs = 0;
 let ticks = 0;
 let started: Promise<void> | undefined;
+let settingsPath = "";
+let termProgram: string | undefined;
+/** Claude Code reads the flag at startup, so the value in the environment is what this session runs with. */
+let forceFlagSet = false;
+let tipShown = false;
 /** The strip's left edge sits under the hint line's indent, so it is this many columns narrower than the viewport. */
 const STRIP_INDENT = 2;
 const STRIP_ROWS = 2;
@@ -107,6 +115,7 @@ function onTick($: EngineInterface) {
   if (!assets || !renderId) return $.ui.invalidate("ui.render");
   const drawing = planDrawing(assets);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? "")) return $.ui.invalidate("ui.render");
+  if (emojiOnly()) return;
   for (const group of drawing.groups) {
     const key = groupKey(group);
     const sourceKey = frameKey(group);
@@ -135,7 +144,11 @@ function ensureStarted($: EngineInterface): Promise<void> {
 
 async function start($: EngineInterface) {
   await registerCommand($);
-  rosterPath = `${await $.env.get("HOME")}/.agent-pets/pets.json`;
+  const home = await $.env.get("HOME");
+  rosterPath = `${home}/.agent-pets/pets.json`;
+  settingsPath = `${home}/.claude/settings.json`;
+  termProgram = await $.env.get("TERM_PROGRAM");
+  forceFlagSet = (await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES")) === "1";
   await syncRoster($);
   $.clock.every(TICK_MS, () => onTick($));
 }
@@ -217,6 +230,27 @@ function logLines($: EngineInterface, lines: readonly string[]) {
   for (const line of lines) $.ui.log(line);
 }
 
+// The flag makes Claude Code print kitty graphics even where the terminal cannot show them, so
+// when it is set, pets fall back to emoji outside the known image terminals.
+const emojiOnly = () => forceFlagSet && !supportsImages(termProgram);
+
+async function setForceImage($: EngineInterface, enabled: boolean) {
+  if (enabled && !supportsImages(termProgram)) {
+    return $.ui.log(
+      `Not turned on. ${termProgram ?? "This terminal"} is not known to support kitty graphics, and the flag would print garbage there.`,
+    );
+  }
+  const source = (await $.fs.exists(settingsPath)) ? await $.fs.read(settingsPath) : null;
+  const edit = editForceImage(source, enabled);
+  if (!edit.ok) return $.ui.log(`${settingsPath} is not valid JSON, so it was left untouched. Fix it and try again.`);
+  if (edit.text !== null) await $.fs.write(settingsPath, edit.text);
+  if (enabled) {
+    $.ui.log(`Image mode is on (${FORCE_IMAGE_ENV}=1 in ${settingsPath}). Restart Claude Code to see pets as pictures.`);
+  } else {
+    $.ui.log("Image mode is off. Restart Claude Code for it to take effect.");
+  }
+}
+
 function noteActivity() {
   dispatch({ type: "session-active", nowMs: Date.now() });
 }
@@ -225,6 +259,10 @@ export function register(on: On) {
   on("session.start", async ($, e, next) => {
     await ensureStarted($).catch(() => {});
     await registerCommand($);
+    if (termProgram === "rex" && !forceFlagSet && !tipShown) {
+      tipShown = true;
+      $.ui.log("Pets are showing as emoji. Run /pet force-image and restart to see them as pictures.");
+    }
     return next(e);
   });
   on("prompt.submit", ($, e, next) => (noteActivity(), next(e)));
@@ -236,6 +274,10 @@ export function register(on: On) {
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
       logLines($, [cmd.error, ...USAGE.split("\n")]);
+      return {};
+    }
+    if (cmd.type === "force-image") {
+      await setForceImage($, cmd.enabled);
       return {};
     }
     const current = (await readRoster($)).roster;
@@ -263,7 +305,7 @@ export function register(on: On) {
     const drawing = planDrawing(a);
     drawn = {
       layoutSig: drawing.layoutSig,
-      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)])),
+      sources: new Map(emojiOnly() ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)])),
     };
     if (drawing.groups.length === 0) return engine;
 
@@ -275,7 +317,11 @@ export function register(on: On) {
       const emoji = group.items.map((i) => (i.id === "ball" ? "●" : a.art.pets[petKindOf(i.file)].emoji)).join("");
       return (
         <Box key={groupKey(group)} position="absolute" left={group.column} top={single ? first.top : 0} width={group.columns} height={rows}>
-          <Image key={groupKey(group)} source={sourceOf(a, group)} columns={group.columns} rows={rows} alt={emoji} />
+          {emojiOnly() ? (
+            <Text>{emoji}</Text>
+          ) : (
+            <Image key={groupKey(group)} source={sourceOf(a, group)} columns={group.columns} rows={rows} alt={emoji} />
+          )}
         </Box>
       );
     });

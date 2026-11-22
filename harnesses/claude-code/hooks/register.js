@@ -25,7 +25,8 @@ var USAGE = [
   "/pet remove <name>",
   "/pet list",
   "/pet ball",
-  "/pet hide | show"
+  "/pet hide | show",
+  "/pet force-image [on|off]"
 ].join(`
 `);
 var validName = (raw) => {
@@ -55,6 +56,14 @@ var parsePetCommand = (args) => {
       return { type: "hide" };
     case "show":
       return { type: "show" };
+    case "force-image": {
+      const arg = tail.toLowerCase();
+      if (arg === "" || arg === "on")
+        return { type: "force-image", enabled: true };
+      if (arg === "off")
+        return { type: "force-image", enabled: false };
+      return { error: "Usage: /pet force-image [on|off]" };
+    }
     case "spawn": {
       const kind = KIND_ALIASES[(rest[0] ?? "").toLowerCase()];
       if (!kind)
@@ -198,6 +207,8 @@ var applyCommand = (roster, cmd, newId, rng) => {
       return { roster: { ...roster, hidden: true }, reply: toast("Pets hidden. /pet show brings them back.") };
     case "show":
       return { roster: { ...roster, hidden: false }, reply: toast("Pets are back.") };
+    case "force-image":
+      return { roster, reply: log("force-image edits Claude Code settings, so only the harness handles it.") };
     case "help":
       return { roster, reply: log(...USAGE.split(`
 `)) };
@@ -791,6 +802,42 @@ var placeScene = (scene, art) => {
   const ball = scene.ball ? [{ id: "ball", column: scene.ball.column, columns: 1, top: scene.ball.row === 1 ? 0 : 1, rows: 1, file: BALL_PATH }] : [];
   return [...pets, ...ball];
 };
+// packages/core/src/forceImage.ts
+var FORCE_IMAGE_ENV = "CLAUDE_CODE_FORCE_TERMINAL_IMAGES";
+var IMAGE_TERMINALS = new Set(["rex", "ghostty", "kitty", "WezTerm", "iTerm.app"]);
+var supportsImages = (termProgram) => termProgram !== undefined && IMAGE_TERMINALS.has(termProgram);
+var isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var editForceImage = (source, on) => {
+  let settings = {};
+  if (source !== null && source.trim() !== "") {
+    let parsed;
+    try {
+      parsed = JSON.parse(source);
+    } catch {
+      return { ok: false };
+    }
+    if (!isObject(parsed))
+      return { ok: false };
+    settings = parsed;
+  }
+  const env = settings.env;
+  if (env !== undefined && !isObject(env))
+    return { ok: false };
+  if (on) {
+    if (env?.[FORCE_IMAGE_ENV] === "1")
+      return { ok: true, text: null };
+    settings = { ...settings, env: { ...env, [FORCE_IMAGE_ENV]: "1" } };
+  } else {
+    if (env === undefined || !(FORCE_IMAGE_ENV in env))
+      return { ok: true, text: null };
+    const { [FORCE_IMAGE_ENV]: _removed, ...rest } = env;
+    const { env: _env, ...others } = settings;
+    settings = Object.keys(rest).length === 0 ? others : { ...others, env: rest };
+  }
+  const indent = source?.match(/^[ \t]+(?=")/m)?.[0] ?? "  ";
+  return { ok: true, text: `${JSON.stringify(settings, null, indent)}
+` };
+};
 // harnesses/claude-code/src/register.tsx
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
@@ -801,6 +848,10 @@ var rosterPath = "";
 var rosterMtimeMs = 0;
 var ticks = 0;
 var started;
+var settingsPath = "";
+var termProgram;
+var forceFlagSet = false;
+var tipShown = false;
 var STRIP_INDENT = 2;
 var STRIP_ROWS = 2;
 var COMPOSED_CACHE_MAX = 300;
@@ -857,6 +908,8 @@ function onTick($) {
   const drawing = planDrawing(assets);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? ""))
     return $.ui.invalidate("ui.render");
+  if (emojiOnly())
+    return;
   for (const group of drawing.groups) {
     const key = groupKey(group);
     const sourceKey = frameKey(group);
@@ -882,7 +935,11 @@ function ensureStarted($) {
 }
 async function start2($) {
   await registerCommand($);
-  rosterPath = `${await $.env.get("HOME")}/.agent-pets/pets.json`;
+  const home = await $.env.get("HOME");
+  rosterPath = `${home}/.agent-pets/pets.json`;
+  settingsPath = `${home}/.claude/settings.json`;
+  termProgram = await $.env.get("TERM_PROGRAM");
+  forceFlagSet = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
   await syncRoster($);
   $.clock.every(TICK_MS, () => onTick($));
 }
@@ -958,6 +1015,23 @@ function logLines($, lines) {
   for (const line of lines)
     $.ui.log(line);
 }
+var emojiOnly = () => forceFlagSet && !supportsImages(termProgram);
+async function setForceImage($, enabled) {
+  if (enabled && !supportsImages(termProgram)) {
+    return $.ui.log(`Not turned on. ${termProgram ?? "This terminal"} is not known to support kitty graphics, and the flag would print garbage there.`);
+  }
+  const source = await $.fs.exists(settingsPath) ? await $.fs.read(settingsPath) : null;
+  const edit = editForceImage(source, enabled);
+  if (!edit.ok)
+    return $.ui.log(`${settingsPath} is not valid JSON, so it was left untouched. Fix it and try again.`);
+  if (edit.text !== null)
+    await $.fs.write(settingsPath, edit.text);
+  if (enabled) {
+    $.ui.log(`Image mode is on (${FORCE_IMAGE_ENV}=1 in ${settingsPath}). Restart Claude Code to see pets as pictures.`);
+  } else {
+    $.ui.log("Image mode is off. Restart Claude Code for it to take effect.");
+  }
+}
 function noteActivity() {
   dispatch({ type: "session-active", nowMs: Date.now() });
 }
@@ -965,6 +1039,10 @@ function register(on) {
   on("session.start", async ($, e, next) => {
     await ensureStarted($).catch(() => {});
     await registerCommand($);
+    if (termProgram === "rex" && !forceFlagSet && !tipShown) {
+      tipShown = true;
+      $.ui.log("Pets are showing as emoji. Run /pet force-image and restart to see them as pictures.");
+    }
     return next(e);
   });
   on("prompt.submit", ($, e, next) => (noteActivity(), next(e)));
@@ -976,6 +1054,10 @@ function register(on) {
     if ("error" in cmd) {
       logLines($, [cmd.error, ...USAGE.split(`
 `)]);
+      return {};
+    }
+    if (cmd.type === "force-image") {
+      await setForceImage($, cmd.enabled);
       return {};
     }
     const current = (await readRoster($)).roster;
@@ -1010,7 +1092,7 @@ function register(on) {
     const drawing = planDrawing(a);
     drawn = {
       layoutSig: drawing.layoutSig,
-      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
+      sources: new Map(emojiOnly() ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
     };
     if (drawing.groups.length === 0)
       return engine;
@@ -1027,7 +1109,7 @@ function register(on) {
         top: single ? first.top : 0,
         width: group.columns,
         height: rows
-      }, /* @__PURE__ */ h(Image, {
+      }, emojiOnly() ? /* @__PURE__ */ h(Text, null, emoji) : /* @__PURE__ */ h(Image, {
         key: groupKey(group),
         source: sourceOf(a, group),
         columns: group.columns,
