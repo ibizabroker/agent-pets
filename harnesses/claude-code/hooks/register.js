@@ -340,10 +340,12 @@ var advanceBall = (ball, dtS, columns) => {
   let { x, height, vx, vh } = ball;
   x += vx * dtS;
   if (x < 0) {
-    x = 0, vx = Math.abs(vx);
+    x = 0;
+    vx = Math.abs(vx);
   }
   if (x > columns) {
-    x = columns, vx = -Math.abs(vx);
+    x = columns;
+    vx = -Math.abs(vx);
   }
   vh -= BALL_GRAVITY * dtS;
   height += vh * dtS;
@@ -408,7 +410,8 @@ var catcherOf = (pets, ball, nowMs) => {
     }
     const d = Math.abs(petCenter(p) - ball.x);
     if (d < bestDist) {
-      best = i, bestDist = d;
+      best = i;
+      bestDist = d;
     }
   });
   return best;
@@ -1556,7 +1559,7 @@ function register(on) {
       return engine;
     }
     renderId = e.requestId;
-    const { Box, Text, Image, Raster } = $.ui.resolve(e);
+    const { Box, Image, Raster } = $.ui.resolve(e);
     const mode = picturesExpected() ? "picture" : "block";
     const drawing = planDrawing(a);
     drawn = {

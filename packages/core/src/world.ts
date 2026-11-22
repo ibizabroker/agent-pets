@@ -75,10 +75,12 @@ const advanceBall = (ball: Ball, dtS: number, columns: number): Ball => {
   let { x, height, vx, vh } = ball;
   x += vx * dtS;
   if (x < 0) {
-    ((x = 0), (vx = Math.abs(vx)));
+    x = 0;
+    vx = Math.abs(vx);
   }
   if (x > columns) {
-    ((x = columns), (vx = -Math.abs(vx)));
+    x = columns;
+    vx = -Math.abs(vx);
   }
   vh -= BALL_GRAVITY * dtS;
   height += vh * dtS;
@@ -152,7 +154,8 @@ const catcherOf = (pets: readonly PetState[], ball: Ball, nowMs: number): number
     }
     const d = Math.abs(petCenter(p) - ball.x);
     if (d < bestDist) {
-      ((best = i), (bestDist = d));
+      best = i;
+      bestDist = d;
     }
   });
   return best;

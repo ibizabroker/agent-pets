@@ -186,7 +186,8 @@ const layoutRows = sections.map((s) => {
   for (const item of s.items) {
     const w = widthOf(item) + GAP;
     if (used + w > 56 && rows.at(-1)?.length) {
-      (rows.push([]), (used = 0));
+      rows.push([]);
+      used = 0;
     }
     rows.at(-1)?.push(item);
     used += w;

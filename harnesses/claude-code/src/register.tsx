@@ -12,7 +12,6 @@ import {
   EMPTY_ROSTER,
   firstRunRoster,
   KIND_EMOJI,
-  FORCE_IMAGE_ENV,
   framePath,
   groupOverlaps,
   parsePetCommand,
@@ -464,7 +463,7 @@ export function register(on: On) {
       return engine;
     }
     renderId = e.requestId;
-    const { Box, Text, Image, Raster } = $.ui.resolve(e);
+    const { Box, Image, Raster } = $.ui.resolve(e);
     const mode: Mode = picturesExpected() ? 'picture' : 'block';
     const drawing = planDrawing(a);
     drawn = {
