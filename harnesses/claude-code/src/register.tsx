@@ -260,9 +260,8 @@ function planDrawing(a: Assets): Drawing {
   return { groups, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
 }
 
-function logLines($: EngineInterface, lines: readonly string[]) {
-  for (const line of lines) $.ui.log(line);
-}
+/** Command output drawn under the command like a built-in's, for the person only: it goes in no model request. */
+const shown = (lines: readonly string[]) => ({ text: lines.join("\n"), isTextDisplayOnly: true as const });
 
 // Terminals that draw an Image without the force flag. With the flag, Claude Code draws it on
 // any terminal in IMAGE_TERMINALS, and prints garbage elsewhere. A refused blit corrects either guess.
@@ -320,8 +319,7 @@ export function register(on: On) {
     await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
-      logLines($, [cmd.error, ...USAGE.split("\n")]);
-      return {};
+      return shown([cmd.error, ...USAGE.split("\n")]);
     }
     if (cmd.type === "force-image") {
       await setForceImage($, cmd.enabled);
@@ -332,8 +330,8 @@ export function register(on: On) {
     if (roster !== current) await writeRoster($, roster);
     dispatch({ type: "roster", roster, nowMs: Date.now() });
     if (cmd.type === "ball") dispatch({ type: "throw-ball", nowMs: Date.now() });
-    if (reply.kind === "log") logLines($, reply.lines);
-    else $.ui.toast(reply.lines.join("\n"), { timeoutMs: 4000 });
+    if (reply.kind === "log") return shown(reply.lines);
+    $.ui.toast(reply.lines.join("\n"), { timeoutMs: 4000 });
     return {};
   });
 

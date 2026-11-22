@@ -1146,10 +1146,8 @@ function planDrawing(a) {
   ]);
   return { groups, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
 }
-function logLines($, lines) {
-  for (const line of lines)
-    $.ui.log(line);
-}
+var shown = (lines) => ({ text: lines.join(`
+`), isTextDisplayOnly: true });
 var NATIVE_IMAGE_TERMINALS = new Set(["ghostty", "kitty"]);
 var ALT_DENIAL = "draws its alt";
 var picturesExpected = () => !imagesDenied && termProgram !== undefined && (NATIVE_IMAGE_TERMINALS.has(termProgram) || forceFlagSet && supportsImages(termProgram));
@@ -1194,9 +1192,8 @@ function register(on) {
     await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
-      logLines($, [cmd.error, ...USAGE.split(`
+      return shown([cmd.error, ...USAGE.split(`
 `)]);
-      return {};
     }
     if (cmd.type === "force-image") {
       await setForceImage($, cmd.enabled);
@@ -1210,9 +1207,8 @@ function register(on) {
     if (cmd.type === "ball")
       dispatch({ type: "throw-ball", nowMs: Date.now() });
     if (reply.kind === "log")
-      logLines($, reply.lines);
-    else
-      $.ui.toast(reply.lines.join(`
+      return shown(reply.lines);
+    $.ui.toast(reply.lines.join(`
 `), { timeoutMs: 4000 });
     return {};
   });
