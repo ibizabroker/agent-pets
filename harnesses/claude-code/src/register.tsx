@@ -58,7 +58,6 @@ const COMPOSED_CACHE_MAX = 300;
 type Assets = { art: ArtManifest; pngs: Map<string, string> };
 type Drawing = {
   groups: Group[];
-  labels: { id: string; text: string; left: number; top: number }[];
   placements: Map<string, Placement>;
   /** Everything that needs a layout pass when it changes. Frame changes are not in it. */
   layoutSig: string;
@@ -253,19 +252,11 @@ function rasterOf(a: Assets, group: Group, placements: Map<string, Placement>): 
 function planDrawing(a: Assets): Drawing {
   const view = scene(world, a.art);
   const groups = groupOverlaps(placeScene(view, a.art));
-  const labels = view.pets.flatMap((p) => {
-    if (!p.label) return [];
-    const w = a.art.pets[p.kind].box.columns;
-    const width = p.label.length + 1;
-    const left = p.column + w + width <= world.columns ? p.column + w + 1 : p.column - width;
-    return [{ id: p.id, text: p.label, left: Math.max(0, left), top: STRIP_ROWS - 1 }];
-  });
   const layoutSig = JSON.stringify([
     world.columns,
     groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])]),
-    labels,
   ]);
-  return { groups, labels, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
+  return { groups, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
 }
 
 function logLines($: EngineInterface, lines: readonly string[]) {
@@ -387,11 +378,6 @@ export function register(on: On) {
         {engine}
         <Box height={STRIP_ROWS} width={columns}>
           {sprites}
-          {drawing.labels.map((l) => (
-            <Box key={`label:${l.id}`} position="absolute" left={l.left} top={l.top}>
-              <Text dimColor>{l.text}</Text>
-            </Box>
-          ))}
         </Box>
       </Box>
     );

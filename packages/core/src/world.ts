@@ -20,7 +20,6 @@ export const PET_COLUMNS = 5;
 const ROOMIER_SIDE_ODDS = 0.65;
 const WALK_SPEED = 4;
 const CHASE_SPEED = 11;
-const LABEL_MS = 3000;
 const MAX_STEP_MS = 500;
 const CATCH_DISTANCE = 1.5;
 const PLAY_MS = 800;
@@ -177,9 +176,7 @@ const reconcile = (world: World, roster: Roster, nowMs: number, rng: Rng): World
   const pets = roster.pets.map((rp): PetState => {
     const existing = world.pets.find((p) => p.id === rp.id);
     if (existing) {
-      return existing.name === rp.name
-        ? existing
-        : { ...existing, name: rp.name, labelUntilMs: nowMs + LABEL_MS };
+      return existing.name === rp.name ? existing : { ...existing, name: rp.name };
     }
     return {
       id: rp.id,
@@ -189,7 +186,6 @@ const reconcile = (world: World, roster: Roster, nowMs: number, rng: Rng): World
       facing: rng() < 0.5 ? "left" : "right",
       activity: { kind: "sit", untilMs: nowMs + between(rng, 1000, 3000) },
       activitySinceMs: nowMs,
-      labelUntilMs: nowMs + LABEL_MS,
     };
   });
   return { ...world, hidden: roster.hidden, pets };
@@ -266,7 +262,6 @@ export const scene = (world: World, art: ArtManifest): Scene => {
         pose,
         frame: Math.floor(elapsedS * fps) % Math.max(1, count),
         facing: p.facing,
-        label: world.nowMs < p.labelUntilMs ? p.name : null,
       };
     }),
     ball: world.ball

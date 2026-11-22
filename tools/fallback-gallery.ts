@@ -100,21 +100,15 @@ const sections: { heading: string; items: Item[] }[] = PET_KINDS.map((kind) => {
 });
 
 const ball: CellLayer = { column: 0, top: 0, frame: [[BALL_CELL]] };
-const label = (text: string): CellLayer => ({
-  column: 0,
-  top: 0,
-  frame: [[], [...text].map((ch) => ({ ch, fg: "#8a8a92", bg: null }))],
-});
 const duck = CELL_ART.squeaky.walk[0] as CellFrame;
 const cat = CELL_ART.mochi.sit[0] as CellFrame;
 const crab = CELL_ART.cherry.play[0] as CellFrame;
 
 sections.push({
-  heading: "Ball, name label, overlap",
+  heading: "Ball and overlap",
   items: [
     { title: "ball high", grid: composeCells(1, 2, 0, [{ ...ball, top: 0 }]) },
     { title: "ball low", grid: composeCells(1, 2, 0, [{ ...ball, top: 1 }]) },
-    { title: "name label", grid: composeCells(14, 2, 0, [{ column: 0, top: 0, frame: CELL_ART.mochi.walk[0] as CellFrame }, { ...label("Mochi"), column: 6 }]) },
     { title: "cat over duck", grid: composeCells(8, 2, 0, [{ column: 0, top: 0, frame: duck }, { column: 3, top: 0, frame: cat }]) },
     { title: "crab, ball in front", grid: composeCells(7, 2, 0, [{ column: 0, top: 0, frame: crab }, { column: 3, top: 1, frame: ball.frame }]) },
   ],

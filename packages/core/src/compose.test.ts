@@ -82,8 +82,8 @@ describe("placeScene", () => {
     const placed = placeScene(
       {
         pets: [
-          { id: "a" as never, kind: "mochi", column: 3, pose: "walk", frame: 1, facing: "left", label: null },
-          { id: "b" as never, kind: "cherry", column: 9, pose: "sit", frame: 0, facing: "right", label: null },
+          { id: "a" as never, kind: "mochi", column: 3, pose: "walk", frame: 1, facing: "left" },
+          { id: "b" as never, kind: "cherry", column: 9, pose: "sit", frame: 0, facing: "right" },
         ],
         ball: { column: 4, row: 1 },
       },

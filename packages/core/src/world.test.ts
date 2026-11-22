@@ -158,16 +158,16 @@ describe("ball", () => {
   });
 });
 
-describe("labels, roster and visibility", () => {
-  test("label shows for 3 s after spawn and after rename", () => {
+describe("roster and visibility", () => {
+  test("a rename keeps the same pet", () => {
     const rng = seeded(4);
     let w = worldWith(roster(["a", "mochi", "Mo"]), rng);
-    expect(scene(w, testArt).pets[0]?.label).toBe("Mo");
-    w = run(w, 3200, rng);
-    expect(scene(w, testArt).pets[0]?.label).toBeNull();
+    const x = w.pets[0]?.x;
     w = step(w, { type: "roster", roster: roster(["a", "mochi", "Momo"]), nowMs: w.nowMs }, rng);
-    expect(scene(w, testArt).pets[0]?.label).toBe("Momo");
     expect(w.pets.length).toBe(1);
+    expect(w.pets[0]?.id).toBe("a" as PetId);
+    expect(w.pets[0]?.name).toBe("Momo");
+    expect(w.pets[0]?.x).toBe(x);
   });
 
   test("roster adds, keeps and drops pets", () => {

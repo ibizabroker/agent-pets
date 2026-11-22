@@ -70,8 +70,6 @@ export type PetState = {
   readonly facing: Facing;
   readonly activity: Activity;
   readonly activitySinceMs: number;
-  /** The name shows beside the pet until this time. */
-  readonly labelUntilMs: number;
 };
 
 export type Ball = {
@@ -119,7 +117,6 @@ export type Placement = {
   readonly pose: Pose;
   readonly frame: number;
   readonly facing: Facing;
-  readonly label: string | null;
 };
 
 export type Scene = {

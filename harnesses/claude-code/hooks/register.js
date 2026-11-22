@@ -222,7 +222,6 @@ var PET_COLUMNS = 5;
 var ROOMIER_SIDE_ODDS = 0.65;
 var WALK_SPEED = 4;
 var CHASE_SPEED = 11;
-var LABEL_MS = 3000;
 var MAX_STEP_MS = 500;
 var CATCH_DISTANCE = 1.5;
 var PLAY_MS = 800;
@@ -371,7 +370,7 @@ var reconcile = (world, roster, nowMs, rng) => {
   const pets = roster.pets.map((rp) => {
     const existing = world.pets.find((p) => p.id === rp.id);
     if (existing) {
-      return existing.name === rp.name ? existing : { ...existing, name: rp.name, labelUntilMs: nowMs + LABEL_MS };
+      return existing.name === rp.name ? existing : { ...existing, name: rp.name };
     }
     return {
       id: rp.id,
@@ -380,8 +379,7 @@ var reconcile = (world, roster, nowMs, rng) => {
       x: rng() * maxX(world.columns),
       facing: rng() < 0.5 ? "left" : "right",
       activity: { kind: "sit", untilMs: nowMs + between(rng, 1000, 3000) },
-      activitySinceMs: nowMs,
-      labelUntilMs: nowMs + LABEL_MS
+      activitySinceMs: nowMs
     };
   });
   return { ...world, hidden: roster.hidden, pets };
@@ -454,8 +452,7 @@ var scene = (world, art) => {
         column: clamp(Math.round(p.x), 0, Math.max(0, world.columns - petArt.box.columns)),
         pose,
         frame: Math.floor(elapsedS * fps) % Math.max(1, count),
-        facing: p.facing,
-        label: world.nowMs < p.labelUntilMs ? p.name : null
+        facing: p.facing
       };
     }),
     ball: world.ball ? { column: clamp(Math.round(world.ball.x), 0, world.columns - 1), row: world.ball.height >= 0.5 ? 1 : 0 } : null
@@ -1127,20 +1124,11 @@ function rasterOf(a, group, placements) {
 function planDrawing(a) {
   const view = scene(world2, a.art);
   const groups = groupOverlaps(placeScene(view, a.art));
-  const labels = view.pets.flatMap((p) => {
-    if (!p.label)
-      return [];
-    const w = a.art.pets[p.kind].box.columns;
-    const width = p.label.length + 1;
-    const left = p.column + w + width <= world2.columns ? p.column + w + 1 : p.column - width;
-    return [{ id: p.id, text: p.label, left: Math.max(0, left), top: STRIP_ROWS - 1 }];
-  });
   const layoutSig = JSON.stringify([
     world2.columns,
-    groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])]),
-    labels
+    groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])])
   ]);
-  return { groups, labels, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
+  return { groups, placements: new Map(view.pets.map((p) => [p.id, p])), layoutSig };
 }
 function logLines($, lines) {
   for (const line of lines)
@@ -1267,14 +1255,7 @@ function register(on) {
     }, engine, /* @__PURE__ */ h(Box, {
       height: STRIP_ROWS,
       width: columns
-    }, sprites, drawing.labels.map((l) => /* @__PURE__ */ h(Box, {
-      key: `label:${l.id}`,
-      position: "absolute",
-      left: l.left,
-      top: l.top
-    }, /* @__PURE__ */ h(Text, {
-      dimColor: true
-    }, l.text)))));
+    }, sprites));
   });
 }
 var petKindOf = (file) => file.split("/")[0];
