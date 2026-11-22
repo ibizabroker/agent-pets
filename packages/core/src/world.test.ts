@@ -67,6 +67,26 @@ describe("sleep", () => {
   });
 });
 
+describe("walk direction", () => {
+  test("a walk from near the left edge mostly heads right, but not always", () => {
+    let right = 0;
+    let walks = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const rng = seeded(seed);
+      let w = worldWith(roster(["a", "mochi", "Mo"]), rng);
+      w = { ...w, pets: w.pets.map((p) => ({ ...p, x: 10, activity: { kind: "sit", untilMs: 100 } })) };
+      w = run(w, 200, rng);
+      const pet = w.pets[0];
+      if (pet?.activity.kind !== "walk") continue;
+      walks++;
+      if (pet.facing === "right") right++;
+    }
+    expect(walks).toBeGreaterThan(100);
+    expect(right / walks).toBeGreaterThan(0.55);
+    expect(right / walks).toBeLessThan(0.75);
+  });
+});
+
 describe("ball", () => {
   test("a pet catches it, kicks it, and it expires", () => {
     const rng = seeded(5);

@@ -16,6 +16,8 @@ import {
 export const MIN_COLUMNS = 40;
 export const PET_COLUMNS = 5;
 
+/** A walk starts toward the side with more room this often; the rest of the time it is a coin flip away. */
+const ROOMIER_SIDE_ODDS = 0.65;
 const WALK_SPEED = 4;
 const CHASE_SPEED = 11;
 const LABEL_MS = 3000;
@@ -53,10 +55,12 @@ const start = (pet: PetState, activity: Activity, nowMs: number, facing = pet.fa
 });
 
 /** Picks the next idle activity: mostly walking, sometimes sitting, occasionally napping. */
-const nextIdle = (pet: PetState, nowMs: number, rng: Rng): PetState => {
+const nextIdle = (pet: PetState, nowMs: number, columns: number, rng: Rng): PetState => {
   const roll = rng();
   if (roll < 0.5) {
-    const facing = rng() < 0.5 ? "left" : "right";
+    const moreRoomRight = pet.x < maxX(columns) / 2;
+    const towardRoom = rng() < ROOMIER_SIDE_ODDS;
+    const facing = moreRoomRight === towardRoom ? "right" : "left";
     return start(pet, { kind: "walk", untilMs: nowMs + between(rng, 2000, 6000) }, nowMs, facing);
   }
   if (roll < 0.9 || pet.activity.kind === "nap") {
@@ -100,19 +104,19 @@ const tickPet = (pet: PetState, world: World, nowMs: number, dtS: number, rng: R
       return pet;
     case "chase": {
       const ball = world.ball;
-      if (!ball) return nextIdle(pet, nowMs, rng);
+      if (!ball) return nextIdle(pet, nowMs, world.columns, rng);
       const facing = ball.x >= petCenter(pet) ? "right" : "left";
       return movePet({ ...pet, facing }, dtS, CHASE_SPEED, world.columns);
     }
     case "play":
       if (nowMs < activity.untilMs) return pet;
-      return world.ball ? start(pet, { kind: "chase" }, nowMs) : nextIdle(pet, nowMs, rng);
+      return world.ball ? start(pet, { kind: "chase" }, nowMs) : nextIdle(pet, nowMs, world.columns, rng);
     case "walk":
-      if (nowMs >= activity.untilMs) return nextIdle(pet, nowMs, rng);
+      if (nowMs >= activity.untilMs) return nextIdle(pet, nowMs, world.columns, rng);
       return movePet(pet, dtS, WALK_SPEED, world.columns);
     case "sit":
     case "nap":
-      return nowMs >= activity.untilMs ? nextIdle(pet, nowMs, rng) : pet;
+      return nowMs >= activity.untilMs ? nextIdle(pet, nowMs, world.columns, rng) : pet;
   }
 };
 
