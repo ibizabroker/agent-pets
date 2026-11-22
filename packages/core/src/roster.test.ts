@@ -89,8 +89,8 @@ describe("applyCommand", () => {
   });
 });
 
-test("first run gives exactly one pet", () => {
-  const r = firstRunRoster(newId, seeded(3));
-  expect(r.pets.length).toBe(1);
+test("first run gives exactly one pet: Squeaky the duck", () => {
+  const r = firstRunRoster(newId);
+  expect(r.pets.map((p) => [p.kind, p.name])).toEqual([["squeaky", "Squeaky"]]);
   expect(r.hidden).toBe(false);
 });

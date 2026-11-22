@@ -155,9 +155,10 @@ var randomName = (roster, rng) => {
       return candidate;
   }
 };
-var firstRunRoster = (newId, rng) => ({
+var FIRST_PET = "squeaky";
+var firstRunRoster = (newId) => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }]
+  pets: [{ id: newId(), kind: FIRST_PET, name: KIND_INFO[FIRST_PET].displayName }]
 });
 var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
 var toast = (message) => ({ kind: "toast", lines: [message] });
@@ -994,7 +995,7 @@ async function syncRoster($) {
   const stat = await $.fs.stat(rosterPath).catch(() => null);
   if (!stat) {
     if (rosterMtimeMs === 0) {
-      const roster = firstRunRoster(newId, rng);
+      const roster = firstRunRoster(newId);
       await writeRoster($, roster);
       dispatch({ type: "roster", roster, nowMs: Date.now() });
     }

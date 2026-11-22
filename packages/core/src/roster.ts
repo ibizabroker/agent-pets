@@ -65,9 +65,12 @@ const randomName = (roster: Roster, rng: Rng): string => {
 };
 
 /** What a person with no roster file gets on first load: one random pet. */
-export const firstRunRoster = (newId: () => PetId, rng: Rng): Roster => ({
+/** Everyone starts with Squeaky the duck; more pets come from /pet spawn. */
+export const FIRST_PET: PetKind = "squeaky";
+
+export const firstRunRoster = (newId: () => PetId): Roster => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }],
+  pets: [{ id: newId(), kind: FIRST_PET, name: KIND_INFO[FIRST_PET].displayName }],
 });
 
 const findByName = (roster: Roster, name: string): RosterPet | undefined =>
