@@ -64,8 +64,8 @@ type Drawing = {
   layoutSig: string;
 };
 
-/** What a pet is drawn with: pictures, cells, or the emoji where the surface has neither Image nor Raster. */
-type Mode = "picture" | "block" | "emoji";
+/** What a pet is drawn with: pictures where the terminal draws them, block cells everywhere else. */
+type Mode = "picture" | "block";
 
 let assetsLoad: Promise<Assets | null> | undefined;
 let assets: Assets | null = null;
@@ -128,7 +128,6 @@ function onTick($: EngineInterface) {
   if (!assets || !renderId) return $.ui.invalidate("ui.render");
   const drawing = planDrawing(assets);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? "")) return $.ui.invalidate("ui.render");
-  if (drawn?.mode === "emoji") return;
   for (const group of drawing.groups) {
     const key = groupKey(group);
     const sourceKey = frameKey(group);
@@ -359,12 +358,12 @@ export function register(on: On) {
     if (!a) return engine;
     renderId = e.requestId;
     const { Box, Text, Image, Raster } = $.ui.resolve(e);
-    const mode: Mode = picturesExpected() ? "picture" : (Raster as unknown) !== undefined ? "block" : "emoji";
+    const mode: Mode = picturesExpected() ? "picture" : "block";
     const drawing = planDrawing(a);
     drawn = {
       mode,
       layoutSig: drawing.layoutSig,
-      sources: new Map(mode === "emoji" ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)])),
+      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)])),
     };
     if (drawing.groups.length === 0) return engine;
 
@@ -377,10 +376,8 @@ export function register(on: On) {
         <Box key={groupKey(group)} position="absolute" left={group.column} top={single ? first.top : 0} width={group.columns} height={rows}>
           {mode === "picture" ? (
             <Image key={groupKey(group)} source={sourceOf(a, group)} columns={group.columns} rows={rows} alt={emoji} />
-          ) : mode === "block" ? (
-            <Raster key={groupKey(group)} columns={group.columns} rows={rows} cells={rasterOf(a, group, drawing.placements)} />
           ) : (
-            <Text>{emoji}</Text>
+            <Raster key={groupKey(group)} columns={group.columns} rows={rows} cells={rasterOf(a, group, drawing.placements)} />
           )}
         </Box>
       );

@@ -1014,8 +1014,6 @@ function onTick($) {
   const drawing = planDrawing(assets);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? ""))
     return $.ui.invalidate("ui.render");
-  if (drawn?.mode === "emoji")
-    return;
   for (const group of drawing.groups) {
     const key = groupKey(group);
     const sourceKey = frameKey(group);
@@ -1229,12 +1227,12 @@ function register(on) {
       return engine;
     renderId = e.requestId;
     const { Box, Text, Image, Raster } = $.ui.resolve(e);
-    const mode = picturesExpected() ? "picture" : Raster !== undefined ? "block" : "emoji";
+    const mode = picturesExpected() ? "picture" : "block";
     const drawing = planDrawing(a);
     drawn = {
       mode,
       layoutSig: drawing.layoutSig,
-      sources: new Map(mode === "emoji" ? [] : drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
+      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
     };
     if (drawing.groups.length === 0)
       return engine;
@@ -1256,12 +1254,12 @@ function register(on) {
         columns: group.columns,
         rows,
         alt: emoji
-      }) : mode === "block" ? /* @__PURE__ */ h(Raster, {
+      }) : /* @__PURE__ */ h(Raster, {
         key: groupKey(group),
         columns: group.columns,
         rows,
         cells: rasterOf(a, group, drawing.placements)
-      }) : /* @__PURE__ */ h(Text, null, emoji));
+      }));
     });
     return /* @__PURE__ */ h(Box, {
       flexDirection: "column"

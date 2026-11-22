@@ -81,7 +81,7 @@ const drawCells = (g: Ctx, grid: readonly (readonly Cell[])[], x0: number, y0: n
   );
 };
 
-type Item = { title: string; grid: Cell[][] } | { title: string; emoji: string };
+type Item = { title: string; grid: Cell[][] };
 
 const itemsOf = (frames: readonly CellFrame[], title: string): Item[] =>
   [false, true].flatMap((left) =>
@@ -120,12 +120,7 @@ sections.push({
   ],
 });
 
-sections.push({
-  heading: "Last resort, where Raster is unavailable",
-  items: PET_KINDS.map((k) => ({ title: KIND_INFO[k].displayName, emoji: KIND_INFO[k].emoji })).concat([{ title: "ball", emoji: "●" }]),
-});
-
-const widthOf = (item: Item) => ("grid" in item ? Math.max(item.grid[0]?.length ?? 0, Math.ceil(item.title.length * 0.4)) : 4);
+const widthOf = (item: Item) => Math.max(item.grid[0]?.length ?? 0, Math.ceil(item.title.length * 0.4));
 const layoutRows = sections.map((s) => {
   const rows: Item[][] = [[]];
   let used = 0;
@@ -160,13 +155,7 @@ for (const section of layoutRows) {
       g.font = "12px Menlo";
       g.textBaseline = "alphabetic";
       g.fillText(item.title, x, y - 6);
-      if ("grid" in item) drawCells(g, item.grid, x, y);
-      else {
-        g.font = `${CH * 0.8}px "Apple Color Emoji"`;
-        g.textBaseline = "middle";
-        g.fillStyle = "#fff";
-        g.fillText(item.emoji, x, y + CH / 2);
-      }
+      drawCells(g, item.grid, x, y);
       x += (widthOf(item) + GAP) * CW;
     }
     y += ROW_H;
