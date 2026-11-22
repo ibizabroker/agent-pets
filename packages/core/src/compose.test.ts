@@ -45,7 +45,7 @@ describe("composeGroup", () => {
     const out = composeGroup(group!, 2, (f) => art[f]!);
     expect([out.width, out.height]).toEqual([160, 84]);
     expect(px(out, 10, 10)).toEqual([255, 0, 0, 255]);
-    expect(px(out, 70, 10)).toEqual([255, 0, 0, 255].map((_, i) => [0, 0, 255, 255][i]));
+    expect(px(out, 70, 10)).toEqual([0, 0, 255, 255]);
     expect(px(out, 150, 10)).toEqual([0, 0, 255, 255]);
   });
 
