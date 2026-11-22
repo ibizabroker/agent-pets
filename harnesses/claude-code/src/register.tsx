@@ -183,7 +183,7 @@ export function register(on: On) {
     );
     const ball = view.ball && (
       <Box key="ball" position="absolute" left={view.ball.column} top={view.ball.row === 1 ? 0 : 1}>
-        <Image source={{ png: await png($, BALL_PATH) }} columns={2} rows={1} alt="o" />
+        <Image source={{ png: await png($, BALL_PATH) }} columns={1} rows={1} alt="●" />
       </Box>
     );
     return (

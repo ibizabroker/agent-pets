@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "pets": {
+    "mochi": {
+      "kind": "mochi",
+      "species": "cat",
+      "displayName": "Mochi",
+      "emoji": "🐈",
+      "box": {
+        "columns": 5,
+        "rows": 2
+      },
+      "poses": {
+        "walk": {
+          "count": 6,
+          "fps": 10.2
+        },
+        "sit": {
+          "count": 12,
+          "fps": 4
+        },
+        "sleep": {
+          "count": 6,
+          "fps": 1.9
+        },
+        "play": {
+          "count": 8,
+          "fps": 5.7
+        }
+      }
+    },
+    "squeaky": {
+      "kind": "squeaky",
+      "species": "duck",
+      "displayName": "Squeaky",
+      "emoji": "🦆",
+      "box": {
+        "columns": 5,
+        "rows": 2
+      },
+      "poses": {
+        "walk": {
+          "count": 6,
+          "fps": 8.4
+        },
+        "sit": {
+          "count": 12,
+          "fps": 4
+        },
+        "sleep": {
+          "count": 6,
+          "fps": 1.9
+        },
+        "play": {
+          "count": 6,
+          "fps": 9.6
+        }
+      }
+    },
+    "cherry": {
+      "kind": "cherry",
+      "species": "crab",
+      "displayName": "Cherry",
+      "emoji": "🦀",
+      "box": {
+        "columns": 5,
+        "rows": 2
+      },
+      "poses": {
+        "walk": {
+          "count": 4,
+          "fps": 8.8
+        },
+        "sit": {
+          "count": 12,
+          "fps": 4
+        },
+        "sleep": {
+          "count": 6,
+          "fps": 1.9
+        },
+        "play": {
+          "count": 6,
+          "fps": 9
+        }
+      }
+    }
+  }
+}

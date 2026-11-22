@@ -598,9 +598,9 @@ ${USAGE}`, { timeoutMs: 8000 });
       top: view.ball.row === 1 ? 0 : 1
     }, /* @__PURE__ */ h(Image, {
       source: { png: await png($, BALL_PATH) },
-      columns: 2,
+      columns: 1,
       rows: 1,
-      alt: "o"
+      alt: "●"
     }));
     return /* @__PURE__ */ h(Box, {
       flexDirection: "column"
