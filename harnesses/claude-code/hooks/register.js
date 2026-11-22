@@ -14,8 +14,7 @@ var USAGE = [
   "/pet list",
   "/pet ball",
   "/pet hide | show",
-  "/pet force-image [on|off]",
-  "/pet help"
+  "/pet force-image [on|off]"
 ].join(`
 `);
 var validName = (raw) => {
