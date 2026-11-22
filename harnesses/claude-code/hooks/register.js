@@ -26,7 +26,8 @@ var USAGE = [
   "/pet list",
   "/pet ball",
   "/pet hide | show",
-  "/pet force-image [on|off]"
+  "/pet force-image [on|off]",
+  "/pet help"
 ].join(`
 `);
 var validName = (raw) => {
@@ -973,7 +974,7 @@ function registerCommand($) {
   return $.command.register({
     name: "pet",
     description: "Spawn, rename and play with your pets",
-    argumentHint: "spawn | rename | remove | list | ball | hide | show"
+    argumentHint: "spawn | rename | remove | list | ball | hide | show | force-image | help"
   });
 }
 async function readRoster($) {

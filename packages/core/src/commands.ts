@@ -19,6 +19,7 @@ export const USAGE = [
   "/pet ball",
   "/pet hide | show",
   "/pet force-image [on|off]",
+  "/pet help",
 ].join("\n");
 
 const validName = (raw: string): string | { error: string } => {
