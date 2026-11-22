@@ -1,0 +1,14 @@
+{
+  "name": "agent-pets",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "harnesses/*"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p packages/core && tsc -p packages/sprites"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "@types/bun": "^1.1.13"
+  }
+}

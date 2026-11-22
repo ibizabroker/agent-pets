@@ -1,0 +1,7 @@
+{
+  "name": "agent-pets",
+  "owner": { "name": "agent-pets" },
+  "plugins": [
+    { "name": "agent-pets", "source": "./harnesses/claude-code", "description": "Tiny pets that roam the bottom of Claude Code." }
+  ]
+}
