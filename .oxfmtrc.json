@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "ignorePatterns": [
+    "node_modules/**",
+    ".claude/**",
+    "docs/**",
+    "spikes/**",
+    ".audit/**",
+    "harnesses/claude-code/hooks/register.js",
+    "harnesses/claude-code/art/**",
+    "harnesses/claude-code/.claude-plugin/types/**",
+    "bun.lock"
+  ],
+  "overrides": [
+    {
+      "files": ["**/*.tsx", "**/*.jsx"],
+      "options": {
+        "printWidth": 80
+      }
+    }
+  ]
+}

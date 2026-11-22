@@ -11,11 +11,17 @@
     "typecheck": "tsc -p packages/core && tsc -p packages/sprites && tsc -p harnesses/claude-code",
     "build:claude": "bun build harnesses/claude-code/src/register.tsx --outfile harnesses/claude-code/hooks/register.js --format esm --target browser --external claude-code --jsx-factory h --jsx-fragment Fragment && ! grep -qE '\\bh[0-9]+\\(' harnesses/claude-code/hooks/register.js",
     "build:art": "rm -rf harnesses/claude-code/art && bun run packages/sprites/scripts/export.ts harnesses/claude-code/art && rm -f harnesses/claude-code/art/contact-sheet.png",
-    "build": "bun run build:art && bun run build:claude"
+    "build": "bun run build:art && bun run build:claude",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxlint --fix . && oxfmt .",
+    "format:check": "oxfmt --check ."
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.0",
     "@types/bun": "^1.1.13",
+    "oxfmt": "^0.79.0",
+    "oxlint": "^1.94.0",
     "typescript": "^5.6.3"
   }
 }
