@@ -84,14 +84,33 @@ describe("ball", () => {
         expect(cur.ball.x).toBeGreaterThanOrEqual(0);
         expect(cur.ball.x).toBeLessThanOrEqual(cur.columns);
         expect(cur.ball.height).toBeGreaterThanOrEqual(0);
-        expect(cur.nowMs).toBeLessThanOrEqual(12_100);
+        expect(cur.nowMs).toBeLessThanOrEqual(15_100);
       } else ballGone = true;
     });
     expect(sawPlay).toBe(true);
     expect(maxKicks).toBeGreaterThanOrEqual(1);
-    expect(maxKicks).toBeLessThanOrEqual(6);
+    expect(maxKicks).toBeLessThanOrEqual(8);
     expect(ballGone).toBe(true);
     expect(w.pets.some((p) => p.activity.kind === "chase")).toBe(false);
+  });
+
+  test("three clustered pets share kicks: the ball lasts 5 s, takes at least 4 kicks, then expires", () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const rng = seeded(seed);
+      let w = worldWith(three, rng);
+      w = { ...w, pets: w.pets.map((p, i) => ({ ...p, x: 35 + i })) };
+      w = step(w, { type: "throw-ball", nowMs: w.nowMs }, rng);
+      const thrownAt = w.nowMs;
+      let goneAtMs: number | null = null;
+      let maxKicks = 0;
+      w = run(w, 20_000, rng, (cur) => {
+        maxKicks = Math.max(maxKicks, cur.ball?.kicks ?? 0);
+        if (!cur.ball && goneAtMs === null) goneAtMs = cur.nowMs - thrownAt;
+      });
+      expect(goneAtMs).toBeGreaterThanOrEqual(5000);
+      expect(maxKicks).toBeGreaterThanOrEqual(4);
+      expect(w.ball).toBeNull();
+    }
   });
 
   test("sleeping pets ignore the ball", () => {
@@ -99,7 +118,7 @@ describe("ball", () => {
     let w = run(worldWith(three, rng), IDLE_MS + 1000, rng);
     w = step(w, { type: "throw-ball", nowMs: w.nowMs }, rng);
     expect(w.pets.every((p) => p.activity.kind === "sleep")).toBe(true);
-    w = run(w, 13_000, rng);
+    w = run(w, 16_000, rng);
     expect(w.ball).toBeNull();
   });
 
@@ -108,7 +127,7 @@ describe("ball", () => {
     let w = worldWith(three, rng);
     w = step(w, { type: "throw-ball", nowMs: w.nowMs }, rng);
     const rows = new Set<number>();
-    run(w, 12_000, rng, (cur) => {
+    run(w, 15_000, rng, (cur) => {
       const b = scene(cur, testArt).ball;
       if (b) rows.add(b.row);
     });

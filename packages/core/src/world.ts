@@ -22,8 +22,10 @@ const LABEL_MS = 3000;
 const MAX_STEP_MS = 500;
 const CATCH_DISTANCE = 1.5;
 const PLAY_MS = 800;
-const BALL_LIFETIME_MS = 12_000;
-const BALL_MAX_KICKS = 6;
+const BALL_LIFETIME_MS = 15_000;
+const BALL_MAX_KICKS = 8;
+/** One kick per this long for the whole ball, so a cluster of pets cannot burn every kick at once. */
+const BALL_KICK_COOLDOWN_MS = 700;
 const BALL_GRAVITY = 14;
 const BALL_GROUND_DRAG = 1.6;
 const BALL_AIR_DRAG = 0.4;
@@ -115,8 +117,8 @@ const tickPet = (pet: PetState, world: World, nowMs: number, dtS: number, rng: R
 };
 
 /** The chaser closest to the ball, if it is within reach of a ground-level ball. */
-const catcherOf = (pets: readonly PetState[], ball: Ball): number => {
-  if (ball.height > 1 || ball.kicks >= BALL_MAX_KICKS) return -1;
+const catcherOf = (pets: readonly PetState[], ball: Ball, nowMs: number): number => {
+  if (ball.height > 1 || ball.kicks >= BALL_MAX_KICKS || nowMs - ball.lastKickMs < BALL_KICK_COOLDOWN_MS) return -1;
   let best = -1;
   let bestDist = CATCH_DISTANCE;
   pets.forEach((p, i) => {
@@ -131,7 +133,7 @@ const kick = (ball: Ball, kicker: PetState, nowMs: number, rng: Rng): Ball => {
   const away = ball.x >= petCenter(kicker) ? 1 : -1;
   return {
     ...ball,
-    vx: away * (8 + rng() * 6),
+    vx: away * (12 + rng() * 6),
     vh: 5 + rng() * 3,
     kicks: ball.kicks + 1,
     lastKickMs: nowMs,
@@ -154,7 +156,7 @@ const tick = (world: World, nowMs: number, rng: Rng): World => {
   });
 
   if (ball) {
-    const i = catcherOf(pets, ball);
+    const i = catcherOf(pets, ball, nowMs);
     const catcher = pets[i];
     if (catcher) {
       ball = kick(ball, catcher, nowMs, rng);
