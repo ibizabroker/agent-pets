@@ -1,0 +1,88 @@
+import type { Bitmap } from "./png";
+
+/** One thing drawn in the strip: a pet or the ball, as a box of cells. `top` 0 is the strip's top row. */
+export type Placed = {
+  readonly id: string;
+  readonly column: number;
+  readonly columns: number;
+  readonly top: number;
+  readonly rows: number;
+  /** Art file relative to the art directory. */
+  readonly file: string;
+};
+
+/** Placed items whose column ranges overlap, directly or through each other. */
+export type Group = {
+  readonly column: number;
+  readonly columns: number;
+  /** In draw order: the order given to `groupOverlaps`, so the last item is on top. */
+  readonly items: readonly Placed[];
+};
+
+/**
+ * Terminal images own whole cells, so where two image boxes overlap one of them disappears.
+ * Grouping the overlapping items lets the caller draw each group as a single picture.
+ * Groups are ordered left to right.
+ */
+export const groupOverlaps = (placed: readonly Placed[]): Group[] => {
+  const byLeft = [...placed].sort((a, b) => a.column - b.column);
+  const clusters: { column: number; end: number; ids: Set<string> }[] = [];
+  for (const item of byLeft) {
+    const last = clusters.at(-1);
+    if (last && item.column < last.end) {
+      last.end = Math.max(last.end, item.column + item.columns);
+      last.ids.add(item.id);
+    } else clusters.push({ column: item.column, end: item.column + item.columns, ids: new Set([item.id]) });
+  }
+  return clusters.map((c) => ({
+    column: c.column,
+    columns: c.end - c.column,
+    items: placed.filter((p) => c.ids.has(p.id)),
+  }));
+};
+
+/** Draws `src` over `dst` at pixel offset (x, y) with straight-alpha "over". Clips to `dst`. */
+const over = (dst: Bitmap, src: Bitmap, x0: number, y0: number) => {
+  for (let sy = 0; sy < src.height; sy++) {
+    const dy = y0 + sy;
+    if (dy < 0 || dy >= dst.height) continue;
+    for (let sx = 0; sx < src.width; sx++) {
+      const dx = x0 + sx;
+      if (dx < 0 || dx >= dst.width) continue;
+      const s = (sy * src.width + sx) * 4;
+      const sa = (src.rgba[s + 3] as number) / 255;
+      if (sa === 0) continue;
+      const d = (dy * dst.width + dx) * 4;
+      const da = (dst.rgba[d + 3] as number) / 255;
+      const outA = sa + da * (1 - sa);
+      for (let c = 0; c < 3; c++) {
+        const sc = src.rgba[s + c] as number;
+        const dc = dst.rgba[d + c] as number;
+        dst.rgba[d + c] = Math.round((sc * sa + dc * da * (1 - sa)) / outA);
+      }
+      dst.rgba[d + 3] = Math.round(outA * 255);
+    }
+  }
+};
+
+/**
+ * One picture for a group: its columns by `rows` cells, with every item drawn over the ones before it.
+ * Pixels per cell come from the first item's bitmap; all items must share that scale.
+ */
+export const composeGroup = (group: Group, rows: number, bitmapOf: (file: string) => Bitmap): Bitmap => {
+  const first = group.items[0];
+  if (!first) throw new Error("compose: empty group");
+  const firstBitmap = bitmapOf(first.file);
+  const pxPerColumn = firstBitmap.width / first.columns;
+  const pxPerRow = firstBitmap.height / first.rows;
+  const out: Bitmap = {
+    width: Math.round(group.columns * pxPerColumn),
+    height: Math.round(rows * pxPerRow),
+    rgba: new Uint8Array(Math.round(group.columns * pxPerColumn) * Math.round(rows * pxPerRow) * 4),
+  };
+  for (const item of group.items) {
+    const bmp = bitmapOf(item.file);
+    over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round(item.top * pxPerRow));
+  }
+  return out;
+};
