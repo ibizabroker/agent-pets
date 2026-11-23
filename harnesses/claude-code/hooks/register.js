@@ -1234,15 +1234,98 @@ var composeCells = (columns, rows, origin, layers) => {
 var TERMINAL_DEFAULT = 16777216;
 var colorOf = (hex) => hex === null ? TERMINAL_DEFAULT : parseInt(hex.slice(1), 16);
 var rasterWords = (grid) => Uint32Array.from(grid.flatMap((row) => row.flatMap((c) => [c.ch.codePointAt(0), colorOf(c.fg), colorOf(c.bg)])));
-// harnesses/claude-code/src/register.tsx
+// packages/core/src/drawing.ts
+var isSingle = (group) => group.items.length === 1;
+var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
+var planDrawing = (world, art) => {
+  const view = scene(world, art);
+  const groups = groupOverlaps(placeScene(view, art));
+  const layoutSig = JSON.stringify([
+    world.columns,
+    groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])])
+  ]);
+  return {
+    groups,
+    placements: new Map(view.pets.map((p) => [p.id, p])),
+    layoutSig
+  };
+};
+// packages/core/src/runtime.ts
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
-var rng = Math.random;
+var DEFAULT_COLUMNS = 80;
+var createPetRuntime = (io) => {
+  let world = createWorld(io.now(), DEFAULT_COLUMNS);
+  let rosterMtimeMs = 0;
+  let ticks = 0;
+  const dispatch = (event) => {
+    world = step(world, event, io.rng);
+  };
+  const readRoster = async () => {
+    try {
+      const text = await io.readText(io.rosterPath);
+      return text === null ? EMPTY_ROSTER : parseRoster(JSON.parse(text));
+    } catch {
+      return EMPTY_ROSTER;
+    }
+  };
+  const writeRoster = async (roster) => {
+    await io.writeText(io.rosterPath, serializeRoster(roster));
+    rosterMtimeMs = await io.mtimeMs(io.rosterPath) ?? 0;
+  };
+  const syncRoster = async () => {
+    const mtime = await io.mtimeMs(io.rosterPath);
+    if (mtime === null) {
+      if (rosterMtimeMs === 0) {
+        const roster = firstRunRoster(io.newId, io.rng);
+        await writeRoster(roster);
+        dispatch({ type: "roster", roster, nowMs: io.now() });
+      }
+      return;
+    }
+    if (mtime === rosterMtimeMs) {
+      return;
+    }
+    rosterMtimeMs = mtime;
+    dispatch({ type: "roster", roster: await readRoster(), nowMs: io.now() });
+  };
+  return {
+    start: syncRoster,
+    tick: async () => {
+      dispatch({ type: "tick", nowMs: io.now() });
+      if (++ticks % ROSTER_POLL_TICKS === 0) {
+        await syncRoster().catch(() => {});
+      }
+    },
+    command: async (cmd) => {
+      const current = await readRoster();
+      const { roster, reply } = applyCommand(current, cmd, io.newId, io.rng);
+      if (roster !== current) {
+        await writeRoster(roster);
+      }
+      dispatch({ type: "roster", roster, nowMs: io.now() });
+      if (cmd.type === "ball") {
+        dispatch({ type: "throw-ball", nowMs: io.now() });
+      }
+      return reply;
+    },
+    activity: () => dispatch({ type: "session-active", nowMs: io.now() }),
+    working: (on) => {
+      if (on !== world.working) {
+        dispatch({ type: "working", working: on, nowMs: io.now() });
+      }
+    },
+    resize: (columns) => {
+      if (columns !== world.columns) {
+        dispatch({ type: "resize", columns });
+      }
+    },
+    plan: (art) => planDrawing(world, art)
+  };
+};
+// harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-var world2 = createWorld(Date.now(), 80);
-var rosterPath = "";
-var rosterMtimeMs = 0;
-var ticks = 0;
+var runtime2;
 var started;
 var settingsPath = "";
 var termProgram;
@@ -1259,9 +1342,6 @@ var rasters = new Map;
 var renderId = "";
 var drawn = null;
 var imagesDenied = false;
-var dispatch = (event) => {
-  world2 = step(world2, event, rng);
-};
 function registerCommand($) {
   return $.command.register({
     name: "pet",
@@ -1269,57 +1349,17 @@ function registerCommand($) {
     argumentHint: "spawn | rename | remove | list | ball | hide | show | force-image | help"
   });
 }
-async function readRoster($) {
-  if (!await $.fs.exists(rosterPath)) {
-    return { roster: EMPTY_ROSTER, exists: false };
-  }
-  try {
-    return {
-      roster: parseRoster(JSON.parse(await $.fs.read(rosterPath))),
-      exists: true
-    };
-  } catch {
-    return { roster: EMPTY_ROSTER, exists: true };
-  }
-}
-async function writeRoster($, roster) {
-  await $.fs.write(rosterPath, serializeRoster(roster));
-  rosterMtimeMs = (await $.fs.stat(rosterPath)).mtimeMs;
-}
-async function syncRoster($) {
-  const stat = await $.fs.stat(rosterPath).catch(() => null);
-  if (!stat) {
-    if (rosterMtimeMs === 0) {
-      const roster = firstRunRoster(newId, rng);
-      await writeRoster($, roster);
-      dispatch({ type: "roster", roster, nowMs: Date.now() });
-    }
-    return;
-  }
-  if (stat.mtimeMs === rosterMtimeMs) {
-    return;
-  }
-  rosterMtimeMs = stat.mtimeMs;
-  dispatch({
-    type: "roster",
-    roster: (await readRoster($)).roster,
-    nowMs: Date.now()
-  });
-}
-function onTick($) {
-  dispatch({ type: "tick", nowMs: Date.now() });
-  if (++ticks % ROSTER_POLL_TICKS === 0) {
-    syncRoster($).catch(() => {});
-  }
+function onTick($, runtime) {
+  runtime.tick().catch(() => {});
   if (!assets || !renderId) {
     return $.ui.invalidate("ui.render");
   }
-  const drawing = planDrawing2(assets);
+  const drawing = runtime.plan(assets.art);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? "")) {
     return $.ui.invalidate("ui.render");
   }
   for (const group of drawing.groups) {
-    const key = groupKey(group);
+    const key = groupKey2(group);
     const sourceKey = frameKey(group);
     if (drawn?.sources.get(key) === sourceKey) {
       continue;
@@ -1351,15 +1391,28 @@ function ensureStarted($) {
   }
   return started;
 }
+function engineIO($, rosterPath) {
+  return {
+    readText: async (path) => await $.fs.exists(path) ? $.fs.read(path) : null,
+    writeText: (path, text) => $.fs.write(path, text),
+    mtimeMs: (path) => $.fs.stat(path).then((stat) => stat.mtimeMs, () => null),
+    now: Date.now,
+    rng: Math.random,
+    newId,
+    rosterPath
+  };
+}
 async function start2($) {
   await registerCommand($);
   const home = await $.env.get("HOME");
-  rosterPath = `${home}/.agent-pets/pets.json`;
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get("TERM_PROGRAM");
   forceFlagAtStartup = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
-  await syncRoster($);
-  $.clock.every(TICK_MS, () => onTick($));
+  const created = createPetRuntime(engineIO($, `${home}/.agent-pets/pets.json`));
+  await created.start();
+  runtime2 = created;
+  $.clock.every(TICK_MS, () => onTick($, created));
+  return created;
 }
 function loadAssets($) {
   assetsLoad ??= (async () => {
@@ -1394,12 +1447,12 @@ function bitmapOf(a, file) {
   }
   return bmp;
 }
-var isSingle = (group) => group.items.length === 1;
-var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
+var isSingle2 = (group) => group.items.length === 1;
+var groupKey2 = (group) => isSingle2(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
 var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
 function sourceOf(a, group) {
   const first = group.items[0];
-  if (isSingle(group)) {
+  if (isSingle2(group)) {
     return { png: a.pngs.get(first.file) ?? "" };
   }
   const key = frameKey(group);
@@ -1417,7 +1470,7 @@ function sourceOf(a, group) {
 var cellsOf = (a, group, placements) => {
   const layers = group.items.map((item) => {
     const pet = placements.get(item.id);
-    const top = isSingle(group) ? 0 : item.top;
+    const top = isSingle2(group) ? 0 : item.top;
     if (!pet) {
       return { column: item.column, top, frame: [[BALL_CELL]] };
     }
@@ -1428,7 +1481,7 @@ var cellsOf = (a, group, placements) => {
       frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
     };
   });
-  const grid = composeCells(group.columns, isSingle(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
+  const grid = composeCells(group.columns, isSingle2(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
   return base64Of(new Uint8Array(rasterWords(grid).buffer));
 };
 function rasterOf(a, group, placements) {
@@ -1442,24 +1495,6 @@ function rasterOf(a, group, placements) {
     rasters.set(key, cells);
   }
   return cells;
-}
-function planDrawing2(a) {
-  const view = scene(world2, a.art);
-  const groups = groupOverlaps(placeScene(view, a.art));
-  const layoutSig = JSON.stringify([
-    world2.columns,
-    groups.map((g) => [
-      groupKey(g),
-      g.column,
-      g.columns,
-      ...g.items.map((i) => [i.top, i.rows])
-    ])
-  ]);
-  return {
-    groups,
-    placements: new Map(view.pets.map((p) => [p.id, p])),
-    layoutSig
-  };
 }
 var shown = (lines) => ({
   text: lines.join(`
@@ -1495,7 +1530,7 @@ async function prefillRestartAfterCommandReturns($) {
   }
 }
 function noteActivity() {
-  dispatch({ type: "session-active", nowMs: Date.now() });
+  runtime2?.activity();
 }
 function register(on) {
   on("session.start", async ($, e, next) => {
@@ -1511,7 +1546,7 @@ function register(on) {
   on("tool.call", ($, e, next) => (noteActivity(), next(e)));
   on("turn.complete", ($, e, next) => (noteActivity(), next(e)));
   on("command.run", { command: "pet" }, async ($, e) => {
-    await ensureStarted($);
+    const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
       return shown([cmd.error, ...USAGE.split(`
@@ -1521,15 +1556,7 @@ function register(on) {
       await setForceImage($, cmd.enabled);
       return {};
     }
-    const current = (await readRoster($)).roster;
-    const { roster, reply } = applyCommand(current, cmd, newId, rng);
-    if (roster !== current) {
-      await writeRoster($, roster);
-    }
-    dispatch({ type: "roster", roster, nowMs: Date.now() });
-    if (cmd.type === "ball") {
-      dispatch({ type: "throw-ball", nowMs: Date.now() });
-    }
+    const reply = await runtime.command(cmd);
     if (reply.kind === "log") {
       return shown(reply.lines);
     }
@@ -1542,18 +1569,13 @@ function register(on) {
     if (e.surface !== "terminal") {
       return engine;
     }
-    await ensureStarted($).catch(() => {});
+    const runtime = await ensureStarted($).catch(() => null);
+    if (!runtime) {
+      return engine;
+    }
     const columns = Math.max(0, (e.viewport?.columns ?? 80) - HINT_LINE_INDENT_COLUMNS);
-    if (columns !== world2.columns) {
-      dispatch({ type: "resize", columns });
-    }
-    if (e.props.isWorking !== world2.working) {
-      dispatch({
-        type: "working",
-        working: e.props.isWorking,
-        nowMs: Date.now()
-      });
-    }
+    runtime.resize(columns);
+    runtime.working(e.props.isWorking);
     const a = await loadAssets($);
     if (!a) {
       return engine;
@@ -1561,35 +1583,35 @@ function register(on) {
     renderId = e.requestId;
     const { Box, Image, Raster } = $.ui.resolve(e);
     const mode = picturesExpected() ? "picture" : "block";
-    const drawing = planDrawing2(a);
+    const drawing = runtime.plan(a.art);
     drawn = {
       mode,
       layoutSig: drawing.layoutSig,
-      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
+      sources: new Map(drawing.groups.map((g) => [groupKey2(g), frameKey(g)]))
     };
     if (drawing.groups.length === 0) {
       return engine;
     }
     const sprites = drawing.groups.map((group) => {
       const first = group.items[0];
-      const single = isSingle(group);
+      const single = isSingle2(group);
       const rows = single ? first.rows : STRIP_ROWS;
       const emoji = group.items.map((i) => i.id === "ball" ? "●" : KIND_EMOJI[petKindOf(i.file)]).join("");
       return /* @__PURE__ */ h(Box, {
-        key: groupKey(group),
+        key: groupKey2(group),
         position: "absolute",
         left: group.column,
         top: single ? first.top : 0,
         width: group.columns,
         height: rows
       }, mode === "picture" ? /* @__PURE__ */ h(Image, {
-        key: groupKey(group),
+        key: groupKey2(group),
         source: sourceOf(a, group),
         columns: group.columns,
         rows,
         alt: emoji
       }) : /* @__PURE__ */ h(Raster, {
-        key: groupKey(group),
+        key: groupKey2(group),
         columns: group.columns,
         rows,
         cells: rasterOf(a, group, drawing.placements)
