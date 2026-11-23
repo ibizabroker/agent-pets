@@ -111,6 +111,22 @@ describe('subcommandsOf', () => {
     expect(subs[5]?.about).toBe(subs[6]?.about);
   });
 
+  test("carries each verb's arguments from its usage line", () => {
+    const args = Object.fromEntries(
+      subcommandsOf({ forceImage: true }).map((s) => [s.name, s.args]),
+    );
+    expect(args).toMatchObject({
+      spawn: '[cat|duck|crab] [name]',
+      rename: '<name> <new name>',
+      remove: '<name>',
+      list: '',
+      hide: '',
+      show: '',
+      'force-image': '[on|off]',
+      help: '',
+    });
+  });
+
   test('force-image appears only where the surface offers it', () => {
     expect(subcommandsOf({ forceImage: true }).map((s) => s.name)).toContain('force-image');
     expect(subcommandsOf({ forceImage: false }).map((s) => s.name)).not.toContain('force-image');

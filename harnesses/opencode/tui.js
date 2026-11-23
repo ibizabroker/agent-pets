@@ -31,8 +31,11 @@ var offered = ({ forceImage }) => COMMANDS.filter((c) => forceImage || !c.forceI
 var usageOf = (surface) => offered(surface).map((c) => c.usage).join(`
 `);
 var subcommandsOf = (surface) => [
-  ...offered(surface).flatMap((c) => c.usage.replace(/^\/pet /, "").split(" | ").map((part) => ({ name: part.split(" ")[0], about: c.about }))),
-  { name: "help", about: "Show the pet commands." }
+  ...offered(surface).flatMap((c) => c.usage.replace(/^\/pet /, "").split(" | ").map((part) => {
+    const [name = "", ...args] = part.split(" ");
+    return { name, args: args.join(" "), about: c.about };
+  })),
+  { name: "help", args: "", about: "Show the pet commands." }
 ];
 var helpOf = (surface) => {
   const commands = offered(surface);
@@ -1328,7 +1331,8 @@ var createPetRuntime = (io, surface) => {
         dispatch({ type: "resize", columns });
       }
     },
-    plan: (art) => planDrawing(world, art)
+    plan: (art) => planDrawing(world, art),
+    names: () => world.pets.map((p) => p.name)
   };
 };
 // ../../packages/core/src/runs.ts
