@@ -1,32 +1,47 @@
 ---
 name: verify
-description: Drive the agent-pets Claude Code mod in a real Claude Code session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code or packages/core works on the real surface, in picture mode or block mode, before calling it done.
+description: Drive the agent-pets mod in a real Claude Code or OpenCode session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code, harnesses/opencode or packages/core works on the real surface before calling it done.
 ---
 
-# Verify agent-pets in Claude Code
+# Verify agent-pets in Claude Code and OpenCode
 
 The product is a Claude Code mod (`harnesses/claude-code`). Users see pets walk in a 2-row strip under the prompt's `⏵⏵ auto mode on (shift+tab to cycle)` line, and manage them with `/pet` commands. Verification means launching real Claude Code with this checkout's mod, typing commands as a user would, and reading the screen.
 
-Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex`, `bun` and `claude` on `PATH`, and Claude Code logged in. Every helper below is in `bin/` next to this file. Run them from the repo root.
+The OpenCode harness (`harnesses/opencode`) is a TUI plugin. Its strip is the last 2 rows of the screen, below the prompt footer, and `/pet` is a slash command typed at the OpenCode prompt.
+
+Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code or `opencode` (v2.3.2, no login needed) for OpenCode. Every helper below is in `bin/` next to this file. Run them from the repo root.
 
 ## Isolation: the user's real files
 
-The mod reads and writes `~/.agent-pets/pets.json` (the roster every session shares), and `/pet force-image` writes `~/.claude/settings.json`. These are the user's real data. There is no way to point the mod at a scratch copy.
+The mod reads and writes `~/.agent-pets/pets.json` (the roster every session shares), and Claude Code's `/pet force-image` writes `~/.claude/settings.json`. OpenCode never touches the settings file, but `launch.sh` backs it up anyway. These are the user's real data. There is no way to point the mod at a scratch copy.
 
 - `launch.sh` copies both into the run's `backup/` before starting. `cleanup.sh` restores them and proves it with `cmp`.
 - Always run `cleanup.sh`, including after a failed attempt.
 - Run one verification at a time. Two runs would back up each other's changes.
 - Claude Code sessions the user has open also read the roster, so roster changes show up in their sessions until cleanup.
+- OpenCode runs with `--standalone` (a private server) and its plugin comes from the `OPENCODE_CLI_CONFIG_CONTENT` env var of that one process. The user's global OpenCode config is never written.
 
 ## Launch
 
+Pick the harness as the first word. It defaults to `claude`, so `launch.sh block` still works.
+
 ```sh
-.claude/skills/verify/bin/launch.sh block            # block-character pets (what non-image terminals show)
+.claude/skills/verify/bin/launch.sh [claude] block            # block-character pets (what non-image terminals show)
 .claude/skills/verify/bin/launch.sh picture          # PNG pets (kitty graphics, as with /pet force-image)
 .claude/skills/verify/bin/launch.sh block --fresh-roster   # also delete pets.json first, to test the first run
 ```
 
-It rebuilds `hooks/register.js`, backs up the two files, opens a pane below yours running `claude --plugin-dir <repo>/harnesses/claude-code`, and waits for the prompt. It prints `RUN=<dir> BLOCK=<id>`. Keep the `RUN` dir; every other helper takes it.
+OpenCode:
+
+```sh
+.claude/skills/verify/bin/launch.sh opencode                  # builds and loads harnesses/opencode
+.claude/skills/verify/bin/launch.sh opencode --plugin <dir>   # load an already built plugin dir, no build
+.claude/skills/verify/bin/launch.sh opencode --fresh-roster
+```
+
+It runs `bun run build:opencode` (when the repo has that script), creates a scratch cwd at `$RUN/cwd`, and opens a pane running `OPENCODE_CLI_CONFIG_CONTENT='{"plugins":["<plugin dir>"]}' opencode --standalone` from it. Ready means the `ctrl+p commands` footer is on screen. OpenCode has no picture mode here, so there is no mode argument.
+
+For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens a pane below yours running `claude --plugin-dir <repo>/harnesses/claude-code`, and waits for the prompt. It prints `RUN=<dir> BLOCK=<id>`. Keep the `RUN` dir; every other helper takes it.
 
 - Mode is forced per session with `--settings '{"env":{"CLAUDE_CODE_FORCE_TERMINAL_IMAGES":"0|1"}}'`, so the user's settings file is not touched.
 - Ready means the `shift+tab` hint line is on screen. Give the strip about 2 seconds more to draw.
@@ -37,7 +52,7 @@ It rebuilds `hooks/register.js`, backs up the two files, opens a pane below your
 .claude/skills/verify/bin/doctor.sh "$RUN"
 ```
 
-It is read-only. It checks that the pane is alive, the Claude Code banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
+It is read-only. For Claude Code it checks that the pane is alive, the banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. For OpenCode it checks that the pane is alive, the `ctrl+p commands` prompt footer is visible, and no plugin or `agent-pets` error is on screen. It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
 
 ## Drive
 
@@ -46,14 +61,19 @@ It is read-only. It checks that the pane is alive, the Claude Code banner and pr
 .claude/skills/verify/bin/send.sh "$RUN" "/pet ball" 4      # optional wait seconds
 .claude/skills/verify/bin/strip.sh "$RUN"                   # print the 2 strip rows
 .claude/skills/verify/bin/strip.sh "$RUN" --kind            # picture | block | empty
+.claude/skills/verify/bin/dismiss.sh "$RUN"                 # press Escape in the pane (OpenCode dialogs)
 rex capture -b "$(cat "$RUN/block")"                        # full screen, any time
+rex capture --format=html -b "$(cat "$RUN/block")"          # keeps colours
 ```
+
+`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, and the last 2 non-empty rows of the screen for OpenCode. `send.sh` presses Escape first on OpenCode, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
 
 How things read in a capture:
 - **Block pets** are quadrant and eighth-block glyphs. The cat is `▖▗` ears and `••` eyes, the duck is `▟•▄` head and beak, and the crab is `ʘ ʘ` eyes between `▙ ▟` claws.
 - **Picture pets** are kitty placeholder cells: U+10EEEE followed by combining marks.
 - **Command output** (`list`, `help`, errors) appears under the command as `⎿  agent-pets: ...` and is never sent to the model.
-- **Confirmations** (spawn, rename, remove, ball) are toasts in the top-right box, for example `│ Biscuit joined the strip. │`. `rex capture` shows them while they're up, for about 4 seconds.
+- **Confirmations** (spawn, rename, remove, ball) are toasts in the top-right box, for example `│ Biscuit joined the strip. │`. `rex capture` shows them while they're up, for about 4 seconds. OpenCode shows them as toasts too.
+- **OpenCode help and list** open a modal dialog (`dialog.alert`) titled with the command, with `esc` at its top right. The text is in the capture. `dismiss.sh` closes it.
 
 Feature recipes are in `features/README.md`.
 
@@ -76,4 +96,4 @@ A proof needs:
 .claude/skills/verify/bin/cleanup.sh "$RUN"
 ```
 
-It closes only the pane this run opened (double Ctrl-C, then `rex block close`), restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.
+It closes only the pane this run opened (double Ctrl-C, then `rex block close`), the same for both harnesses,, restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.

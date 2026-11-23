@@ -30,11 +30,11 @@ esac
 if [ "$harness" = opencode ]; then
   if [ "$build" = 1 ]; then
     grep -q '"build:opencode"' "$repo/package.json" || { echo "no build:opencode script yet: pass --plugin <dir>" >&2; exit 2; }
-    (cd "$repo" && bun run build:opencode >/dev/null 2>&1)
+    (cd "$repo" && bun run build:opencode >/dev/null)
   fi
   [ -d "$plugin" ] || { echo "plugin dir $plugin not found" >&2; exit 2; }
 else
-  (cd "$repo" && bun run build:claude >/dev/null 2>&1)
+  (cd "$repo" && bun run build:claude >/dev/null)
 fi
 run="$repo/.audit/verify/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$run/backup"
