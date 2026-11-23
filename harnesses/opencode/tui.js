@@ -1053,6 +1053,18 @@ var composeGroup = (group, rows, bitmapOf) => {
   }
   return out;
 };
+var flatten = (bitmap, background) => {
+  const rgba = new Uint8Array(bitmap.rgba.length);
+  for (let i = 0;i < rgba.length; i += 4) {
+    const alpha = bitmap.rgba[i + 3] / 255;
+    for (let c = 0;c < 3; c++) {
+      const color = bitmap.rgba[i + c];
+      rgba[i + c] = Math.round(color * alpha + background[c] * (1 - alpha));
+    }
+    rgba[i + 3] = 255;
+  }
+  return { width: bitmap.width, height: bitmap.height, rgba };
+};
 var placeScene = (scene, art) => {
   const pets = scene.pets.map((p) => {
     const { box } = art.pets[p.kind];
@@ -1444,11 +1456,12 @@ var imageBank = (artDir) => {
     }
   };
   return {
-    of: (group) => {
-      const key = frameKey(group);
+    of: (group, background) => {
+      const key = `${frameKey(group)}#${background?.join(",") ?? ""}`;
       let image = images.get(key);
       if (!image) {
-        const { rgba, width, height } = composeGroup(group, rowsOf(group), bitmapOf);
+        const composed = composeGroup(group, rowsOf(group), bitmapOf);
+        const { rgba, width, height } = background ? flatten(composed, background) : composed;
         image = NativeImage.fromRgba(rgba, width, height);
         images.set(key, image);
         evict();
@@ -1519,7 +1532,7 @@ var PictureStrip = (props) => {
         return groups();
       },
       children: (group) => {
-        const image = createMemo(() => props.images.of(group()));
+        const image = createMemo(() => props.images.of(group(), props.background()));
         const rows = () => rowsOf(group());
         const top = () => isSingle(group()) ? group().items[0].top : 0;
         return (() => {
@@ -1630,6 +1643,10 @@ var tui_default = Plugin.define({
     const [kitty, setKitty] = createSignal(context.renderer.capabilities?.kitty_graphics === true);
     const onCapabilities = (caps) => setKitty(caps.kitty_graphics);
     context.renderer.on("capabilities", onCapabilities);
+    const background = () => {
+      const [r, g, b, a] = context.theme.background.base.toInts();
+      return a === 255 ? [r, g, b] : null;
+    };
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {
       runtime.tick().catch(() => {});
@@ -1653,7 +1670,8 @@ var tui_default = Plugin.define({
             runtime,
             art: ART,
             frame,
-            images
+            images,
+            background
           });
         }
       })

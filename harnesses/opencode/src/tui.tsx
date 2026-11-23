@@ -1,4 +1,4 @@
-import { createPetRuntime, TICK_MS } from '@agent-pets/core';
+import { createPetRuntime, TICK_MS, type Rgb } from '@agent-pets/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { join } from 'node:path';
 import { createSignal, Show } from 'solid-js';
@@ -22,6 +22,10 @@ export default Plugin.define({
     const onCapabilities = (caps: { kitty_graphics: boolean }) =>
       setKitty(caps.kitty_graphics);
     context.renderer.on('capabilities', onCapabilities);
+    const background = (): Rgb | null => {
+      const [r, g, b, a] = context.theme.background.base.toInts();
+      return a === 255 ? [r, g, b] : null;
+    };
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {
       runtime.tick().catch(() => {});
@@ -39,6 +43,7 @@ export default Plugin.define({
             art={ART}
             frame={frame}
             images={images}
+            background={background}
           />
         </Show>
       ),

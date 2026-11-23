@@ -3,6 +3,7 @@ import {
   STRIP_ROWS,
   type ArtManifest,
   type PetRuntime,
+  type Rgb,
   type Placed,
 } from '@agent-pets/core';
 import { useTerminalDimensions } from '@opentui/solid';
@@ -14,6 +15,7 @@ export const PictureStrip = (props: {
   art: ArtManifest;
   frame: Accessor<number>;
   images: ImageBank;
+  background: Accessor<Rgb | null>;
 }) => {
   const dims = useTerminalDimensions();
   createComputed(() => props.runtime.resize(dims().width));
@@ -25,7 +27,9 @@ export const PictureStrip = (props: {
     <box height={STRIP_ROWS} width="100%" flexShrink={0}>
       <Index each={groups()}>
         {(group) => {
-          const image = createMemo(() => props.images.of(group()));
+          const image = createMemo(() =>
+            props.images.of(group(), props.background()),
+          );
           const rows = () => rowsOf(group());
           const top = () =>
             isSingle(group()) ? (group().items[0] as Placed).top : 0;
