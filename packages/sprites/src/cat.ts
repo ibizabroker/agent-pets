@@ -216,6 +216,7 @@ function catStand(c: Ctx2D, d: CatDesign, P: Stand): void {
 }
 
 const BLINK_AT = 1.2;
+const POUNCES_PER_PLAY = 2;
 
 export const CAT = {
   walk(c: Ctx2D, d: CatDesign, t: number): void {
@@ -270,21 +271,18 @@ export const CAT = {
     catHead(c, d, 84, 66 + br * 0.4, 'sleep', 0.8);
   },
   play(c: Ctx2D, d: CatDesign, t: number): void {
-    const T = CAT_PERIODS.play,
-      p = t / T,
+    const h = ((t / CAT_PERIODS.play) * POUNCES_PER_PLAY) % 1,
       z: Pt = [0, 0];
-    if (p < 0.45) {
+    if (h < 0.25) {
       catStand(c, d, {
         bob: 5,
-        dx: Math.sin(p * TAU * 3) * 1.2,
         legs: [z, z, z, z],
         hdy: 3,
         tailLift: 8,
-        sway: Math.sin(p * TAU * 2) * 0.6,
         eyes: 'open',
       });
-    } else if (p < 0.8) {
-      const q = Math.sin(((p - 0.45) / 0.35) * Math.PI);
+    } else {
+      const q = Math.sin(((h - 0.25) / 0.75) * Math.PI);
       catStand(c, d, {
         y: -q * 16,
         rot: -0.18 * q,
@@ -297,8 +295,6 @@ export const CAT = {
         hdy: -2,
         eyes: 'happy',
       });
-    } else {
-      catStand(c, d, { bob: 2, legs: [z, z, z, z], eyes: 'happy' });
     }
   },
 } satisfies Record<Pose, (c: Ctx2D, d: CatDesign, t: number) => void>;

@@ -77,13 +77,13 @@ const duck: PetSpec<DuckDesign> = {
   periods: DUCK_PERIODS,
   rig: DUCK,
   design: DUCK_DESIGN,
-  timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 6 } },
+  timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 8 } },
 };
 const crab: PetSpec<CrabDesign> = {
   periods: CRAB_PERIODS,
   rig: CRAB,
   design: CRAB_DESIGN,
-  timing: { walk: { count: 4 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 6 } },
+  timing: { walk: { count: 4 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 8 } },
 };
 
 type Entry = {
