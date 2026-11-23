@@ -1,9 +1,11 @@
 import { createPetRuntime, SURFACE, type PetRuntime } from '@agent-pets/core';
 import { nodeIO } from '@agent-pets/core/node';
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
+import { getCapabilities } from '@earendil-works/pi-tui';
 import { watchActivity } from './activity';
-import { ART } from './art';
+import { ART, ART_DIR } from './art';
 import { registerPet } from './pet';
+import { pictureBank } from './pictures';
 import { mountStrip } from './strip';
 
 export default function (pi: ExtensionAPI) {
@@ -20,7 +22,11 @@ export default function (pi: ExtensionAPI) {
     const pets = createPetRuntime(nodeIO(), SURFACE);
     await pets.start();
     runtime = pets;
-    stop = mountStrip(ctx.ui, pets, ART);
+    const pictures =
+      getCapabilities().images === 'kitty' && process.env.AGENT_PETS_DRAW !== 'block'
+        ? pictureBank(ART_DIR)
+        : undefined;
+    stop = mountStrip(ctx.ui, pets, ART, pictures);
   });
 
   pi.on('session_shutdown', () => {
