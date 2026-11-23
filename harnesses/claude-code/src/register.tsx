@@ -1,51 +1,36 @@
 import type { EngineInterface, On } from 'claude-code';
 import {
-  applyCommand,
   BALL_CELL,
   BALL_PATH,
   cellFrameOf,
   composeCells,
   composeGroup,
-  createWorld,
+  createPetRuntime,
   decodePng,
   editForceImage,
-  EMPTY_ROSTER,
-  firstRunRoster,
   KIND_EMOJI,
   framePath,
-  groupOverlaps,
   parsePetCommand,
-  placeScene,
-  parseRoster,
   rasterWords,
-  scene,
-  serializeRoster,
-  step,
   supportsImages,
+  TICK_MS,
   USAGE,
   type ArtManifest,
   type Bitmap,
   type CellLayer,
   type Group,
   type PetId,
+  type PetRuntime,
   type Placement,
   type Placed,
-  type Roster,
-  type World,
-  type WorldEvent,
+  type RuntimeIO,
 } from '@agent-pets/core';
 
-const TICK_MS = 125;
-const ROSTER_POLL_TICKS = 16;
-const rng = Math.random;
 const newId = () =>
   `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as PetId;
 
-let world: World = createWorld(Date.now(), 80);
-let rosterPath = '';
-let rosterMtimeMs = 0;
-let ticks = 0;
-let started: Promise<void> | undefined;
+let runtime: PetRuntime | undefined;
+let started: Promise<PetRuntime> | undefined;
 let settingsPath = '';
 let termProgram: string | undefined;
 let forceFlagAtStartup = false;
@@ -55,11 +40,6 @@ const STRIP_ROWS = 2;
 const COMPOSED_CACHE_MAX = 300;
 
 type Assets = { art: ArtManifest; pngs: Map<string, string> };
-type Drawing = {
-  groups: Group[];
-  placements: Map<string, Placement>;
-  layoutSig: string;
-};
 
 type Mode = 'picture' | 'block';
 
@@ -79,10 +59,6 @@ let drawn: {
 } | null = null;
 let imagesDenied = false;
 
-const dispatch = (event: WorldEvent) => {
-  world = step(world, event, rng);
-};
-
 function registerCommand($: EngineInterface) {
   return $.command.register({
     name: 'pet',
@@ -92,57 +68,12 @@ function registerCommand($: EngineInterface) {
   });
 }
 
-async function readRoster(
-  $: EngineInterface,
-): Promise<{ roster: Roster; exists: boolean }> {
-  if (!(await $.fs.exists(rosterPath))) {
-    return { roster: EMPTY_ROSTER, exists: false };
-  }
-  try {
-    return {
-      roster: parseRoster(JSON.parse(await $.fs.read(rosterPath))),
-      exists: true,
-    };
-  } catch {
-    return { roster: EMPTY_ROSTER, exists: true };
-  }
-}
-
-async function writeRoster($: EngineInterface, roster: Roster) {
-  await $.fs.write(rosterPath, serializeRoster(roster));
-  rosterMtimeMs = (await $.fs.stat(rosterPath)).mtimeMs;
-}
-
-async function syncRoster($: EngineInterface) {
-  const stat = await $.fs.stat(rosterPath).catch(() => null);
-  if (!stat) {
-    if (rosterMtimeMs === 0) {
-      const roster = firstRunRoster(newId, rng);
-      await writeRoster($, roster);
-      dispatch({ type: 'roster', roster, nowMs: Date.now() });
-    }
-    return;
-  }
-  if (stat.mtimeMs === rosterMtimeMs) {
-    return;
-  }
-  rosterMtimeMs = stat.mtimeMs;
-  dispatch({
-    type: 'roster',
-    roster: (await readRoster($)).roster,
-    nowMs: Date.now(),
-  });
-}
-
-function onTick($: EngineInterface) {
-  dispatch({ type: 'tick', nowMs: Date.now() });
-  if (++ticks % ROSTER_POLL_TICKS === 0) {
-    syncRoster($).catch(() => {});
-  }
+function onTick($: EngineInterface, runtime: PetRuntime) {
+  runtime.tick().catch(() => {});
   if (!assets || !renderId) {
     return $.ui.invalidate('ui.render');
   }
-  const drawing = planDrawing(assets);
+  const drawing = runtime.plan(assets.art);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? '')) {
     return $.ui.invalidate('ui.render');
   }
@@ -178,7 +109,7 @@ function onTick($: EngineInterface) {
   }
 }
 
-function ensureStarted($: EngineInterface): Promise<void> {
+function ensureStarted($: EngineInterface): Promise<PetRuntime> {
   if (!started) {
     started = start($).catch((err) => {
       started = undefined;
@@ -188,16 +119,37 @@ function ensureStarted($: EngineInterface): Promise<void> {
   return started;
 }
 
-async function start($: EngineInterface) {
+function engineIO($: EngineInterface, rosterPath: string): RuntimeIO {
+  return {
+    readText: async (path) =>
+      (await $.fs.exists(path)) ? $.fs.read(path) : null,
+    writeText: (path, text) => $.fs.write(path, text),
+    mtimeMs: (path) =>
+      $.fs.stat(path).then(
+        (stat) => stat.mtimeMs,
+        () => null,
+      ),
+    now: Date.now,
+    rng: Math.random,
+    newId,
+    rosterPath,
+  };
+}
+
+async function start($: EngineInterface): Promise<PetRuntime> {
   await registerCommand($);
   const home = await $.env.get('HOME');
-  rosterPath = `${home}/.agent-pets/pets.json`;
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get('TERM_PROGRAM');
   forceFlagAtStartup =
     (await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')) === '1';
-  await syncRoster($);
-  $.clock.every(TICK_MS, () => onTick($));
+  const created = createPetRuntime(
+    engineIO($, `${home}/.agent-pets/pets.json`),
+  );
+  await created.start();
+  runtime = created;
+  $.clock.every(TICK_MS, () => onTick($, created));
+  return created;
 }
 
 function loadAssets($: EngineInterface): Promise<Assets | null> {
@@ -281,7 +233,7 @@ function sourceOf(
 const cellsOf = (
   a: Assets,
   group: Group,
-  placements: Map<string, Placement>,
+  placements: ReadonlyMap<string, Placement>,
 ): string => {
   const layers = group.items.map((item): CellLayer => {
     const pet = placements.get(item.id);
@@ -308,7 +260,7 @@ const cellsOf = (
 function rasterOf(
   a: Assets,
   group: Group,
-  placements: Map<string, Placement>,
+  placements: ReadonlyMap<string, Placement>,
 ): string {
   const key = frameKey(group);
   let cells = rasters.get(key);
@@ -320,25 +272,6 @@ function rasterOf(
     rasters.set(key, cells);
   }
   return cells;
-}
-
-function planDrawing(a: Assets): Drawing {
-  const view = scene(world, a.art);
-  const groups = groupOverlaps(placeScene(view, a.art));
-  const layoutSig = JSON.stringify([
-    world.columns,
-    groups.map((g) => [
-      groupKey(g),
-      g.column,
-      g.columns,
-      ...g.items.map((i) => [i.top, i.rows]),
-    ]),
-  ]);
-  return {
-    groups,
-    placements: new Map(view.pets.map((p) => [p.id, p])),
-    layoutSig,
-  };
 }
 
 const shown = (lines: readonly string[]) => ({
@@ -393,7 +326,7 @@ async function prefillRestartAfterCommandReturns($: EngineInterface) {
 }
 
 function noteActivity() {
-  dispatch({ type: 'session-active', nowMs: Date.now() });
+  runtime?.activity();
 }
 
 export function register(on: On) {
@@ -413,7 +346,7 @@ export function register(on: On) {
   on('turn.complete', ($, e, next) => (noteActivity(), next(e)));
 
   on('command.run', { command: 'pet' }, async ($, e) => {
-    await ensureStarted($);
+    const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ('error' in cmd) {
       return shown([cmd.error, ...USAGE.split('\n')]);
@@ -422,15 +355,7 @@ export function register(on: On) {
       await setForceImage($, cmd.enabled);
       return {};
     }
-    const current = (await readRoster($)).roster;
-    const { roster, reply } = applyCommand(current, cmd, newId, rng);
-    if (roster !== current) {
-      await writeRoster($, roster);
-    }
-    dispatch({ type: 'roster', roster, nowMs: Date.now() });
-    if (cmd.type === 'ball') {
-      dispatch({ type: 'throw-ball', nowMs: Date.now() });
-    }
+    const reply = await runtime.command(cmd);
     if (reply.kind === 'log') {
       return shown(reply.lines);
     }
@@ -443,21 +368,16 @@ export function register(on: On) {
     if (e.surface !== 'terminal') {
       return engine;
     }
-    await ensureStarted($).catch(() => {});
+    const runtime = await ensureStarted($).catch(() => null);
+    if (!runtime) {
+      return engine;
+    }
     const columns = Math.max(
       0,
       (e.viewport?.columns ?? 80) - HINT_LINE_INDENT_COLUMNS,
     );
-    if (columns !== world.columns) {
-      dispatch({ type: 'resize', columns });
-    }
-    if (e.props.isWorking !== world.working) {
-      dispatch({
-        type: 'working',
-        working: e.props.isWorking,
-        nowMs: Date.now(),
-      });
-    }
+    runtime.resize(columns);
+    runtime.working(e.props.isWorking);
     const a = await loadAssets($);
     if (!a) {
       return engine;
@@ -465,7 +385,7 @@ export function register(on: On) {
     renderId = e.requestId;
     const { Box, Image, Raster } = $.ui.resolve(e);
     const mode: Mode = picturesExpected() ? 'picture' : 'block';
-    const drawing = planDrawing(a);
+    const drawing = runtime.plan(a.art);
     drawn = {
       mode,
       layoutSig: drawing.layoutSig,
