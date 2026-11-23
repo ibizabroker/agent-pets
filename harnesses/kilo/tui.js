@@ -1,6 +1,6 @@
 // @bun
 // src/tui.tsx
-import { createComponent as _$createComponent3 } from "@opentui/solid";
+import { createComponent as _$createComponent4 } from "@opentui/solid";
 
 // ../../packages/core/src/types.ts
 var PET_KINDS = ["cat", "duck", "crab"];
@@ -37,6 +37,17 @@ var subcommandsOf = (surface) => [
   })),
   { name: "help", args: "", about: "Show the pet commands." }
 ];
+var firstArgumentChoices = (verb, pets) => {
+  switch (verb.toLowerCase()) {
+    case "spawn":
+      return PET_KINDS;
+    case "rename":
+    case "remove":
+      return pets;
+    default:
+      return [];
+  }
+};
 var helpOf = (surface) => {
   const commands = offered(surface);
   const width = Math.max(...commands.map((c) => c.usage.length));
@@ -1707,6 +1718,64 @@ var art_default = {
 // src/art.ts
 var ART = art_default;
 
+// src/menu.tsx
+import { createComponent as _$createComponent3 } from "@opentui/solid";
+import { memo as _$memo } from "@opentui/solid";
+var argumentsOf = (sub) => sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
+var openPetMenu = (ui, pets, pet) => {
+  const run = (words) => {
+    ui.dialog.clear();
+    pet(words.join(" "));
+  };
+  const ask = (sub, words) => {
+    const wanted = argumentsOf(sub);
+    const arg = wanted[words.length - 1];
+    if (arg === undefined) {
+      run(words);
+      return;
+    }
+    const title = `/pet ${words.join(" ")} ${arg}`;
+    const next = (word) => word === "" ? run(words) : ask(sub, [...words, word]);
+    const choices = words.length === 1 ? firstArgumentChoices(sub.name, pets()) : [];
+    if (choices.length === 0) {
+      ui.dialog.replace(() => _$createComponent3(ui.DialogPrompt, {
+        title,
+        get placeholder() {
+          return arg.startsWith("[") ? "leave empty for random" : arg;
+        },
+        onConfirm: (value) => next(value.trim()),
+        onCancel: () => ui.dialog.clear()
+      }));
+      return;
+    }
+    const options = choices.map((choice) => ({
+      title: choice,
+      value: choice
+    }));
+    ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
+      title,
+      get options() {
+        return _$memo(() => !!arg.startsWith("["))() ? [{
+          title: "random",
+          value: ""
+        }, ...options] : options;
+      },
+      onSelect: (option) => next(option.value)
+    }));
+  };
+  ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
+    title: "/pet",
+    get options() {
+      return subcommandsOf(SURFACE).map((sub) => ({
+        title: sub.args === "" ? sub.name : `${sub.name} ${sub.args}`,
+        value: sub,
+        description: sub.about
+      }));
+    },
+    onSelect: (option) => ask(option.value, [option.value.name])
+  }));
+};
+
 // src/typed.ts
 var typedPetInput = (promptText) => {
   const match = /^\/pet(?:\s+([\s\S]*))?$/.exec(promptText.trim());
@@ -1737,19 +1806,19 @@ var tui = async (api) => {
   }, TICK_MS);
   api.slots.register({
     slots: {
-      app: () => _$createComponent3(Show, {
+      app: () => _$createComponent4(Show, {
         get when() {
           return kitty();
         },
         get fallback() {
-          return _$createComponent3(Strip, {
+          return _$createComponent4(Strip, {
             runtime,
             art: ART,
             frame
           });
         },
         get children() {
-          return _$createComponent3(PictureStrip, {
+          return _$createComponent4(PictureStrip, {
             runtime,
             art: ART,
             frame,
@@ -1766,7 +1835,7 @@ var tui = async (api) => {
     const message = reply.lines.join(`
 `);
     if (reply.kind === "log") {
-      api.ui.dialog.replace(() => _$createComponent3(api.ui.DialogAlert, {
+      api.ui.dialog.replace(() => _$createComponent4(api.ui.DialogAlert, {
         title: "/pet",
         message,
         onConfirm: () => api.ui.dialog.clear()
@@ -1787,7 +1856,7 @@ var tui = async (api) => {
       category: "Plugin",
       namespace: "palette",
       slashName: "pet",
-      run: () => void pet("help")
+      run: () => openPetMenu(api.ui, runtime.names, (input) => void pet(input))
     }]
   });
   api.keymap.registerLayer({

@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
 import { ART } from './art';
+import { openPetMenu } from './menu';
 import { typedPetInput } from './typed';
 
 const tui = async (api: TuiPluginApi) => {
@@ -89,7 +90,8 @@ const tui = async (api: TuiPluginApi) => {
         category: 'Plugin',
         namespace: 'palette',
         slashName: 'pet',
-        run: () => void pet('help'),
+        run: () =>
+          openPetMenu(api.ui, runtime.names, (input) => void pet(input)),
       },
     ],
   });
