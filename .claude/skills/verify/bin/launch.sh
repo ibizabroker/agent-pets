@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 # Usage: launch.sh [claude] <block|picture> [--fresh-roster]
 #        launch.sh opencode [block|picture] [--plugin <dir>] [--fresh-roster]
+#        launch.sh pi [block|picture] [--plugin <dir>] [--fresh-roster]
 # Starts the harness in a new Rex pane below $REX_BLOCK, after backing up the user's real pets and
 # settings files into the run's evidence dir. Prints: RUN=<dir> BLOCK=<id>.
 # claude is the default harness, so `launch.sh block` keeps working. For opencode the plugin dir
 # defaults to harnesses/opencode, built with `bun run build:opencode` when the repo has that script.
 set -euo pipefail
-usage="usage: launch.sh [claude] <block|picture> [--fresh-roster] | launch.sh opencode [block|picture] [--plugin <dir>] [--fresh-roster]"
+usage="usage: launch.sh [claude] <block|picture> [--fresh-roster] | launch.sh opencode|pi [block|picture] [--plugin <dir>] [--fresh-roster]"
 harness=claude
-case "${1:-}" in claude | opencode) harness="$1"; shift ;; esac
+case "${1:-}" in claude | opencode | pi) harness="$1"; shift ;; esac
 repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 fresh=""
-plugin="$repo/harnesses/opencode"
+plugin="$repo/harnesses/$harness"
 build=1
 mode=block
 if [ "$harness" = claude ]; then mode="${1:?$usage}"; shift; fi
+if [ "$harness" = pi ]; then mode=picture; case "${1:-}" in block | picture) mode="$1"; shift ;; esac; fi
 if [ "$harness" = opencode ]; then mode=picture; case "${1:-}" in block | picture) mode="$1"; shift ;; esac; fi
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -25,7 +27,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$harness:$mode" in
-  claude:block | claude:picture | opencode:block | opencode:picture) ;;
+  claude:block | claude:picture | opencode:block | opencode:picture | pi:block | pi:picture) ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
 if [ "$harness" = opencode ]; then
@@ -34,6 +36,9 @@ if [ "$harness" = opencode ]; then
     (cd "$repo" && bun run build:opencode >/dev/null)
   fi
   [ -d "$plugin" ] || { echo "plugin dir $plugin not found" >&2; exit 2; }
+elif [ "$harness" = pi ]; then
+  [ -f "$plugin/package.json" ] || { echo "pi extension dir $plugin not found" >&2; exit 2; }
+  [ -d "$repo/node_modules" ] || (cd "$repo" && bun install >/dev/null)
 else
   (cd "$repo" && bun run build:claude >/dev/null)
 fi
@@ -49,6 +54,12 @@ if [ "$harness" = opencode ]; then
   draw=""; [ "$mode" = block ] && draw=block
   cmd=(sh -c 'cd "$1" && exec env AGENT_PETS_DRAW="$3" OPENCODE_CLI_CONFIG_CONTENT="{\"plugins\":[\"$2\"]}" opencode --standalone' sh "$run/cwd" "$plugin" "$draw")
   ready="ctrl+p commands"
+elif [ "$harness" = pi ]; then
+  mkdir -p "$run/cwd" "$run/pi-agent"
+  echo "$plugin" > "$run/plugin"
+  draw=""; [ "$mode" = block ] && draw=block
+  cmd=(sh -c 'cd "$1" && exec env PI_CODING_AGENT_DIR="$2" PI_TUI_WRITE_LOG="$3" AGENT_PETS_DRAW="$4" pi --offline --no-session -ne -e "$5"' sh "$run/cwd" "$run/pi-agent" "$run/write.log" "$draw" "$plugin")
+  ready="%/"
 else
   flag=0; [ "$mode" = picture ] && flag=1
   cmd=(env "CLAUDE_CODE_FORCE_TERMINAL_IMAGES=$flag" claude --plugin-dir "$repo/harnesses/claude-code"
