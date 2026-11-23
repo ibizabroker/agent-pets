@@ -11,7 +11,7 @@
 
 ## How to get to it (user POV)
 
-- Type `/pet ball`.
+- Type `/pet ball` at the Claude Code or OpenCode prompt.
 
 ## Driving it with Rex
 
@@ -20,6 +20,10 @@ Preconditions: at least one awake pet. `bin/launch.sh block` makes the ball easi
 - **Throw:** `bin/send.sh "$RUN" "/pet ball" 1`. The capture has the toast, and `bin/strip.sh "$RUN"` shows `●`.
 - **Chase and play:** run `bin/strip.sh "$RUN"` every second for about 6 seconds. Pets move toward `●`. When two pets reach it, their glyphs overlap and both stay visible.
 - **Expire:** about 16 seconds after the throw, `bin/strip.sh "$RUN"` shows no `●`.
+
+### OpenCode
+
+Launch with `bin/launch.sh opencode`. The recipe is the same: `bin/send.sh "$RUN" "/pet ball" 1` shows the toast `Threw a ball.`, and `bin/strip.sh "$RUN"` shows `●` in the last 2 rows. Poll `strip.sh` every second for about 16 seconds to watch the chase and the expiry.
 
 ## Gotchas
 

@@ -1,5 +1,7 @@
 # Force image
 
+Claude Code only. The OpenCode harness has no picture mode and no `/pet force-image` command, so there is nothing to drive there.
+
 `/pet force-image [on|off]` turns Claude Code's `CLAUDE_CODE_FORCE_TERMINAL_IMAGES` on or off in `~/.claude/settings.json`, so terminals that Claude Code doesn't detect, like Rex, show picture pets. The flag is only read at startup, so the command types `/restart` into the prompt box for the user to confirm with Enter.
 
 ## Sub-features

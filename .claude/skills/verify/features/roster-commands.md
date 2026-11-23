@@ -14,7 +14,7 @@ Users own up to 3 pets, kept in `~/.agent-pets/pets.json` and shared by every Cl
 
 ## How to get to it (user POV)
 
-- Type `/pet` commands at the Claude Code prompt.
+- Type `/pet` commands at the Claude Code prompt, or at the OpenCode prompt (they are slash commands there too).
 - First run: start Claude Code with no `~/.agent-pets/pets.json`.
 
 ## Driving it with Rex
@@ -29,9 +29,18 @@ Preconditions: block mode is easiest to read: `bin/launch.sh block`.
 - **Remove:** `bin/send.sh "$RUN" "/pet remove Sir Quacks"`. The pet leaves the strip and the file.
 - **Limit:** with 3 pets, `/pet spawn` reports that you already have 3 pets.
 
+### OpenCode
+
+Launch with `bin/launch.sh opencode` (add `--fresh-roster` for the first run). The commands are the same and `bin/send.sh` sends them the same way.
+
+- **Spawn:** `bin/send.sh "$RUN" "/pet spawn duck Quackers"`. A toast `Quackers joined the strip.` shows in the capture, and `~/.agent-pets/pets.json` gains the pet.
+- **List:** `bin/send.sh "$RUN" "/pet list"`. A dialog opens with `Your pets (N of 3):` and one line per pet, in the capture. Close it with `bin/dismiss.sh "$RUN"`.
+- **Rename, remove, limit:** as above. Results are toasts, and the pets file changes.
+
 ## Gotchas
 
 - The user's roster is often already full (3 pets). Remove one first, or use `--fresh-roster`. Cleanup restores it either way.
+- OpenCode's `list` is a dialog, not a transcript line. It is gone after Escape, so read it from the capture `send.sh` saved.
 - Names never show beside the pet, only in toasts and `/pet list`.
 - Toasts disappear after about 4 seconds. Capture right away (the default `send.sh` wait is 2 seconds).
 - Other open Claude Code sessions see roster changes within about 2 seconds, until cleanup restores the file.

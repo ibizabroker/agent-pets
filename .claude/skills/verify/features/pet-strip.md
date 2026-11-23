@@ -15,6 +15,7 @@ Pets live in a 2-row strip directly under the `⏵⏵ auto mode on (shift+tab to
 ## How to get to it (user POV)
 
 - Start Claude Code with the mod installed. The strip appears under the hint line at once.
+- Start OpenCode with the plugin installed. The strip appears in the last 2 rows of the screen, below the prompt footer, on the home screen and inside a session.
 - `/pet hide` and `/pet show`.
 
 ## Driving it with Rex
@@ -28,9 +29,17 @@ Preconditions: at least one pet in the roster.
 - **Hide and show:** `bin/send.sh "$RUN" "/pet hide"`, then `strip.sh --kind` prints `empty`. `bin/send.sh "$RUN" "/pet show"` brings the pets back.
 - **Sleep:** send nothing for more than 3 minutes, then `strip.sh` shows `z` glyphs and closed-eye frames. This is slow, so do it only when sleep is in scope.
 
+### OpenCode
+
+- **Launch:** `bin/launch.sh opencode`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the last 2 non-empty rows, and `--kind` prints `block`. OpenCode has no picture mode.
+- **Placement:** `rex capture -b "$(cat "$RUN/block")"` shows the strip under the `ctrl+p commands` footer, with the prompt box above it untouched.
+- **Motion, overlap, hide and show:** the same as above, with `bin/send.sh "$RUN" "/pet hide"` and `"/pet show"`.
+- **Colours:** `rex capture --format=html -b "$(cat "$RUN/block")"` keeps the exact cell colours.
+
 ## Gotchas
 
 - `rex capture` shows glyphs, not pixels. Use `bun tools/fallback-gallery.ts OUT.png` and Read it for a claim about how block art looks.
 - Picture mode in Rex needs the force flag. `launch.sh picture` sets it for that session only.
 - Flicker can't be seen in text captures. For Ghostty, `tools/flicker.sh` takes rapid screenshots. Rex has no equivalent here, so say flicker was not checked.
+- On OpenCode the strip is the last 2 non-empty rows of the screen. A dialog or a second plugin that appends below the strip would move it, so read it with `strip.sh` after `dismiss.sh`.
 - The strip redraws on resize. A narrow pane (`rex run --ratio` too small) can push it under 40 columns.
