@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { helpOf, parsePetCommand, usageOf } from './commands';
+import { helpOf, parsePetCommand, subcommandsOf, usageOf } from './commands';
 
 describe('parsePetCommand', () => {
   test('empty and help show help', () => {
@@ -91,5 +91,28 @@ describe.each([{ forceImage: true }, { forceImage: false }])('help with %o', (su
   test('offers force-image only when the harness has it', () => {
     expect(usages.some((u) => u.includes('force-image'))).toBe(surface.forceImage);
     expect(rows.join('\n').includes('force-image')).toBe(surface.forceImage);
+  });
+});
+
+describe('subcommandsOf', () => {
+  test('names every verb once, each with its help text, and offers help last', () => {
+    const subs = subcommandsOf({ forceImage: false });
+    expect(subs.map((s) => s.name)).toEqual([
+      'spawn',
+      'rename',
+      'remove',
+      'list',
+      'ball',
+      'hide',
+      'show',
+      'help',
+    ]);
+    expect(subs[0]?.about).toBe('Add a pet. Kind and name are random if left out.');
+    expect(subs[5]?.about).toBe(subs[6]?.about);
+  });
+
+  test('force-image appears only where the surface offers it', () => {
+    expect(subcommandsOf({ forceImage: true }).map((s) => s.name)).toContain('force-image');
+    expect(subcommandsOf({ forceImage: false }).map((s) => s.name)).not.toContain('force-image');
   });
 });
