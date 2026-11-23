@@ -4,6 +4,7 @@ import {
   runPet,
   subcommandsOf,
   SURFACE,
+  usageHint,
   type PetRuntime,
 } from '@agent-pets/core';
 import type { ExtensionAPI, ExtensionUIContext } from '@earendil-works/pi-coding-agent';
@@ -70,12 +71,6 @@ export const registerPet = (
       ctx.ui.notify(reply.lines.join('\n'), 'info');
     },
   });
-};
-
-export const usageHint = (editorText: string): string | undefined => {
-  const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
-  const sub = SUBCOMMANDS.find((s) => s.name === verb && s.args !== '');
-  return sub && `/pet ${sub.name} ${sub.args}`;
 };
 
 export const showUsageHints = (

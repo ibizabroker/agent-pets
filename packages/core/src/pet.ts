@@ -15,3 +15,9 @@ export const runPet = async (runtime: PetRuntime, input: string | undefined): Pr
 export const PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE)
   .map((sub) => sub.name)
   .join('|')}]`;
+
+export const usageHint = (editorText: string): string | undefined => {
+  const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
+  const sub = subcommandsOf(SURFACE).find((s) => s.name === verb && s.args !== '');
+  return sub && `/pet ${sub.name} ${sub.args}`;
+};
