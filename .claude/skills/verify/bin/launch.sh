@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Usage: launch.sh [claude] <block|picture> [--fresh-roster]
-#        launch.sh opencode [--plugin <dir>] [--fresh-roster]
+#        launch.sh opencode [block|picture] [--plugin <dir>] [--fresh-roster]
 # Starts the harness in a new Rex pane below $REX_BLOCK, after backing up the user's real pets and
 # settings files into the run's evidence dir. Prints: RUN=<dir> BLOCK=<id>.
 # claude is the default harness, so `launch.sh block` keeps working. For opencode the plugin dir
 # defaults to harnesses/opencode, built with `bun run build:opencode` when the repo has that script.
 set -euo pipefail
-usage="usage: launch.sh [claude] <block|picture> [--fresh-roster] | launch.sh opencode [--plugin <dir>] [--fresh-roster]"
+usage="usage: launch.sh [claude] <block|picture> [--fresh-roster] | launch.sh opencode [block|picture] [--plugin <dir>] [--fresh-roster]"
 harness=claude
 case "${1:-}" in claude | opencode) harness="$1"; shift ;; esac
 repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -15,6 +15,7 @@ plugin="$repo/harnesses/opencode"
 build=1
 mode=block
 if [ "$harness" = claude ]; then mode="${1:?$usage}"; shift; fi
+if [ "$harness" = opencode ]; then mode=picture; case "${1:-}" in block | picture) mode="$1"; shift ;; esac; fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --fresh-roster) fresh=1 ;;
@@ -24,7 +25,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$harness:$mode" in
-  claude:block | claude:picture | opencode:block) ;;
+  claude:block | claude:picture | opencode:block | opencode:picture) ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
 if [ "$harness" = opencode ]; then
@@ -45,7 +46,8 @@ echo "$harness" > "$run/harness"
 if [ "$harness" = opencode ]; then
   mkdir -p "$run/cwd"
   echo "$plugin" > "$run/plugin"
-  cmd=(sh -c 'cd "$1" && exec env OPENCODE_CLI_CONFIG_CONTENT="{\"plugins\":[\"$2\"]}" opencode --standalone' sh "$run/cwd" "$plugin")
+  draw=""; [ "$mode" = block ] && draw=block
+  cmd=(sh -c 'cd "$1" && exec env AGENT_PETS_DRAW="$3" OPENCODE_CLI_CONFIG_CONTENT="{\"plugins\":[\"$2\"]}" opencode --standalone' sh "$run/cwd" "$plugin" "$draw")
   ready="ctrl+p commands"
 else
   flag=0; [ "$mode" = picture ] && flag=1
