@@ -1,15 +1,17 @@
 ---
 name: verify
-description: Drive the agent-pets mod in a real Claude Code or OpenCode session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code, harnesses/opencode or packages/core works on the real surface before calling it done.
+description: Drive the agent-pets mod in a real Claude Code, OpenCode or Pi session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code, harnesses/opencode, harnesses/pi or packages/core works on the real surface before calling it done.
 ---
 
-# Verify agent-pets in Claude Code and OpenCode
+# Verify agent-pets in Claude Code, OpenCode and Pi
 
 The product is a Claude Code mod (`harnesses/claude-code`). Users see pets walk in a 2-row strip under the prompt's `⏵⏵ auto mode on (shift+tab to cycle)` line, and manage them with `/pet` commands. Verification means launching real Claude Code with this checkout's mod, typing commands as a user would, and reading the screen.
 
 The OpenCode harness (`harnesses/opencode`) is a TUI plugin. Its strip is the last 2 rows of the screen, below the prompt footer, and `/pet` is a slash command typed at the OpenCode prompt.
 
-Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code or `opencode` (v2.3.2, no login needed) for OpenCode. Every helper below is in `bin/` next to this file. Run them from the repo root.
+The Pi harness (`harnesses/pi`) is a Pi extension. Its strip is a `belowEditor` widget: it sits under the prompt box and above Pi's own 2-row footer (cwd line, then a `0.0%/0 (auto)` stats line), not at the bottom of the screen. `/pet` is a registered command typed at Pi's prompt, and its replies are grey notify blocks in the chat.
+
+Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code, `opencode` (v2.3.2, no login needed) for OpenCode, or `pi` (1.6.0, no login or model needed) for Pi. Every helper below is in `bin/` next to this file. Run them from the repo root.
 
 ## Isolation: the user's real files
 
@@ -19,6 +21,7 @@ The mod reads and writes `~/.agent-pets/pets.json` (the roster every session sha
 - Always run `cleanup.sh`, including after a failed attempt.
 - Run one verification at a time. Two runs would back up each other's changes.
 - Claude Code sessions the user has open also read the roster, so roster changes show up in their sessions until cleanup.
+- Pi runs with `PI_CODING_AGENT_DIR=$RUN/pi-agent`, so `~/.pi` is never written, and with `-ne -e <repo>/harnesses/pi` (no other extensions, this one loaded by path). `launch.sh` runs `bun install` first when the checkout has no `node_modules`, which a fresh worktree lacks.
 - OpenCode runs with `--standalone` (a private server) and its plugin comes from the `OPENCODE_CLI_CONFIG_CONTENT` env var of that one process. The user's global OpenCode config is never written.
 
 ## Launch
@@ -42,6 +45,17 @@ OpenCode:
 
 It runs `bun run build:opencode` (when the repo has that script), creates a scratch cwd at `$RUN/cwd`, and opens a pane running `OPENCODE_CLI_CONFIG_CONTENT='{"plugins":["<plugin dir>"]}' opencode --standalone` from it. Ready means the `ctrl+p commands` footer is on screen. OpenCode picks pictures by itself when the terminal reports kitty graphics (Rex does). `block` sets `AGENT_PETS_DRAW=block` for that process, which forces block pets. In OpenCode picture mode the strip captures as blank rows, because OpenTUI draws kitty images without placeholder cells, so `strip.sh --kind` says `empty`. Prove picture mode by a person looking at the pane, and say so in the report.
 
+Pi:
+
+```sh
+.claude/skills/verify/bin/launch.sh pi block               # AGENT_PETS_DRAW=block forces block pets
+.claude/skills/verify/bin/launch.sh pi                     # picture mode: pictures where the terminal has kitty graphics
+.claude/skills/verify/bin/launch.sh pi --plugin <dir>      # load another extension dir
+.claude/skills/verify/bin/launch.sh pi block --fresh-roster
+```
+
+It opens a pane running `pi --offline --no-session -ne -e <dir>` from `$RUN/cwd`, with `PI_TUI_WRITE_LOG=$RUN/write.log` so every byte Pi writes is kept (see Tracing). There is no build step. Ready means the footer's `%/` stats line is on screen. Pi shows `Warning: No models available` in the chat, which is expected without a login.
+
 For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens a pane below yours running `claude --plugin-dir <repo>/harnesses/claude-code`, and waits for the prompt. It prints `RUN=<dir> BLOCK=<id>`. Keep the `RUN` dir; every other helper takes it.
 
 - Mode is forced per session with `--settings '{"env":{"CLAUDE_CODE_FORCE_TERMINAL_IMAGES":"0|1"}}'`, so the user's settings file is not touched.
@@ -53,7 +67,7 @@ For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens 
 .claude/skills/verify/bin/doctor.sh "$RUN"
 ```
 
-It is read-only. For Claude Code it checks that the pane is alive, the banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. For OpenCode it checks that the pane is alive, the `ctrl+p commands` prompt footer is visible, and no plugin or `agent-pets` error is on screen. It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
+It is read-only. For Claude Code it checks that the pane is alive, the banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. For OpenCode it checks that the pane is alive, the `ctrl+p commands` prompt footer is visible, and no plugin or `agent-pets` error is on screen. For Pi it checks the footer stats line, the editor's rule lines, and that no extension or `agent-pets` error is on screen. It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
 
 ## Drive
 
@@ -67,7 +81,7 @@ rex capture -b "$(cat "$RUN/block")"                        # full screen, any t
 rex capture --format=html -b "$(cat "$RUN/block")"          # keeps colours
 ```
 
-`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, and the last 2 non-empty rows of the screen for OpenCode. `send.sh` presses Escape first on OpenCode, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
+`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows above its 2-row footer, found from the last `%/` line. That anchor holds while the `/pet ` completion menu is open, which pushes the strip down. `send.sh` presses Escape first on OpenCode, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
 
 How things read in a capture:
 - **Block pets** are quadrant and eighth-block glyphs. The cat is `▖▗` ears and `••` eyes, the duck is `▟•▄` head and beak, and the crab is `ʘ ʘ` eyes between `▙ ▟` claws.
@@ -75,6 +89,7 @@ How things read in a capture:
 - **Command output** (`list`, `help`, errors) appears under the command as `⎿  agent-pets: ...` and is never sent to the model.
 - **Confirmations** (spawn, rename, remove, ball) are toasts in the top-right box, for example `│ Biscuit joined the strip. │`. `rex capture` shows them while they're up, for about 4 seconds. OpenCode shows them as toasts too.
 - **OpenCode help and list** open a modal dialog (`dialog.alert`) titled with the command, with `esc` at its top right. The text is in the capture. `dismiss.sh` closes it.
+- **Pi replies** (`list`, `help`, errors, spawn, remove, hide, show, ball) are all grey notify blocks in the chat, with no `agent-pets:` prefix and no dialog. Spawn, remove and ball say `Quackers joined the strip.`, `Pretzel wandered off.` and `Threw a ball.`. Each new reply is appended below the last, so read the bottom of the capture. `send.sh` needs no `dismiss.sh` step on Pi.
 
 Feature recipes are in `features/README.md`.
 
@@ -92,6 +107,8 @@ A proof needs:
 - **A pixel check for visual claims.** `rex capture` is text: it proves which glyphs and colours were sent, not how Rex painted them. For a claim about the look, say it was checked by glyphs only, or render cells with `bun tools/fallback-gallery.ts OUT.png` and Read the PNG.
 
 ## Tracing kitty images
+
+Pi: `launch.sh pi` already sets `PI_TUI_WRITE_LOG`, so `$RUN/write.log` holds the bytes Pi wrote. Read it after `cleanup.sh`, with the same `kitty.py` and `placements.py` helpers if they exist. Picture mode may not exist in the Pi extension yet. Check `harnesses/pi/src` for it before claiming a picture path, and say so when it is missing.
 
 OpenCode picture pets capture as blank rows, so prove what was drawn from the bytes OpenCode wrote. Two helpers live in `.audit/tools/` (gitignored, so they exist only in the checkout where someone put them):
 
@@ -114,4 +131,4 @@ python3 -I .audit/tools/kitty.py "$RUN/raw.log" "$(grep -boa 'Your pets' "$RUN/r
 .claude/skills/verify/bin/cleanup.sh "$RUN"
 ```
 
-It closes only the pane this run opened (double Ctrl-C, then `rex block close`), the same for both harnesses,, restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.
+It closes only the pane this run opened (double Ctrl-C, then `rex block close`), the same for every harness, restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.
