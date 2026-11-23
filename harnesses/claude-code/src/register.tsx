@@ -15,9 +15,10 @@ import {
   STRIP_ROWS,
   supportsImages,
   TICK_MS,
-  USAGE,
+  usageOf,
   type ArtManifest,
   type Bitmap,
+  type CommandSurface,
   type Group,
   type PetId,
   type PetRuntime,
@@ -28,6 +29,8 @@ import {
 
 const newId = () =>
   `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as PetId;
+
+const SURFACE: CommandSurface = { forceImage: true };
 
 let runtime: PetRuntime | undefined;
 let started: Promise<PetRuntime> | undefined;
@@ -144,6 +147,7 @@ async function start($: EngineInterface): Promise<PetRuntime> {
     (await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')) === '1';
   const created = createPetRuntime(
     engineIO($, `${home}/.agent-pets/pets.json`),
+    SURFACE,
   );
   await created.start();
   runtime = created;
@@ -313,7 +317,7 @@ export function register(on: On) {
     const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ('error' in cmd) {
-      return shown([cmd.error, ...USAGE.split('\n')]);
+      return shown([cmd.error, ...usageOf(SURFACE).split('\n')]);
     }
     if (cmd.type === 'force-image') {
       await setForceImage($, cmd.enabled);
