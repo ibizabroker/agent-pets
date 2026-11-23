@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { blockCells, frameKey, groupKey, isSingle, planDrawing, STRIP_ROWS } from './drawing';
+import {
+  blockCells,
+  frameKey,
+  groupKey,
+  isSingle,
+  planDrawing,
+  STRIP_ROWS,
+  stripCells,
+} from './drawing';
 import { roster, seeded, testArt, worldWith } from './testkit';
 import { step } from './world';
 
@@ -45,5 +53,25 @@ describe('blockCells', () => {
     expect(groupKey(group)).toBe('i:a');
     expect(frameKey(group)).toMatch(/^cat\/.*\.png@\d+$/);
     expect(blockCells(testArt, group, placements).length).toBe(5 * STRIP_ROWS * 3 * 4);
+  });
+});
+
+describe('stripCells', () => {
+  test('is a strip as wide as the terminal with every pet drawn on it', () => {
+    const rng = seeded(7);
+    const world = worldWith(three, rng, 60);
+    const grid = stripCells(testArt, planDrawing(world, testArt), 60);
+    expect(grid).toHaveLength(STRIP_ROWS);
+    for (const row of grid) {
+      expect(row).toHaveLength(60);
+    }
+    const drawn = grid.flat().filter((cell) => cell.ch !== ' ' || cell.bg !== null);
+    expect(drawn.length).toBeGreaterThan(0);
+  });
+
+  test('an empty roster leaves the strip clear', () => {
+    const world = worldWith(roster(), seeded(1), 40);
+    const grid = stripCells(testArt, planDrawing(world, testArt), 40);
+    expect(grid.flat().every((cell) => cell.ch === ' ' && cell.bg === null)).toBe(true);
   });
 });

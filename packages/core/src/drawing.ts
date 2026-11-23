@@ -1,4 +1,11 @@
-import { BALL_CELL, cellFrameOf, composeCells, rasterWords, type CellLayer } from './cells';
+import {
+  BALL_CELL,
+  cellFrameOf,
+  composeCells,
+  rasterWords,
+  type Cell,
+  type CellLayer,
+} from './cells';
 import { groupOverlaps, placeScene, type Group, type Placed } from './compose';
 import type { ArtManifest, Placement, World } from './types';
 import { scene } from './world';
@@ -32,24 +39,32 @@ export const planDrawing = (world: World, art: ArtManifest): Drawing => {
   };
 };
 
+const layerOf = (
+  art: ArtManifest,
+  item: Placed,
+  top: number,
+  placements: ReadonlyMap<string, Placement>,
+): CellLayer => {
+  const pet = placements.get(item.id);
+  if (!pet) {
+    return { column: item.column, top, frame: [[BALL_CELL]] };
+  }
+  const { count } = art.pets[pet.kind].poses[pet.pose];
+  return {
+    column: item.column,
+    top,
+    frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing),
+  };
+};
+
 export const blockCells = (
   art: ArtManifest,
   group: Group,
   placements: ReadonlyMap<string, Placement>,
 ): Uint8Array => {
-  const layers = group.items.map((item): CellLayer => {
-    const pet = placements.get(item.id);
-    const top = isSingle(group) ? 0 : item.top;
-    if (!pet) {
-      return { column: item.column, top, frame: [[BALL_CELL]] };
-    }
-    const { count } = art.pets[pet.kind].poses[pet.pose];
-    return {
-      column: item.column,
-      top,
-      frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing),
-    };
-  });
+  const layers = group.items.map((item) =>
+    layerOf(art, item, isSingle(group) ? 0 : item.top, placements),
+  );
   const grid = composeCells(
     group.columns,
     isSingle(group) ? (group.items[0] as Placed).rows : STRIP_ROWS,
@@ -58,3 +73,13 @@ export const blockCells = (
   );
   return new Uint8Array(rasterWords(grid).buffer);
 };
+
+export const stripCells = (art: ArtManifest, drawing: Drawing, columns: number): Cell[][] =>
+  composeCells(
+    columns,
+    STRIP_ROWS,
+    0,
+    drawing.groups.flatMap((group) =>
+      group.items.map((item) => layerOf(art, item, item.top, drawing.placements)),
+    ),
+  );
