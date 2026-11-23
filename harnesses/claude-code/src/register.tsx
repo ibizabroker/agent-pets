@@ -1,23 +1,23 @@
 import type { EngineInterface, On } from 'claude-code';
 import {
-  BALL_CELL,
+  blockCells,
   BALL_PATH,
-  cellFrameOf,
-  composeCells,
   composeGroup,
   createPetRuntime,
   decodePng,
   editForceImage,
+  frameKey,
   KIND_EMOJI,
   framePath,
+  groupKey,
+  isSingle,
   parsePetCommand,
-  rasterWords,
+  STRIP_ROWS,
   supportsImages,
   TICK_MS,
   USAGE,
   type ArtManifest,
   type Bitmap,
-  type CellLayer,
   type Group,
   type PetId,
   type PetRuntime,
@@ -36,7 +36,6 @@ let termProgram: string | undefined;
 let forceFlagAtStartup = false;
 let tipShown = false;
 const HINT_LINE_INDENT_COLUMNS = 2;
-const STRIP_ROWS = 2;
 const COMPOSED_CACHE_MAX = 300;
 
 type Assets = { art: ArtManifest; pngs: Map<string, string> };
@@ -199,14 +198,6 @@ function bitmapOf(a: Assets, file: string): Bitmap {
   return bmp;
 }
 
-const isSingle = (group: Group) => group.items.length === 1;
-const groupKey = (group: Group) =>
-  isSingle(group)
-    ? `i:${group.items[0]?.id}`
-    : `g:${group.items.map((i) => i.id).join('+')}`;
-const frameKey = (group: Group) =>
-  group.items.map((i) => `${i.file}@${i.column}`).join('|');
-
 function sourceOf(
   a: Assets,
   group: Group,
@@ -230,33 +221,6 @@ function sourceOf(
   return source;
 }
 
-const cellsOf = (
-  a: Assets,
-  group: Group,
-  placements: ReadonlyMap<string, Placement>,
-): string => {
-  const layers = group.items.map((item): CellLayer => {
-    const pet = placements.get(item.id);
-    const top = isSingle(group) ? 0 : item.top;
-    if (!pet) {
-      return { column: item.column, top, frame: [[BALL_CELL]] };
-    }
-    const { count } = a.art.pets[pet.kind].poses[pet.pose];
-    return {
-      column: item.column,
-      top,
-      frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing),
-    };
-  });
-  const grid = composeCells(
-    group.columns,
-    isSingle(group) ? (group.items[0] as Placed).rows : STRIP_ROWS,
-    group.column,
-    layers,
-  );
-  return base64Of(new Uint8Array(rasterWords(grid).buffer));
-};
-
 function rasterOf(
   a: Assets,
   group: Group,
@@ -268,7 +232,7 @@ function rasterOf(
     if (rasters.size >= COMPOSED_CACHE_MAX) {
       rasters.clear();
     }
-    cells = cellsOf(a, group, placements);
+    cells = base64Of(blockCells(a.art, group, placements));
     rasters.set(key, cells);
   }
   return cells;

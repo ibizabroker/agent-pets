@@ -1235,8 +1235,10 @@ var TERMINAL_DEFAULT = 16777216;
 var colorOf = (hex) => hex === null ? TERMINAL_DEFAULT : parseInt(hex.slice(1), 16);
 var rasterWords = (grid) => Uint32Array.from(grid.flatMap((row) => row.flatMap((c) => [c.ch.codePointAt(0), colorOf(c.fg), colorOf(c.bg)])));
 // packages/core/src/drawing.ts
+var STRIP_ROWS = 2;
 var isSingle = (group) => group.items.length === 1;
 var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
+var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
 var planDrawing = (world, art) => {
   const view = scene(world, art);
   const groups = groupOverlaps(placeScene(view, art));
@@ -1249,6 +1251,23 @@ var planDrawing = (world, art) => {
     placements: new Map(view.pets.map((p) => [p.id, p])),
     layoutSig
   };
+};
+var blockCells = (art, group, placements) => {
+  const layers = group.items.map((item) => {
+    const pet = placements.get(item.id);
+    const top = isSingle(group) ? 0 : item.top;
+    if (!pet) {
+      return { column: item.column, top, frame: [[BALL_CELL]] };
+    }
+    const { count } = art.pets[pet.kind].poses[pet.pose];
+    return {
+      column: item.column,
+      top,
+      frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
+    };
+  });
+  const grid = composeCells(group.columns, isSingle(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
+  return new Uint8Array(rasterWords(grid).buffer);
 };
 // packages/core/src/runtime.ts
 var TICK_MS = 125;
@@ -1332,7 +1351,6 @@ var termProgram;
 var forceFlagAtStartup = false;
 var tipShown = false;
 var HINT_LINE_INDENT_COLUMNS = 2;
-var STRIP_ROWS = 2;
 var COMPOSED_CACHE_MAX = 300;
 var assetsLoad;
 var assets = null;
@@ -1359,7 +1377,7 @@ function onTick($, runtime) {
     return $.ui.invalidate("ui.render");
   }
   for (const group of drawing.groups) {
-    const key = groupKey2(group);
+    const key = groupKey(group);
     const sourceKey = frameKey(group);
     if (drawn?.sources.get(key) === sourceKey) {
       continue;
@@ -1447,12 +1465,9 @@ function bitmapOf(a, file) {
   }
   return bmp;
 }
-var isSingle2 = (group) => group.items.length === 1;
-var groupKey2 = (group) => isSingle2(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
-var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
 function sourceOf(a, group) {
   const first = group.items[0];
-  if (isSingle2(group)) {
+  if (isSingle(group)) {
     return { png: a.pngs.get(first.file) ?? "" };
   }
   const key = frameKey(group);
@@ -1467,23 +1482,6 @@ function sourceOf(a, group) {
   }
   return source;
 }
-var cellsOf = (a, group, placements) => {
-  const layers = group.items.map((item) => {
-    const pet = placements.get(item.id);
-    const top = isSingle2(group) ? 0 : item.top;
-    if (!pet) {
-      return { column: item.column, top, frame: [[BALL_CELL]] };
-    }
-    const { count } = a.art.pets[pet.kind].poses[pet.pose];
-    return {
-      column: item.column,
-      top,
-      frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
-    };
-  });
-  const grid = composeCells(group.columns, isSingle2(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
-  return base64Of(new Uint8Array(rasterWords(grid).buffer));
-};
 function rasterOf(a, group, placements) {
   const key = frameKey(group);
   let cells = rasters.get(key);
@@ -1491,7 +1489,7 @@ function rasterOf(a, group, placements) {
     if (rasters.size >= COMPOSED_CACHE_MAX) {
       rasters.clear();
     }
-    cells = cellsOf(a, group, placements);
+    cells = base64Of(blockCells(a.art, group, placements));
     rasters.set(key, cells);
   }
   return cells;
@@ -1587,31 +1585,31 @@ function register(on) {
     drawn = {
       mode,
       layoutSig: drawing.layoutSig,
-      sources: new Map(drawing.groups.map((g) => [groupKey2(g), frameKey(g)]))
+      sources: new Map(drawing.groups.map((g) => [groupKey(g), frameKey(g)]))
     };
     if (drawing.groups.length === 0) {
       return engine;
     }
     const sprites = drawing.groups.map((group) => {
       const first = group.items[0];
-      const single = isSingle2(group);
+      const single = isSingle(group);
       const rows = single ? first.rows : STRIP_ROWS;
       const emoji = group.items.map((i) => i.id === "ball" ? "●" : KIND_EMOJI[petKindOf(i.file)]).join("");
       return /* @__PURE__ */ h(Box, {
-        key: groupKey2(group),
+        key: groupKey(group),
         position: "absolute",
         left: group.column,
         top: single ? first.top : 0,
         width: group.columns,
         height: rows
       }, mode === "picture" ? /* @__PURE__ */ h(Image, {
-        key: groupKey2(group),
+        key: groupKey(group),
         source: sourceOf(a, group),
         columns: group.columns,
         rows,
         alt: emoji
       }) : /* @__PURE__ */ h(Raster, {
-        key: groupKey2(group),
+        key: groupKey(group),
         columns: group.columns,
         rows,
         cells: rasterOf(a, group, drawing.placements)
