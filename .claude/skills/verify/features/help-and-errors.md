@@ -11,6 +11,7 @@
 ## How to get to it (user POV)
 
 - Type `/pet help`, or start typing `/pet ` to see the hint.
+- OpenCode: type `/pet help`. The usage list opens in a dialog, and Escape closes it. Typing `/pet` shows OpenCode's slash menu entry for the command.
 
 ## Driving it with Rex
 
@@ -19,6 +20,12 @@ Preconditions: any mode.
 - **Help:** `bin/send.sh "$RUN" "/pet help"`. The capture shows `❯ /pet help`, then `⎿  agent-pets: Pet commands:` and 7 aligned rows.
 - **Hint:** `rex send -b "$(cat "$RUN/block")" "/pet "`, wait 1 second, then `rex capture`. The prompt line shows the hint. Clear it with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 - **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"`. The capture shows `Pick a kind: cat, duck, crab.` followed by the usage rows.
+
+### OpenCode
+
+- **Help:** `bin/send.sh "$RUN" "/pet help"`. The capture shows a dialog with the usage rows and `esc` at its top right. `bin/dismiss.sh "$RUN"` closes it.
+- **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"`. The capture shows `Pick a kind: cat, duck, crab.`, in a dialog or a toast. Say which one you saw.
+- **Slash menu:** `rex send -b "$(cat "$RUN/block")" "/pet"`, wait 1 second, `rex capture`. The menu lists `/pet`. Clear it with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 
 ## Gotchas
 
