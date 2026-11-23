@@ -25,8 +25,7 @@ export default Plugin.define({
     const onCapabilities = (caps: { kitty_graphics: boolean }) =>
       setKitty(!blocksOnly && caps.kitty_graphics);
     context.renderer.on('capabilities', onCapabilities);
-    const backdropHidesPictures = () =>
-      context.keymap.mode.current() === 'modal';
+    const dialogOpen = () => context.keymap.mode.current() === 'modal';
     const background = (): Rgb | null => {
       const [r, g, b, a] = context.theme.background.base.toInts();
       return a === 255 ? [r, g, b] : null;
@@ -43,7 +42,7 @@ export default Plugin.define({
       append: 'app',
       render: () => (
         <Show
-          when={kitty() && !backdropHidesPictures()}
+          when={kitty()}
           fallback={<Strip runtime={runtime} art={ART} frame={frame} />}
         >
           <PictureStrip
@@ -52,6 +51,7 @@ export default Plugin.define({
             frame={frame}
             images={images}
             background={background}
+            dimmed={dialogOpen}
           />
         </Show>
       ),

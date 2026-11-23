@@ -5,7 +5,6 @@ import { insert as _$insert3 } from "@opentui/solid";
 import { setProp as _$setProp3 } from "@opentui/solid";
 import { createElement as _$createElement3 } from "@opentui/solid";
 import { createComponent as _$createComponent3 } from "@opentui/solid";
-import { memo as _$memo } from "@opentui/solid";
 
 // ../../packages/core/src/types.ts
 var PET_KINDS = ["cat", "duck", "crab"];
@@ -1461,6 +1460,16 @@ import { join } from "path";
 import { NativeImage } from "@opentui/core";
 var CACHE_MAX = 300;
 var RETIRE_AFTER_MS = 1000;
+var DIALOG_BACKDROP_ALPHA = 150 / 255;
+var underDialogBackdrop = (bitmap) => {
+  const rgba = bitmap.rgba.slice();
+  for (let i = 0;i < rgba.length; i++) {
+    if (i % 4 !== 3) {
+      rgba[i] = Math.round(rgba[i] * (1 - DIALOG_BACKDROP_ALPHA));
+    }
+  }
+  return { ...bitmap, rgba };
+};
 var rowsOf = (group) => isSingle(group) ? group.items[0].rows : STRIP_ROWS;
 var imageBank = (artDir) => {
   const bitmaps = new Map;
@@ -1483,12 +1492,13 @@ var imageBank = (artDir) => {
     }
   };
   return {
-    of: (group, background) => {
-      const key = `${frameKey(group)}#${background?.join(",") ?? ""}`;
+    of: (group, background, dimmed) => {
+      const key = `${frameKey(group)}#${background?.join(",") ?? ""}#${dimmed}`;
       let image = images.get(key);
       if (!image) {
         const composed = composeGroup(group, rowsOf(group), bitmapOf);
-        const { rgba, width, height } = background ? flatten(composed, background) : composed;
+        const flat = background ? flatten(composed, background) : composed;
+        const { rgba, width, height } = dimmed ? underDialogBackdrop(flat) : flat;
         image = NativeImage.fromRgba(rgba, width, height);
         images.set(key, image);
         evict();
@@ -1528,9 +1538,18 @@ import { effect as _$effect } from "@opentui/solid";
 import { insert as _$insert } from "@opentui/solid";
 import { createComponent as _$createComponent } from "@opentui/solid";
 import { setProp as _$setProp } from "@opentui/solid";
+import { use as _$use } from "@opentui/solid";
 import { createElement as _$createElement } from "@opentui/solid";
-import { useTerminalDimensions } from "@opentui/solid";
+import { Portal, useTerminalDimensions } from "@opentui/solid";
 import { createComputed, createMemo, Index } from "solid-js";
+var OPENCODE_DIALOG_Z = 3000;
+var aboveDialogBackdrop = (layer) => {
+  const box = layer;
+  box.position = "absolute";
+  box.left = 0;
+  box.top = 0;
+  box.zIndex = OPENCODE_DIALOG_Z + 1;
+};
 var PictureStrip = (props) => {
   const dims = useTerminalDimensions();
   createComputed(() => props.runtime.resize(dims().width));
@@ -1538,44 +1557,72 @@ var PictureStrip = (props) => {
     props.frame();
     return props.runtime.plan(props.art).groups;
   });
+  let strip;
+  const origin = createMemo(() => {
+    props.frame();
+    return {
+      x: strip?.x ?? 0,
+      y: strip?.y ?? dims().height - STRIP_ROWS
+    };
+  });
   return (() => {
     var _el$ = _$createElement("box");
+    _$use((box) => strip = box, _el$);
     _$setProp(_el$, "width", "100%");
     _$setProp(_el$, "flexShrink", 0);
-    _$insert(_el$, _$createComponent(Index, {
-      get each() {
-        return groups();
-      },
-      children: (group) => {
-        const image = createMemo(() => props.images.of(group(), props.background()));
-        const rows = () => rowsOf(group());
-        const top = () => isSingle(group()) ? group().items[0].top : 0;
-        return (() => {
-          var _el$2 = _$createElement("box"), _el$3 = _$createElement("image");
-          _$insertNode(_el$2, _el$3);
-          _$setProp(_el$2, "position", "absolute");
-          _$setProp(_el$3, "protocol", "kitty");
-          _$effect((_p$) => {
-            var _v$ = group().column, _v$2 = top(), _v$3 = group().columns, _v$4 = rows(), _v$5 = image(), _v$6 = group().columns, _v$7 = rows();
-            _v$ !== _p$.e && (_p$.e = _$setProp(_el$2, "left", _v$, _p$.e));
-            _v$2 !== _p$.t && (_p$.t = _$setProp(_el$2, "top", _v$2, _p$.t));
-            _v$3 !== _p$.a && (_p$.a = _$setProp(_el$2, "width", _v$3, _p$.a));
-            _v$4 !== _p$.o && (_p$.o = _$setProp(_el$2, "height", _v$4, _p$.o));
-            _v$5 !== _p$.i && (_p$.i = _$setProp(_el$3, "source", _v$5, _p$.i));
-            _v$6 !== _p$.n && (_p$.n = _$setProp(_el$3, "width", _v$6, _p$.n));
-            _v$7 !== _p$.s && (_p$.s = _$setProp(_el$3, "height", _v$7, _p$.s));
-            return _p$;
-          }, {
-            e: undefined,
-            t: undefined,
-            a: undefined,
-            o: undefined,
-            i: undefined,
-            n: undefined,
-            s: undefined
-          });
-          return _el$2;
-        })();
+    _$insert(_el$, _$createComponent(Portal, {
+      ref: aboveDialogBackdrop,
+      get children() {
+        var _el$2 = _$createElement("box");
+        _$setProp(_el$2, "position", "absolute");
+        _$setProp(_el$2, "width", 0);
+        _$setProp(_el$2, "height", 0);
+        _$insert(_el$2, _$createComponent(Index, {
+          get each() {
+            return groups();
+          },
+          children: (group) => {
+            const image = createMemo(() => props.images.of(group(), props.background(), props.dimmed()));
+            const rows = () => rowsOf(group());
+            const top = () => isSingle(group()) ? group().items[0].top : 0;
+            return (() => {
+              var _el$3 = _$createElement("box"), _el$4 = _$createElement("image");
+              _$insertNode(_el$3, _el$4);
+              _$setProp(_el$3, "position", "absolute");
+              _$setProp(_el$4, "protocol", "kitty");
+              _$effect((_p$) => {
+                var _v$3 = group().column, _v$4 = top(), _v$5 = group().columns, _v$6 = rows(), _v$7 = image(), _v$8 = group().columns, _v$9 = rows();
+                _v$3 !== _p$.e && (_p$.e = _$setProp(_el$3, "left", _v$3, _p$.e));
+                _v$4 !== _p$.t && (_p$.t = _$setProp(_el$3, "top", _v$4, _p$.t));
+                _v$5 !== _p$.a && (_p$.a = _$setProp(_el$3, "width", _v$5, _p$.a));
+                _v$6 !== _p$.o && (_p$.o = _$setProp(_el$3, "height", _v$6, _p$.o));
+                _v$7 !== _p$.i && (_p$.i = _$setProp(_el$4, "source", _v$7, _p$.i));
+                _v$8 !== _p$.n && (_p$.n = _$setProp(_el$4, "width", _v$8, _p$.n));
+                _v$9 !== _p$.s && (_p$.s = _$setProp(_el$4, "height", _v$9, _p$.s));
+                return _p$;
+              }, {
+                e: undefined,
+                t: undefined,
+                a: undefined,
+                o: undefined,
+                i: undefined,
+                n: undefined,
+                s: undefined
+              });
+              return _el$3;
+            })();
+          }
+        }));
+        _$effect((_p$) => {
+          var _v$ = origin().x, _v$2 = origin().y;
+          _v$ !== _p$.e && (_p$.e = _$setProp(_el$2, "left", _v$, _p$.e));
+          _v$2 !== _p$.t && (_p$.t = _$setProp(_el$2, "top", _v$2, _p$.t));
+          return _p$;
+        }, {
+          e: undefined,
+          t: undefined
+        });
+        return _el$2;
       }
     }));
     _$effect((_$p) => _$setProp(_el$, "height", groups().length === 0 ? 0 : STRIP_ROWS, _$p));
@@ -1677,7 +1724,7 @@ var tui_default = Plugin.define({
     const [kitty, setKitty] = createSignal(!blocksOnly && context.renderer.capabilities?.kitty_graphics === true);
     const onCapabilities = (caps) => setKitty(!blocksOnly && caps.kitty_graphics);
     context.renderer.on("capabilities", onCapabilities);
-    const backdropHidesPictures = () => context.keymap.mode.current() === "modal";
+    const dialogOpen = () => context.keymap.mode.current() === "modal";
     const background = () => {
       const [r, g, b, a] = context.theme.background.base.toInts();
       return a === 255 ? [r, g, b] : null;
@@ -1694,7 +1741,7 @@ var tui_default = Plugin.define({
       append: "app",
       render: () => _$createComponent3(Show, {
         get when() {
-          return _$memo(() => !!kitty())() && !backdropHidesPictures();
+          return kitty();
         },
         get fallback() {
           return _$createComponent3(Strip, {
@@ -1709,7 +1756,8 @@ var tui_default = Plugin.define({
             art: ART,
             frame,
             images,
-            background
+            background,
+            dimmed: dialogOpen
           });
         }
       })
