@@ -1,10 +1,13 @@
 import { createPetRuntime, TICK_MS } from '@agent-pets/core';
 import { Plugin } from '@opencode/plugin/tui';
-import { createSignal } from 'solid-js';
+import { join } from 'node:path';
+import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
 import { ART } from './art';
+import { imageBank } from './images';
 import { nodeIO } from './nodeIO';
 import { runPet, SURFACE } from './pet';
+import { PictureStrip } from './picture';
 import { Strip } from './strip';
 
 export default Plugin.define({
@@ -12,6 +15,13 @@ export default Plugin.define({
   async setup(context) {
     const runtime = createPetRuntime(nodeIO(), SURFACE);
     await runtime.start();
+    const images = imageBank(join(import.meta.dirname, 'art'));
+    const [kitty, setKitty] = createSignal(
+      context.renderer.capabilities?.kitty_graphics === true,
+    );
+    const onCapabilities = (caps: { kitty_graphics: boolean }) =>
+      setKitty(caps.kitty_graphics);
+    context.renderer.on('capabilities', onCapabilities);
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {
       runtime.tick().catch(() => {});
@@ -19,7 +29,19 @@ export default Plugin.define({
     }, TICK_MS);
     const dispose = context.ui.slot({
       append: 'app',
-      render: () => <Strip runtime={runtime} art={ART} frame={frame} />,
+      render: () => (
+        <Show
+          when={kitty()}
+          fallback={<Strip runtime={runtime} art={ART} frame={frame} />}
+        >
+          <PictureStrip
+            runtime={runtime}
+            art={ART}
+            frame={frame}
+            images={images}
+          />
+        </Show>
+      ),
     });
     context.keymap.layer(() => ({
       mode: 'global',
@@ -49,6 +71,7 @@ export default Plugin.define({
     const unwatch = watchActivity(context.data, runtime);
     return () => {
       unwatch();
+      context.renderer.off('capabilities', onCapabilities);
       clearInterval(timer);
       dispose();
     };
