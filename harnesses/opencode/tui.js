@@ -28,10 +28,90 @@ var COMMANDS = [
   }
 ];
 var offered = ({ forceImage }) => COMMANDS.filter((c) => forceImage || !c.forceImage);
+var usageOf = (surface) => offered(surface).map((c) => c.usage).join(`
+`);
 var helpOf = (surface) => {
   const commands = offered(surface);
   const width = Math.max(...commands.map((c) => c.usage.length));
   return ["Pet commands:", ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
+};
+var isControlCharacter = (ch) => {
+  const code = ch.codePointAt(0);
+  return code <= 31 || code === 127;
+};
+var validName = (raw) => {
+  const name = raw.trim().replace(/\s+/g, " ");
+  if (name === "") {
+    return { error: "Names cannot be empty." };
+  }
+  if (name.length > MAX_NAME_LENGTH) {
+    return { error: `Names are at most ${MAX_NAME_LENGTH} characters.` };
+  }
+  if ([...name].some(isControlCharacter)) {
+    return { error: "Names cannot contain control characters." };
+  }
+  return name;
+};
+var CLAUDE_CODE_SURFACE = { forceImage: true };
+var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
+  const text = args.trim();
+  if (text === "") {
+    return { type: "help" };
+  }
+  const [verb = "", ...rest] = text.split(/\s+/);
+  const tail = rest.join(" ");
+  switch (verb.toLowerCase()) {
+    case "help":
+      return { type: "help" };
+    case "list":
+      return { type: "list" };
+    case "ball":
+      return { type: "ball" };
+    case "hide":
+      return { type: "hide" };
+    case "show":
+      return { type: "show" };
+    case "force-image": {
+      if (!surface.forceImage) {
+        return { error: `Unknown command "${verb}".` };
+      }
+      const arg = tail.toLowerCase();
+      if (arg === "" || arg === "on") {
+        return { type: "force-image", enabled: true };
+      }
+      if (arg === "off") {
+        return { type: "force-image", enabled: false };
+      }
+      return { error: "Usage: /pet force-image [on|off]" };
+    }
+    case "spawn": {
+      if (rest.length === 0) {
+        return { type: "spawn", kind: null, name: null };
+      }
+      const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
+      if (!kind) {
+        return { error: `Pick a kind: ${PET_KINDS.join(", ")}.` };
+      }
+      const nameText = rest.slice(1).join(" ");
+      if (nameText === "") {
+        return { type: "spawn", kind, name: null };
+      }
+      const name = validName(nameText);
+      return typeof name === "string" ? { type: "spawn", kind, name } : name;
+    }
+    case "rename": {
+      const [name, ...newParts] = rest;
+      if (!name || newParts.length === 0) {
+        return { error: "Usage: /pet rename <name> <new name>" };
+      }
+      const newName = validName(newParts.join(" "));
+      return typeof newName === "string" ? { type: "rename", name, newName } : newName;
+    }
+    case "remove":
+      return tail === "" ? { error: "Usage: /pet remove <name>" } : { type: "remove", name: tail };
+    default:
+      return { error: `Unknown command "${verb}".` };
+  }
 };
 // ../../packages/core/src/roster.ts
 var EMPTY_ROSTER = { version: 1, hidden: false, pets: [] };
@@ -899,6 +979,17 @@ var nodeIO = (home = homedir()) => ({
   rosterPath: join(home, ".agent-pets", "pets.json")
 });
 
+// src/pet.ts
+var SURFACE = { forceImage: false };
+var runPet = async (runtime, input) => {
+  const cmd = parsePetCommand(input ?? "", SURFACE);
+  if ("error" in cmd) {
+    return { kind: "log", lines: [cmd.error, ...usageOf(SURFACE).split(`
+`)] };
+  }
+  return runtime.command(cmd);
+};
+
 // src/strip.tsx
 import { effect as _$effect } from "@opentui/solid";
 import { insert as _$insert } from "@opentui/solid";
@@ -966,9 +1057,6 @@ var Strip = (props) => {
 };
 
 // src/tui.tsx
-var SURFACE = {
-  forceImage: false
-};
 var tui_default = Plugin.define({
   id: "agent-pets",
   async setup(context) {
@@ -987,6 +1075,36 @@ var tui_default = Plugin.define({
         frame
       })
     });
+    context.keymap.layer(() => ({
+      mode: "global",
+      commands: [{
+        id: "agent-pets.pet",
+        title: "Pet",
+        description: "Spawn, rename and play with your pets",
+        palette: true,
+        slash: {
+          name: "pet",
+          arguments: true
+        },
+        async run(input) {
+          const reply = await runPet(runtime, input);
+          const message = reply.lines.join(`
+`);
+          if (reply.kind === "log") {
+            await context.ui.dialog.alert({
+              title: "/pet",
+              message
+            });
+          } else {
+            context.ui.toast.show({
+              title: "agent-pets",
+              message,
+              variant: "success"
+            });
+          }
+        }
+      }]
+    }));
     return () => {
       clearInterval(timer);
       dispose();
