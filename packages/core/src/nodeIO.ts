@@ -1,7 +1,8 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import type { PetId, RuntimeIO } from '@agent-pets/core';
+import type { RuntimeIO } from './runtime';
+import type { PetId } from './types';
 
 const newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as PetId;
 

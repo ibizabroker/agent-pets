@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Cell } from '@agent-pets/core';
+import type { Cell } from './cells';
 import { runsOf } from './runs';
 
 const cell = (ch: string, fg: string | null, bg: string | null): Cell => ({ ch, fg, bg });

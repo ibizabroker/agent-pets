@@ -5,7 +5,7 @@ import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
 import { ART } from './art';
 import { imageBank } from './images';
-import { nodeIO } from './nodeIO';
+import { nodeIO } from '@agent-pets/core/node';
 import { PET_DESCRIPTION, runPet, SURFACE } from './pet';
 import { PictureStrip } from './picture';
 import { Strip } from './strip';

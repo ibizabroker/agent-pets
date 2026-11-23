@@ -1,11 +1,11 @@
 import {
+  runsOf,
   stripCells,
   type ArtManifest,
   type PetRuntime,
 } from '@agent-pets/core';
 import { useTerminalDimensions } from '@opentui/solid';
 import { createComputed, createMemo, Index, type Accessor } from 'solid-js';
-import { runsOf } from './runs';
 
 export const Strip = (props: {
   runtime: PetRuntime;
