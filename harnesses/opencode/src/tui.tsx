@@ -1,15 +1,10 @@
-import {
-  createPetRuntime,
-  TICK_MS,
-  type CommandSurface,
-} from '@agent-pets/core';
+import { createPetRuntime, TICK_MS } from '@agent-pets/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { createSignal } from 'solid-js';
 import { ART } from './art';
 import { nodeIO } from './nodeIO';
+import { runPet, SURFACE } from './pet';
 import { Strip } from './strip';
-
-const SURFACE: CommandSurface = { forceImage: false };
 
 export default Plugin.define({
   id: 'agent-pets',
@@ -25,6 +20,31 @@ export default Plugin.define({
       append: 'app',
       render: () => <Strip runtime={runtime} art={ART} frame={frame} />,
     });
+    context.keymap.layer(() => ({
+      mode: 'global',
+      commands: [
+        {
+          id: 'agent-pets.pet',
+          title: 'Pet',
+          description: 'Spawn, rename and play with your pets',
+          palette: true,
+          slash: { name: 'pet', arguments: true },
+          async run(input) {
+            const reply = await runPet(runtime, input);
+            const message = reply.lines.join('\n');
+            if (reply.kind === 'log') {
+              await context.ui.dialog.alert({ title: '/pet', message });
+            } else {
+              context.ui.toast.show({
+                title: 'agent-pets',
+                message,
+                variant: 'success',
+              });
+            }
+          },
+        },
+      ],
+    }));
     return () => {
       clearInterval(timer);
       dispose();
