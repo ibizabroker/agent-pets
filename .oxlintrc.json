@@ -14,8 +14,10 @@
     ".audit/**",
     "harnesses/claude-code/hooks/register.js",
     "harnesses/opencode/tui.js",
+    "harnesses/kilo/tui.js",
     "harnesses/claude-code/art/**",
     "harnesses/opencode/art/**",
+    "harnesses/kilo/art/**",
     "harnesses/pi/art/**",
     "harnesses/claude-code/.claude-plugin/types/**",
     "bun.lock"
