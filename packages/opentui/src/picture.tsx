@@ -11,14 +11,14 @@ import { Portal, useTerminalDimensions } from '@opentui/solid';
 import { createComputed, createMemo, Index, type Accessor } from 'solid-js';
 import { rowsOf, type ImageBank } from './images';
 
-const OPENCODE_DIALOG_Z = 3000;
+const DIALOG_Z = 3000;
 
 const aboveDialogBackdrop = (layer: {}) => {
   const box = layer as BoxRenderable;
   box.position = 'absolute';
   box.left = 0;
   box.top = 0;
-  box.zIndex = OPENCODE_DIALOG_Z + 1;
+  box.zIndex = DIALOG_Z + 1;
 };
 
 export const PictureStrip = (props: {

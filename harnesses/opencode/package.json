@@ -10,7 +10,8 @@
     "build": "bun run build.ts"
   },
   "dependencies": {
-    "@agent-pets/core": "workspace:*"
+    "@agent-pets/core": "workspace:*",
+    "@agent-pets/opentui": "workspace:*"
   },
   "devDependencies": {
     "@opencode/plugin": "2.3.2",
