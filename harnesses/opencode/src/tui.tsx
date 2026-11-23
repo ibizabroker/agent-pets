@@ -1,6 +1,7 @@
 import { createPetRuntime, TICK_MS } from '@agent-pets/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { createSignal } from 'solid-js';
+import { watchActivity } from './activity';
 import { ART } from './art';
 import { nodeIO } from './nodeIO';
 import { runPet, SURFACE } from './pet';
@@ -45,7 +46,9 @@ export default Plugin.define({
         },
       ],
     }));
+    const unwatch = watchActivity(context.data, runtime);
     return () => {
+      unwatch();
       clearInterval(timer);
       dispose();
     };
