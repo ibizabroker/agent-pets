@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createPetRuntime, PET_DESCRIPTION, SURFACE } from '@agent-pets/core';
 import { fakeIO } from '../../../packages/core/src/testkit';
-import { completionsFor, registerPet } from './pet';
+import { completionsFor, registerPet, showUsageHints, usageHint } from './pet';
 
 describe('completionsFor', () => {
   const pets = ['Biscuit', 'Bo', 'Momo'];
@@ -105,5 +105,48 @@ describe('registerPet', () => {
     const { run, notes } = register(undefined);
     await run('list');
     expect(notes).toEqual([['Pets only live in the Pi terminal UI.', 'warning']]);
+  });
+});
+
+describe('usageHint', () => {
+  test('once a subcommand is typed, it shows what that subcommand takes', () => {
+    expect(usageHint('/pet spawn ')).toBe('/pet spawn [cat|duck|crab] [name]');
+    expect(usageHint('/pet spawn cat Bis')).toBe('/pet spawn [cat|duck|crab] [name]');
+    expect(usageHint('/pet RENAME Bo')).toBe('/pet rename <name> <new name>');
+    expect(usageHint('/pet remove ')).toBe('/pet remove <name>');
+  });
+
+  test('nothing while the subcommand menu is open, for subcommands with no arguments, or for other text', () => {
+    expect(usageHint('/pet spawn')).toBeUndefined();
+    expect(usageHint('/pet list ')).toBeUndefined();
+    expect(usageHint('/pet dance ')).toBeUndefined();
+    expect(usageHint('/petx spawn ')).toBeUndefined();
+    expect(usageHint('tell me about /pet spawn ')).toBeUndefined();
+  });
+});
+
+describe('showUsageHints', () => {
+  test('a dim row under the editor follows what is typed, and takes no room otherwise', () => {
+    let text = '';
+    let row: { render: (width: number) => string[] } | undefined;
+    let placement: string | undefined;
+    const theme = { fg: (_color: string, s: string) => `<${s}>` };
+    showUsageHints({
+      getEditorText: () => text,
+      setWidget: ((
+        _key: string,
+        factory: (tui: unknown, t: unknown) => typeof row,
+        options?: { placement?: string },
+      ) => {
+        row = factory(undefined, theme);
+        placement = options?.placement;
+      }) as never,
+    });
+    expect(placement).toBe('belowEditor');
+    expect(row!.render(80)).toEqual([]);
+    text = '/pet remove ';
+    expect(row!.render(80)).toEqual([' </pet remove <name>>']);
+    text = '';
+    expect(row!.render(80)).toEqual([]);
   });
 });

@@ -6,8 +6,8 @@ import {
   SURFACE,
   type PetRuntime,
 } from '@agent-pets/core';
-import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
-import type { AutocompleteItem } from '@earendil-works/pi-tui';
+import type { ExtensionAPI, ExtensionUIContext } from '@earendil-works/pi-coding-agent';
+import { truncateToWidth, type AutocompleteItem } from '@earendil-works/pi-tui';
 
 const SUBCOMMANDS = subcommandsOf(SURFACE);
 
@@ -82,4 +82,26 @@ export const registerPet = (
       ctx.ui.notify(reply.lines.join('\n'), 'info');
     },
   });
+};
+
+export const usageHint = (editorText: string): string | undefined => {
+  const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
+  const sub = SUBCOMMANDS.find((s) => s.name === verb && s.args !== '');
+  return sub && `/pet ${sub.name} ${sub.args}`;
+};
+
+export const showUsageHints = (
+  ui: Pick<ExtensionUIContext, 'setWidget' | 'getEditorText'>,
+): void => {
+  ui.setWidget(
+    'agent-pets-usage',
+    (_tui, theme) => ({
+      render: (width: number) => {
+        const hint = usageHint(ui.getEditorText());
+        return hint === undefined ? [] : [truncateToWidth(` ${theme.fg('dim', hint)}`, width)];
+      },
+      invalidate: () => {},
+    }),
+    { placement: 'belowEditor' },
+  );
 };

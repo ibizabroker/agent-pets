@@ -4,7 +4,7 @@ import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { getCapabilities } from '@earendil-works/pi-tui';
 import { watchActivity } from './activity';
 import { ART, ART_DIR } from './art';
-import { registerPet } from './pet';
+import { registerPet, showUsageHints } from './pet';
 import { pictureBank } from './pictures';
 import { mountStrip } from './strip';
 
@@ -19,6 +19,7 @@ export default function (pi: ExtensionAPI) {
     if (ctx.mode !== 'tui') {
       return;
     }
+    showUsageHints(ctx.ui);
     const pets = createPetRuntime(nodeIO(), SURFACE);
     await pets.start();
     runtime = pets;
