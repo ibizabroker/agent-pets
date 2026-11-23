@@ -9,6 +9,7 @@ import { nodeIO } from './nodeIO';
 import { runPet, SURFACE } from './pet';
 import { PictureStrip } from './picture';
 import { Strip } from './strip';
+import { terminalBackground } from './terminalBackground';
 
 export default Plugin.define({
   id: 'agent-pets',
@@ -27,8 +28,11 @@ export default Plugin.define({
       const [r, g, b, a] = context.theme.background.base.toInts();
       return a === 255 ? [r, g, b] : null;
     };
+    const terminal = terminalBackground((text) => process.stdout.write(text));
+    process.once('exit', terminal.reset);
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {
+      terminal.paint(kitty() ? background() : null);
       runtime.tick().catch(() => {});
       setFrame((n) => n + 1);
     }, TICK_MS);
@@ -79,6 +83,8 @@ export default Plugin.define({
       unwatch();
       context.renderer.off('capabilities', onCapabilities);
       clearInterval(timer);
+      process.off('exit', terminal.reset);
+      terminal.reset();
       dispose();
     };
   },

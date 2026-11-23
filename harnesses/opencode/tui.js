@@ -1634,6 +1634,22 @@ var Strip = (props) => {
   })();
 };
 
+// src/terminalBackground.ts
+var hex = (n) => n.toString(16).padStart(2, "0");
+var setBackground = (rgb) => `\x1B]11;rgb:${rgb.map(hex).join("/")}\x1B\\`;
+var RESET_BACKGROUND = "\x1B]111\x1B\\";
+var terminalBackground = (write) => {
+  let current = null;
+  const paint = (rgb) => {
+    const next = rgb ? setBackground(rgb) : null;
+    if (next !== current) {
+      write(next ?? RESET_BACKGROUND);
+      current = next;
+    }
+  };
+  return { paint, reset: () => paint(null) };
+};
+
 // src/tui.tsx
 var tui_default = Plugin.define({
   id: "agent-pets",
@@ -1649,8 +1665,11 @@ var tui_default = Plugin.define({
       const [r, g, b, a] = context.theme.background.base.toInts();
       return a === 255 ? [r, g, b] : null;
     };
+    const terminal = terminalBackground((text) => process.stdout.write(text));
+    process.once("exit", terminal.reset);
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {
+      terminal.paint(kitty() ? background() : null);
       runtime.tick().catch(() => {});
       setFrame((n) => n + 1);
     }, TICK_MS);
@@ -1713,6 +1732,8 @@ var tui_default = Plugin.define({
       unwatch();
       context.renderer.off("capabilities", onCapabilities);
       clearInterval(timer);
+      process.off("exit", terminal.reset);
+      terminal.reset();
       dispose();
     };
   }
