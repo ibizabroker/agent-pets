@@ -16,6 +16,17 @@ import { NativeImage } from '@opentui/core';
 
 const CACHE_MAX = 300;
 const RETIRE_AFTER_MS = 1000;
+const DIALOG_BACKDROP_ALPHA = 150 / 255;
+
+const underDialogBackdrop = (bitmap: Bitmap): Bitmap => {
+  const rgba = bitmap.rgba.slice();
+  for (let i = 0; i < rgba.length; i++) {
+    if (i % 4 !== 3) {
+      rgba[i] = Math.round((rgba[i] as number) * (1 - DIALOG_BACKDROP_ALPHA));
+    }
+  }
+  return { ...bitmap, rgba };
+};
 
 export const rowsOf = (group: Group): number =>
   isSingle(group) ? (group.items[0] as Placed).rows : STRIP_ROWS;
@@ -44,12 +55,13 @@ export const imageBank = (artDir: string) => {
   };
 
   return {
-    of: (group: Group, background: Rgb | null): NativeImage => {
-      const key = `${frameKey(group)}#${background?.join(',') ?? ''}`;
+    of: (group: Group, background: Rgb | null, dimmed: boolean): NativeImage => {
+      const key = `${frameKey(group)}#${background?.join(',') ?? ''}#${dimmed}`;
       let image = images.get(key);
       if (!image) {
         const composed = composeGroup(group, rowsOf(group), bitmapOf);
-        const { rgba, width, height } = background ? flatten(composed, background) : composed;
+        const flat = background ? flatten(composed, background) : composed;
+        const { rgba, width, height } = dimmed ? underDialogBackdrop(flat) : flat;
         image = NativeImage.fromRgba(rgba, width, height);
         images.set(key, image);
         evict();
