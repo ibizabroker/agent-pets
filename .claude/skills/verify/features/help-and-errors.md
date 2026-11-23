@@ -25,7 +25,7 @@ Preconditions: any mode.
 
 - **Help:** `bin/send.sh "$RUN" "/pet help"`. The capture shows a dialog with the usage rows and `esc` at its top right. `bin/dismiss.sh "$RUN"` closes it.
 - **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"`. The capture shows `Pick a kind: cat, duck, crab.`, in a dialog or a toast. Say which one you saw.
-- **Slash menu:** `rex send -b "$(cat "$RUN/block")" "/pet"`, wait 1 second, `rex capture`. The menu lists `/pet`. Clear it with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
+- **Slash menu:** `rex send -b "$(cat "$RUN/block")" "/pet"`, wait 1 second, `rex capture`. The menu lists `/pet  Your pets [spawn|rename|remove|list|ball|hide|show|help]`, the same bracket style as `/goal` and `/review`. The prompt footer under it still ends in `shift+tab agents  ctrl+p commands`. Check both at about 80 columns: the description column shows at most 57 characters at any width. Clear it with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 
 ## Gotchas
 
