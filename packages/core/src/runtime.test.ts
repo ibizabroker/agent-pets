@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { parseRoster, serializeRoster } from './roster';
-import { createPetRuntime, type PetRuntime, type RuntimeIO } from './runtime';
+import { createPetRuntime, TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
+import { IDLE_MS } from './types';
 import { fakeIO, roster, testArt } from './testkit';
 
 const ROSTER = '/home/.agent-pets/pets.json';
@@ -60,5 +61,44 @@ describe('roster sync', () => {
       },
     };
     await tickTimes(createPetRuntime(failing), 32);
+  });
+});
+
+describe('the session', () => {
+  const idle = async (runtime: PetRuntime, advance: (ms: number) => void) => {
+    for (let i = 0; i < (IDLE_MS + 1000) / TICK_MS; i++) {
+      advance(TICK_MS);
+      await runtime.tick();
+    }
+  };
+  const poses = (runtime: PetRuntime) => runtime.scene(testArt).pets.map((p) => p.pose);
+
+  test('pets fall asleep when idle and wake on session activity', async () => {
+    const { io, advance } = fakeIO({ [ROSTER]: mo });
+    const runtime = createPetRuntime(io);
+    await runtime.start();
+    await idle(runtime, advance);
+    expect(poses(runtime)).toEqual(['sleep']);
+    runtime.activity();
+    expect(poses(runtime)).not.toContain('sleep');
+  });
+
+  test('pets stay awake while the agent is working', async () => {
+    const { io, advance } = fakeIO({ [ROSTER]: mo });
+    const runtime = createPetRuntime(io);
+    await runtime.start();
+    runtime.working(true);
+    await idle(runtime, advance);
+    expect(poses(runtime)).not.toContain('sleep');
+  });
+
+  test('the strip disappears when the terminal is too narrow and returns when it widens', async () => {
+    const { io } = fakeIO({ [ROSTER]: mo });
+    const runtime = createPetRuntime(io);
+    await runtime.start();
+    runtime.resize(30);
+    expect(shownIds(runtime)).toEqual([]);
+    runtime.resize(100);
+    expect(shownIds(runtime)).toEqual(['a']);
   });
 });
