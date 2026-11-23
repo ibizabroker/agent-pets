@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createPetRuntime } from '@agent-pets/core';
 import { fakeIO } from '../../../packages/core/src/testkit';
-import { runPet, SURFACE } from './pet';
+import { PET_DESCRIPTION, runPet, SURFACE } from './pet';
 
 const runtime = () => createPetRuntime(fakeIO().io, SURFACE);
 
@@ -27,5 +27,17 @@ describe('runPet', () => {
     const listed = await runPet(pets, 'list');
     expect(listed.kind).toBe('log');
     expect(listed.lines.join('\n')).toContain('Quackers');
+  });
+});
+
+const COMMAND_LIST_DESCRIPTION_COLUMNS = 57;
+
+describe('PET_DESCRIPTION', () => {
+  test('lists every subcommand in brackets, like /goal and /review, without force-image', () => {
+    expect(PET_DESCRIPTION).toBe('Your pets [spawn|rename|remove|list|ball|hide|show|help]');
+  });
+
+  test('fits whole in the description column of OpenCode command list', () => {
+    expect(PET_DESCRIPTION.length).toBeLessThanOrEqual(COMMAND_LIST_DESCRIPTION_COLUMNS);
   });
 });

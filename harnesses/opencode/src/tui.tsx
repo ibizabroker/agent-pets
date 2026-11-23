@@ -1,13 +1,12 @@
 import { createPetRuntime, TICK_MS, type Rgb } from '@agent-pets/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { join } from 'node:path';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
 import { ART } from './art';
-import { draftOf, PET_HINT, wantsPetHint } from './hint';
 import { imageBank } from './images';
 import { nodeIO } from './nodeIO';
-import { runPet, SURFACE } from './pet';
+import { PET_DESCRIPTION, runPet, SURFACE } from './pet';
 import { PictureStrip } from './picture';
 import { Strip } from './strip';
 import { terminalBackground } from './terminalBackground';
@@ -56,31 +55,13 @@ export default Plugin.define({
         </Show>
       ),
     });
-    const disposeHint = context.ui.slot({
-      prepend: 'prompt.footer.status',
-      render: () => {
-        const shown = createMemo(() => {
-          frame();
-          return wantsPetHint(
-            draftOf(context.renderer.currentFocusedRenderable),
-          );
-        });
-        return (
-          <Show when={shown()}>
-            <text fg={context.theme.text.muted} wrapMode="none" flexShrink={0}>
-              {PET_HINT}
-            </text>
-          </Show>
-        );
-      },
-    });
     context.keymap.layer(() => ({
       mode: 'global',
       commands: [
         {
           id: 'agent-pets.pet',
           title: 'Pet',
-          description: 'Spawn, rename and play with your pets',
+          description: PET_DESCRIPTION,
           palette: true,
           slash: { name: 'pet', arguments: true },
           async run(input) {
@@ -106,7 +87,6 @@ export default Plugin.define({
       clearInterval(timer);
       process.off('exit', terminal.reset);
       terminal.reset();
-      disposeHint();
       dispose();
     };
   },
