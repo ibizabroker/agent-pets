@@ -1314,7 +1314,7 @@ function onTick($) {
   if (!assets || !renderId) {
     return $.ui.invalidate("ui.render");
   }
-  const drawing = planDrawing(assets);
+  const drawing = planDrawing2(assets);
   if (drawing.layoutSig !== (drawn?.layoutSig ?? "")) {
     return $.ui.invalidate("ui.render");
   }
@@ -1443,7 +1443,7 @@ function rasterOf(a, group, placements) {
   }
   return cells;
 }
-function planDrawing(a) {
+function planDrawing2(a) {
   const view = scene(world2, a.art);
   const groups = groupOverlaps(placeScene(view, a.art));
   const layoutSig = JSON.stringify([
@@ -1561,7 +1561,7 @@ function register(on) {
     renderId = e.requestId;
     const { Box, Image, Raster } = $.ui.resolve(e);
     const mode = picturesExpected() ? "picture" : "block";
-    const drawing = planDrawing(a);
+    const drawing = planDrawing2(a);
     drawn = {
       mode,
       layoutSig: drawing.layoutSig,

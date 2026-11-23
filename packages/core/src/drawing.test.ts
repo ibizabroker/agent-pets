@@ -1,0 +1,49 @@
+import { describe, expect, test } from 'bun:test';
+import { blockCells, frameKey, groupKey, isSingle, planDrawing, STRIP_ROWS } from './drawing';
+import { roster, seeded, testArt, worldWith } from './testkit';
+import { step } from './world';
+
+const three = roster(['a', 'cat', 'Mo'], ['b', 'duck', 'Duck'], ['c', 'crab', 'Cheri']);
+
+describe('planDrawing', () => {
+  test('every pet is drawn exactly once and groups do not overlap', () => {
+    const rng = seeded(3);
+    let world = worldWith(three, rng, 60);
+    for (let i = 0; i < 400; i++) {
+      world = step(world, { type: 'tick', nowMs: world.nowMs + 125 }, rng);
+      const { groups, placements } = planDrawing(world, testArt);
+      const drawn = groups.flatMap((g) => g.items.map((item) => item.id));
+      expect([...drawn].sort()).toEqual([...placements.keys()].sort());
+      groups.slice(1).forEach((g, k) => {
+        const before = groups[k]!;
+        expect(g.column).toBeGreaterThanOrEqual(before.column + before.columns);
+      });
+    }
+  });
+
+  test('the layout signature changes with the terminal width', () => {
+    const rng = seeded(5);
+    const world = worldWith(three, rng, 80);
+    const same = planDrawing(world, testArt).layoutSig;
+    expect(planDrawing(world, testArt).layoutSig).toBe(same);
+    const narrower = step(world, { type: 'resize', columns: 70 }, rng);
+    expect(planDrawing(narrower, testArt).layoutSig).not.toBe(same);
+  });
+
+  test('an empty strip has nothing to draw', () => {
+    const world = worldWith(three, seeded(1), 30);
+    expect(planDrawing(world, testArt).groups).toEqual([]);
+  });
+});
+
+describe('blockCells', () => {
+  test('a single pet is a 5 by 2 raster of character, foreground and background words', () => {
+    const world = worldWith(roster(['a', 'cat', 'Mo']), seeded(1), 80);
+    const { groups, placements } = planDrawing(world, testArt);
+    const group = groups[0]!;
+    expect(isSingle(group)).toBe(true);
+    expect(groupKey(group)).toBe('i:a');
+    expect(frameKey(group)).toMatch(/^cat\/.*\.png@\d+$/);
+    expect(blockCells(testArt, group, placements).length).toBe(5 * STRIP_ROWS * 3 * 4);
+  });
+});
