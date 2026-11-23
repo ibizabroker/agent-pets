@@ -1640,8 +1640,9 @@ var tui_default = Plugin.define({
     const runtime = createPetRuntime(nodeIO(), SURFACE);
     await runtime.start();
     const images = imageBank(join3(import.meta.dirname, "art"));
-    const [kitty, setKitty] = createSignal(context.renderer.capabilities?.kitty_graphics === true);
-    const onCapabilities = (caps) => setKitty(caps.kitty_graphics);
+    const blocksOnly = process.env.AGENT_PETS_DRAW === "block";
+    const [kitty, setKitty] = createSignal(!blocksOnly && context.renderer.capabilities?.kitty_graphics === true);
+    const onCapabilities = (caps) => setKitty(!blocksOnly && caps.kitty_graphics);
     context.renderer.on("capabilities", onCapabilities);
     const background = () => {
       const [r, g, b, a] = context.theme.background.base.toInts();
