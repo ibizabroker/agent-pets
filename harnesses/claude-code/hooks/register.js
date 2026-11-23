@@ -48,7 +48,8 @@ var validName = (raw) => {
   }
   return name;
 };
-var parsePetCommand = (args) => {
+var CLAUDE_CODE_SURFACE = { forceImage: true };
+var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
   const text = args.trim();
   if (text === "") {
     return { type: "help" };
@@ -67,6 +68,9 @@ var parsePetCommand = (args) => {
     case "show":
       return { type: "show" };
     case "force-image": {
+      if (!surface.forceImage) {
+        return { error: `Unknown command "${verb}".` };
+      }
       const arg = tail.toLowerCase();
       if (arg === "" || arg === "on") {
         return { type: "force-image", enabled: true };

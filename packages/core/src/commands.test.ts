@@ -46,6 +46,14 @@ describe('parsePetCommand', () => {
     expect('error' in (parsePetCommand('force-image maybe') as object)).toBe(true);
   });
 
+  test('force-image is unknown on a surface that does not offer it', () => {
+    const surface = { forceImage: false };
+    for (const args of ['force-image', 'force-image on']) {
+      expect(parsePetCommand(args, surface)).toEqual({ error: 'Unknown command "force-image".' });
+    }
+    expect(parsePetCommand('ball', surface)).toEqual({ type: 'ball' });
+  });
+
   test('bad input returns an error', () => {
     expect('error' in (parsePetCommand('spawn dog') as object)).toBe(true);
     expect('error' in (parsePetCommand('rename Mo') as object)).toBe(true);
