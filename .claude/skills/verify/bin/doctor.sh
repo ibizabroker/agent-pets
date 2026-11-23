@@ -11,6 +11,13 @@ if [ "$harness" = pi ]; then
   grep -q "%/" <<<"$screen" && echo "ok   pi footer is up" || { echo "FAIL pi footer not up"; ok=1; }
   grep -q "^────────────────────" <<<"$screen" && echo "ok   editor is up" || { echo "FAIL editor not up"; ok=1; }
   grep -qi "failed to load\|extension.*error\|error.*extension\|agent-pets.*\(error\|fail\)" <<<"$screen" && { echo "FAIL extension reported an error:"; grep -i "extension\|agent-pets" <<<"$screen" | tail -3; ok=1; } || echo "ok   no extension errors on screen"
+elif [ "$harness" = kilo ]; then
+  grep -q "ctrl+p commands" <<<"$screen" && echo "ok   kilo prompt is up" || { echo "FAIL kilo prompt not up"; ok=1; }
+  grep -qi "plugin.*\(error\|fail\)\|\(error\|fail\).*plugin\|agent-pets.*\(error\|fail\)" <<<"$screen" && { echo "FAIL plugin reported an error:"; grep -i "plugin\|agent-pets" <<<"$screen" | tail -3; ok=1; } || echo "ok   no plugin errors on screen"
+  # Kilo hides plugin load errors in its own console, so a block run with no strip means the plugin did not load.
+  [ "$(cat "$run/mode")" = block ] && [ "$("$(dirname "$0")/strip.sh" "$run" --kind)" = empty ] && { echo "FAIL block run but the strip is empty: plugin not loaded, or pets hidden"; ok=1; }
+  asked="$(grep -c '/pet' "$run/mock/requests.jsonl")"
+  [ "$asked" = 0 ] && echo "ok   mock model saw 0 /pet requests ($(wc -l < "$run/mock/requests.jsonl" | tr -d ' ') requests in all)" || { echo "FAIL $asked /pet request(s) reached the model"; ok=1; }
 elif [ "$harness" = opencode ]; then
   grep -q "ctrl+p commands" <<<"$screen" && echo "ok   opencode prompt is up" || { echo "FAIL opencode prompt not up"; ok=1; }
   grep -qi "plugin.*\(error\|fail\)\|\(error\|fail\).*plugin\|agent-pets.*\(error\|fail\)" <<<"$screen" && { echo "FAIL plugin reported an error:"; grep -i "plugin\|agent-pets" <<<"$screen" | tail -3; ok=1; } || echo "ok   no plugin errors on screen"
