@@ -60,7 +60,12 @@ const validName = (raw: string): string | { error: string } => {
   return name;
 };
 
-export const parsePetCommand = (args: string): PetCommand | { error: string } => {
+export const CLAUDE_CODE_SURFACE: CommandSurface = { forceImage: true };
+
+export const parsePetCommand = (
+  args: string,
+  surface: CommandSurface = CLAUDE_CODE_SURFACE,
+): PetCommand | { error: string } => {
   const text = args.trim();
   if (text === '') {
     return { type: 'help' };
@@ -80,6 +85,9 @@ export const parsePetCommand = (args: string): PetCommand | { error: string } =>
     case 'show':
       return { type: 'show' };
     case 'force-image': {
+      if (!surface.forceImage) {
+        return { error: `Unknown command "${verb}".` };
+      }
       const arg = tail.toLowerCase();
       if (arg === '' || arg === 'on') {
         return { type: 'force-image', enabled: true };
