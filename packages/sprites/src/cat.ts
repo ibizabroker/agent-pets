@@ -41,7 +41,7 @@ export const CAT_PERIODS: Record<Pose, number> = {
   walk: 1 / 1.7,
   sit: 3,
   sleep: 1 / 0.32,
-  play: 1.4,
+  play: 0.8,
 };
 
 function catEar(c: Ctx2D, d: CatDesign, hx: number, hy: number, s: number, es: number): void {
