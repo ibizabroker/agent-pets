@@ -1,6 +1,6 @@
 import {
+  firstArgumentChoices,
   PET_DESCRIPTION,
-  PET_KINDS,
   runPet,
   subcommandsOf,
   SURFACE,
@@ -25,18 +25,6 @@ const offerUnlessFinished = <T>(
   return items.length === 0 ? null : items;
 };
 
-const firstArgument = (verb: string, pets: readonly string[]): readonly string[] => {
-  switch (verb.toLowerCase()) {
-    case 'spawn':
-      return PET_KINDS;
-    case 'rename':
-    case 'remove':
-      return pets;
-    default:
-      return [];
-  }
-};
-
 export const completionsFor = (
   prefix: string,
   pets: readonly string[],
@@ -59,7 +47,7 @@ export const completionsFor = (
   }
   return offerUnlessFinished(
     rest[0]!,
-    firstArgument(verb, pets),
+    firstArgumentChoices(verb, pets),
     (word) => word,
     (word) => ({ value: `${verb} ${word}`, label: word }),
   );
