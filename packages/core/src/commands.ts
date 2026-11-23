@@ -54,6 +54,18 @@ export const subcommandsOf = (surface: CommandSurface): readonly Subcommand[] =>
   { name: 'help', args: '', about: 'Show the pet commands.' },
 ];
 
+export const firstArgumentChoices = (verb: string, pets: readonly string[]): readonly string[] => {
+  switch (verb.toLowerCase()) {
+    case 'spawn':
+      return PET_KINDS;
+    case 'rename':
+    case 'remove':
+      return pets;
+    default:
+      return [];
+  }
+};
+
 export const helpOf = (surface: CommandSurface): readonly string[] => {
   const commands = offered(surface);
   const width = Math.max(...commands.map((c) => c.usage.length));
