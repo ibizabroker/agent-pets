@@ -34,5 +34,10 @@ jobs:
           bun run build:claude
           git diff --exit-code -- harnesses/claude-code/hooks/register.js
 
+      - name: OpenCode bundle is up to date
+        run: |
+          bun run build:opencode
+          git diff --exit-code -- harnesses/opencode/tui.js
+
       - name: Validate the Claude Code plugin
         run: npx --yes @anthropic-ai/claude-code plugin validate harnesses/claude-code
