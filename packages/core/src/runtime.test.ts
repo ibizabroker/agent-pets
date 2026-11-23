@@ -123,6 +123,7 @@ describe('commands', () => {
     expect(reply).toEqual({ kind: 'toast', lines: ['Quackers joined the strip.'] });
     expect(saved(contents).pets.map((p) => p.name)).toEqual(['Mo', 'Quackers']);
     expect(shownIds(runtime)).toHaveLength(2);
+    expect(runtime.names()).toEqual(['Mo', 'Quackers']);
   });
 
   test('list replies with a log and writes nothing', async () => {

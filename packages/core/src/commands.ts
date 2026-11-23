@@ -35,16 +35,23 @@ export const usageOf = (surface: CommandSurface): string =>
     .map((c) => c.usage)
     .join('\n');
 
-export type Subcommand = { readonly name: string; readonly about: string };
+export type Subcommand = {
+  readonly name: string;
+  readonly args: string;
+  readonly about: string;
+};
 
 export const subcommandsOf = (surface: CommandSurface): readonly Subcommand[] => [
   ...offered(surface).flatMap((c) =>
     c.usage
       .replace(/^\/pet /, '')
       .split(' | ')
-      .map((part) => ({ name: part.split(' ')[0]!, about: c.about })),
+      .map((part) => {
+        const [name = '', ...args] = part.split(' ');
+        return { name, args: args.join(' '), about: c.about };
+      }),
   ),
-  { name: 'help', about: 'Show the pet commands.' },
+  { name: 'help', args: '', about: 'Show the pet commands.' },
 ];
 
 export const helpOf = (surface: CommandSurface): readonly string[] => {

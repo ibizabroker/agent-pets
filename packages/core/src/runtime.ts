@@ -102,5 +102,6 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       }
     },
     plan: (art: ArtManifest) => planDrawing(world, art),
+    names: (): readonly string[] => world.pets.map((p) => p.name),
   };
 };
