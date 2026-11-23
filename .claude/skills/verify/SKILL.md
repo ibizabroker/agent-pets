@@ -34,12 +34,13 @@ Pick the harness as the first word. It defaults to `claude`, so `launch.sh block
 OpenCode:
 
 ```sh
-.claude/skills/verify/bin/launch.sh opencode                  # builds and loads harnesses/opencode
+.claude/skills/verify/bin/launch.sh opencode                  # builds and loads harnesses/opencode, pictures where the terminal has kitty graphics
+.claude/skills/verify/bin/launch.sh opencode block            # same, but AGENT_PETS_DRAW=block forces block pets
 .claude/skills/verify/bin/launch.sh opencode --plugin <dir>   # load an already built plugin dir, no build
 .claude/skills/verify/bin/launch.sh opencode --fresh-roster
 ```
 
-It runs `bun run build:opencode` (when the repo has that script), creates a scratch cwd at `$RUN/cwd`, and opens a pane running `OPENCODE_CLI_CONFIG_CONTENT='{"plugins":["<plugin dir>"]}' opencode --standalone` from it. Ready means the `ctrl+p commands` footer is on screen. OpenCode has no picture mode here, so there is no mode argument.
+It runs `bun run build:opencode` (when the repo has that script), creates a scratch cwd at `$RUN/cwd`, and opens a pane running `OPENCODE_CLI_CONFIG_CONTENT='{"plugins":["<plugin dir>"]}' opencode --standalone` from it. Ready means the `ctrl+p commands` footer is on screen. OpenCode picks pictures by itself when the terminal reports kitty graphics (Rex does). `block` sets `AGENT_PETS_DRAW=block` for that process, which forces block pets. In OpenCode picture mode the strip captures as blank rows, because OpenTUI draws kitty images without placeholder cells, so `strip.sh --kind` says `empty`. Prove picture mode by a person looking at the pane, and say so in the report.
 
 For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens a pane below yours running `claude --plugin-dir <repo>/harnesses/claude-code`, and waits for the prompt. It prints `RUN=<dir> BLOCK=<id>`. Keep the `RUN` dir; every other helper takes it.
 

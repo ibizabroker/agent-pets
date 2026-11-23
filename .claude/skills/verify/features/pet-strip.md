@@ -31,7 +31,8 @@ Preconditions: at least one pet in the roster.
 
 ### OpenCode
 
-- **Launch:** `bin/launch.sh opencode`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the last 2 non-empty rows, and `--kind` prints `block`. OpenCode has no picture mode.
+- **Launch, block:** `bin/launch.sh opencode block`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the last 2 non-empty rows, and `--kind` prints `block`.
+- **Launch, picture:** `bin/launch.sh opencode`. In Rex the plugin draws PNG pets, which `rex capture` cannot see (`--kind` prints `empty`). A person must look: the pets have no box of the terminal's own background colour behind them.
 - **Placement:** `rex capture -b "$(cat "$RUN/block")"` shows the strip under the `ctrl+p commands` footer, with the prompt box above it untouched.
 - **Motion, overlap, hide and show:** the same as above, with `bin/send.sh "$RUN" "/pet hide"` and `"/pet show"`.
 - **Colours:** `rex capture --format=html -b "$(cat "$RUN/block")"` keeps the exact cell colours.
