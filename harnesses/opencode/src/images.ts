@@ -3,12 +3,14 @@ import { join } from 'node:path';
 import {
   composeGroup,
   decodePng,
+  flatten,
   frameKey,
   isSingle,
   STRIP_ROWS,
   type Bitmap,
   type Group,
   type Placed,
+  type Rgb,
 } from '@agent-pets/core';
 import { NativeImage } from '@opentui/core';
 
@@ -42,11 +44,12 @@ export const imageBank = (artDir: string) => {
   };
 
   return {
-    of: (group: Group): NativeImage => {
-      const key = frameKey(group);
+    of: (group: Group, background: Rgb | null): NativeImage => {
+      const key = `${frameKey(group)}#${background?.join(',') ?? ''}`;
       let image = images.get(key);
       if (!image) {
-        const { rgba, width, height } = composeGroup(group, rowsOf(group), bitmapOf);
+        const composed = composeGroup(group, rowsOf(group), bitmapOf);
+        const { rgba, width, height } = background ? flatten(composed, background) : composed;
         image = NativeImage.fromRgba(rgba, width, height);
         images.set(key, image);
         evict();
