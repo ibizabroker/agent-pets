@@ -30,6 +30,10 @@ var COMMANDS = [
 var offered = ({ forceImage }) => COMMANDS.filter((c) => forceImage || !c.forceImage);
 var usageOf = (surface) => offered(surface).map((c) => c.usage).join(`
 `);
+var subcommandsOf = (surface) => [
+  ...offered(surface).flatMap((c) => c.usage.replace(/^\/pet /, "").split(" | ").map((part) => ({ name: part.split(" ")[0], about: c.about }))),
+  { name: "help", about: "Show the pet commands." }
+];
 var helpOf = (surface) => {
   const commands = offered(surface);
   const width = Math.max(...commands.map((c) => c.usage.length));
@@ -1352,10 +1356,7 @@ var runPet = async (runtime, input) => {
   }
   return runtime.command(cmd);
 };
-var subcommandsOf = (usage) => usage.replace(/^\/pet /, "").split(" | ").map((part) => part.split(" ")[0]);
-var SUBCOMMANDS = [...usageOf(SURFACE).split(`
-`).flatMap(subcommandsOf), "help"];
-var PET_DESCRIPTION = `Your pets [${SUBCOMMANDS.join("|")}]`;
+var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join3 } from "path";
