@@ -5,6 +5,7 @@ import { insert as _$insert3 } from "@opentui/solid";
 import { setProp as _$setProp3 } from "@opentui/solid";
 import { createElement as _$createElement3 } from "@opentui/solid";
 import { createComponent as _$createComponent3 } from "@opentui/solid";
+import { memo as _$memo } from "@opentui/solid";
 
 // ../../packages/core/src/types.ts
 var PET_KINDS = ["cat", "duck", "crab"];
@@ -1676,6 +1677,7 @@ var tui_default = Plugin.define({
     const [kitty, setKitty] = createSignal(!blocksOnly && context.renderer.capabilities?.kitty_graphics === true);
     const onCapabilities = (caps) => setKitty(!blocksOnly && caps.kitty_graphics);
     context.renderer.on("capabilities", onCapabilities);
+    const backdropHidesPictures = () => context.keymap.mode.current() === "modal";
     const background = () => {
       const [r, g, b, a] = context.theme.background.base.toInts();
       return a === 255 ? [r, g, b] : null;
@@ -1692,7 +1694,7 @@ var tui_default = Plugin.define({
       append: "app",
       render: () => _$createComponent3(Show, {
         get when() {
-          return kitty();
+          return _$memo(() => !!kitty())() && !backdropHidesPictures();
         },
         get fallback() {
           return _$createComponent3(Strip, {
