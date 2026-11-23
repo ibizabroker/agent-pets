@@ -16,11 +16,12 @@ export default Plugin.define({
     const runtime = createPetRuntime(nodeIO(), SURFACE);
     await runtime.start();
     const images = imageBank(join(import.meta.dirname, 'art'));
+    const blocksOnly = process.env.AGENT_PETS_DRAW === 'block';
     const [kitty, setKitty] = createSignal(
-      context.renderer.capabilities?.kitty_graphics === true,
+      !blocksOnly && context.renderer.capabilities?.kitty_graphics === true,
     );
     const onCapabilities = (caps: { kitty_graphics: boolean }) =>
-      setKitty(caps.kitty_graphics);
+      setKitty(!blocksOnly && caps.kitty_graphics);
     context.renderer.on('capabilities', onCapabilities);
     const background = (): Rgb | null => {
       const [r, g, b, a] = context.theme.background.base.toInts();
