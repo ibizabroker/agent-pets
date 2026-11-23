@@ -1,0 +1,16 @@
+{
+  "name": "@agent-pets/opentui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agent-pets/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@opentui/core": "0.8.4",
+    "@opentui/solid": "0.8.4",
+    "solid-js": "1.9.9"
+  }
+}

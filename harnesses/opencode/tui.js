@@ -1466,9 +1466,33 @@ var art_default = {
 // src/art.ts
 var ART = art_default;
 
-// src/images.ts
+// ../../packages/core/src/nodeIO.ts
+import { mkdir, readFile, stat, writeFile } from "fs/promises";
+import { homedir } from "os";
+import { dirname, join } from "path";
+var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+var isMissing = (err) => err.code === "ENOENT";
+var nodeIO = (home = homedir()) => ({
+  readText: (path) => readFile(path, "utf8").catch((err) => {
+    if (isMissing(err)) {
+      return null;
+    }
+    throw err;
+  }),
+  writeText: async (path, text) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, text);
+  },
+  mtimeMs: (path) => stat(path).then((info) => info.mtimeMs, () => null),
+  now: Date.now,
+  rng: Math.random,
+  newId,
+  rosterPath: join(home, ".agent-pets", "pets.json")
+});
+
+// ../../packages/opentui/src/images.ts
 import { readFileSync } from "fs";
-import { join } from "path";
+import { join as join2 } from "path";
 import { NativeImage } from "@opentui/core";
 var CACHE_MAX = 300;
 var RETIRE_AFTER_MS = 1000;
@@ -1489,7 +1513,7 @@ var imageBank = (artDir) => {
   const bitmapOf = (file) => {
     let bitmap = bitmaps.get(file);
     if (!bitmap) {
-      bitmap = decodePng(readFileSync(join(artDir, file)));
+      bitmap = decodePng(readFileSync(join2(artDir, file)));
       bitmaps.set(file, bitmap);
     }
     return bitmap;
@@ -1519,32 +1543,7 @@ var imageBank = (artDir) => {
     }
   };
 };
-
-// ../../packages/core/src/nodeIO.ts
-import { mkdir, readFile, stat, writeFile } from "fs/promises";
-import { homedir } from "os";
-import { dirname, join as join2 } from "path";
-var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-var isMissing = (err) => err.code === "ENOENT";
-var nodeIO = (home = homedir()) => ({
-  readText: (path) => readFile(path, "utf8").catch((err) => {
-    if (isMissing(err)) {
-      return null;
-    }
-    throw err;
-  }),
-  writeText: async (path, text) => {
-    await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, text);
-  },
-  mtimeMs: (path) => stat(path).then((info) => info.mtimeMs, () => null),
-  now: Date.now,
-  rng: Math.random,
-  newId,
-  rosterPath: join2(home, ".agent-pets", "pets.json")
-});
-
-// src/picture.tsx
+// ../../packages/opentui/src/picture.tsx
 import { insertNode as _$insertNode } from "@opentui/solid";
 import { effect as _$effect } from "@opentui/solid";
 import { insert as _$insert } from "@opentui/solid";
@@ -1554,13 +1553,13 @@ import { use as _$use } from "@opentui/solid";
 import { createElement as _$createElement } from "@opentui/solid";
 import { Portal, useTerminalDimensions } from "@opentui/solid";
 import { createComputed, createMemo, Index } from "solid-js";
-var OPENCODE_DIALOG_Z = 3000;
+var DIALOG_Z = 3000;
 var aboveDialogBackdrop = (layer) => {
   const box = layer;
   box.position = "absolute";
   box.left = 0;
   box.top = 0;
-  box.zIndex = OPENCODE_DIALOG_Z + 1;
+  box.zIndex = DIALOG_Z + 1;
 };
 var PictureStrip = (props) => {
   const dims = useTerminalDimensions();
@@ -1641,8 +1640,7 @@ var PictureStrip = (props) => {
     return _el$;
   })();
 };
-
-// src/strip.tsx
+// ../../packages/opentui/src/strip.tsx
 import { effect as _$effect2 } from "@opentui/solid";
 import { insert as _$insert2 } from "@opentui/solid";
 import { createComponent as _$createComponent2 } from "@opentui/solid";
@@ -1690,8 +1688,7 @@ var Strip = (props) => {
     return _el$;
   })();
 };
-
-// src/terminalBackground.ts
+// ../../packages/opentui/src/terminalBackground.ts
 var hex = (n) => n.toString(16).padStart(2, "0");
 var setBackground = (rgb) => `\x1B]11;rgb:${rgb.map(hex).join("/")}\x1B\\`;
 var RESET_BACKGROUND = "\x1B]111\x1B\\";
@@ -1706,7 +1703,6 @@ var terminalBackground = (write) => {
   };
   return { paint, reset: () => paint(null) };
 };
-
 // src/tui.tsx
 var tui_default = Plugin.define({
   id: "agent-pets",
