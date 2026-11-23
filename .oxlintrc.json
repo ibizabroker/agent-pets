@@ -16,6 +16,7 @@
     "harnesses/opencode/tui.js",
     "harnesses/claude-code/art/**",
     "harnesses/opencode/art/**",
+    "harnesses/pi/art/**",
     "harnesses/claude-code/.claude-plugin/types/**",
     "bun.lock"
   ]
