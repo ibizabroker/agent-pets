@@ -15,3 +15,13 @@ export const runPet = async (runtime: PetRuntime, input: string | undefined): Pr
   }
   return runtime.command(cmd);
 };
+
+const subcommandsOf = (usage: string): string[] =>
+  usage
+    .replace(/^\/pet /, '')
+    .split(' | ')
+    .map((part) => part.split(' ')[0]!);
+
+const SUBCOMMANDS = [...usageOf(SURFACE).split('\n').flatMap(subcommandsOf), 'help'];
+
+export const PET_DESCRIPTION = `Your pets [${SUBCOMMANDS.join('|')}]`;
