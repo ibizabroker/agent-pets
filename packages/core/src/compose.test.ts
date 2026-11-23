@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { composeGroup, groupOverlaps, type Placed } from './compose';
+import { composeGroup, flatten, groupOverlaps, type Placed } from './compose';
 import type { Bitmap } from './png';
 
 const item = (id: string, column: number, columns = 5, top = 0, rows = 2): Placed => ({
@@ -103,5 +103,23 @@ describe('placeScene', () => {
       ['b', 9, 0, 'crab/sit-right-0.png'],
       ['ball', 4, 0, 'ball.png'],
     ]);
+  });
+});
+
+describe('flatten', () => {
+  test('transparent pixels become the background and the result is opaque', () => {
+    const out = flatten(solid(2, 1, [200, 100, 50, 0]), [10, 20, 30]);
+    expect([...out.rgba]).toEqual([10, 20, 30, 255, 10, 20, 30, 255]);
+  });
+
+  test('opaque pixels keep their colour', () => {
+    const out = flatten(solid(1, 1, [200, 100, 50, 255]), [10, 20, 30]);
+    expect([...out.rgba]).toEqual([200, 100, 50, 255]);
+  });
+
+  test('partial alpha blends toward the background', () => {
+    const out = flatten(solid(1, 1, [200, 200, 200, 128]), [0, 0, 0]);
+    expect(out.rgba[0]).toBe(100);
+    expect(out.rgba[3]).toBe(255);
   });
 });

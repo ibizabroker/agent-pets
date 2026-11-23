@@ -97,6 +97,21 @@ export const composeGroup = (
   return out;
 };
 
+export type Rgb = readonly [number, number, number];
+
+export const flatten = (bitmap: Bitmap, background: Rgb): Bitmap => {
+  const rgba = new Uint8Array(bitmap.rgba.length);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const alpha = (bitmap.rgba[i + 3] as number) / 255;
+    for (let c = 0; c < 3; c++) {
+      const color = bitmap.rgba[i + c] as number;
+      rgba[i + c] = Math.round(color * alpha + (background[c] as number) * (1 - alpha));
+    }
+    rgba[i + 3] = 255;
+  }
+  return { width: bitmap.width, height: bitmap.height, rgba };
+};
+
 export const placeScene = (scene: Scene, art: ArtManifest): Placed[] => {
   const pets = scene.pets.map((p): Placed => {
     const { box } = art.pets[p.kind];
