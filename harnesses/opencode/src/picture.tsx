@@ -24,7 +24,11 @@ export const PictureStrip = (props: {
     return props.runtime.plan(props.art).groups;
   });
   return (
-    <box height={STRIP_ROWS} width="100%" flexShrink={0}>
+    <box
+      height={groups().length === 0 ? 0 : STRIP_ROWS}
+      width="100%"
+      flexShrink={0}
+    >
       <Index each={groups()}>
         {(group) => {
           const image = createMemo(() =>

@@ -1,5 +1,4 @@
 import {
-  STRIP_ROWS,
   stripCells,
   type ArtManifest,
   type PetRuntime,
@@ -17,10 +16,18 @@ export const Strip = (props: {
   createComputed(() => props.runtime.resize(dims().width));
   const rows = createMemo(() => {
     props.frame();
-    return stripCells(props.art, props.runtime.plan(props.art), dims().width);
+    const drawing = props.runtime.plan(props.art);
+    return drawing.groups.length === 0
+      ? []
+      : stripCells(props.art, drawing, dims().width);
   });
   return (
-    <box height={STRIP_ROWS} width="100%" flexDirection="column" flexShrink={0}>
+    <box
+      height={rows().length}
+      width="100%"
+      flexDirection="column"
+      flexShrink={0}
+    >
       <Index each={rows()}>
         {(row) => (
           <text>
