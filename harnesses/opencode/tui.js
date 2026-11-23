@@ -1402,7 +1402,7 @@ var art_default = {
         },
         play: {
           count: 8,
-          fps: 5.7
+          fps: 10
         }
       }
     },
