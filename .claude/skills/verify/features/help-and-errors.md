@@ -31,7 +31,9 @@ Preconditions: any mode.
 
 - **Help:** `bin/send.sh "$RUN" "/pet help"` shows ` Pet commands:` and 6 aligned rows in the chat.
 - **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"` shows ` Pick a kind: cat, duck, crab.` and the usage rows.
-- **Completion menu:** `rex send -b "$(cat "$RUN/block")" "/pet "`, wait 1.5 seconds, `rex capture`. A list under the prompt box shows `spawn`, `rename`, `remove`, `list`, `ball` with descriptions and `(1/8)`. Enter submits only once a full subcommand is typed. Clear with `ctrl+u`.
+- **Completion menu:** `rex send -b "$(cat "$RUN/block")" "/pet "`, wait 1.5 seconds, `rex capture`. A list under the prompt box shows `spawn [cat|duck|crab] [name]`, `rename <name> <new name>`, `remove <name>`, `list`, `ball` with descriptions and `(1/8)`. Enter submits only once a full subcommand is typed. Clear with `ctrl+u`.
+- **Argument menu:** typed one character at a time with `rex send`, `/pet spawn c` lists `cat` and `crab`; `/pet remove M` lists the pets whose names start with `M`. Enter or Tab fills in the highlighted value and does not submit; a second Enter runs the command. A value typed in full shows no menu, so Enter submits at once.
+- **Usage row:** after `/pet spawn ` (subcommand plus a space), a dim row under the prompt box shows `/pet spawn [cat|duck|crab] [name]` until the command is sent or the text changes away from `/pet spawn`. Subcommands without arguments (`list`, `ball`, `hide`, `show`, `help`) show no row. `rex capture --format=html` shows the row with `opacity: 0.5`.
 - **Unknown verb:** `/pet force-image` gives `Unknown command "force-image".`
 
 ## Gotchas
