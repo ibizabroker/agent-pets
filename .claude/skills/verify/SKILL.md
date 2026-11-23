@@ -91,6 +91,23 @@ A proof needs:
 - **The draw mode.** Run `strip.sh --kind` for any rendering claim.
 - **A pixel check for visual claims.** `rex capture` is text: it proves which glyphs and colours were sent, not how Rex painted them. For a claim about the look, say it was checked by glyphs only, or render cells with `bun tools/fallback-gallery.ts OUT.png` and Read the PNG.
 
+## Tracing kitty images
+
+OpenCode picture pets capture as blank rows, so prove what was drawn from the bytes OpenCode wrote. Two helpers live in `.audit/tools/` (gitignored, so they exist only in the checkout where someone put them):
+
+- `rawlaunch.sh` takes the same arguments as `launch.sh opencode ...` and records OpenCode's output to `$RUN/raw.log` with `script`. Run it from the repo root. It rewrites `launch.sh` on the fly, so backup and `cleanup.sh` work as usual.
+- `kitty.py RAW [OFFSET ...]` counts kitty commands between byte offsets and lists every placement (`a=p`, with its `c=` and `r=` cell size) and delete (`a=d`).
+- `placements.py RAW [OFFSET ...]` prints one line per placement: the phase (how many offsets precede it), the screen row and column it went to, and the image sent for it, with its pixel size, brightest channel (`peak`) and top-left pixel (`corner`). A dimmed pet shows as `peak` near 105 instead of 255.
+
+```sh
+.audit/tools/rawlaunch.sh opencode --plugin harnesses/opencode
+.claude/skills/verify/bin/send.sh "$RUN" "/pet list" 4
+sleep 3; .claude/skills/verify/bin/cleanup.sh "$RUN"
+python3 -I .audit/tools/kitty.py "$RUN/raw.log" "$(grep -boa 'Your pets' "$RUN/raw.log" | head -1 | cut -d: -f1)"
+```
+
+`script` buffers, so `raw.log` is complete only after the pane closes, and byte offsets don't line up with wall-clock time. Find a moment by searching the log for text drawn then, such as `Your pets` for an open `/pet list`. Each frame sits between `\e[?2026h` and `\e[?2026l`. A placement deleted with no `a=p` for the same id later in that frame has vanished from the screen.
+
 ## Cleanup
 
 ```sh
