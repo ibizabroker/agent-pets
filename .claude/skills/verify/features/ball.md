@@ -25,6 +25,10 @@ Preconditions: at least one awake pet. `bin/launch.sh block` makes the ball easi
 
 Launch with `bin/launch.sh opencode`. The recipe is the same: `bin/send.sh "$RUN" "/pet ball" 1` shows the toast `Threw a ball.`, and `bin/strip.sh "$RUN"` shows `●` in the last 2 rows. Poll `strip.sh` every second for about 16 seconds to watch the chase and the expiry.
 
+### Pi
+
+Launch with `bin/launch.sh pi block`. `bin/send.sh "$RUN" "/pet ball" 1` shows ` Threw a ball.` in the chat, and `bin/strip.sh "$RUN"` shows `●` in the 2 rows above the footer. Poll as above.
+
 ## Gotchas
 
 - Sleeping pets ignore the ball. If every pet is asleep, send any prompt to wake them, or relaunch.
