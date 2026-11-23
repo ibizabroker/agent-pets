@@ -1,0 +1,26 @@
+# Help and errors
+
+`/pet help` lists every command with a one-line description, aligned in columns. Bad input prints the error and the short usage list. Both appear under the command in the transcript and are never sent to the model.
+
+## Sub-features
+
+- `help-list`: `/pet help`, and a bare `/pet`, show `Pet commands:` and 7 usage rows with descriptions, without listing `/pet help` itself.
+- `help-hint`: typing `/pet ` shows the argument hint `spawn | rename | remove | list | ball | hide | show | force-image | help`.
+- `help-errors`: unknown verbs and kinds print the error plus usage. Examples: `/pet dance` gives `Unknown command "dance".`, and `/pet spawn dog` gives `Pick a kind: cat, duck, crab.`.
+
+## How to get to it (user POV)
+
+- Type `/pet help`, or start typing `/pet ` to see the hint.
+
+## Driving it with Rex
+
+Preconditions: any mode.
+
+- **Help:** `bin/send.sh "$RUN" "/pet help"`. The capture shows `❯ /pet help`, then `⎿  agent-pets: Pet commands:` and 7 aligned rows.
+- **Hint:** `rex send -b "$(cat "$RUN/block")" "/pet "`, wait 1 second, then `rex capture`. The prompt line shows the hint. Clear it with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
+- **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"`. The capture shows `Pick a kind: cat, duck, crab.` followed by the usage rows.
+
+## Gotchas
+
+- Claude Code adds `agent-pets:` before the first output line. That's why help starts with a header row, which keeps the columns aligned.
+- Check `isTextDisplayOnly` behaviour by reading the transcript. The model-request side can't be seen from the terminal.
