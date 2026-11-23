@@ -108,7 +108,7 @@ A proof needs:
 
 ## Tracing kitty images
 
-Pi: `launch.sh pi` already sets `PI_TUI_WRITE_LOG`, so `$RUN/write.log` holds the bytes Pi wrote. Read it after `cleanup.sh`, with the same `kitty.py` and `placements.py` helpers if they exist. Picture mode may not exist in the Pi extension yet. Check `harnesses/pi/src` for it before claiming a picture path, and say so when it is missing.
+Pi: `launch.sh pi` already sets `PI_TUI_WRITE_LOG`, so `$RUN/write.log` holds the bytes Pi wrote. Read it after `cleanup.sh`, with the same `kitty.py` and `placements.py` helpers if they exist. The Pi extension writes its own kitty sequences: `a=T,f=32,o=z` uploads with ids `0x50455400 + slot`, and `a=d,d=I,i=<id>` deletes when a slot empties. Count them with `grep -ao`, since the log has no newlines.
 
 OpenCode picture pets capture as blank rows, so prove what was drawn from the bytes OpenCode wrote. Two helpers live in `.audit/tools/` (gitignored, so they exist only in the checkout where someone put them):
 

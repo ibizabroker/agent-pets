@@ -42,7 +42,7 @@ Preconditions: at least one pet in the roster.
 - **Launch, block:** `bin/launch.sh pi block`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the 2 rows above the footer, and `--kind` prints `block`.
 - **Placement:** `rex capture` shows the prompt box (two rule lines), the 2 strip rows, then the footer (cwd line, `0.0%/0 (auto)` line). The strip is not the last 2 rows.
 - **Hide and show:** `/pet hide` gives `Pets hidden. /pet show brings them back.`, `--kind` prints `empty`. `/pet show` gives `Pets are back.`
-- **Picture:** `bin/launch.sh pi` with kitty graphics. The extension may not draw pictures yet. Check `harnesses/pi/src` and the bytes in `$RUN/write.log` (`grep -ac 'a=T\|a=p' "$RUN/write.log"`), and report picture mode as unproven when absent.
+- **Picture:** `bin/launch.sh pi` in a kitty-graphics terminal (Rex needs no flag). `rex capture` cannot see the pictures, so `--kind` prints `empty`. Prove them from `$RUN/write.log`: `grep -ao 'a=T' "$RUN/write.log" | wc -l` grows while pets move and stops after `/pet hide` (the log has no newlines, so `grep -c` always says 1), and every id that stops drawing gets an `a=d,d=I,i=<id>` delete. While another extension's overlay is open the strip falls back to block rows. A person must look for the final word on size and transparency.
 
 ## Gotchas
 
