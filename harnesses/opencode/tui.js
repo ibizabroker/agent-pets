@@ -1,6 +1,6 @@
 // @bun
 // src/tui.tsx
-import { createComponent as _$createComponent2 } from "@opentui/solid";
+import { createComponent as _$createComponent3 } from "@opentui/solid";
 
 // ../../packages/core/src/types.ts
 var PET_KINDS = ["cat", "duck", "crab"];
@@ -561,6 +561,133 @@ var scene = (world, art) => {
   };
 };
 // ../../packages/core/src/png.ts
+var LENGTH_BASE = [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  15,
+  17,
+  19,
+  23,
+  27,
+  31,
+  35,
+  43,
+  51,
+  59,
+  67,
+  83,
+  99,
+  115,
+  131,
+  163,
+  195,
+  227,
+  258
+];
+var LENGTH_EXTRA = [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  2,
+  2,
+  2,
+  2,
+  3,
+  3,
+  3,
+  3,
+  4,
+  4,
+  4,
+  4,
+  5,
+  5,
+  5,
+  5,
+  0
+];
+var DIST_BASE = [
+  1,
+  2,
+  3,
+  4,
+  5,
+  7,
+  9,
+  13,
+  17,
+  25,
+  33,
+  49,
+  65,
+  97,
+  129,
+  193,
+  257,
+  385,
+  513,
+  769,
+  1025,
+  1537,
+  2049,
+  3073,
+  4097,
+  6145,
+  8193,
+  12289,
+  16385,
+  24577
+];
+var DIST_EXTRA = [
+  0,
+  0,
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  3,
+  3,
+  4,
+  4,
+  5,
+  5,
+  6,
+  6,
+  7,
+  7,
+  8,
+  8,
+  9,
+  9,
+  10,
+  10,
+  11,
+  11,
+  12,
+  12,
+  13,
+  13
+];
+var CODE_LENGTH_ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
 var buildHuffman = (lengths) => {
   const counts = new Uint16Array(16);
   for (let i = 0;i < lengths.length; i++) {
@@ -587,6 +714,275 @@ var FIXED_LITERALS = buildHuffman([
   ...new Array(8).fill(8)
 ]);
 var FIXED_DISTANCES = buildHuffman(new Array(30).fill(5));
+
+class Bits {
+  data;
+  pos;
+  bitBuf = 0;
+  bitCount = 0;
+  constructor(data, start) {
+    this.data = data;
+    this.pos = start;
+  }
+  bit() {
+    if (this.bitCount === 0) {
+      if (this.pos >= this.data.length) {
+        throw new Error("png: truncated deflate stream");
+      }
+      this.bitBuf = this.data[this.pos++];
+      this.bitCount = 8;
+    }
+    const b = this.bitBuf & 1;
+    this.bitBuf >>= 1;
+    this.bitCount--;
+    return b;
+  }
+  bits(n) {
+    let v = 0;
+    for (let i = 0;i < n; i++) {
+      v |= this.bit() << i;
+    }
+    return v;
+  }
+  alignToByte() {
+    this.bitCount = 0;
+  }
+  bytes(n) {
+    if (this.pos + n > this.data.length) {
+      throw new Error("png: truncated stored block");
+    }
+    const out = this.data.subarray(this.pos, this.pos + n);
+    this.pos += n;
+    return out;
+  }
+  decode(h) {
+    let code = 0;
+    let first = 0;
+    let index = 0;
+    for (let len = 1;len < 16; len++) {
+      code |= this.bit();
+      const count = h.counts[len];
+      if (code - count < first) {
+        return h.symbols[index + (code - first)];
+      }
+      index += count;
+      first = first + count << 1;
+      code <<= 1;
+    }
+    throw new Error("png: bad huffman code");
+  }
+}
+
+class Output {
+  buf;
+  length = 0;
+  constructor(sizeHint) {
+    this.buf = new Uint8Array(Math.max(1024, sizeHint));
+  }
+  reserve(extra) {
+    if (this.length + extra <= this.buf.length) {
+      return;
+    }
+    const next = new Uint8Array(Math.max(this.buf.length * 2, this.length + extra));
+    next.set(this.buf);
+    this.buf = next;
+  }
+  push(byte) {
+    this.reserve(1);
+    this.buf[this.length++] = byte;
+  }
+  pushAll(bytes) {
+    this.reserve(bytes.length);
+    this.buf.set(bytes, this.length);
+    this.length += bytes.length;
+  }
+  copyBack(distance, count) {
+    if (distance > this.length) {
+      throw new Error("png: bad back-reference");
+    }
+    this.reserve(count);
+    for (let i = 0;i < count; i++) {
+      this.buf[this.length] = this.buf[this.length - distance];
+      this.length++;
+    }
+  }
+}
+var readDynamicTables = (bits) => {
+  const hlit = bits.bits(5) + 257;
+  const hdist = bits.bits(5) + 1;
+  const hclen = bits.bits(4) + 4;
+  const codeLengths = new Array(19).fill(0);
+  for (let i = 0;i < hclen; i++) {
+    codeLengths[CODE_LENGTH_ORDER[i]] = bits.bits(3);
+  }
+  const lengthCode = buildHuffman(codeLengths);
+  const lengths = [];
+  while (lengths.length < hlit + hdist) {
+    const sym = bits.decode(lengthCode);
+    if (sym < 16) {
+      lengths.push(sym);
+    } else if (sym === 16) {
+      const prev = lengths[lengths.length - 1];
+      if (prev === undefined) {
+        throw new Error("png: repeat with no previous length");
+      }
+      for (let n = 3 + bits.bits(2);n > 0; n--) {
+        lengths.push(prev);
+      }
+    } else if (sym === 17) {
+      for (let n = 3 + bits.bits(3);n > 0; n--) {
+        lengths.push(0);
+      }
+    } else {
+      for (let n = 11 + bits.bits(7);n > 0; n--) {
+        lengths.push(0);
+      }
+    }
+  }
+  return {
+    literals: buildHuffman(lengths.slice(0, hlit)),
+    distances: buildHuffman(lengths.slice(hlit, hlit + hdist))
+  };
+};
+var inflateZlib = (data, sizeHint = 0) => {
+  if (data.length < 2 || (data[0] & 15) !== 8) {
+    throw new Error("png: not a zlib stream");
+  }
+  const bits = new Bits(data, 2);
+  const out = new Output(sizeHint);
+  for (let last = false;!last; ) {
+    last = bits.bit() === 1;
+    const type = bits.bits(2);
+    if (type === 0) {
+      bits.alignToByte();
+      const header = bits.bytes(4);
+      const len = header[0] | header[1] << 8;
+      out.pushAll(bits.bytes(len));
+      continue;
+    }
+    if (type === 3) {
+      throw new Error("png: bad deflate block type");
+    }
+    const { literals, distances } = type === 1 ? { literals: FIXED_LITERALS, distances: FIXED_DISTANCES } : readDynamicTables(bits);
+    for (;; ) {
+      const sym = bits.decode(literals);
+      if (sym < 256) {
+        out.push(sym);
+      } else if (sym === 256) {
+        break;
+      } else {
+        const li = sym - 257;
+        if (li >= LENGTH_BASE.length) {
+          throw new Error("png: bad length symbol");
+        }
+        const length = LENGTH_BASE[li] + bits.bits(LENGTH_EXTRA[li]);
+        const di = bits.decode(distances);
+        if (di >= DIST_BASE.length) {
+          throw new Error("png: bad distance symbol");
+        }
+        out.copyBack(DIST_BASE[di] + bits.bits(DIST_EXTRA[di]), length);
+      }
+    }
+  }
+  return out.buf.subarray(0, out.length);
+};
+var SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
+var u32 = (b, at) => (b[at] << 24 | b[at + 1] << 16 | b[at + 2] << 8 | b[at + 3]) >>> 0;
+var paeth = (a, b, c) => {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+};
+var unfilter = (raw, width, height, bpp) => {
+  const stride = width * bpp;
+  const out = new Uint8Array(stride * height);
+  for (let y = 0;y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const src = y * (stride + 1) + 1;
+    const row = y * stride;
+    for (let x = 0;x < stride; x++) {
+      const cur = raw[src + x];
+      const left = x >= bpp ? out[row + x - bpp] : 0;
+      const up = y > 0 ? out[row - stride + x] : 0;
+      const upLeft = y > 0 && x >= bpp ? out[row - stride + x - bpp] : 0;
+      let v;
+      switch (filter) {
+        case 0:
+          v = cur;
+          break;
+        case 1:
+          v = cur + left;
+          break;
+        case 2:
+          v = cur + up;
+          break;
+        case 3:
+          v = cur + (left + up >> 1);
+          break;
+        case 4:
+          v = cur + paeth(left, up, upLeft);
+          break;
+        default:
+          throw new Error(`png: bad filter ${filter}`);
+      }
+      out[row + x] = v & 255;
+    }
+  }
+  return out;
+};
+var decodePng = (bytes) => {
+  if (bytes.length < 8 || SIGNATURE.some((v, i) => bytes[i] !== v)) {
+    throw new Error("png: bad signature");
+  }
+  let width = 0;
+  let height = 0;
+  let channels = 0;
+  const idat = [];
+  for (let pos = 8;pos + 8 <= bytes.length; ) {
+    const length = u32(bytes, pos);
+    const type = String.fromCharCode(...bytes.subarray(pos + 4, pos + 8));
+    const body = bytes.subarray(pos + 8, pos + 8 + length);
+    pos += 12 + length;
+    if (type === "IHDR") {
+      width = u32(body, 0);
+      height = u32(body, 4);
+      const depth = body[8];
+      const colorType = body[9];
+      const interlace = body[12];
+      if (depth !== 8 || colorType !== 6 && colorType !== 2 || interlace !== 0) {
+        throw new Error(`png: unsupported format (depth ${depth}, color ${colorType}, interlace ${interlace})`);
+      }
+      channels = colorType === 6 ? 4 : 3;
+    } else if (type === "IDAT") {
+      idat.push(body);
+    } else if (type === "IEND") {
+      break;
+    }
+  }
+  if (width === 0 || height === 0 || idat.length === 0) {
+    throw new Error("png: missing header or data");
+  }
+  const joined = new Uint8Array(idat.reduce((n, c) => n + c.length, 0));
+  idat.reduce((at, c) => (joined.set(c, at), at + c.length), 0);
+  const raw = inflateZlib(joined, (width * channels + 1) * height);
+  if (raw.length < (width * channels + 1) * height) {
+    throw new Error("png: not enough pixel data");
+  }
+  const pixels = unfilter(raw, width, height, channels);
+  if (channels === 4) {
+    return { width, height, rgba: pixels };
+  }
+  const rgba = new Uint8Array(width * height * 4);
+  for (let i = 0;i < width * height; i++) {
+    rgba[i * 4] = pixels[i * 3];
+    rgba[i * 4 + 1] = pixels[i * 3 + 1];
+    rgba[i * 4 + 2] = pixels[i * 3 + 2];
+    rgba[i * 4 + 3] = 255;
+  }
+  return { width, height, rgba };
+};
 // ../../packages/core/src/compose.ts
 var groupOverlaps = (placed) => {
   const byLeft = [...placed].sort((a, b) => a.column - b.column);
@@ -609,6 +1005,53 @@ var groupOverlaps = (placed) => {
     columns: c.end - c.column,
     items: placed.filter((p) => c.ids.has(p.id))
   }));
+};
+var over = (dst, src, x0, y0) => {
+  for (let sy = 0;sy < src.height; sy++) {
+    const dy = y0 + sy;
+    if (dy < 0 || dy >= dst.height) {
+      continue;
+    }
+    for (let sx = 0;sx < src.width; sx++) {
+      const dx = x0 + sx;
+      if (dx < 0 || dx >= dst.width) {
+        continue;
+      }
+      const s = (sy * src.width + sx) * 4;
+      const sa = src.rgba[s + 3] / 255;
+      if (sa === 0) {
+        continue;
+      }
+      const d = (dy * dst.width + dx) * 4;
+      const da = dst.rgba[d + 3] / 255;
+      const outA = sa + da * (1 - sa);
+      for (let c = 0;c < 3; c++) {
+        const sc = src.rgba[s + c];
+        const dc = dst.rgba[d + c];
+        dst.rgba[d + c] = Math.round((sc * sa + dc * da * (1 - sa)) / outA);
+      }
+      dst.rgba[d + 3] = Math.round(outA * 255);
+    }
+  }
+};
+var composeGroup = (group, rows, bitmapOf) => {
+  const first = group.items[0];
+  if (!first) {
+    throw new Error("compose: empty group");
+  }
+  const firstBitmap = bitmapOf(first.file);
+  const pxPerColumn = firstBitmap.width / first.columns;
+  const pxPerRow = firstBitmap.height / first.rows;
+  const out = {
+    width: Math.round(group.columns * pxPerColumn),
+    height: Math.round(rows * pxPerRow),
+    rgba: new Uint8Array(Math.round(group.columns * pxPerColumn) * Math.round(rows * pxPerRow) * 4)
+  };
+  for (const item of group.items) {
+    const bmp = bitmapOf(item.file);
+    over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round(item.top * pxPerRow));
+  }
+  return out;
 };
 var placeScene = (scene, art) => {
   const pets = scene.pets.map((p) => {
@@ -765,6 +1208,7 @@ var composeCells = (columns, rows, origin, layers) => {
 var STRIP_ROWS = 2;
 var isSingle = (group) => group.items.length === 1;
 var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
+var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
 var planDrawing = (world, art) => {
   const view = scene(world, art);
   const groups = groupOverlaps(placeScene(view, art));
@@ -869,7 +1313,8 @@ var createPetRuntime = (io, surface) => {
 };
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
-import { createSignal } from "solid-js";
+import { join as join3 } from "path";
+import { createSignal, Show } from "solid-js";
 
 // src/activity.ts
 var watchActivity = (data, pets) => {
@@ -971,10 +1416,52 @@ var art_default = {
 // src/art.ts
 var ART = art_default;
 
+// src/images.ts
+import { readFileSync } from "fs";
+import { join } from "path";
+import { NativeImage } from "@opentui/core";
+var CACHE_MAX = 300;
+var RETIRE_AFTER_MS = 1000;
+var rowsOf = (group) => isSingle(group) ? group.items[0].rows : STRIP_ROWS;
+var imageBank = (artDir) => {
+  const bitmaps = new Map;
+  const images = new Map;
+  const bitmapOf = (file) => {
+    let bitmap = bitmaps.get(file);
+    if (!bitmap) {
+      bitmap = decodePng(readFileSync(join(artDir, file)));
+      bitmaps.set(file, bitmap);
+    }
+    return bitmap;
+  };
+  const evict = () => {
+    for (const [key, image] of images) {
+      if (images.size <= CACHE_MAX) {
+        return;
+      }
+      images.delete(key);
+      setTimeout(() => image.dispose(), RETIRE_AFTER_MS);
+    }
+  };
+  return {
+    of: (group) => {
+      const key = frameKey(group);
+      let image = images.get(key);
+      if (!image) {
+        const { rgba, width, height } = composeGroup(group, rowsOf(group), bitmapOf);
+        image = NativeImage.fromRgba(rgba, width, height);
+        images.set(key, image);
+        evict();
+      }
+      return image;
+    }
+  };
+};
+
 // src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "fs/promises";
 import { homedir } from "os";
-import { dirname, join } from "path";
+import { dirname, join as join2 } from "path";
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var isMissing = (err) => err.code === "ENOENT";
 var nodeIO = (home = homedir()) => ({
@@ -992,7 +1479,7 @@ var nodeIO = (home = homedir()) => ({
   now: Date.now,
   rng: Math.random,
   newId,
-  rosterPath: join(home, ".agent-pets", "pets.json")
+  rosterPath: join2(home, ".agent-pets", "pets.json")
 });
 
 // src/pet.ts
@@ -1006,14 +1493,75 @@ var runPet = async (runtime, input) => {
   return runtime.command(cmd);
 };
 
-// src/strip.tsx
+// src/picture.tsx
 import { effect as _$effect } from "@opentui/solid";
+import { insertNode as _$insertNode } from "@opentui/solid";
 import { insert as _$insert } from "@opentui/solid";
 import { createComponent as _$createComponent } from "@opentui/solid";
 import { setProp as _$setProp } from "@opentui/solid";
 import { createElement as _$createElement } from "@opentui/solid";
 import { useTerminalDimensions } from "@opentui/solid";
 import { createComputed, createMemo, Index } from "solid-js";
+var PictureStrip = (props) => {
+  const dims = useTerminalDimensions();
+  createComputed(() => props.runtime.resize(dims().width));
+  const groups = createMemo(() => {
+    props.frame();
+    return props.runtime.plan(props.art).groups;
+  });
+  return (() => {
+    var _el$ = _$createElement("box");
+    _$setProp(_el$, "height", STRIP_ROWS);
+    _$setProp(_el$, "width", "100%");
+    _$setProp(_el$, "flexShrink", 0);
+    _$insert(_el$, _$createComponent(Index, {
+      get each() {
+        return groups();
+      },
+      children: (group) => {
+        const image = createMemo(() => props.images.of(group()));
+        const rows = () => rowsOf(group());
+        const top = () => isSingle(group()) ? group().items[0].top : 0;
+        return (() => {
+          var _el$2 = _$createElement("box"), _el$3 = _$createElement("image");
+          _$insertNode(_el$2, _el$3);
+          _$setProp(_el$2, "position", "absolute");
+          _$setProp(_el$3, "protocol", "kitty");
+          _$effect((_p$) => {
+            var _v$ = group().column, _v$2 = top(), _v$3 = group().columns, _v$4 = rows(), _v$5 = image(), _v$6 = group().columns, _v$7 = rows();
+            _v$ !== _p$.e && (_p$.e = _$setProp(_el$2, "left", _v$, _p$.e));
+            _v$2 !== _p$.t && (_p$.t = _$setProp(_el$2, "top", _v$2, _p$.t));
+            _v$3 !== _p$.a && (_p$.a = _$setProp(_el$2, "width", _v$3, _p$.a));
+            _v$4 !== _p$.o && (_p$.o = _$setProp(_el$2, "height", _v$4, _p$.o));
+            _v$5 !== _p$.i && (_p$.i = _$setProp(_el$3, "source", _v$5, _p$.i));
+            _v$6 !== _p$.n && (_p$.n = _$setProp(_el$3, "width", _v$6, _p$.n));
+            _v$7 !== _p$.s && (_p$.s = _$setProp(_el$3, "height", _v$7, _p$.s));
+            return _p$;
+          }, {
+            e: undefined,
+            t: undefined,
+            a: undefined,
+            o: undefined,
+            i: undefined,
+            n: undefined,
+            s: undefined
+          });
+          return _el$2;
+        })();
+      }
+    }));
+    return _el$;
+  })();
+};
+
+// src/strip.tsx
+import { effect as _$effect2 } from "@opentui/solid";
+import { insert as _$insert2 } from "@opentui/solid";
+import { createComponent as _$createComponent2 } from "@opentui/solid";
+import { setProp as _$setProp2 } from "@opentui/solid";
+import { createElement as _$createElement2 } from "@opentui/solid";
+import { useTerminalDimensions as useTerminalDimensions2 } from "@opentui/solid";
+import { createComputed as createComputed2, createMemo as createMemo2, Index as Index2 } from "solid-js";
 
 // src/runs.ts
 var runsOf = (row) => {
@@ -1033,32 +1581,32 @@ var runsOf = (row) => {
 
 // src/strip.tsx
 var Strip = (props) => {
-  const dims = useTerminalDimensions();
-  createComputed(() => props.runtime.resize(dims().width));
-  const rows = createMemo(() => {
+  const dims = useTerminalDimensions2();
+  createComputed2(() => props.runtime.resize(dims().width));
+  const rows = createMemo2(() => {
     props.frame();
     return stripCells(props.art, props.runtime.plan(props.art), dims().width);
   });
   return (() => {
-    var _el$ = _$createElement("box");
-    _$setProp(_el$, "height", STRIP_ROWS);
-    _$setProp(_el$, "width", "100%");
-    _$setProp(_el$, "flexDirection", "column");
-    _$setProp(_el$, "flexShrink", 0);
-    _$insert(_el$, _$createComponent(Index, {
+    var _el$ = _$createElement2("box");
+    _$setProp2(_el$, "height", STRIP_ROWS);
+    _$setProp2(_el$, "width", "100%");
+    _$setProp2(_el$, "flexDirection", "column");
+    _$setProp2(_el$, "flexShrink", 0);
+    _$insert2(_el$, _$createComponent2(Index2, {
       get each() {
         return rows();
       },
       children: (row) => (() => {
-        var _el$2 = _$createElement("text");
-        _$insert(_el$2, _$createComponent(Index, {
+        var _el$2 = _$createElement2("text");
+        _$insert2(_el$2, _$createComponent2(Index2, {
           get each() {
             return runsOf(row());
           },
           children: (run) => (() => {
-            var _el$3 = _$createElement("span");
-            _$insert(_el$3, () => run().text);
-            _$effect((_$p) => _$setProp(_el$3, "style", {
+            var _el$3 = _$createElement2("span");
+            _$insert2(_el$3, () => run().text);
+            _$effect2((_$p) => _$setProp2(_el$3, "style", {
               fg: run().fg,
               bg: run().bg
             }, _$p));
@@ -1078,6 +1626,10 @@ var tui_default = Plugin.define({
   async setup(context) {
     const runtime = createPetRuntime(nodeIO(), SURFACE);
     await runtime.start();
+    const images = imageBank(join3(import.meta.dirname, "art"));
+    const [kitty, setKitty] = createSignal(context.renderer.capabilities?.kitty_graphics === true);
+    const onCapabilities = (caps) => setKitty(caps.kitty_graphics);
+    context.renderer.on("capabilities", onCapabilities);
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {
       runtime.tick().catch(() => {});
@@ -1085,10 +1637,25 @@ var tui_default = Plugin.define({
     }, TICK_MS);
     const dispose = context.ui.slot({
       append: "app",
-      render: () => _$createComponent2(Strip, {
-        runtime,
-        art: ART,
-        frame
+      render: () => _$createComponent3(Show, {
+        get when() {
+          return kitty();
+        },
+        get fallback() {
+          return _$createComponent3(Strip, {
+            runtime,
+            art: ART,
+            frame
+          });
+        },
+        get children() {
+          return _$createComponent3(PictureStrip, {
+            runtime,
+            art: ART,
+            frame,
+            images
+          });
+        }
       })
     });
     context.keymap.layer(() => ({
@@ -1124,6 +1691,7 @@ var tui_default = Plugin.define({
     const unwatch = watchActivity(context.data, runtime);
     return () => {
       unwatch();
+      context.renderer.off("capabilities", onCapabilities);
       clearInterval(timer);
       dispose();
     };
