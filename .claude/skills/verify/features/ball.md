@@ -27,7 +27,7 @@ Launch with `bin/launch.sh opencode`. The recipe is the same: `bin/send.sh "$RUN
 
 ### Pi
 
-Launch with `bin/launch.sh pi block`. `bin/send.sh "$RUN" "/pet ball" 1` shows ` Threw a ball.` in the chat, and `bin/strip.sh "$RUN"` shows `●` in the 2 rows above the footer. Poll as above.
+Launch with `bin/launch.sh pi block`. `bin/send.sh "$RUN" "/pet ball" 1` shows ` Threw a ball.` in the chat, and `bin/strip.sh "$RUN"` shows `●` in the 2 rows under the footer. Poll as above.
 
 ## Gotchas
 
