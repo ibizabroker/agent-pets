@@ -7,7 +7,11 @@ block="$(cat "$run/block")"
 harness="$(cat "$run/harness" 2>/dev/null || echo claude)"
 screen="$(rex capture -b "$block" 2>&1)" || { echo "FAIL pane $block is gone"; exit 1; }
 ok=0
-if [ "$harness" = opencode ]; then
+if [ "$harness" = pi ]; then
+  grep -q "%/" <<<"$screen" && echo "ok   pi footer is up" || { echo "FAIL pi footer not up"; ok=1; }
+  grep -q "^────────────────────" <<<"$screen" && echo "ok   editor is up" || { echo "FAIL editor not up"; ok=1; }
+  grep -qi "failed to load\|extension.*error\|error.*extension\|agent-pets.*\(error\|fail\)" <<<"$screen" && { echo "FAIL extension reported an error:"; grep -i "extension\|agent-pets" <<<"$screen" | tail -3; ok=1; } || echo "ok   no extension errors on screen"
+elif [ "$harness" = opencode ]; then
   grep -q "ctrl+p commands" <<<"$screen" && echo "ok   opencode prompt is up" || { echo "FAIL opencode prompt not up"; ok=1; }
   grep -qi "plugin.*\(error\|fail\)\|\(error\|fail\).*plugin\|agent-pets.*\(error\|fail\)" <<<"$screen" && { echo "FAIL plugin reported an error:"; grep -i "plugin\|agent-pets" <<<"$screen" | tail -3; ok=1; } || echo "ok   no plugin errors on screen"
 else
