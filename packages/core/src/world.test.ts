@@ -164,13 +164,21 @@ describe('ball', () => {
     }
   });
 
-  test('sleeping pets ignore the ball', () => {
+  test('a ball thrown at sleeping pets wakes them all and they chase and kick it', () => {
     const rng = seeded(5);
     let w = run(worldWith(three, rng), IDLE_MS + 1000, rng);
+    expect(scene(w, testArt).pets.every((p) => p.pose === 'sleep')).toBe(true);
     w = step(w, { type: 'throw-ball', nowMs: w.nowMs }, rng);
-    expect(w.pets.every((p) => p.activity.kind === 'sleep')).toBe(true);
-    w = run(w, 16_000, rng);
-    expect(w.ball).toBeNull();
+    const poses = new Set<string>();
+    const rows = new Set<number>();
+    run(w, 5000, rng, (cur) => {
+      const view = scene(cur, testArt);
+      view.pets.forEach((p) => poses.add(p.pose));
+      rows.add(view.ball?.row ?? -1);
+    });
+    expect(poses).not.toContain('sleep');
+    expect(poses).toContain('play');
+    expect(rows).toContain(1);
   });
 
   test('the thrown ball is in the picture from its first frame, entering at either edge', () => {

@@ -528,8 +528,8 @@ var step = (world, event, rng) => {
         expiresMs: event.nowMs + BALL_LIFETIME_MS,
         lastKickMs: event.nowMs
       };
-      const pets = world.pets.map((p) => isAsleep(p.activity) ? p : start(p, { kind: "chase" }, event.nowMs));
-      return { ...world, ball, pets };
+      const pets = world.pets.map((p) => start(p, { kind: "chase" }, event.nowMs));
+      return { ...world, ball, pets, lastActivityMs: event.nowMs };
     }
   }
 };
