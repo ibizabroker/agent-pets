@@ -66,6 +66,17 @@ export const createPetRuntime = (io: RuntimeIO) => {
         await syncRoster().catch(() => {});
       }
     },
+    activity: () => dispatch({ type: 'session-active', nowMs: io.now() }),
+    working: (on: boolean) => {
+      if (on !== world.working) {
+        dispatch({ type: 'working', working: on, nowMs: io.now() });
+      }
+    },
+    resize: (columns: number) => {
+      if (columns !== world.columns) {
+        dispatch({ type: 'resize', columns });
+      }
+    },
     scene: (art: ArtManifest) => scene(world, art),
   };
 };
