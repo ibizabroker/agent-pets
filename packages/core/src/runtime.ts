@@ -1,0 +1,63 @@
+import { EMPTY_ROSTER, firstRunRoster, parseRoster, serializeRoster } from './roster';
+import type { ArtManifest, PetId, Rng, Roster, WorldEvent } from './types';
+import { createWorld, scene, step } from './world';
+
+export const TICK_MS = 125;
+const DEFAULT_COLUMNS = 80;
+
+export type RuntimeIO = {
+  readText(path: string): Promise<string | null>;
+  writeText(path: string, text: string): Promise<void>;
+  mtimeMs(path: string): Promise<number | null>;
+  now(): number;
+  rng: Rng;
+  newId(): PetId;
+  rosterPath: string;
+};
+
+export type PetRuntime = ReturnType<typeof createPetRuntime>;
+
+export const createPetRuntime = (io: RuntimeIO) => {
+  let world = createWorld(io.now(), DEFAULT_COLUMNS);
+  let rosterMtimeMs = 0;
+
+  const dispatch = (event: WorldEvent) => {
+    world = step(world, event, io.rng);
+  };
+
+  const readRoster = async (): Promise<Roster> => {
+    try {
+      const text = await io.readText(io.rosterPath);
+      return text === null ? EMPTY_ROSTER : parseRoster(JSON.parse(text));
+    } catch {
+      return EMPTY_ROSTER;
+    }
+  };
+
+  const writeRoster = async (roster: Roster) => {
+    await io.writeText(io.rosterPath, serializeRoster(roster));
+    rosterMtimeMs = (await io.mtimeMs(io.rosterPath)) ?? 0;
+  };
+
+  const syncRoster = async () => {
+    const mtime = await io.mtimeMs(io.rosterPath);
+    if (mtime === null) {
+      if (rosterMtimeMs === 0) {
+        const roster = firstRunRoster(io.newId, io.rng);
+        await writeRoster(roster);
+        dispatch({ type: 'roster', roster, nowMs: io.now() });
+      }
+      return;
+    }
+    if (mtime === rosterMtimeMs) {
+      return;
+    }
+    rosterMtimeMs = mtime;
+    dispatch({ type: 'roster', roster: await readRoster(), nowMs: io.now() });
+  };
+
+  return {
+    start: syncRoster,
+    scene: (art: ArtManifest) => scene(world, art),
+  };
+};
