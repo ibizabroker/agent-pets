@@ -20,7 +20,7 @@ export const DUCK_PERIODS: Record<Pose, number> = {
   walk: 1 / 1.4,
   sit: 3,
   sleep: 1 / 0.32,
-  play: 1 / 1.6,
+  play: 0.8,
 };
 
 type DuckPose = {
@@ -35,7 +35,7 @@ type DuckPose = {
 };
 
 const LEGLESS_BODY_DROP = 3;
-const WING_FLAPS_PER_HOP = 3;
+const WING_FLAPS_PER_HOP = 4;
 
 function duck(c: Ctx2D, d: DuckDesign, P: DuckPose): void {
   const b = (P.bob ?? 0) + LEGLESS_BODY_DROP;

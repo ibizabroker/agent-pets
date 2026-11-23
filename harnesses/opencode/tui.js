@@ -1426,8 +1426,8 @@ var art_default = {
           fps: 1.9
         },
         play: {
-          count: 6,
-          fps: 9.6
+          count: 8,
+          fps: 10
         }
       }
     },
@@ -1451,8 +1451,8 @@ var art_default = {
           fps: 1.9
         },
         play: {
-          count: 6,
-          fps: 9
+          count: 8,
+          fps: 10
         }
       }
     }

@@ -31,7 +31,7 @@ export const CRAB_PERIODS: Record<Pose, number> = {
   walk: 1 / 2.2,
   sit: 3,
   sleep: 1 / 0.32,
-  play: 1 / 1.5,
+  play: 0.8,
 };
 
 type Claw = { x: number; y: number; open: number };
