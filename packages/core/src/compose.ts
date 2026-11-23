@@ -85,13 +85,14 @@ export const composeGroup = (
     height: Math.round(rows * pxPerRow),
     rgba: new Uint8Array(Math.round(group.columns * pxPerColumn) * Math.round(rows * pxPerRow) * 4),
   };
+  const groupTop = Math.min(...group.items.map((item) => item.top));
   for (const item of group.items) {
     const bmp = bitmapOf(item.file);
     over(
       out,
       bmp,
       Math.round((item.column - group.column) * pxPerColumn),
-      Math.round(item.top * pxPerRow),
+      Math.round((item.top - groupTop) * pxPerRow),
     );
   }
   return out;
