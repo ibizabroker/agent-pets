@@ -5,6 +5,7 @@ import { IDLE_MS } from './types';
 import { fakeIO, roster, testArt } from './testkit';
 
 const ROSTER = '/home/.agent-pets/pets.json';
+const SURFACE = { forceImage: true };
 const mo = serializeRoster(roster(['a', 'cat', 'Mo']));
 
 const tickTimes = async (runtime: PetRuntime, n: number) => {
@@ -20,7 +21,7 @@ const ballShown = (runtime: PetRuntime) =>
 describe('roster sync', () => {
   test('the first run writes a roster with one random pet and shows it', async () => {
     const { io, contents } = fakeIO();
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     const written = parseRoster(JSON.parse(contents.get(ROSTER) ?? 'null'));
     expect(written.pets).toHaveLength(1);
@@ -29,7 +30,7 @@ describe('roster sync', () => {
 
   test('an existing roster is shown and left alone', async () => {
     const { io, contents } = fakeIO({ [ROSTER]: mo });
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     expect(contents.get(ROSTER)).toBe(mo);
     expect(shownIds(runtime)).toEqual(['a']);
@@ -37,7 +38,7 @@ describe('roster sync', () => {
 
   test('a corrupt roster shows no pets and is not overwritten', async () => {
     const { io, contents } = fakeIO({ [ROSTER]: '{nope' });
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     expect(shownIds(runtime)).toEqual([]);
     expect(contents.get(ROSTER)).toBe('{nope');
@@ -45,7 +46,7 @@ describe('roster sync', () => {
 
   test('edits made elsewhere are picked up on the sixteenth tick', async () => {
     const { io } = fakeIO({ [ROSTER]: mo });
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     await io.writeText(ROSTER, serializeRoster(roster(['a', 'cat', 'Mo'], ['b', 'duck', 'Duck'])));
     await tickTimes(runtime, 15);
@@ -62,7 +63,7 @@ describe('roster sync', () => {
         throw new Error('disk gone');
       },
     };
-    await tickTimes(createPetRuntime(failing), 32);
+    await tickTimes(createPetRuntime(failing, SURFACE), 32);
   });
 });
 
@@ -78,7 +79,7 @@ describe('the session', () => {
 
   test('pets fall asleep when idle and wake on session activity', async () => {
     const { io, advance } = fakeIO({ [ROSTER]: mo });
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     await idle(runtime, advance);
     expect(poses(runtime)).toEqual(['sleep']);
@@ -88,7 +89,7 @@ describe('the session', () => {
 
   test('pets stay awake while the agent is working', async () => {
     const { io, advance } = fakeIO({ [ROSTER]: mo });
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     runtime.working(true);
     await idle(runtime, advance);
@@ -97,7 +98,7 @@ describe('the session', () => {
 
   test('the strip disappears when the terminal is too narrow and returns when it widens', async () => {
     const { io } = fakeIO({ [ROSTER]: mo });
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     runtime.resize(30);
     expect(shownIds(runtime)).toEqual([]);
@@ -109,7 +110,7 @@ describe('the session', () => {
 describe('commands', () => {
   const started = async (files: Record<string, string> = { [ROSTER]: mo }) => {
     const { io, contents } = fakeIO(files);
-    const runtime = createPetRuntime(io);
+    const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     return { runtime, contents };
   };
@@ -155,5 +156,14 @@ describe('commands', () => {
     const reply = await runtime.command({ type: 'ball' });
     expect(reply).toEqual({ kind: 'toast', lines: ['Threw a ball.'] });
     expect(ballShown(runtime)).toBe(true);
+  });
+
+  test('help lists force-image only for a harness that offers it', async () => {
+    for (const forceImage of [true, false]) {
+      const runtime = createPetRuntime(fakeIO({ [ROSTER]: mo }).io, { forceImage });
+      const reply = await runtime.command({ type: 'help' });
+      expect(reply.kind).toBe('log');
+      expect(reply.lines.join('\n').includes('force-image')).toBe(forceImage);
+    }
   });
 });

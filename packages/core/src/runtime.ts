@@ -1,3 +1,4 @@
+import { helpOf, type CommandSurface } from './commands';
 import {
   applyCommand,
   EMPTY_ROSTER,
@@ -26,7 +27,7 @@ export type RuntimeIO = {
 
 export type PetRuntime = ReturnType<typeof createPetRuntime>;
 
-export const createPetRuntime = (io: RuntimeIO) => {
+export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let rosterMtimeMs = 0;
   let ticks = 0;
@@ -75,6 +76,9 @@ export const createPetRuntime = (io: RuntimeIO) => {
       }
     },
     command: async (cmd: PetCommand): Promise<Reply> => {
+      if (cmd.type === 'help') {
+        return { kind: 'log', lines: helpOf(surface) };
+      }
       const current = await readRoster();
       const { roster, reply } = applyCommand(current, cmd, io.newId, io.rng);
       if (roster !== current) {

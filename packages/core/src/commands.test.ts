@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { HELP, parsePetCommand, USAGE } from './commands';
+import { helpOf, parsePetCommand, usageOf } from './commands';
 
 describe('parsePetCommand', () => {
   test('empty and help show help', () => {
@@ -67,14 +67,21 @@ describe('parsePetCommand', () => {
   });
 });
 
-test('help lists every usage line with a description, aligned', () => {
-  const usages = USAGE.split('\n');
-  const [header, ...rows] = HELP;
-  expect(header).toBe('Pet commands:');
-  expect(rows.length).toBe(usages.length);
-  const width = Math.max(...usages.map((u) => u.length));
-  rows.forEach((line, i) => {
-    expect(line.startsWith(usages[i]!)).toBe(true);
-    expect(line.slice(width).trim().length).toBeGreaterThan(0);
+describe.each([{ forceImage: true }, { forceImage: false }])('help with %o', (surface) => {
+  const usages = usageOf(surface).split('\n');
+  const [header, ...rows] = helpOf(surface);
+  test('lists every usage line with a description, aligned', () => {
+    expect(header).toBe('Pet commands:');
+    expect(rows.length).toBe(usages.length);
+    const width = Math.max(...usages.map((u) => u.length));
+    rows.forEach((line, i) => {
+      expect(line.startsWith(usages[i]!)).toBe(true);
+      expect(line.slice(width).trim().length).toBeGreaterThan(0);
+    });
+  });
+
+  test('offers force-image only when the harness has it', () => {
+    expect(usages.some((u) => u.includes('force-image'))).toBe(surface.forceImage);
+    expect(rows.join('\n').includes('force-image')).toBe(surface.forceImage);
   });
 });

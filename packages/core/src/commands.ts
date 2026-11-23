@@ -2,7 +2,13 @@ import { PET_KINDS, type PetCommand } from './types';
 
 export const MAX_NAME_LENGTH = 16;
 
-const COMMANDS: readonly { readonly usage: string; readonly about: string }[] = [
+type CommandInfo = {
+  readonly usage: string;
+  readonly about: string;
+  readonly forceImage?: true;
+};
+
+const COMMANDS: readonly CommandInfo[] = [
   {
     usage: '/pet spawn [cat|duck|crab] [name]',
     about: 'Add a pet. Kind and name are random if left out.',
@@ -12,16 +18,28 @@ const COMMANDS: readonly { readonly usage: string; readonly about: string }[] = 
   { usage: '/pet list', about: 'Show your pets.' },
   { usage: '/pet ball', about: 'Throw a ball for your pets to chase.' },
   { usage: '/pet hide | show', about: 'Hide the pets, or bring them back.' },
-  { usage: '/pet force-image [on|off]', about: 'Show pets as pictures in terminals like Rex.' },
+  {
+    usage: '/pet force-image [on|off]',
+    about: 'Show pets as pictures in terminals like Rex.',
+    forceImage: true,
+  },
 ];
 
-export const USAGE = COMMANDS.map((c) => c.usage).join('\n');
+export type CommandSurface = { readonly forceImage: boolean };
 
-const usageWidth = Math.max(...COMMANDS.map((c) => c.usage.length));
-export const HELP: readonly string[] = [
-  'Pet commands:',
-  ...COMMANDS.map((c) => `${c.usage.padEnd(usageWidth)}   ${c.about}`),
-];
+const offered = ({ forceImage }: CommandSurface) =>
+  COMMANDS.filter((c) => forceImage || !c.forceImage);
+
+export const usageOf = (surface: CommandSurface): string =>
+  offered(surface)
+    .map((c) => c.usage)
+    .join('\n');
+
+export const helpOf = (surface: CommandSurface): readonly string[] => {
+  const commands = offered(surface);
+  const width = Math.max(...commands.map((c) => c.usage.length));
+  return ['Pet commands:', ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
+};
 
 const isControlCharacter = (ch: string): boolean => {
   const code = ch.codePointAt(0)!;

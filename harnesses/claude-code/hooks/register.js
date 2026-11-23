@@ -17,15 +17,20 @@ var COMMANDS = [
   { usage: "/pet list", about: "Show your pets." },
   { usage: "/pet ball", about: "Throw a ball for your pets to chase." },
   { usage: "/pet hide | show", about: "Hide the pets, or bring them back." },
-  { usage: "/pet force-image [on|off]", about: "Show pets as pictures in terminals like Rex." }
+  {
+    usage: "/pet force-image [on|off]",
+    about: "Show pets as pictures in terminals like Rex.",
+    forceImage: true
+  }
 ];
-var USAGE = COMMANDS.map((c) => c.usage).join(`
+var offered = ({ forceImage }) => COMMANDS.filter((c) => forceImage || !c.forceImage);
+var usageOf = (surface) => offered(surface).map((c) => c.usage).join(`
 `);
-var usageWidth = Math.max(...COMMANDS.map((c) => c.usage.length));
-var HELP = [
-  "Pet commands:",
-  ...COMMANDS.map((c) => `${c.usage.padEnd(usageWidth)}   ${c.about}`)
-];
+var helpOf = (surface) => {
+  const commands = offered(surface);
+  const width = Math.max(...commands.map((c) => c.usage.length));
+  return ["Pet commands:", ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
+};
 var isControlCharacter = (ch) => {
   const code = ch.codePointAt(0);
   return code <= 31 || code === 127;
@@ -284,8 +289,6 @@ var applyCommand = (roster, cmd, newId, rng) => {
         roster,
         reply: log("force-image edits Claude Code settings, so only the harness handles it.")
       };
-    case "help":
-      return { roster, reply: log(...HELP) };
   }
 };
 // packages/core/src/world.ts
@@ -1273,7 +1276,7 @@ var blockCells = (art, group, placements) => {
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
 var DEFAULT_COLUMNS = 80;
-var createPetRuntime = (io) => {
+var createPetRuntime = (io, surface) => {
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let rosterMtimeMs = 0;
   let ticks = 0;
@@ -1317,6 +1320,9 @@ var createPetRuntime = (io) => {
       }
     },
     command: async (cmd) => {
+      if (cmd.type === "help") {
+        return { kind: "log", lines: helpOf(surface) };
+      }
       const current = await readRoster();
       const { roster, reply } = applyCommand(current, cmd, io.newId, io.rng);
       if (roster !== current) {
@@ -1344,6 +1350,7 @@ var createPetRuntime = (io) => {
 };
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+var SURFACE = { forceImage: true };
 var runtime2;
 var started;
 var settingsPath = "";
@@ -1426,7 +1433,7 @@ async function start2($) {
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get("TERM_PROGRAM");
   forceFlagAtStartup = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
-  const created = createPetRuntime(engineIO($, `${home}/.agent-pets/pets.json`));
+  const created = createPetRuntime(engineIO($, `${home}/.agent-pets/pets.json`), SURFACE);
   await created.start();
   runtime2 = created;
   $.clock.every(TICK_MS, () => onTick($, created));
@@ -1547,7 +1554,7 @@ function register(on) {
     const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
-      return shown([cmd.error, ...USAGE.split(`
+      return shown([cmd.error, ...usageOf(SURFACE).split(`
 `)]);
     }
     if (cmd.type === "force-image") {
