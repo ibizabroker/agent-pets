@@ -1342,6 +1342,20 @@ var runsOf = (row) => {
   }
   return runs;
 };
+// ../../packages/core/src/pet.ts
+var SURFACE = { forceImage: false };
+var runPet = async (runtime, input) => {
+  const cmd = parsePetCommand(input ?? "", SURFACE);
+  if ("error" in cmd) {
+    return { kind: "log", lines: [cmd.error, ...usageOf(SURFACE).split(`
+`)] };
+  }
+  return runtime.command(cmd);
+};
+var subcommandsOf = (usage) => usage.replace(/^\/pet /, "").split(" | ").map((part) => part.split(" ")[0]);
+var SUBCOMMANDS = [...usageOf(SURFACE).split(`
+`).flatMap(subcommandsOf), "help"];
+var PET_DESCRIPTION = `Your pets [${SUBCOMMANDS.join("|")}]`;
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join3 } from "path";
@@ -1524,21 +1538,6 @@ var nodeIO = (home = homedir()) => ({
   newId,
   rosterPath: join2(home, ".agent-pets", "pets.json")
 });
-
-// src/pet.ts
-var SURFACE = { forceImage: false };
-var runPet = async (runtime, input) => {
-  const cmd = parsePetCommand(input ?? "", SURFACE);
-  if ("error" in cmd) {
-    return { kind: "log", lines: [cmd.error, ...usageOf(SURFACE).split(`
-`)] };
-  }
-  return runtime.command(cmd);
-};
-var subcommandsOf = (usage) => usage.replace(/^\/pet /, "").split(" | ").map((part) => part.split(" ")[0]);
-var SUBCOMMANDS = [...usageOf(SURFACE).split(`
-`).flatMap(subcommandsOf), "help"];
-var PET_DESCRIPTION = `Your pets [${SUBCOMMANDS.join("|")}]`;
 
 // src/picture.tsx
 import { insertNode as _$insertNode } from "@opentui/solid";

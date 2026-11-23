@@ -1,10 +1,6 @@
-import {
-  parsePetCommand,
-  usageOf,
-  type CommandSurface,
-  type PetRuntime,
-  type Reply,
-} from '@agent-pets/core';
+import { parsePetCommand, usageOf, type CommandSurface } from './commands';
+import type { PetRuntime } from './runtime';
+import type { Reply } from './roster';
 
 export const SURFACE: CommandSurface = { forceImage: false };
 

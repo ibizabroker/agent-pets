@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { createPetRuntime } from '@agent-pets/core';
-import { fakeIO } from '../../../packages/core/src/testkit';
+import { createPetRuntime } from './runtime';
+import { fakeIO } from './testkit';
 import { PET_DESCRIPTION, runPet, SURFACE } from './pet';
 
 const runtime = () => createPetRuntime(fakeIO().io, SURFACE);

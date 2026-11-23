@@ -1,4 +1,11 @@
-import { createPetRuntime, TICK_MS, type Rgb } from '@agent-pets/core';
+import {
+  createPetRuntime,
+  PET_DESCRIPTION,
+  runPet,
+  SURFACE,
+  TICK_MS,
+  type Rgb,
+} from '@agent-pets/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { join } from 'node:path';
 import { createSignal, Show } from 'solid-js';
@@ -6,7 +13,6 @@ import { watchActivity } from './activity';
 import { ART } from './art';
 import { imageBank } from './images';
 import { nodeIO } from '@agent-pets/core/node';
-import { PET_DESCRIPTION, runPet, SURFACE } from './pet';
 import { PictureStrip } from './picture';
 import { Strip } from './strip';
 import { terminalBackground } from './terminalBackground';
