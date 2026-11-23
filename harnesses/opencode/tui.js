@@ -1,5 +1,9 @@
 // @bun
 // src/tui.tsx
+import { effect as _$effect3 } from "@opentui/solid";
+import { insert as _$insert3 } from "@opentui/solid";
+import { setProp as _$setProp3 } from "@opentui/solid";
+import { createElement as _$createElement3 } from "@opentui/solid";
 import { createComponent as _$createComponent3 } from "@opentui/solid";
 
 // ../../packages/core/src/types.ts
@@ -1326,7 +1330,7 @@ var createPetRuntime = (io, surface) => {
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join3 } from "path";
-import { createSignal, Show } from "solid-js";
+import { createMemo as createMemo3, createSignal, Show } from "solid-js";
 
 // src/activity.ts
 var watchActivity = (data, pets) => {
@@ -1428,6 +1432,24 @@ var art_default = {
 // src/art.ts
 var ART = art_default;
 
+// src/pet.ts
+var SURFACE = { forceImage: false };
+var runPet = async (runtime, input) => {
+  const cmd = parsePetCommand(input ?? "", SURFACE);
+  if ("error" in cmd) {
+    return { kind: "log", lines: [cmd.error, ...usageOf(SURFACE).split(`
+`)] };
+  }
+  return runtime.command(cmd);
+};
+
+// src/hint.ts
+var subcommandsOf = (usage) => usage.replace(/^\/pet /, "").split(" | ").map((part) => part.split(" ")[0]);
+var PET_HINT = [...usageOf(SURFACE).split(`
+`).flatMap(subcommandsOf), "help"].join(" | ");
+var wantsPetHint = (draft) => /^\/pet\s*$/.test(draft);
+var draftOf = (focused) => focused && ("plainText" in focused) && typeof focused.plainText === "string" ? focused.plainText : "";
+
 // src/images.ts
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -1494,17 +1516,6 @@ var nodeIO = (home = homedir()) => ({
   newId,
   rosterPath: join2(home, ".agent-pets", "pets.json")
 });
-
-// src/pet.ts
-var SURFACE = { forceImage: false };
-var runPet = async (runtime, input) => {
-  const cmd = parsePetCommand(input ?? "", SURFACE);
-  if ("error" in cmd) {
-    return { kind: "log", lines: [cmd.error, ...usageOf(SURFACE).split(`
-`)] };
-  }
-  return runtime.command(cmd);
-};
 
 // src/picture.tsx
 import { insertNode as _$insertNode } from "@opentui/solid";
@@ -1697,6 +1708,28 @@ var tui_default = Plugin.define({
         }
       })
     });
+    const disposeHint = context.ui.slot({
+      prepend: "prompt.footer.status",
+      render: () => {
+        const shown = createMemo3(() => {
+          frame();
+          return wantsPetHint(draftOf(context.renderer.currentFocusedRenderable));
+        });
+        return _$createComponent3(Show, {
+          get when() {
+            return shown();
+          },
+          get children() {
+            var _el$ = _$createElement3("text");
+            _$setProp3(_el$, "wrapMode", "none");
+            _$setProp3(_el$, "flexShrink", 0);
+            _$insert3(_el$, PET_HINT);
+            _$effect3((_$p) => _$setProp3(_el$, "fg", context.theme.text.muted, _$p));
+            return _el$;
+          }
+        });
+      }
+    });
     context.keymap.layer(() => ({
       mode: "global",
       commands: [{
@@ -1734,6 +1767,7 @@ var tui_default = Plugin.define({
       clearInterval(timer);
       process.off("exit", terminal.reset);
       terminal.reset();
+      disposeHint();
       dispose();
     };
   }
