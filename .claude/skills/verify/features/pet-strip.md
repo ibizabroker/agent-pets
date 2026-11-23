@@ -39,14 +39,14 @@ Preconditions: at least one pet in the roster.
 
 ### Pi
 
-- **Launch, block:** `bin/launch.sh pi block`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the 2 rows above the footer, and `--kind` prints `block`.
-- **Placement:** `rex capture` shows the prompt box (two rule lines), the 2 strip rows, then the footer (cwd line, `0.0%/0 (auto)` line). The strip is not the last 2 rows.
+- **Launch, block:** `bin/launch.sh pi block`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the 2 rows under the footer, and `--kind` prints `block`.
+- **Placement:** `rex capture` shows the prompt box (two rule lines), the footer (cwd line, `0.0%/0 (auto)` line), then the 2 strip rows as the last rows of the screen. If the strip sits between the prompt box and the footer instead, the extension did not find Pi's built-in footer and fell back to a widget.
 - **Hide and show:** `/pet hide` gives `Pets hidden. /pet show brings them back.`, `--kind` prints `empty`. `/pet show` gives `Pets are back.`
-- **Picture:** `bin/launch.sh pi` in a kitty-graphics terminal (Rex needs no flag). `rex capture` cannot see the pictures, so `--kind` prints `empty`. Prove them from `$RUN/write.log`: `grep -ao 'a=T' "$RUN/write.log" | wc -l` grows while pets move and stops after `/pet hide` (the log has no newlines, so `grep -c` always says 1), and every id that stops drawing gets an `a=d,d=I,i=<id>` delete. While another extension's overlay is open the strip falls back to block rows. A person must look for the final word on size and transparency.
+- **Picture:** `bin/launch.sh pi` in a kitty-graphics terminal (Rex needs no flag). `rex capture` cannot see the pictures, so `--kind` prints `empty`. Prove them from `$RUN/write.log`. Each upload follows a `\x1b[<rows-1>;1H` cursor move, which is the second-to-last row of the pane. `grep -ao 'a=T' "$RUN/write.log" | wc -l` grows while pets move and stops after `/pet hide` (the log has no newlines, so `grep -c` always says 1), and every id that stops drawing gets an `a=d,d=I,i=<id>` delete. While another extension's overlay is open the strip falls back to block rows. A person must look for the final word on size and transparency.
 
 ## Gotchas
 
-- On Pi the `/pet ` completion menu opens between the prompt box and the strip while you type. `strip.sh` still finds the strip, but a capture then shows it below the menu. Clear the menu with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
+- On Pi the `/pet ` completion menu opens between the prompt box and the footer while you type, and the strip stays at the bottom. Clear the menu with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 - `rex capture` shows glyphs, not pixels. Use `bun tools/fallback-gallery.ts OUT.png` and Read it for a claim about how block art looks.
 - Picture mode in Rex needs the force flag. `launch.sh picture` sets it for that session only.
 - Flicker can't be seen in text captures. For Ghostty, `tools/flicker.sh` takes rapid screenshots. Rex has no equivalent here, so say flicker was not checked.

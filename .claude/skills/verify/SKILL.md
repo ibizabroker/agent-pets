@@ -9,7 +9,7 @@ The product is a Claude Code mod (`harnesses/claude-code`). Users see pets walk 
 
 The OpenCode harness (`harnesses/opencode`) is a TUI plugin. Its strip is the last 2 rows of the screen, below the prompt footer, and `/pet` is a slash command typed at the OpenCode prompt.
 
-The Pi harness (`harnesses/pi`) is a Pi extension. Its strip is a `belowEditor` widget: it sits under the prompt box and above Pi's own 2-row footer (cwd line, then a `0.0%/0 (auto)` stats line), not at the bottom of the screen. `/pet` is a registered command typed at Pi's prompt, and its replies are grey notify blocks in the chat.
+The Pi harness (`harnesses/pi`) is a Pi extension. Its strip is the last 2 rows of the screen, under Pi's own 2-row footer (cwd line, then a `0.0%/0 (auto)` stats line). The extension wraps the built-in footer with `setFooter`. If it cannot find that footer, the strip falls back to a `belowEditor` widget between the prompt box and the footer. `/pet` is a registered command typed at Pi's prompt, and its replies are grey notify blocks in the chat.
 
 Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code, `opencode` (v2.3.2, no login needed) for OpenCode, or `pi` (1.6.0, no login or model needed) for Pi. Every helper below is in `bin/` next to this file. Run them from the repo root.
 
@@ -81,7 +81,7 @@ rex capture -b "$(cat "$RUN/block")"                        # full screen, any t
 rex capture --format=html -b "$(cat "$RUN/block")"          # keeps colours
 ```
 
-`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows above its 2-row footer, found from the last `%/` line. That anchor holds while the `/pet ` completion menu is open, which pushes the strip down. `send.sh` presses Escape first on OpenCode, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
+`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows under its footer's `%/` stats line, found from the last `%/` line. `send.sh` presses Escape first on OpenCode, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
 
 How things read in a capture:
 - **Block pets** are quadrant and eighth-block glyphs. The cat is `▖▗` ears and `••` eyes, the duck is `▟•▄` head and beak, and the crab is `ʘ ʘ` eyes between `▙ ▟` claws.
