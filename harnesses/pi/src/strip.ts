@@ -1,13 +1,17 @@
 import {
   runsOf,
   stripCells,
+  STRIP_ROWS,
   TICK_MS,
   type ArtManifest,
   type Cell,
+  type Group,
   type PetRuntime,
 } from '@agent-pets/core';
 import type { ExtensionContext } from '@earendil-works/pi-coding-agent';
 import type { TUI } from '@earendil-works/pi-tui';
+import { deletePicture, drawPicture } from './kitty';
+import type { PictureBank } from './pictures';
 
 export const WIDGET_KEY = 'agent-pets';
 
@@ -24,26 +28,68 @@ export const ansiRow = (row: readonly Cell[]): string =>
     })
     .join('');
 
-export const stripLines = (runtime: PetRuntime, art: ArtManifest, width: number): string[] => {
-  runtime.resize(width);
-  const drawing = runtime.plan(art);
-  return drawing.groups.length === 0 ? [] : stripCells(art, drawing, width).map(ansiRow);
+const PICTURE_ID = 0x50455400;
+
+const skip = (columns: number) => `\x1b[${columns}C`;
+
+export const pictureLine = (groups: readonly Group[], pictures: PictureBank): string => {
+  let column = 0;
+  return groups
+    .map((group, slot) => {
+      const id = PICTURE_ID + slot;
+      const gap = ' '.repeat(group.column - column);
+      column = group.column + group.columns;
+      return (
+        gap +
+        (slot === 0 ? '' : deletePicture(id)) +
+        drawPicture(pictures.of(group), { id, columns: group.columns, rows: STRIP_ROWS }) +
+        skip(group.columns)
+      );
+    })
+    .join('');
+};
+
+type Host = Pick<TUI, 'hasOverlay' | 'requestRender'> & {
+  terminal: Pick<TUI['terminal'], 'write'>;
 };
 
 export const mountStrip = (
   ui: Pick<ExtensionContext['ui'], 'setWidget'>,
   runtime: PetRuntime,
   art: ArtManifest,
+  pictures?: PictureBank,
 ): (() => void) => {
-  let tui: TUI | undefined;
+  let tui: Host | undefined;
+  let drawn = 0;
+  const keepPictures = (count: number) => {
+    let stale = '';
+    for (let slot = count; slot < drawn; slot++) {
+      stale += deletePicture(PICTURE_ID + slot);
+    }
+    if (stale) {
+      tui?.terminal.write(stale);
+    }
+    drawn = count;
+  };
   ui.setWidget(
     WIDGET_KEY,
-    (host) => {
+    (host: Host) => {
       tui = host;
       return {
-        render: (width) => stripLines(runtime, art, width),
+        render: (width) => {
+          runtime.resize(width);
+          const drawing = runtime.plan(art);
+          const { groups } = drawing;
+          if (!pictures || groups.length === 0 || host.hasOverlay()) {
+            keepPictures(0);
+            return groups.length === 0 ? [] : stripCells(art, drawing, width).map(ansiRow);
+          }
+          keepPictures(groups.length);
+          return [pictureLine(groups, pictures), ''];
+        },
         invalidate: () => {},
         dispose: () => {
+          keepPictures(0);
           tui = undefined;
         },
       };
