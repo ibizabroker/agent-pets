@@ -11,6 +11,24 @@ if [ -n "$block" ]; then
   rex block close "$block" >/dev/null 2>&1 || true
 fi
 status=0
+if [ -f "$run/mock/pid" ]; then
+  kill "$(cat "$run/mock/pid")" 2>/dev/null || true
+  echo "ok   mock model stopped"
+fi
+if [ "$(cat "$run/harness" 2>/dev/null)" = kilo ]; then
+  # Kilo ran with HOME and XDG dirs inside the run, so the real roster was never opened for writing.
+  # Prove that instead of restoring.
+  real="$HOME/.agent-pets/pets.json"
+  if [ -f "$run/backup/pets.json" ]; then
+    cmp -s "$run/backup/pets.json" "$real" && echo "ok   pets.json unchanged" || { echo "FAIL pets.json differs from backup"; status=1; }
+  else
+    [ ! -e "$real" ] && echo "ok   pets.json still absent" || { echo "FAIL pets.json appeared"; status=1; }
+  fi
+  newer="$(find "$HOME/.config/kilo" "$HOME/.local/share/kilo" "$HOME/.local/state/kilo" -newer "$run/marker" 2>/dev/null | head -3)"
+  [ -z "$newer" ] && echo "ok   user's Kilo dirs untouched" || echo "note  user's Kilo dirs changed since launch (another Kilo session of yours may be running):" $newer
+  echo "evidence kept in $run"
+  exit $status
+fi
 for f in pets settings; do
   src="$run/backup/$f.json"
   dst="$HOME/.agent-pets/pets.json"; [ "$f" = settings ] && dst="$HOME/.claude/settings.json"
