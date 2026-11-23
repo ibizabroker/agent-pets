@@ -1,9 +1,9 @@
 ---
 name: verify
-description: Drive the agent-pets mod in a real Claude Code, OpenCode or Pi session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code, harnesses/opencode, harnesses/pi or packages/core works on the real surface before calling it done.
+description: Drive the agent-pets mod in a real Claude Code, OpenCode, Pi or Kilo session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code, harnesses/opencode, harnesses/pi, harnesses/kilo or packages/core works on the real surface before calling it done.
 ---
 
-# Verify agent-pets in Claude Code, OpenCode and Pi
+# Verify agent-pets in Claude Code, OpenCode, Pi and Kilo
 
 The product is a Claude Code mod (`harnesses/claude-code`). Users see pets walk in a 2-row strip under the prompt's `⏵⏵ auto mode on (shift+tab to cycle)` line, and manage them with `/pet` commands. Verification means launching real Claude Code with this checkout's mod, typing commands as a user would, and reading the screen.
 
@@ -11,7 +11,9 @@ The OpenCode harness (`harnesses/opencode`) is a TUI plugin. Its strip is the la
 
 The Pi harness (`harnesses/pi`) is a Pi extension. Its strip is the last 2 rows of the screen, under Pi's own 2-row footer (cwd line, then a `0.0%/0 (auto)` stats line). The extension wraps the built-in footer with `setFooter`. If it cannot find that footer, the strip falls back to a `belowEditor` widget between the prompt box and the footer. `/pet` is a registered command typed at Pi's prompt, and its replies are grey notify blocks in the chat.
 
-Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code, `opencode` (v2.3.2, no login needed) for OpenCode, or `pi` (1.6.0, no login or model needed) for Pi. Every helper below is in `bin/` next to this file. Run them from the repo root.
+The Kilo harness (`harnesses/kilo`) is a TUI plugin for the Kilo CLI, a fork of OpenCode. Its strip is the last 2 rows of the screen, below Kilo's footer (`tab agents  ctrl+p commands`). A typed `/pet ...` is run by the plugin's Enter binding and never reaches the model. Picking `/pet` from the slash list or the palette opens a menu instead.
+
+Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code, `opencode` (v2.3.2, no login needed) for OpenCode, `pi` (1.6.0, no login or model needed) for Pi, or `kilo` (7.8.32, no login: a mock model stands in) for Kilo, from `PATH` or `KILO_BIN`. Every helper below is in `bin/` next to this file. Run them from the repo root.
 
 ## Isolation: the user's real files
 
@@ -22,6 +24,7 @@ The mod reads and writes `~/.agent-pets/pets.json` (the roster every session sha
 - Run one verification at a time. Two runs would back up each other's changes.
 - Claude Code sessions the user has open also read the roster, so roster changes show up in their sessions until cleanup.
 - Pi runs with `PI_CODING_AGENT_DIR=$RUN/pi-agent`, so `~/.pi` is never written, and with `-ne -e <repo>/harnesses/pi` (no other extensions, this one loaded by path). `launch.sh` runs `bun install` first when the checkout has no `node_modules`, which a fresh worktree lacks.
+- Kilo runs with `HOME` and every `XDG_*_HOME` set to dirs inside `$RUN`, so the user's Kilo config, data and state (`~/.config/kilo`, `~/.local/share/kilo`, `~/.local/state/kilo`) are never written, and the user may have Kilo open elsewhere. Because `HOME` is scratch, the mod's roster is `$RUN/home/.agent-pets/pets.json`, always empty at launch (the first-run pet appears), and the real `~/.agent-pets/pets.json` is never opened for writing. `launch.sh` still copies it to `backup/`, and `cleanup.sh` proves it unchanged with `cmp`. `--fresh-roster` is refused on Kilo because it is the only mode. A mock model (`bin/mock-model.mjs`, a local OpenAI-compatible server) answers every prompt and logs each request to `$RUN/mock/requests.jsonl`, so no real model is called.
 - OpenCode runs with `--standalone` (a private server) and its plugin comes from the `OPENCODE_CLI_CONFIG_CONTENT` env var of that one process. The user's global OpenCode config is never written.
 
 ## Launch
@@ -56,6 +59,18 @@ Pi:
 
 It opens a pane running `pi --offline --no-session -ne -e <dir>` from `$RUN/cwd`, with `PI_TUI_WRITE_LOG=$RUN/write.log` so every byte Pi writes is kept (see Tracing). There is no build step. Ready means the footer's `%/` stats line is on screen. Pi shows `Warning: No models available` in the chat, which is expected without a login.
 
+Kilo:
+
+```sh
+.claude/skills/verify/bin/launch.sh kilo block               # AGENT_PETS_DRAW=block forces block pets
+.claude/skills/verify/bin/launch.sh kilo                     # picture mode: pictures where the terminal has kitty graphics
+.claude/skills/verify/bin/launch.sh kilo block --plugin <dir>  # load an already built plugin dir, no build
+.claude/skills/verify/bin/launch.sh kilo --raw               # also record every byte Kilo writes to $RUN/raw.log
+KILO_BIN=/path/to/kilo .claude/skills/verify/bin/launch.sh kilo block
+```
+
+It runs `bun run build:kilo`, starts the mock model (pid in `$RUN/mock/pid`), writes `kilo.json` (a `mock` provider) and `tui.json` (the plugin dir) under `$RUN/xdg/config/kilo`, and opens a pane running Kilo from `$RUN/cwd`. Ready means the `ctrl+p commands` footer is on screen. The first launch can take a few seconds longer while Kilo sets up its scratch dirs. In picture mode the strip captures as blank rows, so `strip.sh --kind` says `empty`. Prove pictures from `--raw` bytes (see Tracing).
+
 For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens a pane below yours running `claude --plugin-dir <repo>/harnesses/claude-code`, and waits for the prompt. It prints `RUN=<dir> BLOCK=<id>`. Keep the `RUN` dir; every other helper takes it.
 
 - Mode is forced per session with `--settings '{"env":{"CLAUDE_CODE_FORCE_TERMINAL_IMAGES":"0|1"}}'`, so the user's settings file is not touched.
@@ -67,7 +82,7 @@ For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens 
 .claude/skills/verify/bin/doctor.sh "$RUN"
 ```
 
-It is read-only. For Claude Code it checks that the pane is alive, the banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. For OpenCode it checks that the pane is alive, the `ctrl+p commands` prompt footer is visible, and no plugin or `agent-pets` error is on screen. For Pi it checks the footer stats line, the editor's rule lines, and that no extension or `agent-pets` error is on screen. It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
+It is read-only. For Claude Code it checks that the pane is alive, the banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. For Kilo it checks the `ctrl+p commands` footer, that no plugin or `agent-pets` error is on screen, that a block run has a drawn strip (Kilo hides plugin load errors, so an empty strip in a block run means the plugin did not load), and that the mock model log has no `/pet` request. For OpenCode it checks that the pane is alive, the `ctrl+p commands` prompt footer is visible, and no plugin or `agent-pets` error is on screen. For Pi it checks the footer stats line, the editor's rule lines, and that no extension or `agent-pets` error is on screen. It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
 
 ## Drive
 
@@ -81,7 +96,7 @@ rex capture -b "$(cat "$RUN/block")"                        # full screen, any t
 rex capture --format=html -b "$(cat "$RUN/block")"          # keeps colours
 ```
 
-`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows under its footer's `%/` stats line, found from the last `%/` line. `send.sh` presses Escape first on OpenCode, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
+`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows under its footer's `%/` stats line, found from the last `%/` line, and for Kilo the last 2 non-empty rows below the `ctrl+p commands` footer (home screen: under the cwd line, session screen: under a blank row below the footer). A hidden strip reads `empty` on both screens. `send.sh` presses Escape first on OpenCode and Kilo, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
 
 How things read in a capture:
 - **Block pets** are quadrant and eighth-block glyphs. The cat is `▖▗` ears and `••` eyes, the duck is `▟•▄` head and beak, and the crab is `ʘ ʘ` eyes between `▙ ▟` claws.
@@ -90,6 +105,8 @@ How things read in a capture:
 - **Confirmations** (spawn, rename, remove, ball) are toasts in the top-right box, for example `│ Biscuit joined the strip. │`. `rex capture` shows them while they're up, for about 4 seconds. OpenCode shows them as toasts too.
 - **OpenCode help and list** open a modal dialog (`dialog.alert`) titled with the command, with `esc` at its top right. The text is in the capture. `dismiss.sh` closes it.
 - **Pi replies** (`list`, `help`, errors, spawn, remove, hide, show, ball) are all grey notify blocks in the chat, with no `agent-pets:` prefix and no dialog. Spawn, remove and ball say `Quackers joined the strip.`, `Pretzel wandered off.` and `Threw a ball.`. Each new reply is appended below the last, so read the bottom of the capture. `send.sh` needs no `dismiss.sh` step on Pi.
+
+- **Kilo typed `/pet`** runs on Enter and shows a toast (`Quackers joined the strip.`), or opens a dialog for `list` and `help`, closed by Escape. `send.sh` types `/pet`, then a space, then the rest as three sends, because the slash autocomplete is open right after `/pet` and a one-burst ` spawn cat` has cleared the prompt. A bare `/pet` or `/pet` picked from the list opens the menu, a different path. The usage row for `/pet spawn ` shows on the prompt's model row (right side of `Code  · Echo Mock`).
 
 Feature recipes are in `features/README.md`.
 
@@ -125,10 +142,19 @@ python3 -I .audit/tools/kitty.py "$RUN/raw.log" "$(grep -boa 'Your pets' "$RUN/r
 
 `script` buffers, so `raw.log` is complete only after the pane closes, and byte offsets don't line up with wall-clock time. Find a moment by searching the log for text drawn then, such as `Your pets` for an open `/pet list`. Each frame sits between `\e[?2026h` and `\e[?2026l`. A placement deleted with no `a=p` for the same id later in that frame has vanished from the screen.
 
+Kilo: `launch.sh kilo --raw` wraps Kilo in `script -qF`, with the pty size read after a 1 second wait so the pane size is right. `raw.log` is complete only after `cleanup.sh`. Dimming under a dialog is proven the same way as on OpenCode, using the first `Add a pet` byte of an open `/pet` menu as the offset:
+
+```sh
+M=$(grep -boa 'Add a pet' "$RUN/raw.log" | head -1 | cut -d: -f1)
+python3 -I .audit/tools/placements.py "$RUN/raw.log" "$M"    # phase0 peak=255, phase1 (menu open) peak=105
+```
+
+The mock model log is the proof a typed `/pet` never reached the model: `grep -c /pet "$RUN/mock/requests.jsonl"` prints `0` while a plain prompt such as `hello there` adds one line.
+
 ## Cleanup
 
 ```sh
 .claude/skills/verify/bin/cleanup.sh "$RUN"
 ```
 
-It closes only the pane this run opened (double Ctrl-C, then `rex block close`), the same for every harness, restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.
+It closes only the pane this run opened (double Ctrl-C, then `rex block close`), the same for every harness. For Kilo it also stops the mock model, proves `~/.agent-pets/pets.json` is byte-identical with `cmp` (nothing to restore) and lists any file under the user's Kilo dirs newer than `$RUN/marker`, which a Kilo you have open elsewhere may legitimately append to (a `note`, not a `FAIL`). For the other harnesses it restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.
