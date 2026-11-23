@@ -712,6 +712,7 @@ var layerOf = (art, item, top, placements) => {
 };
 var stripCells = (art, drawing, columns) => composeCells(columns, STRIP_ROWS, 0, drawing.groups.flatMap((group) => group.items.map((item) => layerOf(art, item, item.top, drawing.placements))));
 // ../../packages/core/src/runtime.ts
+var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
 var DEFAULT_COLUMNS = 80;
 var createPetRuntime = (io, surface) => {
@@ -788,6 +789,7 @@ var createPetRuntime = (io, surface) => {
 };
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
+import { createSignal } from "solid-js";
 // art/art.json
 var art_default = {
   version: 1,
@@ -926,7 +928,10 @@ var runsOf = (row) => {
 var Strip = (props) => {
   const dims = useTerminalDimensions();
   createComputed(() => props.runtime.resize(dims().width));
-  const rows = createMemo(() => stripCells(props.art, props.runtime.plan(props.art), dims().width));
+  const rows = createMemo(() => {
+    props.frame();
+    return stripCells(props.art, props.runtime.plan(props.art), dims().width);
+  });
   return (() => {
     var _el$ = _$createElement("box");
     _$setProp(_el$, "height", STRIP_ROWS);
@@ -969,13 +974,23 @@ var tui_default = Plugin.define({
   async setup(context) {
     const runtime = createPetRuntime(nodeIO(), SURFACE);
     await runtime.start();
-    return context.ui.slot({
+    const [frame, setFrame] = createSignal(0);
+    const timer = setInterval(() => {
+      runtime.tick().catch(() => {});
+      setFrame((n) => n + 1);
+    }, TICK_MS);
+    const dispose = context.ui.slot({
       append: "app",
       render: () => _$createComponent2(Strip, {
         runtime,
-        art: ART
+        art: ART,
+        frame
       })
     });
+    return () => {
+      clearInterval(timer);
+      dispose();
+    };
   }
 });
 export {
