@@ -39,5 +39,10 @@ jobs:
           bun run build:opencode
           git diff --exit-code -- harnesses/opencode/tui.js
 
+      - name: Kilo bundle is up to date
+        run: |
+          bun run build:kilo
+          git diff --exit-code -- harnesses/kilo/tui.js
+
       - name: Validate the Claude Code plugin
         run: npx --yes @anthropic-ai/claude-code plugin validate harnesses/claude-code
