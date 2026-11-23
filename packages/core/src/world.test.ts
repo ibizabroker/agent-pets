@@ -203,6 +203,26 @@ describe('ball', () => {
     expect(entered).toEqual(new Set([0, 79]));
   });
 
+  test('a ball resting against either wall gets kicked back into the strip', () => {
+    for (const [wallColumn, petX] of [
+      [79, 50],
+      [0, 25],
+    ] as const) {
+      const rng = seeded(3);
+      let w = worldWith(roster(['a', 'cat', 'Mo']), rng);
+      w = step(w, { type: 'throw-ball', nowMs: w.nowMs }, rng);
+      w = {
+        ...w,
+        ball: w.ball && { ...w.ball, x: wallColumn, vx: 0 },
+        pets: w.pets.map((p) => ({ ...p, x: petX })),
+      };
+      const columns: number[] = [];
+      run(w, 6000, rng, (cur) => columns.push(scene(cur, testArt).ball?.column ?? -1));
+      expect(columns.slice(0, 5)).toEqual(Array(5).fill(wallColumn));
+      expect(columns.some((c) => Math.abs(c - wallColumn) > 10)).toBe(true);
+    }
+  });
+
   test('scene exposes the ball with a row', () => {
     const rng = seeded(5);
     let w = worldWith(three, rng);

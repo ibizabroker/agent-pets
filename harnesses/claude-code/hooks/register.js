@@ -302,7 +302,8 @@ var ROOMIER_SIDE_ODDS = 0.65;
 var WALK_SPEED = 4;
 var CHASE_SPEED = 11;
 var MAX_STEP_MS = 500;
-var CATCH_DISTANCE = 1.5;
+var BALL_COLUMNS = 1;
+var CATCH_DISTANCE = PET_COLUMNS / 2;
 var PLAY_MS = 800;
 var BALL_LIFETIME_MS = 15000;
 var BALL_MAX_KICKS = 8;
@@ -343,6 +344,8 @@ var nextIdle = (pet, nowMs, columns, rng) => {
   return start(pet, { kind: "nap", untilMs: nowMs + between(rng, 5000, 9000) }, nowMs);
 };
 var petCenter = (pet) => pet.x + PET_COLUMNS / 2;
+var ballCenter = (ball) => ball.x + BALL_COLUMNS / 2;
+var ballMaxX = (columns) => Math.max(0, columns - BALL_COLUMNS);
 var advanceBall = (ball, dtS, columns) => {
   let { x, height, vx, vh } = ball;
   x += vx * dtS;
@@ -350,8 +353,8 @@ var advanceBall = (ball, dtS, columns) => {
     x = 0;
     vx = Math.abs(vx);
   }
-  if (x > columns) {
-    x = columns;
+  if (x > ballMaxX(columns)) {
+    x = ballMaxX(columns);
     vx = -Math.abs(vx);
   }
   vh -= BALL_GRAVITY * dtS;
@@ -387,7 +390,7 @@ var tickPet = (pet, world, nowMs, dtS, rng) => {
       if (!ball) {
         return nextIdle(pet, nowMs, world.columns, rng);
       }
-      const facing = ball.x >= petCenter(pet) ? "right" : "left";
+      const facing = ballCenter(ball) >= petCenter(pet) ? "right" : "left";
       return movePet({ ...pet, facing }, dtS, CHASE_SPEED, world.columns);
     }
     case "play":
@@ -415,7 +418,7 @@ var catcherOf = (pets, ball, nowMs) => {
     if (p.activity.kind !== "chase") {
       return;
     }
-    const d = Math.abs(petCenter(p) - ball.x);
+    const d = Math.abs(petCenter(p) - ballCenter(ball));
     if (d < bestDist) {
       best = i;
       bestDist = d;
@@ -424,7 +427,7 @@ var catcherOf = (pets, ball, nowMs) => {
   return best;
 };
 var kick = (ball, kicker, nowMs, rng) => {
-  const away = ball.x >= petCenter(kicker) ? 1 : -1;
+  const away = ballCenter(ball) >= petCenter(kicker) ? 1 : -1;
   return {
     ...ball,
     vx: away * (12 + rng() * 6),
@@ -488,7 +491,7 @@ var step = (world, event, rng) => {
         ...world,
         columns: event.columns,
         pets: world.pets.map((p) => ({ ...p, x: clamp(p.x, 0, hi) })),
-        ball: world.ball && { ...world.ball, x: clamp(world.ball.x, 0, event.columns) }
+        ball: world.ball && { ...world.ball, x: clamp(world.ball.x, 0, ballMaxX(event.columns)) }
       };
     }
     case "roster":
@@ -509,7 +512,7 @@ var step = (world, event, rng) => {
     case "throw-ball": {
       const fromLeft = rng() < 0.5;
       const ball = {
-        x: fromLeft ? 0 : world.columns,
+        x: fromLeft ? 0 : ballMaxX(world.columns),
         height: 0,
         vx: (fromLeft ? 1 : -1) * (18 + rng() * 6),
         vh: 0,
