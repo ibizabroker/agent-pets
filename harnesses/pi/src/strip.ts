@@ -8,7 +8,7 @@ import {
   type Group,
   type PetRuntime,
 } from '@agent-pets/core';
-import type { ExtensionContext } from '@earendil-works/pi-coding-agent';
+import { FooterComponent, type ExtensionContext } from '@earendil-works/pi-coding-agent';
 import type { TUI } from '@earendil-works/pi-tui';
 import { deletePicture, drawPicture } from './kitty';
 import type { PictureBank } from './pictures';
@@ -53,8 +53,23 @@ type Host = Pick<TUI, 'hasOverlay' | 'requestRender'> & {
   terminal: Pick<TUI['terminal'], 'write'>;
 };
 
+type Node = { children?: readonly unknown[] };
+
+const builtinFooter = (node: unknown): FooterComponent | undefined => {
+  if (node instanceof FooterComponent) {
+    return node;
+  }
+  for (const child of (node as Node).children ?? []) {
+    const found = builtinFooter(child);
+    if (found) {
+      return found;
+    }
+  }
+  return undefined;
+};
+
 export const mountStrip = (
-  ui: Pick<ExtensionContext['ui'], 'setWidget'>,
+  ui: Pick<ExtensionContext['ui'], 'setWidget' | 'setFooter'>,
   runtime: PetRuntime,
   art: ArtManifest,
   pictures?: PictureBank,
@@ -71,37 +86,57 @@ export const mountStrip = (
     }
     drawn = count;
   };
+  const strip = (host: Host) => {
+    tui = host;
+    return {
+      render: (width: number): string[] => {
+        runtime.resize(width);
+        const drawing = runtime.plan(art);
+        const { groups } = drawing;
+        if (!pictures || groups.length === 0 || host.hasOverlay()) {
+          keepPictures(0);
+          return groups.length === 0 ? [] : stripCells(art, drawing, width).map(ansiRow);
+        }
+        keepPictures(groups.length);
+        return [pictureLine(groups, pictures), ''];
+      },
+      invalidate: () => {},
+      dispose: () => {
+        keepPictures(0);
+        tui = undefined;
+      },
+    };
+  };
+  let found: FooterComponent | undefined;
   ui.setWidget(
     WIDGET_KEY,
     (host: Host) => {
-      tui = host;
-      return {
-        render: (width) => {
-          runtime.resize(width);
-          const drawing = runtime.plan(art);
-          const { groups } = drawing;
-          if (!pictures || groups.length === 0 || host.hasOverlay()) {
-            keepPictures(0);
-            return groups.length === 0 ? [] : stripCells(art, drawing, width).map(ansiRow);
-          }
-          keepPictures(groups.length);
-          return [pictureLine(groups, pictures), ''];
-        },
-        invalidate: () => {},
-        dispose: () => {
-          keepPictures(0);
-          tui = undefined;
-        },
-      };
+      found = builtinFooter(host);
+      return strip(host);
     },
     { placement: 'belowEditor' },
   );
+  const footer = found;
+  if (footer) {
+    ui.setWidget(WIDGET_KEY, undefined);
+    ui.setFooter((host) => {
+      const pets = strip(host);
+      return {
+        ...pets,
+        render: (width) => [...footer.render(width), ...pets.render(width)],
+      };
+    });
+  }
   const timer = setInterval(() => {
     runtime.tick().catch(() => {});
     tui?.requestRender();
   }, TICK_MS);
   return () => {
     clearInterval(timer);
-    ui.setWidget(WIDGET_KEY, undefined);
+    if (footer) {
+      ui.setFooter(undefined);
+    } else {
+      ui.setWidget(WIDGET_KEY, undefined);
+    }
   };
 };

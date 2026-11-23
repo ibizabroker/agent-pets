@@ -8,12 +8,17 @@ import {
   type PetRuntime,
 } from '@agent-pets/core';
 import { fakeIO } from '../../../packages/core/src/testkit';
+import { FooterComponent } from '@earendil-works/pi-coding-agent';
 import { visibleWidth, type Component } from '@earendil-works/pi-tui';
 import { ART, ART_DIR } from './art';
 import { pictureBank } from './pictures';
 import { ansiRow, mountStrip, WIDGET_KEY } from './strip';
 
-const cell = (ch: string, fg: string | null, bg: string | null): Cell => ({ ch, fg, bg });
+const cell = (ch: string, fg: string | null, bg: string | null): Cell => ({
+  ch,
+  fg,
+  bg,
+});
 
 describe('ansiRow', () => {
   test('colours a run with truecolor foreground and background, then resets', () => {
@@ -45,18 +50,40 @@ const populated = async (...spawns: string[]) => {
   return runtime;
 };
 
-const mounted = (runtime: PetRuntime, pictures = false) => {
+type Strip = Component & { dispose(): void };
+
+const FOOTER = ['~/project', '0.0%/0 (auto)'];
+
+const mounted = (runtime: PetRuntime, pictures = false, footer = false) => {
   const calls: unknown[][] = [];
   const screen = { overlay: false, written: '' };
+  const builtin = Object.assign(Object.create(FooterComponent.prototype), {
+    render: () => FOOTER,
+  });
   const host = {
     hasOverlay: () => screen.overlay,
     requestRender: () => {},
     terminal: { write: (data: string) => void (screen.written += data) },
+    children: footer ? [{ children: [builtin] }] : [],
   };
-  const ui = { setWidget: (...args: unknown[]) => void calls.push(args) };
+  let widget: Strip | undefined;
+  const mount = (factory: unknown) => {
+    widget?.dispose();
+    widget =
+      typeof factory === 'function' ? (factory as (tui: typeof host) => Strip)(host) : undefined;
+  };
+  const ui = {
+    setWidget: (...args: unknown[]) => {
+      calls.push(['setWidget', ...args]);
+      mount(args[1]);
+    },
+    setFooter: (factory: unknown) => {
+      calls.push(['setFooter', factory]);
+      mount(factory);
+    },
+  };
   const stop = mountStrip(ui as never, runtime, ART, pictures ? pictureBank(ART_DIR) : undefined);
-  const widget = (calls[0]![1] as (tui: typeof host) => Component & { dispose(): void })(host);
-  return { calls, screen, widget, stop };
+  return { calls, screen, widget: widget!, stop };
 };
 
 const controlsOf = (line: string) =>
@@ -138,11 +165,28 @@ describe('picture strip', () => {
 });
 
 describe('mountStrip', () => {
-  test('mounts a widget below the editor and removes it when stopped', async () => {
-    const { calls, stop } = mounted(await populated());
-    expect(calls[0]?.[0]).toBe(WIDGET_KEY);
-    expect(calls[0]?.[2]).toEqual({ placement: 'belowEditor' });
+  test("draws the strip under Pi's own footer, and gives the footer back when stopped", async () => {
+    const { calls, widget, stop } = mounted(await populated(), false, true);
+    const lines = widget.render(40);
+    expect(lines.slice(0, 2)).toEqual(FOOTER);
+    expect(lines.slice(2).map(visibleWidth)).toEqual([40, 40]);
     stop();
-    expect(calls[1]).toEqual([WIDGET_KEY, undefined]);
+    expect(calls.at(-1)).toEqual(['setFooter', undefined]);
+  });
+
+  test('a hidden roster leaves only the footer', async () => {
+    const runtime = await populated();
+    const { widget } = mounted(runtime, false, true);
+    await runPet(runtime, 'hide');
+    expect(widget.render(40)).toEqual(FOOTER);
+  });
+
+  test('without a built-in footer to sit under, mounts a widget below the editor', async () => {
+    const { calls, stop } = mounted(await populated());
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.slice(1, 2)).toEqual([WIDGET_KEY]);
+    expect(calls[0]?.[3]).toEqual({ placement: 'belowEditor' });
+    stop();
+    expect(calls[1]).toEqual(['setWidget', WIDGET_KEY, undefined]);
   });
 });
