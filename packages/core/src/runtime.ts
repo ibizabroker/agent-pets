@@ -7,7 +7,8 @@ import {
   type Reply,
 } from './roster';
 import type { ArtManifest, PetCommand, PetId, Rng, Roster, WorldEvent } from './types';
-import { createWorld, scene, step } from './world';
+import { planDrawing } from './drawing';
+import { createWorld, step } from './world';
 
 export const TICK_MS = 125;
 const ROSTER_POLL_TICKS = 16;
@@ -96,6 +97,6 @@ export const createPetRuntime = (io: RuntimeIO) => {
         dispatch({ type: 'resize', columns });
       }
     },
-    scene: (art: ArtManifest) => scene(world, art),
+    plan: (art: ArtManifest) => planDrawing(world, art),
   };
 };

@@ -13,7 +13,9 @@ const tickTimes = async (runtime: PetRuntime, n: number) => {
   }
 };
 
-const shownIds = (runtime: PetRuntime) => runtime.scene(testArt).pets.map((p) => p.id as string);
+const shownIds = (runtime: PetRuntime) => [...runtime.plan(testArt).placements.keys()];
+const ballShown = (runtime: PetRuntime) =>
+  runtime.plan(testArt).groups.some((g) => g.items.some((i) => i.id === 'ball'));
 
 describe('roster sync', () => {
   test('the first run writes a roster with one random pet and shows it', async () => {
@@ -71,7 +73,8 @@ describe('the session', () => {
       await runtime.tick();
     }
   };
-  const poses = (runtime: PetRuntime) => runtime.scene(testArt).pets.map((p) => p.pose);
+  const poses = (runtime: PetRuntime) =>
+    [...runtime.plan(testArt).placements.values()].map((p) => p.pose);
 
   test('pets fall asleep when idle and wake on session activity', async () => {
     const { io, advance } = fakeIO({ [ROSTER]: mo });
@@ -118,7 +121,7 @@ describe('commands', () => {
     const reply = await runtime.command({ type: 'spawn', kind: 'duck', name: 'Quackers' });
     expect(reply).toEqual({ kind: 'toast', lines: ['Quackers joined the strip.'] });
     expect(saved(contents).pets.map((p) => p.name)).toEqual(['Mo', 'Quackers']);
-    expect(runtime.scene(testArt).pets).toHaveLength(2);
+    expect(shownIds(runtime)).toHaveLength(2);
   });
 
   test('list replies with a log and writes nothing', async () => {
@@ -148,9 +151,9 @@ describe('commands', () => {
 
   test('ball puts a ball on the strip', async () => {
     const { runtime } = await started();
-    expect(runtime.scene(testArt).ball).toBeNull();
+    expect(ballShown(runtime)).toBe(false);
     const reply = await runtime.command({ type: 'ball' });
     expect(reply).toEqual({ kind: 'toast', lines: ['Threw a ball.'] });
-    expect(runtime.scene(testArt).ball).not.toBeNull();
+    expect(ballShown(runtime)).toBe(true);
   });
 });
