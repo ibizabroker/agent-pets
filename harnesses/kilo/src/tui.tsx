@@ -4,6 +4,7 @@ import {
   runPet,
   SURFACE,
   TICK_MS,
+  usageHint,
   type Rgb,
 } from '@agent-pets/core';
 import { nodeIO } from '@agent-pets/core/node';
@@ -45,8 +46,19 @@ const tui = async (api: TuiPluginApi) => {
     runtime.tick().catch(() => {});
     setFrame((n) => n + 1);
   }, TICK_MS);
+  const typedUsage = () => {
+    frame();
+    return usageHint(api.renderer.currentFocusedEditor?.plainText ?? '');
+  };
+  const usageRow = () => (
+    <Show when={typedUsage()}>
+      {(usage) => <text fg={api.theme.current.textMuted}>{usage()}</text>}
+    </Show>
+  );
   api.slots.register({
     slots: {
+      home_prompt_right: usageRow,
+      session_prompt_right: usageRow,
       app: () => (
         <Show
           when={kitty()}

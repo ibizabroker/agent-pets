@@ -1,5 +1,9 @@
 // @bun
 // src/tui.tsx
+import { setProp as _$setProp3 } from "@opentui/solid";
+import { effect as _$effect3 } from "@opentui/solid";
+import { insert as _$insert3 } from "@opentui/solid";
+import { createElement as _$createElement3 } from "@opentui/solid";
 import { createComponent as _$createComponent4 } from "@opentui/solid";
 
 // ../../packages/core/src/types.ts
@@ -1372,6 +1376,11 @@ var runPet = async (runtime, input) => {
   return runtime.command(cmd);
 };
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
+var usageHint = (editorText) => {
+  const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
+  const sub = subcommandsOf(SURFACE).find((s) => s.name === verb && s.args !== "");
+  return sub && `/pet ${sub.name} ${sub.args}`;
+};
 // ../../packages/core/src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "fs/promises";
 import { homedir } from "os";
@@ -1804,8 +1813,25 @@ var tui = async (api) => {
     runtime.tick().catch(() => {});
     setFrame((n) => n + 1);
   }, TICK_MS);
+  const typedUsage = () => {
+    frame();
+    return usageHint(api.renderer.currentFocusedEditor?.plainText ?? "");
+  };
+  const usageRow = () => _$createComponent4(Show, {
+    get when() {
+      return typedUsage();
+    },
+    children: (usage) => (() => {
+      var _el$ = _$createElement3("text");
+      _$insert3(_el$, usage);
+      _$effect3((_$p) => _$setProp3(_el$, "fg", api.theme.current.textMuted, _$p));
+      return _el$;
+    })()
+  });
   api.slots.register({
     slots: {
+      home_prompt_right: usageRow,
+      session_prompt_right: usageRow,
       app: () => _$createComponent4(Show, {
         get when() {
           return kitty();
