@@ -36,6 +36,14 @@ Preconditions: any mode.
 - **Usage row:** after `/pet spawn ` (subcommand plus a space), a dim row under the prompt box shows `/pet spawn [cat|duck|crab] [name]` until the command is sent or the text changes away from `/pet spawn`. Subcommands without arguments (`list`, `ball`, `hide`, `show`, `help`) show no row. `rex capture --format=html` shows the row with `opacity: 0.5`.
 - **Unknown verb:** `/pet force-image` gives `Unknown command "force-image".`
 
+### Kilo
+
+- **Help:** `bin/send.sh "$RUN" "/pet help"` opens a dialog titled `/pet` with `Pet commands:` and the usage rows, with `esc` at its top right. `bin/dismiss.sh "$RUN"` closes it.
+- **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"` shows `Pick a kind: cat, duck, crab.` and the usage rows in a dialog.
+- **Slash menu:** `rex send -b "$(cat "$RUN/block")" "/pet"`, wait 1 second. Kilo's autocomplete lists `/pet`. Enter then opens the plugin's menu of subcommands (Escape closes it), which is the menu path, not the typed path.
+- **Usage row:** send `/pet`, then a space, then `spawn ` as three `rex send` calls, wait 1 second, `rex capture`. The prompt's model row shows `/pet spawn [cat|duck|crab] [name]` at its right edge. Subcommands without arguments show no row. Clear with `ctrl+u`.
+- **Proof it is not a prompt:** `grep -c /pet "$RUN/mock/requests.jsonl"` prints `0` after any of these. `bin/doctor.sh` checks it.
+
 ## Gotchas
 
 - Claude Code adds `agent-pets:` before the first output line. That's why help starts with a header row, which keeps the columns aligned.

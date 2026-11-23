@@ -44,7 +44,17 @@ Preconditions: at least one pet in the roster.
 - **Hide and show:** `/pet hide` gives `Pets hidden. /pet show brings them back.`, `--kind` prints `empty`. `/pet show` gives `Pets are back.`
 - **Picture:** `bin/launch.sh pi` in a kitty-graphics terminal (Rex needs no flag). `rex capture` cannot see the pictures, so `--kind` prints `empty`. Prove them from `$RUN/write.log`. Each upload follows a `\x1b[<rows-1>;1H` cursor move, which is the second-to-last row of the pane. `grep -ao 'a=T' "$RUN/write.log" | wc -l` grows while pets move and stops after `/pet hide` (the log has no newlines, so `grep -c` always says 1), and every id that stops drawing gets an `a=d,d=I,i=<id>` delete. While another extension's overlay is open the strip falls back to block rows. A person must look for the final word on size and transparency.
 
+### Kilo
+
+- **Launch, block:** `bin/launch.sh kilo block`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the last 2 non-empty rows below the `ctrl+p commands` footer, and `--kind` prints `block`.
+- **Placement:** on the home screen the strip sits below the cwd and version line. In a session (send any prompt, for example `hello there`, so the mock model answers) it sits under the footer, with one blank row between. The prompt box above is untouched.
+- **Hide and show:** `/pet hide` gives `empty` on both screens and returns the rows to Kilo's layout. `/pet show` brings the pets back.
+- **Picture:** `bin/launch.sh kilo --raw`. Text captures show the strip rows blank (`--kind` prints `empty`). Prove the pictures from `$RUN/raw.log` with `.audit/tools/placements.py`: placements at the strip rows with `peak=255`, `peak=105` while a dialog or the `/pet` menu is open (dimmed, not hidden), and `255` again after Escape. A person must look for the final word on size and transparency.
+
 ## Gotchas
+
+- On Kilo `strip.sh` reads below the footer, so it needs the footer visible. Under a modal dialog the footer is covered and the reading is meaningless, so close it first.
+- Kilo's session route keeps one blank row at the bottom of the screen when the strip is hidden, and the strip itself is the last 2 rows.
 
 - On Pi the `/pet ` completion menu opens between the prompt box and the footer while you type, and the strip stays at the bottom. Clear the menu with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 - `rex capture` shows glyphs, not pixels. Use `bun tools/fallback-gallery.ts OUT.png` and Read it for a claim about how block art looks.
