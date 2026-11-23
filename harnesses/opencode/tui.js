@@ -1507,8 +1507,8 @@ var runPet = async (runtime, input) => {
 };
 
 // src/picture.tsx
-import { effect as _$effect } from "@opentui/solid";
 import { insertNode as _$insertNode } from "@opentui/solid";
+import { effect as _$effect } from "@opentui/solid";
 import { insert as _$insert } from "@opentui/solid";
 import { createComponent as _$createComponent } from "@opentui/solid";
 import { setProp as _$setProp } from "@opentui/solid";
@@ -1524,7 +1524,6 @@ var PictureStrip = (props) => {
   });
   return (() => {
     var _el$ = _$createElement("box");
-    _$setProp(_el$, "height", STRIP_ROWS);
     _$setProp(_el$, "width", "100%");
     _$setProp(_el$, "flexShrink", 0);
     _$insert(_el$, _$createComponent(Index, {
@@ -1563,6 +1562,7 @@ var PictureStrip = (props) => {
         })();
       }
     }));
+    _$effect((_$p) => _$setProp(_el$, "height", groups().length === 0 ? 0 : STRIP_ROWS, _$p));
     return _el$;
   })();
 };
@@ -1598,11 +1598,11 @@ var Strip = (props) => {
   createComputed2(() => props.runtime.resize(dims().width));
   const rows = createMemo2(() => {
     props.frame();
-    return stripCells(props.art, props.runtime.plan(props.art), dims().width);
+    const drawing = props.runtime.plan(props.art);
+    return drawing.groups.length === 0 ? [] : stripCells(props.art, drawing, dims().width);
   });
   return (() => {
     var _el$ = _$createElement2("box");
-    _$setProp2(_el$, "height", STRIP_ROWS);
     _$setProp2(_el$, "width", "100%");
     _$setProp2(_el$, "flexDirection", "column");
     _$setProp2(_el$, "flexShrink", 0);
@@ -1629,6 +1629,7 @@ var Strip = (props) => {
         return _el$2;
       })()
     }));
+    _$effect2((_$p) => _$setProp2(_el$, "height", rows().length, _$p));
     return _el$;
   })();
 };
