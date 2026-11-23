@@ -102,3 +102,55 @@ describe('the session', () => {
     expect(shownIds(runtime)).toEqual(['a']);
   });
 });
+
+describe('commands', () => {
+  const started = async (files: Record<string, string> = { [ROSTER]: mo }) => {
+    const { io, contents } = fakeIO(files);
+    const runtime = createPetRuntime(io);
+    await runtime.start();
+    return { runtime, contents };
+  };
+  const saved = (contents: Map<string, string>) =>
+    parseRoster(JSON.parse(contents.get(ROSTER) ?? 'null'));
+
+  test('spawn saves the pet, shows it and replies with a toast', async () => {
+    const { runtime, contents } = await started();
+    const reply = await runtime.command({ type: 'spawn', kind: 'duck', name: 'Quackers' });
+    expect(reply).toEqual({ kind: 'toast', lines: ['Quackers joined the strip.'] });
+    expect(saved(contents).pets.map((p) => p.name)).toEqual(['Mo', 'Quackers']);
+    expect(runtime.scene(testArt).pets).toHaveLength(2);
+  });
+
+  test('list replies with a log and writes nothing', async () => {
+    const { runtime, contents } = await started();
+    const reply = await runtime.command({ type: 'list' });
+    expect(reply.kind).toBe('log');
+    expect(reply.lines.join('\n')).toContain('Mo');
+    expect(contents.get(ROSTER)).toBe(mo);
+  });
+
+  test('commands act on the roster as it is on disk, not on a stale copy', async () => {
+    const { runtime, contents } = await started();
+    contents.set(ROSTER, serializeRoster(roster(['b', 'crab', 'Cheri'])));
+    const reply = await runtime.command({ type: 'remove', name: 'Cheri' });
+    expect(reply.lines).toEqual(['Cheri wandered off.']);
+    expect(saved(contents).pets).toEqual([]);
+  });
+
+  test('hide takes the pets off the strip and show brings them back', async () => {
+    const { runtime, contents } = await started();
+    await runtime.command({ type: 'hide' });
+    expect(saved(contents).hidden).toBe(true);
+    expect(shownIds(runtime)).toEqual([]);
+    await runtime.command({ type: 'show' });
+    expect(shownIds(runtime)).toEqual(['a']);
+  });
+
+  test('ball puts a ball on the strip', async () => {
+    const { runtime } = await started();
+    expect(runtime.scene(testArt).ball).toBeNull();
+    const reply = await runtime.command({ type: 'ball' });
+    expect(reply).toEqual({ kind: 'toast', lines: ['Threw a ball.'] });
+    expect(runtime.scene(testArt).ball).not.toBeNull();
+  });
+});
