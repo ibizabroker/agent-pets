@@ -1168,7 +1168,7 @@ var cat = () => {
     walk: [walkA, walkB],
     sit: [sitA, sitA, sitA, sitA, sitTail, sitTail, sitA, sitA, sitA, sitBlink, sitA, sitA],
     sleep: [frame(CAT, [" zZ\u2596\u2597", "\u2582\u2585\u2586--"], [".zzoo", "sookk"], [".....", "...oo"])],
-    play: [playA, playB]
+    play: [playA, playB, playA, playB]
   };
 };
 var duck = () => {
@@ -1182,7 +1182,7 @@ var duck = () => {
     walk: [walkA, walkB],
     sit: [sitA, sitA, sitA, sitA, sitTail, sitTail, sitA, sitA, sitA, sitBlink, sitA, sitA],
     sleep: [frame(DUCK, ["zZ\u2597\u2584 ", "\u259C\u2582\u2588\u02D8\u2580"], ["zzyy.", "yyykb"], [".....", ".d.y."])],
-    play: [walkA, peck]
+    play: [walkA, peck, walkA, peck]
   };
 };
 var crab = () => {
@@ -1195,7 +1195,7 @@ var crab = () => {
     walk: [walkA, walkB],
     sit: [walkA, walkA, walkA, walkA, walkB, walkB, walkA, walkA, walkA, sitBlink, walkA, walkA],
     sleep: [frame(CRAB, [" \u2596 \u2597z", "\u259F\u1D17\u203F\u1D17\u2599"], [".r.rz", "rkmkr"], [".....", ".rrr."])],
-    play: [swatA, swatB]
+    play: [swatA, swatB, swatA, swatB]
   };
 };
 var CELL_ART = {

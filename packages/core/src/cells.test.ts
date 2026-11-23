@@ -131,3 +131,15 @@ describe('composeCells and rasterWords', () => {
     ]);
   });
 });
+
+test.each(PET_KINDS)(
+  'the block %s swaps between its two play cells twice per celebration',
+  (kind) => {
+    const shown = Array.from({ length: 8 }, (_, i) =>
+      JSON.stringify(cellFrameOf(kind, 'play', i, 8, 'right')),
+    );
+    const beats = shown.filter((frame, i) => i === 0 || frame !== shown[i - 1]);
+    expect(beats).toHaveLength(4);
+    expect(new Set(beats).size).toBe(2);
+  },
+);
