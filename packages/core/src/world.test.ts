@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { IDLE_MS, type PetId } from './types';
+import { composeGroup, groupOverlaps, placeScene } from './compose';
+import { STRIP_ROWS } from './drawing';
+import type { Bitmap } from './png';
+import { BALL_PATH, IDLE_MS, type PetId, type World } from './types';
 import { scene, step } from './world';
 import { roster, run, seeded, testArt, worldWith } from './testkit';
 
@@ -168,6 +171,36 @@ describe('ball', () => {
     expect(w.pets.every((p) => p.activity.kind === 'sleep')).toBe(true);
     w = run(w, 16_000, rng);
     expect(w.ball).toBeNull();
+  });
+
+  test('the thrown ball is in the picture from its first frame, entering at either edge', () => {
+    const green = [0, 255, 0, 255];
+    const bitmapOf = (file: string): Bitmap => {
+      const [width, height, rgba] = file === BALL_PATH ? [20, 42, green] : [100, 84, [0, 0, 0, 0]];
+      return {
+        width,
+        height,
+        rgba: Uint8Array.from({ length: width * height * 4 }, (_, i) => rgba[i % 4] as number),
+      };
+    };
+    const showsBall = (w: World) =>
+      groupOverlaps(placeScene(scene(w, testArt), testArt)).some((g) => {
+        const rows = g.items.length === 1 ? (g.items[0]?.rows ?? STRIP_ROWS) : STRIP_ROWS;
+        const { rgba } = composeGroup(g, rows, bitmapOf);
+        return rgba.some((v, i) => i % 4 === 1 && v === 255);
+      });
+    const entered = new Set<number>();
+    for (let seed = 1; seed <= 10; seed++) {
+      const rng = seeded(seed);
+      let w = worldWith(roster(['a', 'cat', 'Mo']), rng);
+      w = { ...w, pets: w.pets.map((p) => ({ ...p, x: 38 })) };
+      w = step(w, { type: 'throw-ball', nowMs: w.nowMs }, rng);
+      entered.add(scene(w, testArt).ball?.column ?? -1);
+      expect(showsBall(w)).toBe(true);
+      w = run(w, 500, rng);
+      expect(showsBall(w)).toBe(true);
+    }
+    expect(entered).toEqual(new Set([0, 79]));
   });
 
   test('scene exposes the ball with a row', () => {
