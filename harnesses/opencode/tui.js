@@ -1,9 +1,982 @@
 // @bun
 // src/tui.tsx
+import { createComponent as _$createComponent2 } from "@opentui/solid";
+
+// ../../packages/core/src/types.ts
+var PET_KINDS = ["cat", "duck", "crab"];
+var KIND_EMOJI = { cat: "\uD83D\uDC08", duck: "\uD83E\uDD86", crab: "\uD83E\uDD80" };
+var framePath = (kind, pose, facing, index) => `${kind}/${pose}-${facing}-${index}.png`;
+var BALL_PATH = "ball.png";
+var MAX_PETS = 3;
+var IDLE_MS = 3 * 60000;
+// ../../packages/core/src/commands.ts
+var MAX_NAME_LENGTH = 16;
+var COMMANDS = [
+  {
+    usage: "/pet spawn [cat|duck|crab] [name]",
+    about: "Add a pet. Kind and name are random if left out."
+  },
+  { usage: "/pet rename <name> <new name>", about: "Give a pet a new name." },
+  { usage: "/pet remove <name>", about: "Send a pet home." },
+  { usage: "/pet list", about: "Show your pets." },
+  { usage: "/pet ball", about: "Throw a ball for your pets to chase." },
+  { usage: "/pet hide | show", about: "Hide the pets, or bring them back." },
+  {
+    usage: "/pet force-image [on|off]",
+    about: "Show pets as pictures in terminals like Rex.",
+    forceImage: true
+  }
+];
+var offered = ({ forceImage }) => COMMANDS.filter((c) => forceImage || !c.forceImage);
+var helpOf = (surface) => {
+  const commands = offered(surface);
+  const width = Math.max(...commands.map((c) => c.usage.length));
+  return ["Pet commands:", ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
+};
+// ../../packages/core/src/roster.ts
+var EMPTY_ROSTER = { version: 1, hidden: false, pets: [] };
+var PET_NAMES = [
+  "Biscuit",
+  "Pudding",
+  "Noodle",
+  "Pickle",
+  "Waffles",
+  "Button",
+  "Peanut",
+  "Dumpling",
+  "Sprout",
+  "Tofu",
+  "Marshmallow",
+  "Pebble",
+  "Bean",
+  "Muffin",
+  "Nugget",
+  "Cupcake",
+  "Pumpkin",
+  "Sesame",
+  "Truffle",
+  "Clover",
+  "Maple",
+  "Honey",
+  "Cookie",
+  "Bubbles",
+  "Sprinkles",
+  "Jellybean",
+  "Cinnamon",
+  "Pancake",
+  "Gizmo",
+  "Pixel",
+  "Poppy",
+  "Olive",
+  "Ziggy",
+  "Fudge",
+  "Butterscotch",
+  "Biscotti",
+  "Meringue",
+  "Pretzel",
+  "Taco",
+  "Churro",
+  "Mango",
+  "Kiwi",
+  "Peaches",
+  "Ginger",
+  "Toffee",
+  "Brownie",
+  "Cashew",
+  "Zephyr",
+  "Pippin",
+  "Wobble"
+];
+var LEGACY_KINDS = {
+  mochi: "cat",
+  squeaky: "duck",
+  cherry: "crab"
+};
+var parseKind = (v) => PET_KINDS.find((k) => k === v) ?? (typeof v === "string" ? LEGACY_KINDS[v] : undefined);
+var parseRoster = (json) => {
+  if (typeof json !== "object" || json === null) {
+    return EMPTY_ROSTER;
+  }
+  const raw = json;
+  const pets = [];
+  const seenIds = new Set;
+  const seenNames = new Set;
+  if (Array.isArray(raw.pets)) {
+    for (const p of raw.pets) {
+      if (pets.length >= MAX_PETS) {
+        break;
+      }
+      if (typeof p !== "object" || p === null) {
+        continue;
+      }
+      const { id, kind: rawKind, name } = p;
+      const kind = parseKind(rawKind);
+      if (typeof id !== "string" || id === "" || !kind) {
+        continue;
+      }
+      if (typeof name !== "string" || name.trim() === "" || name.length > MAX_NAME_LENGTH) {
+        continue;
+      }
+      if (seenIds.has(id) || seenNames.has(name.toLowerCase())) {
+        continue;
+      }
+      seenIds.add(id);
+      seenNames.add(name.toLowerCase());
+      pets.push({ id, kind, name });
+    }
+  }
+  return { version: 1, hidden: raw.hidden === true, pets };
+};
+var serializeRoster = (roster) => JSON.stringify(roster, null, 2) + `
+`;
+var pick = (items, rng) => items[Math.floor(rng() * items.length)];
+var takenNames = (roster) => new Set(roster.pets.map((p) => p.name.toLowerCase()));
+var randomName = (roster, rng) => {
+  const taken = takenNames(roster);
+  const free = PET_NAMES.filter((n) => !taken.has(n.toLowerCase()));
+  if (free.length > 0) {
+    return pick(free, rng);
+  }
+  for (let i = 2;; i++) {
+    const candidate = `${pick(PET_NAMES, rng)} ${i}`;
+    if (!taken.has(candidate.toLowerCase())) {
+      return candidate;
+    }
+  }
+};
+var firstRunRoster = (newId, rng) => ({
+  ...EMPTY_ROSTER,
+  pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }]
+});
+var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
+var toast = (message) => ({ kind: "toast", lines: [message] });
+var log = (...lines) => ({ kind: "log", lines });
+var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
+var applyCommand = (roster, cmd, newId, rng) => {
+  const fail = (message) => ({ roster, reply: log(message) });
+  const noPet = (name) => ({
+    roster,
+    reply: log(`No pet named ${name}.`, namesOf(roster))
+  });
+  switch (cmd.type) {
+    case "spawn": {
+      if (roster.pets.length >= MAX_PETS) {
+        return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
+      }
+      const name = cmd.name ?? randomName(roster, rng);
+      if (takenNames(roster).has(name.toLowerCase())) {
+        return fail(`You already have a pet named ${name}.`);
+      }
+      const pet = { id: newId(), kind: cmd.kind ?? pick(PET_KINDS, rng), name };
+      return {
+        roster: { ...roster, pets: [...roster.pets, pet] },
+        reply: toast(`${name} joined the strip.`)
+      };
+    }
+    case "rename": {
+      const pet = findByName(roster, cmd.name);
+      if (!pet) {
+        return noPet(cmd.name);
+      }
+      const clash = findByName(roster, cmd.newName);
+      if (clash && clash.id !== pet.id) {
+        return fail(`You already have a pet named ${cmd.newName}.`);
+      }
+      const pets = roster.pets.map((p) => p.id === pet.id ? { ...p, name: cmd.newName } : p);
+      return { roster: { ...roster, pets }, reply: toast(`${pet.name} is now ${cmd.newName}.`) };
+    }
+    case "remove": {
+      const pet = findByName(roster, cmd.name);
+      if (!pet) {
+        return noPet(cmd.name);
+      }
+      return {
+        roster: { ...roster, pets: roster.pets.filter((p) => p.id !== pet.id) },
+        reply: toast(`${pet.name} wandered off.`)
+      };
+    }
+    case "list": {
+      if (roster.pets.length === 0) {
+        return { roster, reply: log("No pets yet. Try /pet spawn cat") };
+      }
+      const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
+      const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} \xB7 ${p.kind}`);
+      return { roster, reply: log(header, ...rows) };
+    }
+    case "ball":
+      return { roster, reply: toast("Threw a ball.") };
+    case "hide":
+      return {
+        roster: { ...roster, hidden: true },
+        reply: toast("Pets hidden. /pet show brings them back.")
+      };
+    case "show":
+      return { roster: { ...roster, hidden: false }, reply: toast("Pets are back.") };
+    case "force-image":
+      return {
+        roster,
+        reply: log("force-image edits Claude Code settings, so only the harness handles it.")
+      };
+  }
+};
+// ../../packages/core/src/world.ts
+var MIN_COLUMNS_FOR_STRIP = 40;
+var PET_COLUMNS = 5;
+var ROOMIER_SIDE_ODDS = 0.65;
+var WALK_SPEED = 4;
+var CHASE_SPEED = 11;
+var MAX_STEP_MS = 500;
+var CATCH_DISTANCE = 1.5;
+var PLAY_MS = 800;
+var BALL_LIFETIME_MS = 15000;
+var BALL_MAX_KICKS = 8;
+var BALL_KICK_COOLDOWN_MS = 700;
+var BALL_GRAVITY = 14;
+var BALL_GROUND_DRAG = 1.6;
+var BALL_AIR_DRAG = 0.4;
+var createWorld = (nowMs, columns) => ({
+  nowMs,
+  columns,
+  hidden: false,
+  pets: [],
+  ball: null,
+  lastActivityMs: nowMs,
+  working: false
+});
+var between = (rng, minMs, maxMs) => minMs + rng() * (maxMs - minMs);
+var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+var maxX = (columns) => Math.max(0, columns - PET_COLUMNS);
+var isAsleep = (a) => a.kind === "sleep" || a.kind === "nap";
+var start = (pet, activity, nowMs, facing = pet.facing) => ({
+  ...pet,
+  activity,
+  activitySinceMs: nowMs,
+  facing
+});
+var nextIdle = (pet, nowMs, columns, rng) => {
+  const roll = rng();
+  if (roll < 0.5) {
+    const moreRoomRight = pet.x < maxX(columns) / 2;
+    const towardRoom = rng() < ROOMIER_SIDE_ODDS;
+    const facing = moreRoomRight === towardRoom ? "right" : "left";
+    return start(pet, { kind: "walk", untilMs: nowMs + between(rng, 2000, 6000) }, nowMs, facing);
+  }
+  if (roll < 0.9 || pet.activity.kind === "nap") {
+    return start(pet, { kind: "sit", untilMs: nowMs + between(rng, 2000, 5000) }, nowMs);
+  }
+  return start(pet, { kind: "nap", untilMs: nowMs + between(rng, 5000, 9000) }, nowMs);
+};
+var petCenter = (pet) => pet.x + PET_COLUMNS / 2;
+var advanceBall = (ball, dtS, columns) => {
+  let { x, height, vx, vh } = ball;
+  x += vx * dtS;
+  if (x < 0) {
+    x = 0;
+    vx = Math.abs(vx);
+  }
+  if (x > columns) {
+    x = columns;
+    vx = -Math.abs(vx);
+  }
+  vh -= BALL_GRAVITY * dtS;
+  height += vh * dtS;
+  if (height <= 0) {
+    height = 0;
+    vh = Math.abs(vh) > 2 ? -vh * 0.5 : 0;
+    vx *= Math.exp(-BALL_GROUND_DRAG * dtS);
+  } else {
+    vx *= Math.exp(-BALL_AIR_DRAG * dtS);
+  }
+  return { ...ball, x, height, vx, vh };
+};
+var movePet = (pet, dtS, speed, columns) => {
+  const dir = pet.facing === "right" ? 1 : -1;
+  const x = pet.x + dir * speed * dtS;
+  const hi = maxX(columns);
+  if (x <= 0) {
+    return { ...pet, x: 0, facing: "right" };
+  }
+  if (x >= hi) {
+    return { ...pet, x: hi, facing: "left" };
+  }
+  return { ...pet, x };
+};
+var tickPet = (pet, world, nowMs, dtS, rng) => {
+  const { activity } = pet;
+  switch (activity.kind) {
+    case "sleep":
+      return pet;
+    case "chase": {
+      const ball = world.ball;
+      if (!ball) {
+        return nextIdle(pet, nowMs, world.columns, rng);
+      }
+      const facing = ball.x >= petCenter(pet) ? "right" : "left";
+      return movePet({ ...pet, facing }, dtS, CHASE_SPEED, world.columns);
+    }
+    case "play":
+      if (nowMs < activity.untilMs) {
+        return pet;
+      }
+      return world.ball ? start(pet, { kind: "chase" }, nowMs) : nextIdle(pet, nowMs, world.columns, rng);
+    case "walk":
+      if (nowMs >= activity.untilMs) {
+        return nextIdle(pet, nowMs, world.columns, rng);
+      }
+      return movePet(pet, dtS, WALK_SPEED, world.columns);
+    case "sit":
+    case "nap":
+      return nowMs >= activity.untilMs ? nextIdle(pet, nowMs, world.columns, rng) : pet;
+  }
+};
+var catcherOf = (pets, ball, nowMs) => {
+  if (ball.height > 1 || ball.kicks >= BALL_MAX_KICKS || nowMs - ball.lastKickMs < BALL_KICK_COOLDOWN_MS) {
+    return -1;
+  }
+  let best = -1;
+  let bestDist = CATCH_DISTANCE;
+  pets.forEach((p, i) => {
+    if (p.activity.kind !== "chase") {
+      return;
+    }
+    const d = Math.abs(petCenter(p) - ball.x);
+    if (d < bestDist) {
+      best = i;
+      bestDist = d;
+    }
+  });
+  return best;
+};
+var kick = (ball, kicker, nowMs, rng) => {
+  const away = ball.x >= petCenter(kicker) ? 1 : -1;
+  return {
+    ...ball,
+    vx: away * (12 + rng() * 6),
+    vh: 5 + rng() * 3,
+    kicks: ball.kicks + 1,
+    lastKickMs: nowMs
+  };
+};
+var tick = (world, nowMs, rng) => {
+  if (nowMs <= world.nowMs) {
+    return world;
+  }
+  const dtS = Math.min(nowMs - world.nowMs, MAX_STEP_MS) / 1000;
+  let ball = world.ball ? advanceBall(world.ball, dtS, world.columns) : null;
+  if (ball && (nowMs >= ball.expiresMs || ball.kicks >= BALL_MAX_KICKS && nowMs - ball.lastKickMs > 1000)) {
+    ball = null;
+  }
+  const shouldSleep = !world.working && nowMs - world.lastActivityMs >= IDLE_MS;
+  let pets = world.pets.map((p) => {
+    if (shouldSleep && p.activity.kind !== "sleep") {
+      return start(p, { kind: "sleep" }, nowMs);
+    }
+    return tickPet(p, { ...world, ball }, nowMs, dtS, rng);
+  });
+  if (ball) {
+    const i = catcherOf(pets, ball, nowMs);
+    const catcher = pets[i];
+    if (catcher) {
+      ball = kick(ball, catcher, nowMs, rng);
+      pets = pets.map((p, j) => j === i ? start(p, { kind: "play", untilMs: nowMs + PLAY_MS }, nowMs) : p);
+    }
+  }
+  return { ...world, nowMs, ball, pets };
+};
+var wake = (pet, nowMs) => isAsleep(pet.activity) ? start(pet, { kind: "sit", untilMs: nowMs + 2000 }, nowMs) : pet;
+var reconcile = (world, roster, nowMs, rng) => {
+  const pets = roster.pets.map((rp) => {
+    const existing = world.pets.find((p) => p.id === rp.id);
+    if (existing) {
+      return existing.name === rp.name ? existing : { ...existing, name: rp.name };
+    }
+    return {
+      id: rp.id,
+      kind: rp.kind,
+      name: rp.name,
+      x: rng() * maxX(world.columns),
+      facing: rng() < 0.5 ? "left" : "right",
+      activity: { kind: "sit", untilMs: nowMs + between(rng, 1000, 3000) },
+      activitySinceMs: nowMs
+    };
+  });
+  return { ...world, hidden: roster.hidden, pets };
+};
+var step = (world, event, rng) => {
+  switch (event.type) {
+    case "tick":
+      return tick(world, event.nowMs, rng);
+    case "resize": {
+      const hi = maxX(event.columns);
+      return {
+        ...world,
+        columns: event.columns,
+        pets: world.pets.map((p) => ({ ...p, x: clamp(p.x, 0, hi) })),
+        ball: world.ball && { ...world.ball, x: clamp(world.ball.x, 0, event.columns) }
+      };
+    }
+    case "roster":
+      return reconcile(world, event.roster, event.nowMs, rng);
+    case "session-active":
+      return {
+        ...world,
+        lastActivityMs: event.nowMs,
+        pets: world.pets.map((p) => wake(p, event.nowMs))
+      };
+    case "working":
+      return {
+        ...world,
+        working: event.working,
+        lastActivityMs: event.nowMs,
+        pets: event.working ? world.pets.map((p) => wake(p, event.nowMs)) : world.pets
+      };
+    case "throw-ball": {
+      const fromLeft = rng() < 0.5;
+      const ball = {
+        x: fromLeft ? 0 : world.columns,
+        height: 0,
+        vx: (fromLeft ? 1 : -1) * (18 + rng() * 6),
+        vh: 0,
+        kicks: 0,
+        expiresMs: event.nowMs + BALL_LIFETIME_MS,
+        lastKickMs: event.nowMs
+      };
+      const pets = world.pets.map((p) => isAsleep(p.activity) ? p : start(p, { kind: "chase" }, event.nowMs));
+      return { ...world, ball, pets };
+    }
+  }
+};
+var POSE_OF = {
+  walk: "walk",
+  chase: "walk",
+  sit: "sit",
+  nap: "sleep",
+  sleep: "sleep",
+  play: "play"
+};
+var isStripVisible = (world) => !world.hidden && world.columns >= MIN_COLUMNS_FOR_STRIP;
+var scene = (world, art) => {
+  if (!isStripVisible(world)) {
+    return { pets: [], ball: null };
+  }
+  return {
+    pets: world.pets.map((p) => {
+      const petArt = art.pets[p.kind];
+      const pose = POSE_OF[p.activity.kind];
+      const { fps, count } = petArt.poses[pose];
+      const elapsedS = Math.max(0, world.nowMs - p.activitySinceMs) / 1000;
+      return {
+        id: p.id,
+        kind: p.kind,
+        column: clamp(Math.round(p.x), 0, Math.max(0, world.columns - petArt.box.columns)),
+        pose,
+        frame: Math.floor(elapsedS * fps) % Math.max(1, count),
+        facing: p.facing
+      };
+    }),
+    ball: world.ball ? {
+      column: clamp(Math.round(world.ball.x), 0, world.columns - 1),
+      row: world.ball.height >= 0.5 ? 1 : 0
+    } : null
+  };
+};
+// ../../packages/core/src/png.ts
+var buildHuffman = (lengths) => {
+  const counts = new Uint16Array(16);
+  for (let i = 0;i < lengths.length; i++) {
+    counts[lengths[i]]++;
+  }
+  counts[0] = 0;
+  const offsets = new Uint16Array(16);
+  for (let len = 1;len < 15; len++) {
+    offsets[len + 1] = offsets[len] + counts[len];
+  }
+  const symbols = new Uint16Array(lengths.length);
+  for (let sym = 0;sym < lengths.length; sym++) {
+    const len = lengths[sym];
+    if (len !== 0) {
+      symbols[offsets[len]++] = sym;
+    }
+  }
+  return { counts, symbols };
+};
+var FIXED_LITERALS = buildHuffman([
+  ...new Array(144).fill(8),
+  ...new Array(112).fill(9),
+  ...new Array(24).fill(7),
+  ...new Array(8).fill(8)
+]);
+var FIXED_DISTANCES = buildHuffman(new Array(30).fill(5));
+// ../../packages/core/src/compose.ts
+var groupOverlaps = (placed) => {
+  const byLeft = [...placed].sort((a, b) => a.column - b.column);
+  const clusters = [];
+  for (const item of byLeft) {
+    const last = clusters.at(-1);
+    if (last && item.column < last.end) {
+      last.end = Math.max(last.end, item.column + item.columns);
+      last.ids.add(item.id);
+    } else {
+      clusters.push({
+        column: item.column,
+        end: item.column + item.columns,
+        ids: new Set([item.id])
+      });
+    }
+  }
+  return clusters.map((c) => ({
+    column: c.column,
+    columns: c.end - c.column,
+    items: placed.filter((p) => c.ids.has(p.id))
+  }));
+};
+var placeScene = (scene, art) => {
+  const pets = scene.pets.map((p) => {
+    const { box } = art.pets[p.kind];
+    return {
+      id: p.id,
+      column: p.column,
+      columns: box.columns,
+      top: 0,
+      rows: box.rows,
+      file: framePath(p.kind, p.pose, p.facing, p.frame)
+    };
+  });
+  const ball = scene.ball ? [
+    {
+      id: "ball",
+      column: scene.ball.column,
+      columns: 1,
+      top: scene.ball.row === 1 ? 0 : 1,
+      rows: 1,
+      file: BALL_PATH
+    }
+  ] : [];
+  return [...pets, ...ball];
+};
+// ../../packages/core/src/forceImage.ts
+var KITTY_GRAPHICS_TERM_PROGRAMS = new Set([
+  "rex",
+  "ghostty",
+  "kitty",
+  "WezTerm",
+  "iTerm.app"
+]);
+// ../../packages/core/src/cells.ts
+var FLIP = {
+  "\u258C": "\u2590",
+  "\u2590": "\u258C",
+  "\u2598": "\u259D",
+  "\u259D": "\u2598",
+  "\u2596": "\u2597",
+  "\u2597": "\u2596",
+  "\u259A": "\u259E",
+  "\u259E": "\u259A",
+  "\u2599": "\u259F",
+  "\u259F": "\u2599",
+  "\u259B": "\u259C",
+  "\u259C": "\u259B",
+  "\u25E2": "\u25E3",
+  "\u25E3": "\u25E2",
+  "\u25E4": "\u25E5",
+  "\u25E5": "\u25E4",
+  "\u25B6": "\u25C0",
+  "\u25C0": "\u25B6",
+  "\u25B8": "\u25C2",
+  "\u25C2": "\u25B8"
+};
+var mirrorFrame = (frame) => frame.map((row) => [...row].reverse().map((c) => ({ ...c, ch: FLIP[c.ch] ?? c.ch })));
+var BALL_CELL = { ch: "\u25CF", fg: "#ff5d73", bg: null };
+var BLANK = { ch: " ", fg: null, bg: null };
+var CAT = { ".": null, o: "#f39a3c", s: "#c8641e", k: "#2a1a14", z: "#9ec9ff" };
+var DUCK = {
+  ".": null,
+  y: "#ffd84a",
+  d: "#e0a92a",
+  b: "#ff7f1e",
+  k: "#2b1a12",
+  z: "#9ec9ff"
+};
+var CRAB = {
+  ".": null,
+  r: "#ea4a3b",
+  m: "#6e1b14",
+  k: "#271716",
+  e: "#efeae9",
+  z: "#9ec9ff"
+};
+var frame = (pal, glyphs, fg, bg) => glyphs.map((row, r) => [...row].map((ch, i) => ({
+  ch,
+  fg: pal[fg[r][i]] ?? null,
+  bg: pal[bg[r][i]] ?? null
+})));
+var cat = () => {
+  const walkA = frame(CAT, ["\u259A  \u2596\u2597", "\u259D\u259B\u259C\u2022\u2022"], ["s..oo", "sookk"], [".....", "...oo"]);
+  const walkB = frame(CAT, ["\u259E  \u2596\u2597", "\u259D\u259C\u259B\u2022\u2022"], ["s..oo", "sookk"], [".....", "...oo"]);
+  const sitA = frame(CAT, ["   \u2599\u259F", "\u2597\u259F\u2588\u2022\u2022"], ["...oo", "sookk"], [".....", "...oo"]);
+  const sitTail = frame(CAT, ["\u2597  \u2599\u259F", "\u2590\u259F\u2588\u2022\u2022"], ["s..oo", "sookk"], [".....", "...oo"]);
+  const sitBlink = frame(CAT, ["   \u2599\u259F", "\u2597\u259F\u2588--"], ["...oo", "sookk"], [".....", "...oo"]);
+  const playA = frame(CAT, ["\u2597\u259F \u2596\u2597", "\u259D\u2588\u259C\u2022\u2022"], ["soo.o", "sookk"], [".....", "...oo"]);
+  const playB = frame(CAT, ["\u2596\u2599 \u2596\u2597", "\u259D\u259C\u2588\u2022\u2022"], ["soo.o", "sookk"], [".....", "...oo"]);
+  return {
+    walk: [walkA, walkB],
+    sit: [sitA, sitA, sitA, sitA, sitTail, sitTail, sitA, sitA, sitA, sitBlink, sitA, sitA],
+    sleep: [frame(CAT, [" zZ\u2596\u2597", "\u2582\u2585\u2586--"], [".zzoo", "sookk"], [".....", "...oo"])],
+    play: [playA, playB]
+  };
+};
+var duck = () => {
+  const walkA = frame(DUCK, ["\u2596\u2582\u259F\u2022\u2584", "\u259C\u2582\u2588\u259B "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const walkB = frame(DUCK, ["\u2582\u2582\u259F\u2022\u2584", "\u259C\u2584\u2588\u259B "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const sitA = frame(DUCK, ["\u2582\u2582\u259F\u2022\u2584", "\u259C\u2584\u2588\u259B "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const sitTail = frame(DUCK, ["\u2596\u2582\u259F\u2022\u2584", "\u259C\u2584\u2588\u259B "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const sitBlink = frame(DUCK, ["\u2582\u2582\u259F\u02D8\u2584", "\u259C\u2584\u2588\u259B "], ["yyykb", "yyyy."], ["...y.", ".d..."]);
+  const peck = frame(DUCK, ["\u2596\u2582\u2597  ", "\u259C\u2582\u2588\u2022\u2580"], ["yyy..", "yyykb"], [".....", ".d.y."]);
+  return {
+    walk: [walkA, walkB],
+    sit: [sitA, sitA, sitA, sitA, sitTail, sitTail, sitA, sitA, sitA, sitBlink, sitA, sitA],
+    sleep: [frame(DUCK, ["zZ\u2597\u2584 ", "\u259C\u2582\u2588\u02D8\u2580"], ["zzyy.", "yyykb"], [".....", ".d.y."])],
+    play: [walkA, peck]
+  };
+};
+var crab = () => {
+  const walkA = frame(CRAB, ["\u2599\u0298 \u0298\u259F", "\u259E \u203F \u259A"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const walkB = frame(CRAB, ["\u259B\u0298 \u0298\u259C", "\u259A \u203F \u259E"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const sitBlink = frame(CRAB, ["\u2599- -\u259F", "\u259E \u203F \u259A"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const swatA = frame(CRAB, ["\u2599\u0298 \u0298\u2597", "\u259E \u203F \u259C"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  const swatB = frame(CRAB, ["\u2596\u0298 \u0298\u259F", "\u259B \u203F \u259A"], ["re.er", "rmmmr"], [".....", ".rrr."]);
+  return {
+    walk: [walkA, walkB],
+    sit: [walkA, walkA, walkA, walkA, walkB, walkB, walkA, walkA, walkA, sitBlink, walkA, walkA],
+    sleep: [frame(CRAB, [" \u2596 \u2597z", "\u259F\u1D17\u203F\u1D17\u2599"], [".r.rz", "rkmkr"], [".....", ".rrr."])],
+    play: [swatA, swatB]
+  };
+};
+var CELL_ART = {
+  cat: cat(),
+  duck: duck(),
+  crab: crab()
+};
+var cellFrameOf = (kind, pose, index, count, facing) => {
+  const frames = CELL_ART[kind][pose];
+  const picked = frames[Math.min(frames.length - 1, Math.floor(index * frames.length / Math.max(1, count)))];
+  return facing === "left" ? mirrorFrame(picked) : picked;
+};
+var blankCells = (columns, rows) => Array.from({ length: rows }, () => Array.from({ length: columns }, () => BLANK));
+var isClear = (c) => c.ch === " " && c.bg === null;
+var overlay = (base, top, column, row) => {
+  top.forEach((cells, r) => cells.forEach((cell, c) => {
+    const target = base[row + r]?.[column + c];
+    if (!target || isClear(cell)) {
+      return;
+    }
+    const below = base[row + r][column + c];
+    base[row + r][column + c] = cell.bg === null ? { ...cell, bg: below.bg } : cell;
+  }));
+};
+var composeCells = (columns, rows, origin, layers) => {
+  const grid = blankCells(columns, rows);
+  for (const layer of layers) {
+    overlay(grid, layer.frame, layer.column - origin, layer.top);
+  }
+  return grid;
+};
+// ../../packages/core/src/drawing.ts
+var STRIP_ROWS = 2;
+var isSingle = (group) => group.items.length === 1;
+var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
+var planDrawing = (world, art) => {
+  const view = scene(world, art);
+  const groups = groupOverlaps(placeScene(view, art));
+  const layoutSig = JSON.stringify([
+    world.columns,
+    groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])])
+  ]);
+  return {
+    groups,
+    placements: new Map(view.pets.map((p) => [p.id, p])),
+    layoutSig
+  };
+};
+var layerOf = (art, item, top, placements) => {
+  const pet = placements.get(item.id);
+  if (!pet) {
+    return { column: item.column, top, frame: [[BALL_CELL]] };
+  }
+  const { count } = art.pets[pet.kind].poses[pet.pose];
+  return {
+    column: item.column,
+    top,
+    frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
+  };
+};
+var stripCells = (art, drawing, columns) => composeCells(columns, STRIP_ROWS, 0, drawing.groups.flatMap((group) => group.items.map((item) => layerOf(art, item, item.top, drawing.placements))));
+// ../../packages/core/src/runtime.ts
+var ROSTER_POLL_TICKS = 16;
+var DEFAULT_COLUMNS = 80;
+var createPetRuntime = (io, surface) => {
+  let world = createWorld(io.now(), DEFAULT_COLUMNS);
+  let rosterMtimeMs = 0;
+  let ticks = 0;
+  const dispatch = (event) => {
+    world = step(world, event, io.rng);
+  };
+  const readRoster = async () => {
+    try {
+      const text = await io.readText(io.rosterPath);
+      return text === null ? EMPTY_ROSTER : parseRoster(JSON.parse(text));
+    } catch {
+      return EMPTY_ROSTER;
+    }
+  };
+  const writeRoster = async (roster) => {
+    await io.writeText(io.rosterPath, serializeRoster(roster));
+    rosterMtimeMs = await io.mtimeMs(io.rosterPath) ?? 0;
+  };
+  const syncRoster = async () => {
+    const mtime = await io.mtimeMs(io.rosterPath);
+    if (mtime === null) {
+      if (rosterMtimeMs === 0) {
+        const roster = firstRunRoster(io.newId, io.rng);
+        await writeRoster(roster);
+        dispatch({ type: "roster", roster, nowMs: io.now() });
+      }
+      return;
+    }
+    if (mtime === rosterMtimeMs) {
+      return;
+    }
+    rosterMtimeMs = mtime;
+    dispatch({ type: "roster", roster: await readRoster(), nowMs: io.now() });
+  };
+  return {
+    start: syncRoster,
+    tick: async () => {
+      dispatch({ type: "tick", nowMs: io.now() });
+      if (++ticks % ROSTER_POLL_TICKS === 0) {
+        await syncRoster().catch(() => {});
+      }
+    },
+    command: async (cmd) => {
+      if (cmd.type === "help") {
+        return { kind: "log", lines: helpOf(surface) };
+      }
+      const current = await readRoster();
+      const { roster, reply } = applyCommand(current, cmd, io.newId, io.rng);
+      if (roster !== current) {
+        await writeRoster(roster);
+      }
+      dispatch({ type: "roster", roster, nowMs: io.now() });
+      if (cmd.type === "ball") {
+        dispatch({ type: "throw-ball", nowMs: io.now() });
+      }
+      return reply;
+    },
+    activity: () => dispatch({ type: "session-active", nowMs: io.now() }),
+    working: (on) => {
+      if (on !== world.working) {
+        dispatch({ type: "working", working: on, nowMs: io.now() });
+      }
+    },
+    resize: (columns) => {
+      if (columns !== world.columns) {
+        dispatch({ type: "resize", columns });
+      }
+    },
+    plan: (art) => planDrawing(world, art)
+  };
+};
+// src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
+// art/art.json
+var art_default = {
+  version: 1,
+  pets: {
+    cat: {
+      kind: "cat",
+      box: {
+        columns: 5,
+        rows: 2
+      },
+      poses: {
+        walk: {
+          count: 6,
+          fps: 10.2
+        },
+        sit: {
+          count: 12,
+          fps: 4
+        },
+        sleep: {
+          count: 6,
+          fps: 1.9
+        },
+        play: {
+          count: 8,
+          fps: 5.7
+        }
+      }
+    },
+    duck: {
+      kind: "duck",
+      box: {
+        columns: 5,
+        rows: 2
+      },
+      poses: {
+        walk: {
+          count: 6,
+          fps: 8.4
+        },
+        sit: {
+          count: 12,
+          fps: 4
+        },
+        sleep: {
+          count: 6,
+          fps: 1.9
+        },
+        play: {
+          count: 6,
+          fps: 9.6
+        }
+      }
+    },
+    crab: {
+      kind: "crab",
+      box: {
+        columns: 5,
+        rows: 2
+      },
+      poses: {
+        walk: {
+          count: 4,
+          fps: 8.8
+        },
+        sit: {
+          count: 12,
+          fps: 4
+        },
+        sleep: {
+          count: 6,
+          fps: 1.9
+        },
+        play: {
+          count: 6,
+          fps: 9
+        }
+      }
+    }
+  }
+};
+
+// src/art.ts
+var ART = art_default;
+
+// src/nodeIO.ts
+import { mkdir, readFile, stat, writeFile } from "fs/promises";
+import { homedir } from "os";
+import { dirname, join } from "path";
+var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+var isMissing = (err) => err.code === "ENOENT";
+var nodeIO = (home = homedir()) => ({
+  readText: (path) => readFile(path, "utf8").catch((err) => {
+    if (isMissing(err)) {
+      return null;
+    }
+    throw err;
+  }),
+  writeText: async (path, text) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, text);
+  },
+  mtimeMs: (path) => stat(path).then((info) => info.mtimeMs, () => null),
+  now: Date.now,
+  rng: Math.random,
+  newId,
+  rosterPath: join(home, ".agent-pets", "pets.json")
+});
+
+// src/strip.tsx
+import { effect as _$effect } from "@opentui/solid";
+import { insert as _$insert } from "@opentui/solid";
+import { createComponent as _$createComponent } from "@opentui/solid";
+import { setProp as _$setProp } from "@opentui/solid";
+import { createElement as _$createElement } from "@opentui/solid";
+import { useTerminalDimensions } from "@opentui/solid";
+import { createComputed, createMemo, Index } from "solid-js";
+
+// src/runs.ts
+var runsOf = (row) => {
+  const runs = [];
+  for (const cell of row) {
+    const fg = cell.fg ?? undefined;
+    const bg = cell.bg ?? undefined;
+    const last = runs.at(-1);
+    if (last && last.fg === fg && last.bg === bg) {
+      runs[runs.length - 1] = { ...last, text: last.text + cell.ch };
+    } else {
+      runs.push({ text: cell.ch, fg, bg });
+    }
+  }
+  return runs;
+};
+
+// src/strip.tsx
+var Strip = (props) => {
+  const dims = useTerminalDimensions();
+  createComputed(() => props.runtime.resize(dims().width));
+  const rows = createMemo(() => stripCells(props.art, props.runtime.plan(props.art), dims().width));
+  return (() => {
+    var _el$ = _$createElement("box");
+    _$setProp(_el$, "height", STRIP_ROWS);
+    _$setProp(_el$, "width", "100%");
+    _$setProp(_el$, "flexDirection", "column");
+    _$setProp(_el$, "flexShrink", 0);
+    _$insert(_el$, _$createComponent(Index, {
+      get each() {
+        return rows();
+      },
+      children: (row) => (() => {
+        var _el$2 = _$createElement("text");
+        _$insert(_el$2, _$createComponent(Index, {
+          get each() {
+            return runsOf(row());
+          },
+          children: (run) => (() => {
+            var _el$3 = _$createElement("span");
+            _$insert(_el$3, () => run().text);
+            _$effect((_$p) => _$setProp(_el$3, "style", {
+              fg: run().fg,
+              bg: run().bg
+            }, _$p));
+            return _el$3;
+          })()
+        }));
+        return _el$2;
+      })()
+    }));
+    return _el$;
+  })();
+};
+
+// src/tui.tsx
+var SURFACE = {
+  forceImage: false
+};
 var tui_default = Plugin.define({
   id: "agent-pets",
-  setup() {}
+  async setup(context) {
+    const runtime = createPetRuntime(nodeIO(), SURFACE);
+    await runtime.start();
+    return context.ui.slot({
+      append: "app",
+      render: () => _$createComponent2(Strip, {
+        runtime,
+        art: ART
+      })
+    });
+  }
 });
 export {
   tui_default as default

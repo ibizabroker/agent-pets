@@ -1259,20 +1259,20 @@ var planDrawing = (world, art) => {
     layoutSig
   };
 };
+var layerOf = (art, item, top, placements) => {
+  const pet = placements.get(item.id);
+  if (!pet) {
+    return { column: item.column, top, frame: [[BALL_CELL]] };
+  }
+  const { count } = art.pets[pet.kind].poses[pet.pose];
+  return {
+    column: item.column,
+    top,
+    frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
+  };
+};
 var blockCells = (art, group, placements) => {
-  const layers = group.items.map((item) => {
-    const pet = placements.get(item.id);
-    const top = isSingle(group) ? 0 : item.top;
-    if (!pet) {
-      return { column: item.column, top, frame: [[BALL_CELL]] };
-    }
-    const { count } = art.pets[pet.kind].poses[pet.pose];
-    return {
-      column: item.column,
-      top,
-      frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
-    };
-  });
+  const layers = group.items.map((item) => layerOf(art, item, isSingle(group) ? 0 : item.top, placements));
   const grid = composeCells(group.columns, isSingle(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
   return new Uint8Array(rasterWords(grid).buffer);
 };

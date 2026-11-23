@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "pets": {
+    "cat": {
+      "kind": "cat",
+      "box": {
+        "columns": 5,
+        "rows": 2
+      },
+      "poses": {
+        "walk": {
+          "count": 6,
+          "fps": 10.2
+        },
+        "sit": {
+          "count": 12,
+          "fps": 4
+        },
+        "sleep": {
+          "count": 6,
+          "fps": 1.9
+        },
+        "play": {
+          "count": 8,
+          "fps": 5.7
+        }
+      }
+    },
+    "duck": {
+      "kind": "duck",
+      "box": {
+        "columns": 5,
+        "rows": 2
+      },
+      "poses": {
+        "walk": {
+          "count": 6,
+          "fps": 8.4
+        },
+        "sit": {
+          "count": 12,
+          "fps": 4
+        },
+        "sleep": {
+          "count": 6,
+          "fps": 1.9
+        },
+        "play": {
+          "count": 6,
+          "fps": 9.6
+        }
+      }
+    },
+    "crab": {
+      "kind": "crab",
+      "box": {
+        "columns": 5,
+        "rows": 2
+      },
+      "poses": {
+        "walk": {
+          "count": 4,
+          "fps": 8.8
+        },
+        "sit": {
+          "count": 12,
+          "fps": 4
+        },
+        "sleep": {
+          "count": 6,
+          "fps": 1.9
+        },
+        "play": {
+          "count": 6,
+          "fps": 9
+        }
+      }
+    }
+  }
+}

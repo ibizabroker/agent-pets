@@ -3,6 +3,7 @@
   "compilerOptions": {
     "jsx": "preserve",
     "jsxImportSource": "@opentui/solid",
+    "resolveJsonModule": true,
     "types": ["bun"],
     "lib": ["ESNext", "DOM"]
   },
