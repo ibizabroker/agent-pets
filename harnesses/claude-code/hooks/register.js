@@ -1356,9 +1356,15 @@ var createPetRuntime = (io, surface) => {
     plan: (art) => planDrawing(world, art)
   };
 };
+// packages/core/src/pet.ts
+var SURFACE = { forceImage: false };
+var subcommandsOf = (usage) => usage.replace(/^\/pet /, "").split(" | ").map((part) => part.split(" ")[0]);
+var SUBCOMMANDS = [...usageOf(SURFACE).split(`
+`).flatMap(subcommandsOf), "help"];
+var PET_DESCRIPTION = `Your pets [${SUBCOMMANDS.join("|")}]`;
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-var SURFACE = { forceImage: true };
+var SURFACE2 = { forceImage: true };
 var runtime2;
 var started;
 var settingsPath = "";
@@ -1441,7 +1447,7 @@ async function start2($) {
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get("TERM_PROGRAM");
   forceFlagAtStartup = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
-  const created = createPetRuntime(engineIO($, `${home}/.agent-pets/pets.json`), SURFACE);
+  const created = createPetRuntime(engineIO($, `${home}/.agent-pets/pets.json`), SURFACE2);
   await created.start();
   runtime2 = created;
   $.clock.every(TICK_MS, () => onTick($, created));
@@ -1562,7 +1568,7 @@ function register(on) {
     const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
-      return shown([cmd.error, ...usageOf(SURFACE).split(`
+      return shown([cmd.error, ...usageOf(SURFACE2).split(`
 `)]);
     }
     if (cmd.type === "force-image") {
