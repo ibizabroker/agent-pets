@@ -1,4 +1,4 @@
-import type { Cell } from '@agent-pets/core';
+import type { Cell } from './cells';
 
 export type Run = {
   readonly text: string;

@@ -1327,6 +1327,21 @@ var createPetRuntime = (io, surface) => {
     plan: (art) => planDrawing(world, art)
   };
 };
+// ../../packages/core/src/runs.ts
+var runsOf = (row) => {
+  const runs = [];
+  for (const cell of row) {
+    const fg = cell.fg ?? undefined;
+    const bg = cell.bg ?? undefined;
+    const last = runs.at(-1);
+    if (last && last.fg === fg && last.bg === bg) {
+      runs[runs.length - 1] = { ...last, text: last.text + cell.ch };
+    } else {
+      runs.push({ text: cell.ch, fg, bg });
+    }
+  }
+  return runs;
+};
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join3 } from "path";
@@ -1486,7 +1501,7 @@ var imageBank = (artDir) => {
   };
 };
 
-// src/nodeIO.ts
+// ../../packages/core/src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "fs/promises";
 import { homedir } from "os";
 import { dirname, join as join2 } from "path";
@@ -1631,24 +1646,6 @@ import { setProp as _$setProp2 } from "@opentui/solid";
 import { createElement as _$createElement2 } from "@opentui/solid";
 import { useTerminalDimensions as useTerminalDimensions2 } from "@opentui/solid";
 import { createComputed as createComputed2, createMemo as createMemo2, Index as Index2 } from "solid-js";
-
-// src/runs.ts
-var runsOf = (row) => {
-  const runs = [];
-  for (const cell of row) {
-    const fg = cell.fg ?? undefined;
-    const bg = cell.bg ?? undefined;
-    const last = runs.at(-1);
-    if (last && last.fg === fg && last.bg === bg) {
-      runs[runs.length - 1] = { ...last, text: last.text + cell.ch };
-    } else {
-      runs.push({ text: cell.ch, fg, bg });
-    }
-  }
-  return runs;
-};
-
-// src/strip.tsx
 var Strip = (props) => {
   const dims = useTerminalDimensions2();
   createComputed2(() => props.runtime.resize(dims().width));
