@@ -1,0 +1,36 @@
+# Pet strip
+
+Pets live in a 2-row strip directly under the `⏵⏵ auto mode on (shift+tab to cycle)` line. They walk, turn, sit, play and fall asleep, and never cover Claude Code's own UI. Terminals that draw kitty graphics show PNG pets. Every other terminal shows block-character pets in the same 5×2-cell box.
+
+## Sub-features
+
+- `strip-picture`: PNG pets in picture mode (Ghostty, kitty, or Rex with the force flag).
+- `strip-block`: block-character pets everywhere else.
+- `strip-motion`: pets walk both ways and reach both edges, and the frames change without flicker.
+- `strip-overlap`: overlapping pets are composited, so both stay visible.
+- `strip-sleep`: after 3 minutes with no prompt, tool call or turn, pets sleep (`z`/`zZ` glyphs).
+- `strip-hide`: `/pet hide` empties the strip, `/pet show` brings it back.
+- `strip-narrow`: below 40 columns the strip is hidden.
+
+## How to get to it (user POV)
+
+- Start Claude Code with the mod installed. The strip appears under the hint line at once.
+- `/pet hide` and `/pet show`.
+
+## Driving it with Rex
+
+Preconditions: at least one pet in the roster.
+
+- **Picture mode:** `bin/launch.sh picture`, then `bin/strip.sh "$RUN" --kind` prints `picture`.
+- **Block mode:** `bin/launch.sh block`, then `--kind` prints `block`. `bin/strip.sh "$RUN"` shows recognizable pets, such as the cat's `▖▗` and `••` or the crab's `ʘ ʘ`.
+- **Motion:** run `bin/strip.sh "$RUN"` 5 times, 1 second apart. Column positions change, and a left-walking pet is mirrored: the cat's eyes `••` sit on the left of its head.
+- **Overlap:** wait until two pets share columns, which is easiest after `/pet ball` (see ball.md). Both pets' glyphs appear in the shared columns, and neither is erased.
+- **Hide and show:** `bin/send.sh "$RUN" "/pet hide"`, then `strip.sh --kind` prints `empty`. `bin/send.sh "$RUN" "/pet show"` brings the pets back.
+- **Sleep:** send nothing for more than 3 minutes, then `strip.sh` shows `z` glyphs and closed-eye frames. This is slow, so do it only when sleep is in scope.
+
+## Gotchas
+
+- `rex capture` shows glyphs, not pixels. Use `bun tools/fallback-gallery.ts OUT.png` and Read it for a claim about how block art looks.
+- Picture mode in Rex needs the force flag. `launch.sh picture` sets it for that session only.
+- Flicker can't be seen in text captures. For Ghostty, `tools/flicker.sh` takes rapid screenshots. Rex has no equivalent here, so say flicker was not checked.
+- The strip redraws on resize. A narrow pane (`rex run --ratio` too small) can push it under 40 columns.
