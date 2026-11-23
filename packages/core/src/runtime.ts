@@ -1,5 +1,12 @@
-import { EMPTY_ROSTER, firstRunRoster, parseRoster, serializeRoster } from './roster';
-import type { ArtManifest, PetId, Rng, Roster, WorldEvent } from './types';
+import {
+  applyCommand,
+  EMPTY_ROSTER,
+  firstRunRoster,
+  parseRoster,
+  serializeRoster,
+  type Reply,
+} from './roster';
+import type { ArtManifest, PetCommand, PetId, Rng, Roster, WorldEvent } from './types';
 import { createWorld, scene, step } from './world';
 
 export const TICK_MS = 125;
@@ -65,6 +72,18 @@ export const createPetRuntime = (io: RuntimeIO) => {
       if (++ticks % ROSTER_POLL_TICKS === 0) {
         await syncRoster().catch(() => {});
       }
+    },
+    command: async (cmd: PetCommand): Promise<Reply> => {
+      const current = await readRoster();
+      const { roster, reply } = applyCommand(current, cmd, io.newId, io.rng);
+      if (roster !== current) {
+        await writeRoster(roster);
+      }
+      dispatch({ type: 'roster', roster, nowMs: io.now() });
+      if (cmd.type === 'ball') {
+        dispatch({ type: 'throw-ball', nowMs: io.now() });
+      }
+      return reply;
     },
     activity: () => dispatch({ type: 'session-active', nowMs: io.now() }),
     working: (on: boolean) => {
