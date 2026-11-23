@@ -870,6 +870,22 @@ var createPetRuntime = (io, surface) => {
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { createSignal } from "solid-js";
+
+// src/activity.ts
+var watchActivity = (data, pets) => {
+  const started = () => pets.working(true);
+  const stopped = () => pets.working(false);
+  const active = () => pets.activity();
+  const offs = [
+    data.on("session.execution.started", started),
+    data.on("session.execution.succeeded", stopped),
+    data.on("session.execution.failed", stopped),
+    data.on("session.execution.interrupted", stopped),
+    data.on("session.inbox.enqueued", active),
+    data.on("session.tool.called", active)
+  ];
+  return () => offs.forEach((off) => off());
+};
 // art/art.json
 var art_default = {
   version: 1,
@@ -1105,7 +1121,9 @@ var tui_default = Plugin.define({
         }
       }]
     }));
+    const unwatch = watchActivity(context.data, runtime);
     return () => {
+      unwatch();
       clearInterval(timer);
       dispose();
     };
