@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 # Usage: strip.sh <run-dir> [--kind]
 # Prints the pet strip. Claude Code: the 2 rows under the "shift+tab" hint line. OpenCode: the last 2
-# non-empty rows of the screen. With --kind prints one word: picture (kitty placeholder cells
+# non-empty rows of the screen. Pi: the 2 rows under the last full-width rule line (the editor's bottom
+# border), above Pi's own footer. With --kind prints one word: picture (kitty placeholder cells
 # U+10EEEE), block (quadrant/eighth block glyphs), or empty.
 set -uo pipefail
 run="${1:?usage: strip.sh <run-dir> [--kind]}"
 block="$(cat "$run/block")"
 harness="$(cat "$run/harness" 2>/dev/null || echo claude)"
 screen="$(rex capture -b "$block")"
-if [ "$harness" = opencode ]; then
+if [ "$harness" = pi ]; then
+  rule="$(grep -n '^────────────────────' <<<"$screen" | tail -1 | cut -d: -f1)"
+  strip="$(sed -n "$((${rule:-0} + 1)),$((${rule:-0} + 2))p" <<<"$screen")"
+elif [ "$harness" = opencode ]; then
   strip="$(grep -v '^[[:space:]]*$' <<<"$screen" | tail -2)"
 else
   strip="$(grep -A2 "shift+tab" <<<"$screen" | tail -2)"
