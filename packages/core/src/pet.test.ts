@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createPetRuntime } from './runtime';
 import { fakeIO } from './testkit';
-import { PET_DESCRIPTION, runPet, SURFACE } from './pet';
+import { PET_DESCRIPTION, runPet, SURFACE, usageHint } from './pet';
 
 const runtime = () => createPetRuntime(fakeIO().io, SURFACE);
 
@@ -39,5 +39,22 @@ describe('PET_DESCRIPTION', () => {
 
   test('fits whole in the description column of OpenCode command list', () => {
     expect(PET_DESCRIPTION.length).toBeLessThanOrEqual(COMMAND_LIST_DESCRIPTION_COLUMNS);
+  });
+});
+
+describe('usageHint', () => {
+  test('once a subcommand is typed, it shows what that subcommand takes', () => {
+    expect(usageHint('/pet spawn ')).toBe('/pet spawn [cat|duck|crab] [name]');
+    expect(usageHint('/pet spawn cat Bis')).toBe('/pet spawn [cat|duck|crab] [name]');
+    expect(usageHint('/pet RENAME Bo')).toBe('/pet rename <name> <new name>');
+    expect(usageHint('/pet remove ')).toBe('/pet remove <name>');
+  });
+
+  test('nothing while the subcommand menu is open, for subcommands with no arguments, or for other text', () => {
+    expect(usageHint('/pet spawn')).toBeUndefined();
+    expect(usageHint('/pet list ')).toBeUndefined();
+    expect(usageHint('/pet dance ')).toBeUndefined();
+    expect(usageHint('/petx spawn ')).toBeUndefined();
+    expect(usageHint('tell me about /pet spawn ')).toBeUndefined();
   });
 });
