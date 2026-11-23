@@ -37,8 +37,18 @@ Launch with `bin/launch.sh opencode` (add `--fresh-roster` for the first run). T
 - **List:** `bin/send.sh "$RUN" "/pet list"`. A dialog opens with `Your pets (N of 3):` and one line per pet, in the capture. Close it with `bin/dismiss.sh "$RUN"`.
 - **Rename, remove, limit:** as above. Results are toasts, and the pets file changes.
 
+### Pi
+
+Launch with `bin/launch.sh pi block` (add `--fresh-roster` for the first run). Replies are grey notify blocks in the chat, so spawn, list, remove and the limit message all read from the capture `send.sh` saves.
+
+- **Spawn:** `bin/send.sh "$RUN" "/pet spawn duck Quackers"` gives ` Quackers joined the strip.` and the file gains the pet.
+- **List:** ` Your pets (3 of 3):` then ` 🦆 Sesame · duck` lines.
+- **Remove:** ` Pretzel wandered off.`
+- **Limit:** ` You already have 3 pets. Remove one first.` The roster is often full, so a first spawn is refused. Remove one first.
+
 ## Gotchas
 
+- Pi blocks stay in the chat. A reply from several commands ago is still on screen, so check the newest block at the bottom.
 - The user's roster is often already full (3 pets). Remove one first, or use `--fresh-roster`. Cleanup restores it either way.
 - OpenCode's `list` is a dialog, not a transcript line. It is gone after Escape, so read it from the capture `send.sh` saved.
 - Names never show beside the pet, only in toasts and `/pet list`.

@@ -27,6 +27,13 @@ Preconditions: any mode.
 - **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"`. The capture shows `Pick a kind: cat, duck, crab.`, in a dialog or a toast. Say which one you saw.
 - **Slash menu:** `rex send -b "$(cat "$RUN/block")" "/pet"`, wait 1 second, `rex capture`. The menu lists `/pet  Your pets [spawn|rename|remove|list|ball|hide|show|help]`, the same bracket style as `/goal` and `/review`. The prompt footer under it still ends in `shift+tab agents  ctrl+p commands`. Check both at about 80 columns: the description column shows at most 57 characters at any width. Clear it with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 
+### Pi
+
+- **Help:** `bin/send.sh "$RUN" "/pet help"` shows ` Pet commands:` and 6 aligned rows in the chat.
+- **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"` shows ` Pick a kind: cat, duck, crab.` and the usage rows.
+- **Completion menu:** `rex send -b "$(cat "$RUN/block")" "/pet "`, wait 1.5 seconds, `rex capture`. A list under the prompt box shows `spawn`, `rename`, `remove`, `list`, `ball` with descriptions and `(1/8)`. Enter submits only once a full subcommand is typed. Clear with `ctrl+u`.
+- **Unknown verb:** `/pet force-image` gives `Unknown command "force-image".`
+
 ## Gotchas
 
 - Claude Code adds `agent-pets:` before the first output line. That's why help starts with a header row, which keeps the columns aligned.

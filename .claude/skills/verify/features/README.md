@@ -1,13 +1,13 @@
 # agent-pets verification map
 
-The maintained source for verifying what a user sees from the agent-pets mod in Claude Code and OpenCode. Read this first, then use the matching feature file. Each file has a Claude Code recipe and an OpenCode recipe.
+The maintained source for verifying what a user sees from the agent-pets mod in Claude Code, OpenCode and Pi. Read this first, then use the matching feature file. Each file has a Claude Code recipe and, where they differ, an OpenCode and a Pi recipe.
 
 ## Baseline preconditions
 
-- Inside a Rex pane, with `rex` and `bun` on `PATH`, plus `claude` (logged in) or `opencode` (v2.3.2).
-- `bin/launch.sh [claude] <block|picture>` or `bin/launch.sh opencode` started this run, and `bin/doctor.sh "$RUN"` passes.
+- Inside a Rex pane, with `rex` and `bun` on `PATH`, plus `claude` (logged in), `opencode` (v2.3.2) or `pi` (1.6.0).
+- `bin/launch.sh [claude] <block|picture>`, `bin/launch.sh opencode` or `bin/launch.sh pi block` started this run, and `bin/doctor.sh "$RUN"` passes.
 - The roster is whatever the user has. A recipe that needs a known roster says so, and uses `--fresh-roster` or `/pet remove` (restored by cleanup).
-- Never drive a Claude Code or OpenCode session this run did not start.
+- Never drive a Claude Code, OpenCode or Pi session this run did not start.
 
 ## Driving conventions
 
@@ -29,3 +29,5 @@ The maintained source for verifying what a user sees from the agent-pets mod in 
 - [ball.md](ball.md): `/pet ball` and pets chasing and playing.
 - [help-and-errors.md](help-and-errors.md): `/pet help`, the slash-menu hint and bad input.
 - [force-image.md](force-image.md): `/pet force-image [on|off]` and the `/restart` prefill. Claude Code only.
+
+Pi has the same `/pet` commands except `force-image`.

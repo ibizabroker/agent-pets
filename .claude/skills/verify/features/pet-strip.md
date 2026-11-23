@@ -37,8 +37,16 @@ Preconditions: at least one pet in the roster.
 - **Motion, overlap, hide and show:** the same as above, with `bin/send.sh "$RUN" "/pet hide"` and `"/pet show"`.
 - **Colours:** `rex capture --format=html -b "$(cat "$RUN/block")"` keeps the exact cell colours.
 
+### Pi
+
+- **Launch, block:** `bin/launch.sh pi block`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the 2 rows above the footer, and `--kind` prints `block`.
+- **Placement:** `rex capture` shows the prompt box (two rule lines), the 2 strip rows, then the footer (cwd line, `0.0%/0 (auto)` line). The strip is not the last 2 rows.
+- **Hide and show:** `/pet hide` gives `Pets hidden. /pet show brings them back.`, `--kind` prints `empty`. `/pet show` gives `Pets are back.`
+- **Picture:** `bin/launch.sh pi` with kitty graphics. The extension may not draw pictures yet. Check `harnesses/pi/src` and the bytes in `$RUN/write.log` (`grep -ac 'a=T\|a=p' "$RUN/write.log"`), and report picture mode as unproven when absent.
+
 ## Gotchas
 
+- On Pi the `/pet ` completion menu opens between the prompt box and the strip while you type. `strip.sh` still finds the strip, but a capture then shows it below the menu. Clear the menu with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 - `rex capture` shows glyphs, not pixels. Use `bun tools/fallback-gallery.ts OUT.png` and Read it for a claim about how block art looks.
 - Picture mode in Rex needs the force flag. `launch.sh picture` sets it for that session only.
 - Flicker can't be seen in text captures. For Ghostty, `tools/flicker.sh` takes rapid screenshots. Rex has no equivalent here, so say flicker was not checked.
