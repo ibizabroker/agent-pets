@@ -3,6 +3,7 @@ import type { ArtManifest, PetId, Rng, Roster, WorldEvent } from './types';
 import { createWorld, scene, step } from './world';
 
 export const TICK_MS = 125;
+const ROSTER_POLL_TICKS = 16;
 const DEFAULT_COLUMNS = 80;
 
 export type RuntimeIO = {
@@ -20,6 +21,7 @@ export type PetRuntime = ReturnType<typeof createPetRuntime>;
 export const createPetRuntime = (io: RuntimeIO) => {
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let rosterMtimeMs = 0;
+  let ticks = 0;
 
   const dispatch = (event: WorldEvent) => {
     world = step(world, event, io.rng);
@@ -58,6 +60,12 @@ export const createPetRuntime = (io: RuntimeIO) => {
 
   return {
     start: syncRoster,
+    tick: async () => {
+      dispatch({ type: 'tick', nowMs: io.now() });
+      if (++ticks % ROSTER_POLL_TICKS === 0) {
+        await syncRoster().catch(() => {});
+      }
+    },
     scene: (art: ArtManifest) => scene(world, art),
   };
 };

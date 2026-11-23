@@ -1,10 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { parseRoster, serializeRoster } from './roster';
-import { createPetRuntime, type PetRuntime } from './runtime';
+import { createPetRuntime, type PetRuntime, type RuntimeIO } from './runtime';
 import { fakeIO, roster, testArt } from './testkit';
 
 const ROSTER = '/home/.agent-pets/pets.json';
 const mo = serializeRoster(roster(['a', 'cat', 'Mo']));
+
+const tickTimes = async (runtime: PetRuntime, n: number) => {
+  for (let i = 0; i < n; i++) {
+    await runtime.tick();
+  }
+};
 
 const shownIds = (runtime: PetRuntime) => runtime.scene(testArt).pets.map((p) => p.id as string);
 
@@ -32,5 +38,27 @@ describe('roster sync', () => {
     await runtime.start();
     expect(shownIds(runtime)).toEqual([]);
     expect(contents.get(ROSTER)).toBe('{nope');
+  });
+
+  test('edits made elsewhere are picked up on the sixteenth tick', async () => {
+    const { io } = fakeIO({ [ROSTER]: mo });
+    const runtime = createPetRuntime(io);
+    await runtime.start();
+    await io.writeText(ROSTER, serializeRoster(roster(['a', 'cat', 'Mo'], ['b', 'duck', 'Duck'])));
+    await tickTimes(runtime, 15);
+    expect(shownIds(runtime)).toEqual(['a']);
+    await runtime.tick();
+    expect(shownIds(runtime)).toEqual(['a', 'b']);
+  });
+
+  test('a poll that fails does not break the tick loop', async () => {
+    const { io } = fakeIO({ [ROSTER]: mo });
+    const failing: RuntimeIO = {
+      ...io,
+      mtimeMs: async () => {
+        throw new Error('disk gone');
+      },
+    };
+    await tickTimes(createPetRuntime(failing), 32);
   });
 });
