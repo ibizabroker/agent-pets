@@ -1648,6 +1648,16 @@ import { setProp as _$setProp2 } from "@opentui/solid";
 import { createElement as _$createElement2 } from "@opentui/solid";
 import { useTerminalDimensions as useTerminalDimensions2 } from "@opentui/solid";
 import { createComputed as createComputed2, createMemo as createMemo2, Index as Index2 } from "solid-js";
+
+// ../../packages/opentui/src/spans.ts
+var UNCOLOURED = "transparent";
+var spansOf = (row) => runsOf(row).map((run) => ({
+  text: run.text,
+  fg: run.fg ?? UNCOLOURED,
+  bg: run.bg ?? UNCOLOURED
+}));
+
+// ../../packages/opentui/src/strip.tsx
 var Strip = (props) => {
   const dims = useTerminalDimensions2();
   createComputed2(() => props.runtime.resize(dims().width));
@@ -1669,14 +1679,14 @@ var Strip = (props) => {
         var _el$2 = _$createElement2("text");
         _$insert2(_el$2, _$createComponent2(Index2, {
           get each() {
-            return runsOf(row());
+            return spansOf(row());
           },
-          children: (run) => (() => {
+          children: (span) => (() => {
             var _el$3 = _$createElement2("span");
-            _$insert2(_el$3, () => run().text);
+            _$insert2(_el$3, () => span().text);
             _$effect2((_$p) => _$setProp2(_el$3, "style", {
-              fg: run().fg,
-              bg: run().bg
+              fg: span().fg,
+              bg: span().bg
             }, _$p));
             return _el$3;
           })()
