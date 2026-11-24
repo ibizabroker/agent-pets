@@ -51,11 +51,20 @@ Preconditions: at least one pet in the roster.
 - **Hide and show:** `/pet hide` gives `empty` on both screens and returns the rows to Kilo's layout. `/pet show` brings the pets back.
 - **Picture:** `bin/launch.sh kilo --raw`. Text captures show the strip rows blank (`--kind` prints `empty`). Prove the pictures from `$RUN/raw.log` with `.audit/tools/placements.py`: placements at the strip rows with `peak=255`, `peak=105` while a dialog or the `/pet` menu is open (dimmed, not hidden), and `255` again after Escape. A person must look for the final word on size and transparency.
 
+### omp
+
+- **Launch, block:** `bin/launch.sh omp block`, then `bin/doctor.sh "$RUN"`. `bin/strip.sh "$RUN"` prints the 2 rows under the `╰─` row, and `--kind` prints `block`.
+- **Placement:** `rex capture` shows omp's status line (`π > ⬢ Echo Mock > ...`), the prompt box's `╰─` row (with `⇧⇥ to change thinking effort` at its right), then the 2 strip rows as the last rows of the screen. The strip is a `belowEditor` widget. omp's `setFooter` does nothing, so unlike Pi it never replaces a footer. A grey predicted message after `╰─` (see SKILL.md) is not the strip.
+- **Hide and show:** `/pet hide` gives ` Pets hidden. /pet show brings them back.` and `--kind` prints `empty`. `/pet show` gives ` Pets are back.`
+- **Picture:** `bin/launch.sh omp`. `rex capture` cannot see the pictures, so `--kind` prints `empty`. Prove them from `$RUN/write.log`: `grep -ao 'a=T' "$RUN/write.log" | wc -l` grows while pets move and stays flat after `/pet hide`, and `grep -ao 'a=d,d=I,i=[0-9]*' "$RUN/write.log" | tail` shows the deletes. A person must look for the final word on size and transparency.
+- **Sleep:** omp never emits Pi's `agent_settled`, so until the Pi extension also ends activity on `agent_end` the pets stay awake after the first prompt. Send one prompt (`hello there`) and wait more than 3 minutes to check that they fall asleep. This is slow, so do it only when sleep is in scope.
+
 ## Gotchas
 
 - On Kilo `strip.sh` reads below the footer, so it needs the footer visible. Under a modal dialog the footer is covered and the reading is meaningless, so close it first.
 - Kilo's session route keeps one blank row at the bottom of the screen when the strip is hidden, and the strip itself is the last 2 rows.
 
+- On omp the `/pet ` completion menu opens between the prompt box and the strip while you type, and `strip.sh` then reads the menu rows. Clear it with `rex send-key -b "$(cat "$RUN/block")" ctrl+u` first.
 - On Pi the `/pet ` completion menu opens between the prompt box and the footer while you type, and the strip stays at the bottom. Clear the menu with `rex send-key -b "$(cat "$RUN/block")" ctrl+u`.
 - `rex capture` shows glyphs, not pixels. Use `bun tools/fallback-gallery.ts OUT.png` and Read it for a claim about how block art looks.
 - Picture mode in Rex needs the force flag. `launch.sh picture` sets it for that session only.

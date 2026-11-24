@@ -44,6 +44,14 @@ Preconditions: any mode.
 - **Usage row:** send `/pet`, then a space, then `spawn ` as three `rex send` calls, wait 1 second, `rex capture`. The prompt's model row shows `/pet spawn [cat|duck|crab] [name]` at its right edge. Subcommands without arguments show no row. Clear with `ctrl+u`.
 - **Proof it is not a prompt:** `grep -c /pet "$RUN/mock/requests.jsonl"` prints `0` after any of these. `bin/doctor.sh` checks it.
 
+### omp
+
+- **Help:** `bin/send.sh "$RUN" "/pet help"` shows ` Pet commands:` and 6 aligned rows in the chat, same as Pi. A bare `/pet` then Enter prints the same rows.
+- **Errors:** `bin/send.sh "$RUN" "/pet spawn dog"` shows ` Pick a kind: cat, duck, crab.` and the usage rows.
+- **Completion menu:** `rex send -b "$(cat "$RUN/block")" "/pet "`, wait 1.5 seconds, `rex capture`. A list under the prompt box shows the subcommands with their argument text and descriptions. It is the same menu as Pi's, drawn by omp. A complete command submits with one Enter, while a partial one (`/pet li`) only fills in `/pet list` and needs a second Enter. Clear with `ctrl+u`.
+- **Unknown verb:** `/pet force-image` gives `Unknown command "force-image".`
+- **Proof it is not a prompt:** `bin/doctor.sh "$RUN"` says `mock model saw 0 typed /pet requests`. A plain `grep -c /pet "$RUN/mock/requests.jsonl"` is not a valid check on omp, because its startup requests quote the repo's skill descriptions, which mention `/pet`.
+
 ## Gotchas
 
 - Claude Code adds `agent-pets:` before the first output line. That's why help starts with a header row, which keeps the columns aligned.

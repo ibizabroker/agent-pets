@@ -1,6 +1,6 @@
 # Force image
 
-Claude Code only. OpenCode, Pi and Kilo pick pictures from the terminal's kitty support by themselves, so none has `/pet force-image`; typing it gives `Unknown command "force-image".`
+Claude Code only. OpenCode, Pi, Kilo and omp pick pictures from the terminal's kitty support by themselves, so none has `/pet force-image`; typing it gives `Unknown command "force-image".`
 
 `/pet force-image [on|off]` turns Claude Code's `CLAUDE_CODE_FORCE_TERMINAL_IMAGES` on or off in `~/.claude/settings.json`, so terminals that Claude Code doesn't detect, like Rex, show picture pets. The flag is only read at startup, so the command types `/restart` into the prompt box for the user to confirm with Enter.
 

@@ -1,9 +1,9 @@
 ---
 name: verify
-description: Drive the agent-pets mod in a real Claude Code, OpenCode, Pi or Kilo session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code, harnesses/opencode, harnesses/pi, harnesses/kilo or packages/core works on the real surface before calling it done.
+description: Drive the agent-pets mod in a real Claude Code, OpenCode, Pi, Kilo or oh-my-pi (omp) session inside a Rex pane, exercise /pet commands and the pet strip, and capture terminal evidence. Use to prove any change to harnesses/claude-code, harnesses/opencode, harnesses/pi (in Pi or omp), harnesses/kilo or packages/core works on the real surface before calling it done.
 ---
 
-# Verify agent-pets in Claude Code, OpenCode, Pi and Kilo
+# Verify agent-pets in Claude Code, OpenCode, Pi, Kilo and omp
 
 The product is a Claude Code mod (`harnesses/claude-code`). Users see pets walk in a 2-row strip under the prompt's `⏵⏵ auto mode on (shift+tab to cycle)` line, and manage them with `/pet` commands. Verification means launching real Claude Code with this checkout's mod, typing commands as a user would, and reading the screen.
 
@@ -13,7 +13,9 @@ The Pi harness (`harnesses/pi`) is a Pi extension. Its strip is the last 2 rows 
 
 The Kilo harness (`harnesses/kilo`) is a TUI plugin for the Kilo CLI, a fork of OpenCode. Its strip is the last 2 rows of the screen, below Kilo's footer (`tab agents  ctrl+p commands`). A typed `/pet ...` is run by the plugin's Enter binding and never reaches the model. Picking `/pet` from the slash list or the palette opens a menu instead.
 
-Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code, `opencode` (v2.3.2, no login needed) for OpenCode, `pi` (1.6.0, no login or model needed) for Pi, or `kilo` (7.8.32, no login: a mock model stands in) for Kilo, from `PATH` or `KILO_BIN`. Every helper below is in `bin/` next to this file. Run them from the repo root.
+The oh-my-pi harness is the Pi extension again (`harnesses/pi`), run by `omp`, a Pi fork. Its strip is a `belowEditor` widget: the last 2 rows of the screen, directly under the prompt box (omp's status line is above the prompt in the default layout, so nothing sits under the strip). `/pet` is a registered command typed at omp's prompt, and its replies are grey notify blocks in the chat, as on Pi.
+
+Requirements: run inside a Rex terminal (`$REX_BLOCK` set), with `rex` and `bun` on `PATH`, plus `claude` (logged in) for Claude Code, `opencode` (v2.3.2, no login needed) for OpenCode, `pi` (1.6.0, no login or model needed) for Pi, `kilo` (7.8.32, no login: a mock model stands in) for Kilo, from `PATH` or `KILO_BIN`, or `omp` (19.1.1, no login: the same mock model stands in) for oh-my-pi, from `PATH` or `OMP_BIN`. Every helper below is in `bin/` next to this file. Run them from the repo root.
 
 ## Isolation: the user's real files
 
@@ -25,6 +27,7 @@ The mod reads and writes `~/.agent-pets/pets.json` (the roster every session sha
 - Claude Code sessions the user has open also read the roster, so roster changes show up in their sessions until cleanup.
 - Pi runs with `PI_CODING_AGENT_DIR=$RUN/pi-agent`, so `~/.pi` is never written, and with `-ne -e <repo>/harnesses/pi` (no other extensions, this one loaded by path). `launch.sh` runs `bun install` first when the checkout has no `node_modules`, which a fresh worktree lacks.
 - Kilo runs with `HOME` and every `XDG_*_HOME` set to dirs inside `$RUN`, so the user's Kilo config, data and state (`~/.config/kilo`, `~/.local/share/kilo`, `~/.local/state/kilo`) are never written, and the user may have Kilo open elsewhere. Because `HOME` is scratch, the mod's roster is `$RUN/home/.agent-pets/pets.json`, always empty at launch (the first-run pet appears), and the real `~/.agent-pets/pets.json` is never opened for writing. `launch.sh` still copies it to `backup/`, and `cleanup.sh` proves it unchanged with `cmp`. `--fresh-roster` is refused on Kilo because it is the only mode. A mock model (`bin/mock-model.mjs`, a local OpenAI-compatible server) answers every prompt and logs each request to `$RUN/mock/requests.jsonl`, so no real model is called.
+- omp runs under `env -i` (no API keys or user profile in its environment) with `HOME=$RUN/home` and `PI_CODING_AGENT_DIR=$RUN/home/.omp/agent`, so `~/.omp` and `~/.pi` are never written and the roster is `$RUN/home/.agent-pets/pets.json`, empty at launch (the first-run pet appears). `--fresh-roster` is refused because it is the only mode. `launch.sh` writes `config.yml` with `setupVersion: 3`, which marks the 6-step first-run wizard (login, model, glyphs, composer, theme, updates) as done, and a `models.yml` whose only provider is `mock-model.mjs`, so no real model is called. omp ignores `TMPDIR` for its daemon socket and writes `/tmp/omp-<uid>/<hash>.sock` and `.sock.bind.lock`, shared with the user's own omp. A run leaves its pair behind, and cleanup leaves it alone. omp refuses a Bun older than 1.4.4 when run from npm, but the Homebrew `omp` binary carries its own runtime.
 - OpenCode runs with `--standalone` (a private server) and its plugin comes from the `OPENCODE_CLI_CONFIG_CONTENT` env var of that one process. The user's global OpenCode config is never written.
 
 ## Launch
@@ -71,6 +74,17 @@ KILO_BIN=/path/to/kilo .claude/skills/verify/bin/launch.sh kilo block
 
 It runs `bun run build:kilo`, starts the mock model (pid in `$RUN/mock/pid`), writes `kilo.json` (a `mock` provider) and `tui.json` (the plugin dir) under `$RUN/xdg/config/kilo`, and opens a pane running Kilo from `$RUN/cwd`. Ready means the `ctrl+p commands` footer is on screen. The first launch can take a few seconds longer while Kilo sets up its scratch dirs. In picture mode the strip captures as blank rows, so `strip.sh --kind` says `empty`. Prove pictures from `--raw` bytes (see Tracing).
 
+omp:
+
+```sh
+.claude/skills/verify/bin/launch.sh omp block                # AGENT_PETS_DRAW=block forces block pets
+.claude/skills/verify/bin/launch.sh omp                      # picture mode: pictures where the terminal has kitty graphics
+.claude/skills/verify/bin/launch.sh omp block --plugin <dir> # load another extension dir (default harnesses/pi)
+OMP_BIN=/path/to/omp .claude/skills/verify/bin/launch.sh omp block
+```
+
+It starts the mock model (pid in `$RUN/mock/pid`), writes the scratch `config.yml` and `models.yml`, and opens a pane running `omp --offline --no-session --no-title --model mock/echo -e <dir>` from `$RUN/cwd`, with `PI_TUI_WRITE_LOG=$RUN/write.log` (see Tracing). There is no build step. Ready means the status line with `Echo Mock` is on screen. A bare cwd inside this repo makes omp load the repo's `.claude/skills`, which is why its first mock request quotes the verify skill's description. In picture mode the strip captures as blank rows, so `strip.sh --kind` says `empty`.
+
 For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens a pane below yours running `claude --plugin-dir <repo>/harnesses/claude-code`, and waits for the prompt. It prints `RUN=<dir> BLOCK=<id>`. Keep the `RUN` dir; every other helper takes it.
 
 - Mode is forced per session with `--settings '{"env":{"CLAUDE_CODE_FORCE_TERMINAL_IMAGES":"0|1"}}'`, so the user's settings file is not touched.
@@ -82,7 +96,7 @@ For Claude Code, it rebuilds `hooks/register.js`, backs up the two files, opens 
 .claude/skills/verify/bin/doctor.sh "$RUN"
 ```
 
-It is read-only. For Claude Code it checks that the pane is alive, the banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. For Kilo it checks the `ctrl+p commands` footer, that no plugin or `agent-pets` error is on screen, that a block run has a drawn strip (Kilo hides plugin load errors, so an empty strip in a block run means the plugin did not load), and that the mock model log has no `/pet` request. For OpenCode it checks that the pane is alive, the `ctrl+p commands` prompt footer is visible, and no plugin or `agent-pets` error is on screen. For Pi it checks the footer stats line, the editor's rule lines, and that no extension or `agent-pets` error is on screen. It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
+It is read-only. For Claude Code it checks that the pane is alive, the banner and prompt are up, and the transcript has no `agent-pets` error, failed or skipped line. For Kilo it checks the `ctrl+p commands` footer, that no plugin or `agent-pets` error is on screen, that a block run has a drawn strip (Kilo hides plugin load errors, so an empty strip in a block run means the plugin did not load), and that the mock model log has no `/pet` request. For OpenCode it checks that the pane is alive, the `ctrl+p commands` prompt footer is visible, and no plugin or `agent-pets` error is on screen. For Pi it checks the footer stats line, the editor's rule lines, and that no extension or `agent-pets` error is on screen. For omp it checks the `Echo Mock` status line, the prompt box's `╰─` row, that no extension or `agent-pets` error is on screen, that a block run has a drawn strip, and that no mock request has a last user message starting with `/pet` (omp's startup requests quote skill descriptions that mention `/pet`, so a plain count of `/pet` in the log would be wrong). It then prints the draw mode: `picture`, `block` or `empty`. Run it first, and again whenever the screen looks wrong.
 
 ## Drive
 
@@ -96,7 +110,7 @@ rex capture -b "$(cat "$RUN/block")"                        # full screen, any t
 rex capture --format=html -b "$(cat "$RUN/block")"          # keeps colours
 ```
 
-`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows under its footer's `%/` stats line, found from the last `%/` line, and for Kilo the last 2 non-empty rows below the `ctrl+p commands` footer (home screen: under the cwd line, session screen: under a blank row below the footer). A hidden strip reads `empty` on both screens. `send.sh` presses Escape first on OpenCode and Kilo, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
+`strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows under its footer's `%/` stats line, found from the last `%/` line, for omp the 2 rows under the last `╰─` row (the bottom edge of the prompt box), and for Kilo the last 2 non-empty rows below the `ctrl+p commands` footer (home screen: under the cwd line, session screen: under a blank row below the footer). A hidden strip reads `empty` on both screens. `send.sh` presses Escape first on OpenCode and Kilo, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
 
 How things read in a capture:
 - **Block pets** are quadrant and eighth-block glyphs. The cat is `▖▗` ears and `••` eyes, the duck is `▟•▄` head and beak, and the crab is `ʘ ʘ` eyes between `▙ ▟` claws.
@@ -106,6 +120,7 @@ How things read in a capture:
 - **OpenCode help and list** open a modal dialog (`dialog.alert`) titled with the command, with `esc` at its top right. The text is in the capture. `dismiss.sh` closes it.
 - **Pi replies** (`list`, `help`, errors, spawn, remove, hide, show, ball) are all grey notify blocks in the chat, with no `agent-pets:` prefix and no dialog. Spawn, remove and ball say `Quackers joined the strip.`, `Pretzel wandered off.` and `Threw a ball.`. Each new reply is appended below the last, so read the bottom of the capture. `send.sh` needs no `dismiss.sh` step on Pi.
 
+- **omp replies** are the same grey notify blocks as Pi: no `agent-pets:` prefix, no dialog, newest at the bottom, nothing to dismiss. A typed complete command (`/pet list`, `/pet ball`, `/pet spawn duck Quackers`) submits with one Enter. A partial one with the completion menu open (`/pet li` then Enter) only fills in `/pet list` and a second Enter runs it. A bare `/pet` then Enter prints the usage rows. After any model turn omp fills the prompt box with a grey predicted next message (here `MOCK REPLY (no real model)`) after the `╰─`. It is not typed text and does not stop commands from running.
 - **Kilo typed `/pet`** runs on Enter and shows a toast (`Quackers joined the strip.`), or opens a dialog for `list` and `help`, closed by Escape. `send.sh` types `/pet`, then a space, then the rest as three sends, because the slash autocomplete is open right after `/pet` and a one-burst ` spawn cat` has cleared the prompt. A bare `/pet` or `/pet` picked from the list opens the menu, a different path. The usage row for `/pet spawn ` shows on the prompt's model row (right side of `Code  · Echo Mock`).
 
 Feature recipes are in `features/README.md`.
@@ -126,6 +141,8 @@ A proof needs:
 ## Tracing kitty images
 
 Pi: `launch.sh pi` already sets `PI_TUI_WRITE_LOG`, so `$RUN/write.log` holds the bytes Pi wrote. Read it after `cleanup.sh`, with the same `kitty.py` and `placements.py` helpers if they exist. The Pi extension writes its own kitty sequences: `a=T,f=32,o=z` uploads with ids `0x50455400 + slot`, and `a=d,d=I,i=<id>` deletes when a slot empties. Count them with `grep -ao`, since the log has no newlines.
+
+omp: `launch.sh omp` sets `PI_TUI_WRITE_LOG` too, and the extension is Pi's, so the same counts apply: `grep -ao 'a=T' "$RUN/write.log" | wc -l` grows while pets move and stays flat after `/pet hide`, and a hidden slot gets `a=d,d=I,i=<id>` (ids `0x50455400 + slot`, 1346720768 and up). omp itself sends `a=d,d=A` at startup and on a full repaint, and it redraws with relative cursor moves, so mapping each upload to an absolute row from the log is unreliable. Text captures cannot see pictures. A person must look for the final word on size and transparency.
 
 OpenCode picture pets capture as blank rows, so prove what was drawn from the bytes OpenCode wrote. Two helpers live in `.audit/tools/` (gitignored, so they exist only in the checkout where someone put them):
 
@@ -157,4 +174,4 @@ The mock model log is the proof a typed `/pet` never reached the model: `grep -c
 .claude/skills/verify/bin/cleanup.sh "$RUN"
 ```
 
-It closes only the pane this run opened (double Ctrl-C, then `rex block close`), the same for every harness. For Kilo it also stops the mock model, proves `~/.agent-pets/pets.json` is byte-identical with `cmp` (nothing to restore) and lists any file under the user's Kilo dirs newer than `$RUN/marker`, which a Kilo you have open elsewhere may legitimately append to (a `note`, not a `FAIL`). For the other harnesses it restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.
+It closes only the pane this run opened (double Ctrl-C, then `rex block close`), the same for every harness. For omp and Kilo it also stops the mock model. For omp it proves `~/.agent-pets/pets.json` byte-identical with `cmp` and lists any file under `~/.omp` or `~/.pi` newer than `$RUN/marker` (a `note`, not a `FAIL`: your own omp or Pi elsewhere writes there). It leaves `/tmp/omp-<uid>` alone. For Kilo it proves `~/.agent-pets/pets.json` is byte-identical with `cmp` (nothing to restore) and lists any file under the user's Kilo dirs newer than `$RUN/marker`, which a Kilo you have open elsewhere may legitimately append to (a `note`, not a `FAIL`). For the other harnesses it restores `pets.json` and `settings.json` from `$RUN/backup`, and prints `ok ... restored` or `FAIL`. If `pets.json` didn't exist before the run, it removes it again. The evidence stays in `$RUN`. A `FAIL` line means the user's file differs from the backup: stop and report it.
