@@ -15,6 +15,22 @@ if [ -f "$run/mock/pid" ]; then
   kill "$(cat "$run/mock/pid")" 2>/dev/null || true
   echo "ok   mock model stopped"
 fi
+if [ "$(cat "$run/harness" 2>/dev/null)" = omp ]; then
+  # omp ran with HOME and PI_CODING_AGENT_DIR inside the run, so the real roster, ~/.omp and ~/.pi
+  # were never opened for writing. Prove the roster, and list anything newer in the user's dirs.
+  # omp puts its daemon lock in /tmp/omp-<uid> whatever TMPDIR says. The user's own omp shares it,
+  # so it is left alone.
+  real="$HOME/.agent-pets/pets.json"
+  if [ -f "$run/backup/pets.json" ]; then
+    cmp -s "$run/backup/pets.json" "$real" && echo "ok   pets.json unchanged" || { echo "FAIL pets.json differs from backup"; status=1; }
+  else
+    [ ! -e "$real" ] && echo "ok   pets.json still absent" || { echo "FAIL pets.json appeared"; status=1; }
+  fi
+  newer="$(find "$HOME/.omp" "$HOME/.pi" -newer "$run/marker" 2>/dev/null | head -3)"
+  [ -z "$newer" ] && echo "ok   user's ~/.omp and ~/.pi untouched" || echo "note  user's omp dirs changed since launch (your own omp, running elsewhere, writes there):" $newer
+  echo "evidence kept in $run"
+  exit $status
+fi
 if [ "$(cat "$run/harness" 2>/dev/null)" = kilo ]; then
   # Kilo ran with HOME and XDG dirs inside the run, so the real roster was never opened for writing.
   # Prove that instead of restoring.
