@@ -55,6 +55,16 @@ Launch with `bin/launch.sh kilo block`. The roster is `$RUN/home/.agent-pets/pet
 - **Rename, remove, limit:** toasts, for example `Quackers is now Sir Quacks.`. The pets file changes. A 4th spawn gives `You already have 3 pets. Remove one first.` and an unknown name gives `No pet named Pinchy.`, both in the dialog.
 - **Menu path:** a bare `/pet` opens a pick list of subcommands instead of running one. Typed `/pet <verb> ...` is the path every other harness has.
 
+### omp
+
+Launch with `bin/launch.sh omp block`. The roster is `$RUN/home/.agent-pets/pets.json`, empty at launch, so the first-run pet exists and the 3-pet limit takes two spawns to reach. Replies are grey notify blocks in the chat, as on Pi, so read them from the capture `send.sh` saves.
+
+- **Spawn:** `bin/send.sh "$RUN" "/pet spawn duck Quackers"` gives ` Quackers joined the strip.` and the scratch roster gains the pet.
+- **List:** ` Your pets (2 of 3):` then ` 🦆 Cookie · duck` lines.
+- **Rename:** ` Quackers is now Sir Quacks.`
+- **Remove:** ` Sir Quacks wandered off.` A name with a space, such as `Sir Quacks`, is typed in full.
+- **Limit:** ` You already have 3 pets. Remove one first.`
+
 ## Gotchas
 
 - Pi blocks stay in the chat. A reply from several commands ago is still on screen, so check the newest block at the bottom.
