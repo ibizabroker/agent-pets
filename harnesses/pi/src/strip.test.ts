@@ -54,7 +54,7 @@ type Strip = Component & { dispose(): void };
 
 const FOOTER = ['~/project', '0.0%/0 (auto)'];
 
-const mounted = (runtime: PetRuntime, pictures = false, footer = false) => {
+const mounted = (runtime: PetRuntime, pictures = false, footer = false, setFooterWorks = true) => {
   const calls: unknown[][] = [];
   const screen = { overlay: false, written: '' };
   const builtin = Object.assign(Object.create(FooterComponent.prototype), {
@@ -79,7 +79,9 @@ const mounted = (runtime: PetRuntime, pictures = false, footer = false) => {
     },
     setFooter: (factory: unknown) => {
       calls.push(['setFooter', factory]);
-      mount(factory);
+      if (setFooterWorks) {
+        mount(factory);
+      }
     },
   };
   const stop = mountStrip(ui as never, runtime, ART, pictures ? pictureBank(ART_DIR) : undefined);
@@ -179,6 +181,14 @@ describe('mountStrip', () => {
     const { widget } = mounted(runtime, false, true);
     await runPet(runtime, 'hide');
     expect(widget.render(40)).toEqual(FOOTER);
+  });
+
+  test('a host whose setFooter does nothing, like oh-my-pi, keeps the strip below the editor', async () => {
+    const { calls, widget, stop } = mounted(await populated(), false, true, false);
+    expect(widget.render(40).map(visibleWidth)).toEqual([40, 40]);
+    expect(calls.at(-1)?.[3]).toEqual({ placement: 'belowEditor' });
+    stop();
+    expect(calls.at(-1)).toEqual(['setWidget', WIDGET_KEY, undefined]);
   });
 
   test('without a built-in footer to sit under, mounts a widget below the editor', async () => {
