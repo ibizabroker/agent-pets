@@ -13,4 +13,9 @@ export const watchActivity = (
   pi.on('agent_start', () => current()?.working(true));
   pi.on('tool_execution_start', () => current()?.activity());
   pi.on('agent_settled', () => current()?.working(false));
+  pi.on('agent_end', (_event, ctx) => {
+    if (ctx.isIdle()) {
+      current()?.working(false);
+    }
+  });
 };
