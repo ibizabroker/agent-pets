@@ -1,11 +1,11 @@
 import {
-  runsOf,
   stripCells,
   type ArtManifest,
   type PetRuntime,
 } from '@agent-pets/core';
 import { useTerminalDimensions } from '@opentui/solid';
 import { createComputed, createMemo, Index, type Accessor } from 'solid-js';
+import { spansOf } from './spans';
 
 export const Strip = (props: {
   runtime: PetRuntime;
@@ -31,9 +31,11 @@ export const Strip = (props: {
       <Index each={rows()}>
         {(row) => (
           <text>
-            <Index each={runsOf(row())}>
-              {(run) => (
-                <span style={{ fg: run().fg, bg: run().bg }}>{run().text}</span>
+            <Index each={spansOf(row())}>
+              {(span) => (
+                <span style={{ fg: span().fg, bg: span().bg }}>
+                  {span().text}
+                </span>
               )}
             </Index>
           </text>
