@@ -26,6 +26,10 @@ if [ "$(cat "$run/harness" 2>/dev/null)" = omp ]; then
   else
     [ ! -e "$real" ] && echo "ok   pets.json still absent" || { echo "FAIL pets.json appeared"; status=1; }
   fi
+  # omp starts a background worker daemon per HOME. Stop only the ones whose HOME is this run.
+  for pid in $(pgrep -f "__omp_worker_daemon"); do
+    ps eww -p "$pid" | grep -q "HOME=$run/home " && kill "$pid" 2>/dev/null && echo "ok   omp worker daemon $pid stopped"
+  done
   newer="$(find "$HOME/.omp" "$HOME/.pi" -newer "$run/marker" 2>/dev/null | head -3)"
   [ -z "$newer" ] && echo "ok   user's ~/.omp and ~/.pi untouched" || echo "note  user's omp dirs changed since launch (your own omp, running elsewhere, writes there):" $newer
   echo "evidence kept in $run"
