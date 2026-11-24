@@ -108,24 +108,31 @@ export const mountStrip = (
     };
   };
   let found: FooterComponent | undefined;
-  ui.setWidget(
-    WIDGET_KEY,
-    (host: Host) => {
-      found = builtinFooter(host);
-      return strip(host);
-    },
-    { placement: 'belowEditor' },
-  );
+  const mountWidget = () =>
+    ui.setWidget(
+      WIDGET_KEY,
+      (host: Host) => {
+        found = builtinFooter(host);
+        return strip(host);
+      },
+      { placement: 'belowEditor' },
+    );
+  mountWidget();
   const footer = found;
+  let underFooter = false;
   if (footer) {
     ui.setWidget(WIDGET_KEY, undefined);
     ui.setFooter((host) => {
+      underFooter = true;
       const pets = strip(host);
       return {
         ...pets,
         render: (width) => [...footer.render(width), ...pets.render(width)],
       };
     });
+    if (!underFooter) {
+      mountWidget();
+    }
   }
   const timer = setInterval(() => {
     runtime.tick().catch(() => {});
@@ -133,7 +140,7 @@ export const mountStrip = (
   }, TICK_MS);
   return () => {
     clearInterval(timer);
-    if (footer) {
+    if (underFooter) {
       ui.setFooter(undefined);
     } else {
       ui.setWidget(WIDGET_KEY, undefined);
