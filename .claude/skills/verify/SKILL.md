@@ -113,7 +113,7 @@ rex capture --format=html -b "$(cat "$RUN/block")"          # keeps colours
 `strip.sh` reads the 2 rows under the `shift+tab` line for Claude Code, the last 2 non-empty rows of the screen for OpenCode, and for Pi the 2 rows under its footer's `%/` stats line, found from the last `%/` line, for omp the 2 rows under the last `╰─` row (the bottom edge of the prompt box), and for Kilo the last 2 non-empty rows below the `ctrl+p commands` footer (home screen: under the cwd line, session screen: under a blank row below the footer). A hidden strip reads `empty` on both screens. `send.sh` presses Escape first on OpenCode and Kilo, so a dialog from the last command never swallows the next one. `$RUN/harness` records which harness the run uses.
 
 How things read in a capture:
-- **Block pets** are quadrant and eighth-block glyphs. The cat is `▖▗` ears and `••` eyes, the duck is `▟•▄` head and beak, and the crab is `ʘ ʘ` eyes between `▙ ▟` claws.
+- **Block pets** are quadrant and eighth-block glyphs. The cat is `▖▗` ears and `••` eyes, the duck is `▟•▄` head and beak, the crab is `ʘ ʘ` eyes between `▙ ▟` claws, and the dog is a `▐•▄` head over a long `▜▀▛` body with a blue `▀` collar.
 - **Picture pets** are kitty placeholder cells: U+10EEEE followed by combining marks.
 - **Command output** (`list`, `help`, errors) appears under the command as `⎿  agent-pets: ...` and is never sent to the model.
 - **Confirmations** (spawn, rename, remove, ball) are toasts in the top-right box, for example `│ Biscuit joined the strip. │`. `rex capture` shows them while they're up, for about 4 seconds. OpenCode shows them as toasts too.

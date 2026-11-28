@@ -1,7 +1,7 @@
 {
   "name": "agent-pets",
   "version": "0.1.0",
-  "description": "Tiny pets (a cat, a duck, a crab) that roam a two-row strip at the bottom of Claude Code.",
+  "description": "Tiny pets (a cat, a duck, a crab, a dog) that roam a two-row strip at the bottom of Claude Code.",
   "license": "MIT",
   "author": { "name": "agent-pets contributors" }
 }
