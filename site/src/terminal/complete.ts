@@ -1,0 +1,62 @@
+import { firstArgumentChoices, PET_DESCRIPTION, subcommandsOf, SURFACE } from '@agent-pets/core';
+
+export type Completion = {
+  readonly value: string;
+  readonly label: string;
+  readonly about: string;
+};
+
+const SUBCOMMANDS = subcommandsOf(SURFACE);
+const PET = '/pet';
+
+const takesMore = (verb: string) =>
+  (SUBCOMMANDS.find((sub) => sub.name === verb)?.args.split(' ').length ?? 0) > 1;
+
+const unlessFinished = <T>(
+  typed: string,
+  options: readonly T[],
+  word: (option: T) => string,
+  completion: (option: T) => Completion,
+): readonly Completion[] => {
+  const lower = typed.toLowerCase();
+  if (options.some((option) => word(option).toLowerCase() === lower)) {
+    return [];
+  }
+  return options.filter((option) => word(option).toLowerCase().startsWith(lower)).map(completion);
+};
+
+export const completionsFor = (text: string, pets: readonly string[]): readonly Completion[] => {
+  if (text.startsWith('/') && PET.startsWith(text.toLowerCase())) {
+    return [{ value: `${PET} `, label: PET, about: PET_DESCRIPTION }];
+  }
+  if (!text.toLowerCase().startsWith(`${PET} `)) {
+    return [];
+  }
+  const [verb = '', ...rest] = text.slice(PET.length + 1).split(' ');
+  if (rest.length === 0) {
+    return unlessFinished(
+      verb,
+      SUBCOMMANDS,
+      (sub) => sub.name,
+      (sub) => ({
+        value: `${PET} ${sub.name}${sub.args === '' ? '' : ' '}`,
+        label: sub.args === '' ? sub.name : `${sub.name} ${sub.args}`,
+        about: sub.about,
+      }),
+    );
+  }
+  if (rest.length > 1) {
+    return [];
+  }
+  const name = verb.toLowerCase();
+  return unlessFinished(
+    rest[0] ?? '',
+    firstArgumentChoices(name, pets),
+    (word) => word,
+    (word) => ({
+      value: `${PET} ${name} ${word}${takesMore(name) ? ' ' : ''}`,
+      label: word,
+      about: '',
+    }),
+  );
+};
