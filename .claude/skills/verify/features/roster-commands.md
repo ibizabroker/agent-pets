@@ -1,11 +1,11 @@
 # Roster commands
 
-Users own up to 3 pets, kept in `~/.agent-pets/pets.json` and shared by every Claude Code session. Kinds are cat, duck and crab. Names are free-form, or drawn at random from a 50-name list.
+Users own up to 3 pets, kept in `~/.agent-pets/pets.json` and shared by every Claude Code session. Kinds are cat, duck, crab and dog. Names are free-form, or drawn at random from a 50-name list.
 
 ## Sub-features
 
 - `roster-first-run`: with no pets file, the first session creates one pet of a random kind with a random name.
-- `roster-spawn`: `/pet spawn [cat|duck|crab] [name]`. The kind is random when left out, and the name is random when left out.
+- `roster-spawn`: `/pet spawn [cat|duck|crab|dog] [name]`. The kind is random when left out, and the name is random when left out.
 - `roster-rename`: `/pet rename <name> <new name>`.
 - `roster-remove`: `/pet remove <name>`.
 - `roster-list`: `/pet list` prints `Your pets (N of 3):` and one `<emoji> <name> · <kind>` line per pet.
@@ -21,7 +21,7 @@ Users own up to 3 pets, kept in `~/.agent-pets/pets.json` and shared by every Cl
 
 Preconditions: block mode is easiest to read: `bin/launch.sh block`.
 
-- **First run:** `bin/launch.sh block --fresh-roster`. Then `cat ~/.agent-pets/pets.json` shows exactly one pet with a kind from `cat|duck|crab`, and the strip shows one pet.
+- **First run:** `bin/launch.sh block --fresh-roster`. Then `cat ~/.agent-pets/pets.json` shows exactly one pet with a kind from `cat|duck|crab|dog`, and the strip shows one pet.
 - **Spawn with nothing:** `bin/send.sh "$RUN" "/pet spawn"`. A toast `<Name> joined the strip.` appears, and the file gains a pet of some kind.
 - **Spawn named:** `bin/send.sh "$RUN" "/pet spawn duck Quackers"`. The toast says `Quackers joined the strip.`.
 - **List:** `bin/send.sh "$RUN" "/pet list"`. The capture shows `⎿  agent-pets: Your pets (N of 3):` with one line per pet.
