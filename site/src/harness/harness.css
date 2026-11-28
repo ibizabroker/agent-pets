@@ -176,7 +176,9 @@
 .hc-dialog {
   top: 18%;
   left: 50%;
-  width: min(60ch, calc(100% - 2 * var(--space-4)));
+  width: max-content;
+  min-width: min(60ch, calc(100% - 2 * var(--space-4)));
+  max-width: calc(100% - 2 * var(--space-4));
   padding: calc(var(--term-row) / 2) 2ch;
   translate: -50% 0;
   animation-name: hc-pop-centre;
