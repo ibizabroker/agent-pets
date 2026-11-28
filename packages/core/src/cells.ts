@@ -55,6 +55,17 @@ const CRAB: Palette = {
   e: '#efeae9',
   z: '#9ec9ff',
 };
+const DOG: Palette = {
+  '.': null,
+  b: '#b9602f',
+  d: '#8a3e1a',
+  m: '#c8743f',
+  c: '#3fa7f5',
+  k: '#24130a',
+  p: '#ff7e8e',
+  l: '#e0a27a',
+  z: '#9ec9ff',
+};
 
 const frame = (
   pal: Palette,
@@ -116,11 +127,27 @@ const crab = (): Poses => {
     play: [swatA, swatB, swatA, swatB],
   };
 };
+const dog = (): Poses => {
+  const walkA = frame(DOG, ['▗ ▐•▄', '▜▀▛▀▘'], ['b.dkm', 'bbbcp'], ['...b.', '.....']);
+  const walkB = frame(DOG, ['▐ ▐•▄', '▛▀▜▀▘'], ['b.dkm', 'bbbcp'], ['...b.', '.....']);
+  const sitA = frame(DOG, ['  ▐•▄', ' ▟█▀▘'], ['..dkm', '.bbcp'], ['...b.', '.....']);
+  const sitTail = frame(DOG, ['  ▐•▄', '▗▟█▀▘'], ['..dkm', 'bbbcp'], ['...b.', '.....']);
+  const sitBlink = frame(DOG, ['  ▐-▄', ' ▟█▀▘'], ['..dkm', '.bbcp'], ['...b.', '.....']);
+  const playA = frame(DOG, ['▐ ▐•▄', '▜▀▛▀▘'], ['b.dkm', 'bbbcp'], ['...b.', '.....']);
+  const playB = frame(DOG, ['▗ ▐•▄', '▀▀▀▀▘'], ['b.dkm', 'bbbcp'], ['...b.', '.....']);
+  return {
+    walk: [walkA, walkB],
+    sit: [sitA, sitA, sitA, sitBlink, sitTail, sitTail, sitA, sitA, sitA, sitA, sitA, sitA],
+    sleep: [frame(DOG, [' ▖▗ z', '▂▆▆▆-'], ['.bb.z', 'bbbbk'], ['.....', '.lllb'])],
+    play: [playA, playB, playA, playB],
+  };
+};
 
 export const CELL_ART: Readonly<Record<PetKind, Poses>> = {
   cat: cat(),
   duck: duck(),
   crab: crab(),
+  dog: dog(),
 };
 
 export const cellFrameOf = (

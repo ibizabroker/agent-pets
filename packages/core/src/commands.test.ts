@@ -7,16 +7,17 @@ describe('parsePetCommand', () => {
     expect(parsePetCommand('  help ')).toEqual({ type: 'help' });
   });
 
-  test('spawn takes cat, duck or crab in any case and nothing else', () => {
+  test('spawn takes cat, duck, crab or dog in any case and nothing else', () => {
     for (const [word, kind] of [
       ['cat', 'cat'],
       ['duck', 'duck'],
       ['crab', 'crab'],
+      ['dog', 'dog'],
       ['CAT', 'cat'],
     ] as const) {
       expect(parsePetCommand(`spawn ${word}`)).toEqual({ type: 'spawn', kind, name: null });
     }
-    for (const word of ['dog', 'kitten', 'bird']) {
+    for (const word of ['fox', 'kitten', 'bird']) {
       expect('error' in (parsePetCommand(`spawn ${word}`) as object)).toBe(true);
     }
   });
@@ -55,7 +56,7 @@ describe('parsePetCommand', () => {
   });
 
   test('bad input returns an error', () => {
-    expect('error' in (parsePetCommand('spawn dog') as object)).toBe(true);
+    expect('error' in (parsePetCommand('spawn fox') as object)).toBe(true);
     expect('error' in (parsePetCommand('rename Mo') as object)).toBe(true);
     expect('error' in (parsePetCommand('remove') as object)).toBe(true);
     expect('error' in (parsePetCommand('dance') as object)).toBe(true);
@@ -116,7 +117,7 @@ describe('subcommandsOf', () => {
       subcommandsOf({ forceImage: true }).map((s) => [s.name, s.args]),
     );
     expect(args).toMatchObject({
-      spawn: '[cat|duck|crab] [name]',
+      spawn: '[cat|duck|crab|dog] [name]',
       rename: '<name> <new name>',
       remove: '<name>',
       list: '',
@@ -136,7 +137,7 @@ describe('subcommandsOf', () => {
 describe('firstArgumentChoices', () => {
   test('spawn offers the kinds, rename and remove offer the pets, in any case', () => {
     const pets = ['Momo', 'Bo'];
-    expect(firstArgumentChoices('spawn', pets)).toEqual(['cat', 'duck', 'crab']);
+    expect(firstArgumentChoices('spawn', pets)).toEqual(['cat', 'duck', 'crab', 'dog']);
     expect(firstArgumentChoices('Rename', pets)).toEqual(pets);
     expect(firstArgumentChoices('remove', pets)).toEqual(pets);
   });

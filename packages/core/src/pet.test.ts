@@ -44,8 +44,8 @@ describe('PET_DESCRIPTION', () => {
 
 describe('usageHint', () => {
   test('once a subcommand is typed, it shows what that subcommand takes', () => {
-    expect(usageHint('/pet spawn ')).toBe('/pet spawn [cat|duck|crab] [name]');
-    expect(usageHint('/pet spawn cat Bis')).toBe('/pet spawn [cat|duck|crab] [name]');
+    expect(usageHint('/pet spawn ')).toBe('/pet spawn [cat|duck|crab|dog] [name]');
+    expect(usageHint('/pet spawn cat Bis')).toBe('/pet spawn [cat|duck|crab|dog] [name]');
     expect(usageHint('/pet RENAME Bo')).toBe('/pet rename <name> <new name>');
     expect(usageHint('/pet remove ')).toBe('/pet remove <name>');
   });

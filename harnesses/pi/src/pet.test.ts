@@ -9,7 +9,7 @@ describe('completionsFor', () => {
   test('an empty prefix offers every subcommand with its arguments and help text', () => {
     const items = completionsFor('', pets);
     expect(items?.map((i) => i.label)).toEqual([
-      'spawn [cat|duck|crab] [name]',
+      'spawn [cat|duck|crab|dog] [name]',
       'rename <name> <new name>',
       'remove <name>',
       'list',
@@ -20,7 +20,7 @@ describe('completionsFor', () => {
     ]);
     expect(items?.[0]).toEqual({
       value: 'spawn',
-      label: 'spawn [cat|duck|crab] [name]',
+      label: 'spawn [cat|duck|crab|dog] [name]',
       description: 'Add a pet. Kind and name are random if left out.',
     });
   });
@@ -43,6 +43,10 @@ describe('completionsFor', () => {
       { value: 'spawn cat', label: 'cat' },
       { value: 'spawn crab', label: 'crab' },
     ]);
+    expect(completionsFor('spawn d', pets)).toEqual([
+      { value: 'spawn duck', label: 'duck' },
+      { value: 'spawn dog', label: 'dog' },
+    ]);
   });
 
   test('a partial name after rename or remove offers the pets it could be', () => {
@@ -61,7 +65,7 @@ describe('completionsFor', () => {
 
   test('an unknown prefix offers nothing', () => {
     expect(completionsFor('zzz', pets)).toBeNull();
-    expect(completionsFor('spawn dog', pets)).toBeNull();
+    expect(completionsFor('spawn fox', pets)).toBeNull();
   });
 });
 

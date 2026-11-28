@@ -10,7 +10,7 @@ type CommandInfo = {
 
 const COMMANDS: readonly CommandInfo[] = [
   {
-    usage: '/pet spawn [cat|duck|crab] [name]',
+    usage: `/pet spawn [${PET_KINDS.join('|')}] [name]`,
     about: 'Add a pet. Kind and name are random if left out.',
   },
   { usage: '/pet rename <name> <new name>', about: 'Give a pet a new name.' },

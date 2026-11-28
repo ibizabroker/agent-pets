@@ -2,6 +2,7 @@ import type { Facing, PetArt, PetKind, Pose } from '@agent-pets/core';
 import { CAT, CAT_PERIODS, type CatDesign } from './cat';
 import { CRAB, CRAB_PERIODS, type CrabDesign } from './crab';
 import type { Ctx2D } from './ctx';
+import { DOG, DOG_PERIODS, type DogDesign } from './dog';
 import { DUCK, DUCK_PERIODS, type DuckDesign } from './duck';
 import { TAU, el } from './draw';
 
@@ -58,6 +59,32 @@ const CRAB_DESIGN: CrabDesign = {
   stalk: 15,
   blush: '#FF9AA2',
 };
+const DOG_DESIGN: DogDesign = {
+  fur: '#B9602F',
+  furDark: '#9A4A21',
+  muzzle: '#C8743F',
+  belly: '#E0A27A',
+  earCol: '#8A3E1A',
+  earDark: '#7A3414',
+  nose: '#2A160C',
+  eye: '#24130A',
+  collar: '#3FA7F5',
+  blush: '#FF9A8A',
+  line: '#4E230C',
+  lw: 3,
+  headRx: 20,
+  headRy: 18,
+  snoutRx: 11,
+  snoutRy: 7.5,
+  earW: 7.5,
+  earL: 15,
+  bodyRx: 34,
+  bodyRy: 12.5,
+  legLen: 0.45,
+  legW: 8,
+  tailW: 5.5,
+  eyeSize: 7.5,
+};
 
 type PoseTiming = { readonly count: number };
 type PetSpec<D> = {
@@ -85,6 +112,12 @@ const crab: PetSpec<CrabDesign> = {
   design: CRAB_DESIGN,
   timing: { walk: { count: 4 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 8 } },
 };
+const dog: PetSpec<DogDesign> = {
+  periods: DOG_PERIODS,
+  rig: DOG,
+  design: DOG_DESIGN,
+  timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 8 } },
+};
 
 type Entry = {
   readonly draw: (c: Ctx2D, pose: Pose, t: number) => void;
@@ -100,6 +133,7 @@ const PETS: Record<PetKind, Entry> = {
   cat: entry(cat),
   duck: entry(duck),
   crab: entry(crab),
+  dog: entry(dog),
 };
 
 export const BOX = { columns: 5, rows: 2 } as const;

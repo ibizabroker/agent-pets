@@ -1,7 +1,12 @@
-export const PET_KINDS = ['cat', 'duck', 'crab'] as const;
+export const PET_KINDS = ['cat', 'duck', 'crab', 'dog'] as const;
 export type PetKind = (typeof PET_KINDS)[number];
 
-export const KIND_EMOJI: Readonly<Record<PetKind, string>> = { cat: '🐈', duck: '🦆', crab: '🦀' };
+export const KIND_EMOJI: Readonly<Record<PetKind, string>> = {
+  cat: '🐈',
+  duck: '🦆',
+  crab: '🦀',
+  dog: '🐕',
+};
 
 export const POSES = ['walk', 'sit', 'sleep', 'play'] as const;
 export type Pose = (typeof POSES)[number];
