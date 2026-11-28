@@ -16,6 +16,6 @@ mountTerminal(
   },
   site,
 );
-mountHarnessSwitcher(region('harness-switcher'), site);
+mountHarnessSwitcher(region('harness-switcher'), region('screen'), site);
 mountInstall(region('install'), site);
 mountGallery(region('gallery'), site);

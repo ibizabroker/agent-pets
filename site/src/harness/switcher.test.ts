@@ -4,42 +4,69 @@ import { createSite, HARNESS_IDS, HARNESS_NAMES } from '../shared/site';
 import { mountHarnessSwitcher } from './switcher';
 
 const mount = () => {
-  const document = new Window().document as unknown as Document;
+  const window = new Window();
+  const document = window.document as unknown as Document;
   const slot = document.createElement('div');
-  document.body.append(slot);
+  const panel = document.createElement('div');
+  panel.id = 'terminal-screen';
+  document.body.append(slot, panel);
   const site = createSite();
-  mountHarnessSwitcher(slot, site);
-  const radios = [...slot.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
-  const checked = () => radios.find((radio) => radio.checked)?.value;
-  return { slot, site, radios, checked };
+  mountHarnessSwitcher(slot, panel, site);
+  const tabs = [...slot.querySelectorAll<HTMLElement>('[role="tab"]')];
+  const tab = (name: string) => tabs.find((each) => each.textContent === name)!;
+  const selected = () => tabs.filter((each) => each.getAttribute('aria-selected') === 'true');
+  const press = (key: string) =>
+    document.activeElement?.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key, bubbles: true }) as unknown as Event,
+    );
+  return { document, slot, panel, site, tabs, tab, selected, press };
 };
 
-describe('harness switcher', () => {
-  test('offers every harness by its real name, in a labelled radio group', () => {
-    const { slot, radios } = mount();
-    const group = slot.querySelector('[role="radiogroup"]');
-    expect(group?.getAttribute('aria-label')).toBe('Harness');
-    expect(radios.map((radio) => radio.value)).toEqual([...HARNESS_IDS]);
-    expect(radios.map((radio) => radio.closest('label')?.textContent)).toEqual(
-      HARNESS_IDS.map((id) => HARNESS_NAMES[id]),
-    );
+describe('harness tabs', () => {
+  test('offer every harness by its real name, in a labelled tab list', () => {
+    const { slot, tabs } = mount();
+    expect(slot.querySelector('[role="tablist"]')?.getAttribute('aria-label')).toBe('Harness');
+    expect(tabs.map((tab) => tab.textContent)).toEqual(HARNESS_IDS.map((id) => HARNESS_NAMES[id]));
   });
 
-  test('starts on Claude Code', () => {
-    expect(mount().checked()).toBe('claude-code');
+  test('start on Claude Code, the only tab in the tab order, labelling the screen', () => {
+    const { panel, tabs, selected } = mount();
+    expect(selected().map((tab) => tab.textContent)).toEqual(['Claude Code']);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    expect(panel.getAttribute('role')).toBe('tabpanel');
+    expect(panel.getAttribute('aria-labelledby')).toBe(selected()[0]!.id);
+    expect(selected()[0]!.getAttribute('aria-controls')).toBe('terminal-screen');
   });
 
-  test('picking a harness updates the site', () => {
-    const { site, radios } = mount();
-    radios.find((radio) => radio.value === 'kilo')?.click();
+  test('clicking a tab updates the site', () => {
+    const { site, tab } = mount();
+    tab('Kilo').click();
     expect(site.state().harness).toBe('kilo');
   });
 
-  test('follows harness changes made elsewhere, such as Install', () => {
-    const { site, checked } = mount();
+  test('arrow keys, Home and End move the selection and focus, wrapping at the ends', () => {
+    const { document, site, tab, press, selected } = mount();
+    tab('Claude Code').focus();
+    press('ArrowLeft');
+    expect(site.state().harness).toBe('kilo');
+    expect(document.activeElement).toBe(tab('Kilo'));
+    press('ArrowRight');
+    expect(site.state().harness).toBe('claude-code');
+    press('End');
+    press('ArrowLeft');
+    expect(site.state().harness).toBe('oh-my-pi');
+    press('Home');
+    expect(selected()).toEqual([tab('Claude Code')]);
+    expect(tab('Claude Code').tabIndex).toBe(0);
+    expect(tab('oh-my-pi').tabIndex).toBe(-1);
+  });
+
+  test('follow harness changes made elsewhere, such as Install', () => {
+    const { site, panel, selected } = mount();
     site.update({ harness: 'pi' });
-    expect(checked()).toBe('pi');
+    expect(selected().map((tab) => tab.textContent)).toEqual(['Pi']);
+    expect(panel.getAttribute('aria-labelledby')).toBe(selected()[0]!.id);
     site.update({ drawMode: 'blocks' });
-    expect(checked()).toBe('pi');
+    expect(selected().map((tab) => tab.textContent)).toEqual(['Pi']);
   });
 });
