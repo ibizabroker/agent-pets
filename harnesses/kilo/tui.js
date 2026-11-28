@@ -1235,13 +1235,13 @@ var dog = () => {
   const sitA = frame(DOG, ["  \u2590\u2022\u2584", " \u259F\u2588\u2580\u2598"], ["..dkm", ".bbcp"], ["...b.", "....."]);
   const sitTail = frame(DOG, ["  \u2590\u2022\u2584", "\u2597\u259F\u2588\u2580\u2598"], ["..dkm", "bbbcp"], ["...b.", "....."]);
   const sitBlink = frame(DOG, ["  \u2590-\u2584", " \u259F\u2588\u2580\u2598"], ["..dkm", ".bbcp"], ["...b.", "....."]);
-  const playA = frame(DOG, ["\u2590 \u2590\u2022\u2584", "\u259C\u2580\u259B\u2580\u2598"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
-  const playB = frame(DOG, ["\u2597 \u2590\u2022\u2584", "\u2580\u2580\u2580\u2580\u2598"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
+  const bow = frame(DOG, ["\u259E\u2584   ", " \u2588\u2590\u2022\u2580"], ["bb...", ".bdkm"], [".....", "...bk"]);
+  const rear = frame(DOG, [" \u2597\u2590\u2022\u2584", "\u2597\u259F\u259D\u2580\u2598"], [".bdkm", "bbbcp"], ["...b.", "....."]);
   return {
     walk: [walkA, walkB],
     sit: [sitA, sitA, sitA, sitBlink, sitTail, sitTail, sitA, sitA, sitA, sitA, sitA, sitA],
     sleep: [frame(DOG, [" \u2596\u2597 z", "\u2582\u2586\u2586\u2586-"], [".bb.z", "bbbbk"], [".....", ".lllb"])],
-    play: [playA, playB, playA, playB]
+    play: [bow, rear, bow, rear]
   };
 };
 var CELL_ART = {
