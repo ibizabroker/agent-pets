@@ -22,7 +22,7 @@ var IDLE_MS = 3 * 60000;
 var MAX_NAME_LENGTH = 16;
 var COMMANDS = [
   {
-    usage: `/pet spawn [${PET_KINDS.join("|")}] [name]`,
+    usage: `/pet add [${PET_KINDS.join("|")}] [name]`,
     about: "Add a pet. Kind and name are random if left out."
   },
   { usage: "/pet rename <name> <new name>", about: "Give a pet a new name." },
@@ -48,7 +48,7 @@ var subcommandsOf = (surface) => [
 ];
 var firstArgumentChoices = (verb, pets) => {
   switch (verb.toLowerCase()) {
-    case "spawn":
+    case "add":
       return PET_KINDS;
     case "rename":
     case "remove":
@@ -111,9 +111,9 @@ var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
       }
       return { error: "Usage: /pet force-image [on|off]" };
     }
-    case "spawn": {
+    case "add": {
       if (rest.length === 0) {
-        return { type: "spawn", kind: null, name: null };
+        return { type: "add", kind: null, name: null };
       }
       const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
       if (!kind) {
@@ -121,10 +121,10 @@ var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
       }
       const nameText = rest.slice(1).join(" ");
       if (nameText === "") {
-        return { type: "spawn", kind, name: null };
+        return { type: "add", kind, name: null };
       }
       const name = validName(nameText);
-      return typeof name === "string" ? { type: "spawn", kind, name } : name;
+      return typeof name === "string" ? { type: "add", kind, name } : name;
     }
     case "rename": {
       const [name, ...newParts] = rest;
@@ -266,7 +266,7 @@ var applyCommand = (roster, cmd, newId, rng) => {
     reply: log(`No pet named ${name}.`, namesOf(roster))
   });
   switch (cmd.type) {
-    case "spawn": {
+    case "add": {
       if (roster.pets.length >= MAX_PETS) {
         return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
       }
@@ -304,7 +304,7 @@ var applyCommand = (roster, cmd, newId, rng) => {
     }
     case "list": {
       if (roster.pets.length === 0) {
-        return { roster, reply: log("No pets yet. Try /pet spawn cat") };
+        return { roster, reply: log("No pets yet. Try /pet add cat") };
       }
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
       const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} \xB7 ${p.kind}`);
