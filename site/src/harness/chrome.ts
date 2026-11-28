@@ -33,6 +33,12 @@ const el = (doc: Document, className: string, text?: string): HTMLElement => {
   return element;
 };
 
+const bodyEl = (doc: Document, lines: readonly string[]): HTMLElement => {
+  const body = el(doc, 'hc-body', lines.join('\n'));
+  body.toggleAttribute('data-list', lines.length > 1);
+  return body;
+};
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 const richEl = (doc: Document, rich: Rich, className: string): HTMLElement => {
@@ -170,7 +176,7 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
     toast.setAttribute('role', 'status');
     toast.append(
       el(doc, 'hc-toast-title', 'agent-pets'),
-      el(doc, 'hc-body', reply.lines.join('\n')),
+      bodyEl(doc, reply.lines),
     );
     setTimeout(() => {
       if (overlay === toast) {
@@ -196,7 +202,7 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
     head.append(el(doc, 'hc-dialog-title', '/pet'), button('esc', 'hc-dialog-esc'));
     const foot = el(doc, 'hc-dialog-foot');
     foot.append(button('ok', 'hc-dialog-ok'));
-    dialog.append(head, el(doc, 'hc-body', reply.lines.join('\n')), foot);
+    dialog.append(head, bodyEl(doc, reply.lines), foot);
     const onKey = (event: KeyboardEvent) => {
       if (!dialog.isConnected) {
         doc.removeEventListener('keydown', onKey);
@@ -209,12 +215,17 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
     return openOverlay(dialog);
   };
 
-  const message = (doc: Document, role: string, lead: string, text: string): HTMLElement => {
+  const message = (
+    doc: Document,
+    role: string,
+    lead: string,
+    lines: readonly string[],
+  ): HTMLElement => {
     const entry = el(doc, `hc-msg hc-${role}`);
     if (lead !== '') {
       entry.append(el(doc, 'hc-msg-lead', lead));
     }
-    entry.append(el(doc, 'hc-body', text));
+    entry.append(bodyEl(doc, lines));
     return entry;
   };
 
@@ -229,13 +240,12 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
     if (!afterChat && !voice.echoSlash) {
       return hidden(doc);
     }
-    return message(doc, 'user', voice.userLead, text);
+    return message(doc, 'user', voice.userLead, [text]);
   };
 
   const renderReply = (doc: Document, reply: Reply, mode: RenderMode): HTMLElement => {
-    const text = reply.lines.join('\n');
     if (afterChat) {
-      const answer = message(doc, 'assistant', voice.assistantLead, text);
+      const answer = message(doc, 'assistant', voice.assistantLead, reply.lines);
       if (voice.assistantMeta !== undefined) {
         answer.append(el(doc, 'hc-msg-meta', voice.assistantMeta));
       }
@@ -248,9 +258,9 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
       case 'dialog':
         return mode === 'live' ? dialogEl(doc, reply) : hidden(doc);
       case 'tree':
-        return message(doc, 'tree', '⎿', text);
+        return message(doc, 'tree', '⎿', reply.lines);
       case 'inline':
-        return message(doc, 'note', '', text);
+        return message(doc, 'note', '', reply.lines);
     }
   };
 
