@@ -1236,12 +1236,12 @@ var dog = () => {
   const sitTail = frame(DOG, ["  \u2590\u2022\u2584", "\u2597\u259F\u2588\u2580\u2598"], ["..dkm", "bbbcp"], ["...b.", "....."]);
   const sitBlink = frame(DOG, ["  \u2590-\u2584", " \u259F\u2588\u2580\u2598"], ["..dkm", ".bbcp"], ["...b.", "....."]);
   const bow = frame(DOG, ["\u259E\u2584   ", " \u2588\u2590\u2022\u2580"], ["bb...", ".bdkm"], [".....", "...bk"]);
-  const rear = frame(DOG, [" \u2597\u2590\u2022\u2584", "\u2597\u259F\u259D\u2580\u2598"], [".bdkm", "bbbcp"], ["...b.", "....."]);
+  const lunge = frame(DOG, ["\u2584\u2584\u2584\u2022\u2584", "\u2580  \u259D\u2598"], ["bbckm", "b..bp"], ["...b.", "....."]);
   return {
     walk: [walkA, walkB],
     sit: [sitA, sitA, sitA, sitBlink, sitTail, sitTail, sitA, sitA, sitA, sitA, sitA, sitA],
     sleep: [frame(DOG, [" \u2596\u2597 z", "\u2582\u2586\u2586\u2586-"], [".bb.z", "bbbbk"], [".....", ".lllb"])],
-    play: [bow, rear, bow, rear]
+    play: [bow, lunge, bow, lunge]
   };
 };
 var CELL_ART = {
@@ -1783,8 +1783,8 @@ var art_default = {
           fps: 1.9
         },
         play: {
-          count: 8,
-          fps: 10
+          count: 16,
+          fps: 20
         }
       }
     }
