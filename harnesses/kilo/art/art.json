@@ -75,6 +75,31 @@
           "fps": 10
         }
       }
+    },
+    "dog": {
+      "kind": "dog",
+      "box": {
+        "columns": 5,
+        "rows": 2
+      },
+      "poses": {
+        "walk": {
+          "count": 6,
+          "fps": 12
+        },
+        "sit": {
+          "count": 12,
+          "fps": 4
+        },
+        "sleep": {
+          "count": 6,
+          "fps": 1.9
+        },
+        "play": {
+          "count": 8,
+          "fps": 10
+        }
+      }
     }
   }
 }
