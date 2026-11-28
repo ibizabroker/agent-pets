@@ -75,8 +75,7 @@ export const mountHero = (root: HTMLElement, site: Site): void => {
   visitorButton.addEventListener('focus', hold(true));
   visitorButton.addEventListener('blur', hold(false));
 
-  const span = () =>
-    Math.max(0, ledge.clientWidth - PICTURE_WIDTH - 2 * LEDGE_INSET);
+  const span = () => Math.max(0, ledge.clientWidth - PICTURE_WIDTH - 2 * LEDGE_INSET);
   let visitor: Visitor = restingAt(span() * 0.78);
   let last: number | undefined;
   const tick = (now: number) => {
