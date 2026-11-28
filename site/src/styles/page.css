@@ -15,7 +15,6 @@
 
 .hero-copy h1 {
   font-size: var(--text-display);
-  max-width: 16ch;
 }
 
 .lead {
@@ -149,9 +148,9 @@
 }
 
 .footer {
-  max-width: var(--page-max);
+  width: calc(min(100%, var(--page-max)) - 2 * var(--gutter));
   margin: var(--space-9) auto 0;
-  padding: var(--space-6) var(--gutter) var(--space-7);
+  padding: var(--space-6) 0 var(--space-7);
   border-top: 1px solid var(--line);
   color: var(--ink-soft);
   font-size: var(--text-small);
@@ -165,11 +164,16 @@
 
 @media (max-width: 640px) {
   .hero {
-    padding-top: var(--space-5);
+    padding-top: var(--space-4);
     gap: var(--space-4);
   }
 
+  .hero-copy {
+    gap: var(--space-2);
+  }
+
   .cushion {
+    padding: var(--space-5);
     border-radius: var(--radius-lg);
   }
 
