@@ -64,9 +64,9 @@ let imagesDenied = false;
 function registerCommand($: EngineInterface) {
   return $.command.register({
     name: 'pet',
-    description: 'Spawn, rename and play with your pets',
+    description: 'Add, rename and play with your pets',
     argumentHint:
-      'spawn | rename | remove | list | ball | hide | show | force-image | help',
+      'add | rename | remove | list | ball | hide | show | force-image | help',
   });
 }
 

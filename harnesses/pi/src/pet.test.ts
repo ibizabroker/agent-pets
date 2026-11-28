@@ -9,7 +9,7 @@ describe('completionsFor', () => {
   test('an empty prefix offers every subcommand with its arguments and help text', () => {
     const items = completionsFor('', pets);
     expect(items?.map((i) => i.label)).toEqual([
-      'spawn [cat|duck|crab|dog] [name]',
+      'add [cat|duck|crab|dog] [name]',
       'rename <name> <new name>',
       'remove <name>',
       'list',
@@ -19,8 +19,8 @@ describe('completionsFor', () => {
       'help',
     ]);
     expect(items?.[0]).toEqual({
-      value: 'spawn',
-      label: 'spawn [cat|duck|crab|dog] [name]',
+      value: 'add',
+      label: 'add [cat|duck|crab|dog] [name]',
       description: 'Add a pet. Kind and name are random if left out.',
     });
   });
@@ -31,21 +31,21 @@ describe('completionsFor', () => {
 
   test('a finished word offers nothing so Enter submits it', () => {
     expect(completionsFor('help', pets)).toBeNull();
-    expect(completionsFor('spawn', pets)).toBeNull();
-    expect(completionsFor('spawn cat', pets)).toBeNull();
-    expect(completionsFor('spawn CRAB', pets)).toBeNull();
+    expect(completionsFor('add', pets)).toBeNull();
+    expect(completionsFor('add cat', pets)).toBeNull();
+    expect(completionsFor('add CRAB', pets)).toBeNull();
     expect(completionsFor('remove momo', pets)).toBeNull();
     expect(completionsFor('rename Bo', pets)).toBeNull();
   });
 
-  test('a partial kind after spawn offers the kinds it could be', () => {
-    expect(completionsFor('spawn c', pets)).toEqual([
-      { value: 'spawn cat', label: 'cat' },
-      { value: 'spawn crab', label: 'crab' },
+  test('a partial kind after add offers the kinds it could be', () => {
+    expect(completionsFor('add c', pets)).toEqual([
+      { value: 'add cat', label: 'cat' },
+      { value: 'add crab', label: 'crab' },
     ]);
-    expect(completionsFor('spawn d', pets)).toEqual([
-      { value: 'spawn duck', label: 'duck' },
-      { value: 'spawn dog', label: 'dog' },
+    expect(completionsFor('add d', pets)).toEqual([
+      { value: 'add duck', label: 'duck' },
+      { value: 'add dog', label: 'dog' },
     ]);
   });
 
@@ -58,14 +58,14 @@ describe('completionsFor', () => {
   });
 
   test('later arguments and argument-free subcommands offer nothing', () => {
-    expect(completionsFor('spawn cat B', pets)).toBeNull();
+    expect(completionsFor('add cat B', pets)).toBeNull();
     expect(completionsFor('rename Momo M', pets)).toBeNull();
     expect(completionsFor('list l', pets)).toBeNull();
   });
 
   test('an unknown prefix offers nothing', () => {
     expect(completionsFor('zzz', pets)).toBeNull();
-    expect(completionsFor('spawn fox', pets)).toBeNull();
+    expect(completionsFor('add fox', pets)).toBeNull();
   });
 });
 
@@ -85,7 +85,7 @@ describe('registerPet', () => {
 
   test('replies go to the screen as info and never to the model', async () => {
     const { run, notes } = register(createPetRuntime(fakeIO().io, SURFACE));
-    await run('spawn duck Quackers');
+    await run('add duck Quackers');
     await run('list');
     expect(notes.map(([, type]) => type)).toEqual(['info', 'info']);
     expect(notes[1]?.[0]).toContain('Quackers');
@@ -93,7 +93,7 @@ describe('registerPet', () => {
 
   test('name completions come from the pets on the strip', async () => {
     const { command, run } = register(createPetRuntime(fakeIO().io, SURFACE));
-    await run('spawn duck Quackers');
+    await run('add duck Quackers');
     expect(await command.getArgumentCompletions!('remove Qu')).toEqual([
       { value: 'remove Quackers', label: 'Quackers' },
     ]);
@@ -102,7 +102,7 @@ describe('registerPet', () => {
   test('a bad command shows the error then the usage', async () => {
     const { run, notes } = register(createPetRuntime(fakeIO().io, SURFACE));
     await run('dance');
-    expect(notes[0]?.[0]).toStartWith('Unknown command "dance".\n/pet spawn');
+    expect(notes[0]?.[0]).toStartWith('Unknown command "dance".\n/pet add');
   });
 
   test('without a runtime it says where pets live instead of failing', async () => {

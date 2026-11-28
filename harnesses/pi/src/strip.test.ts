@@ -36,12 +36,12 @@ describe('ansiRow', () => {
   });
 });
 
-const populated = async (...spawns: string[]) => {
+const populated = async (...adds: string[]) => {
   const { io, advance } = fakeIO();
   const runtime = createPetRuntime(io, SURFACE);
   await runtime.start();
-  for (const spawn of ['cat Mochi', ...spawns]) {
-    await runPet(runtime, `spawn ${spawn}`);
+  for (const add of ['cat Mochi', ...adds]) {
+    await runPet(runtime, `add ${add}`);
   }
   for (let i = 0; i < 40; i++) {
     advance(TICK_MS);
