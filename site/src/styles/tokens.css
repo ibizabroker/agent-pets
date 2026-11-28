@@ -46,7 +46,6 @@
   --space-8: 72px;
   --space-9: 112px;
   --gutter: max(16px, env(safe-area-inset-left, 0px));
-  --page-max: 1376px;
 
   --radius-sm: 8px;
   --radius-md: 14px;

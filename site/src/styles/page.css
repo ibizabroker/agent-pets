@@ -162,7 +162,7 @@
 .section {
   display: grid;
   gap: var(--space-3);
-  max-width: var(--page-max);
+  max-width: calc(var(--window-max) + 2 * var(--gutter));
   margin-inline: auto;
   padding: var(--space-9) var(--gutter) 0;
 }
@@ -177,7 +177,7 @@
 }
 
 .footer {
-  width: calc(min(100%, var(--page-max)) - 2 * var(--gutter));
+  width: min(var(--window-max), 100% - 2 * var(--gutter));
   margin: var(--space-9) auto 0;
   padding: var(--space-6) 0 var(--space-7);
   border-top: 1px solid var(--line);
