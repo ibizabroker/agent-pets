@@ -1,3 +1,4 @@
+import './styles/index.css';
 import { PET_KINDS } from '@agent-pets/core';
 import { frameUrl } from './shared/art';
 
