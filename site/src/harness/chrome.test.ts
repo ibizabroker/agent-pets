@@ -84,6 +84,14 @@ describe('harness chromes', () => {
     expect(first.isConnected).toBe(false);
   });
 
+  test('replaying past replies after a harness switch reopens no toast or dialog', () => {
+    const { chrome, regions } = screenFor('kilo');
+    for (const entry of [{ kind: 'command', text: '/pet list' } as const, list, toast]) {
+      regions.transcript.append(chrome.renderEntry(entry, 'replay'));
+    }
+    expect(regions.transcript.querySelector('[role="dialog"], [role="status"]')).toBeNull();
+  });
+
   test('Pi writes replies into the transcript', () => {
     const { regions, append } = screenFor('pi');
     append({ kind: 'command', text: '/pet ball' });

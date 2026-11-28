@@ -4,6 +4,7 @@ import {
   chromeFor,
   type ChromeRegions,
   type HarnessChrome,
+  type RenderMode,
   type TranscriptEntry,
 } from '../harness/chrome';
 import { ART } from '../shared/art';
@@ -36,7 +37,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
   const runtime = createPetRuntime(memoryIO(), SURFACE);
   const session = createSession(runtime);
   const strip = createStrip(cellSize(regions.screen));
-  const entries: TranscriptEntry[] = [];
+  const entries: { entry: TranscriptEntry; element: HTMLElement }[] = [];
   let chrome: HarnessChrome;
   let mounted: ChromeRegions;
 
@@ -49,17 +50,20 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
     );
   };
 
-  const showTranscript = () => {
-    mounted.transcript.replaceChildren(...entries.map(chrome.renderEntry));
-    mounted.transcript.scrollTop = mounted.transcript.scrollHeight;
+  const show = (entry: TranscriptEntry, mode: RenderMode) => {
+    const element = chrome.renderEntry(entry, mode);
+    mounted.transcript.append(element);
+    return { entry, element };
   };
 
   const prompt = createPrompt({
     names: runtime.names,
     submit: async (text) => {
-      entries.push(...(await session.submit(text)));
-      entries.splice(0, Math.max(0, entries.length - MAX_ENTRIES));
-      showTranscript();
+      entries.push(...(await session.submit(text)).map((entry) => show(entry, 'live')));
+      for (const { element } of entries.splice(0, Math.max(0, entries.length - MAX_ENTRIES))) {
+        element.remove();
+      }
+      mounted.transcript.scrollTop = mounted.transcript.scrollHeight;
       draw();
     },
   });
@@ -70,7 +74,8 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
     mounted.transcript.setAttribute('aria-live', 'polite');
     mounted.prompt.append(prompt.element);
     mounted.strip.append(strip.element);
-    showTranscript();
+    entries.splice(0, entries.length, ...entries.map(({ entry }) => show(entry, 'replay')));
+    mounted.transcript.scrollTop = mounted.transcript.scrollHeight;
     runtime.resize(strip.columns());
     draw();
   };
