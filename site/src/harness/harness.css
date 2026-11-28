@@ -362,6 +362,11 @@
   background: var(--term-bar);
 }
 
+[data-harness='pi'] .hc-note,
+[data-harness='oh-my-pi'] .hc-note {
+  margin-block: calc(var(--term-row) / 2);
+}
+
 [data-harness='oh-my-pi'] .hc-wordmark {
   --px: 6px;
   justify-content: flex-start;

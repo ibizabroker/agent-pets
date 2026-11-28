@@ -223,28 +223,30 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
       const prompt = el(doc, 'hc-input');
       const strip = el(doc, 'hc-strip');
       promptRegion = prompt;
+      let into = spec.fullScreen ? root : transcript;
       for (const part of spec.parts) {
         switch (part.part) {
           case 'transcript':
             root.append(transcript);
+            into = root;
             break;
           case 'strip':
-            root.append(strip);
+            into.append(strip);
             break;
           case 'prompt':
-            root.append(promptEl(doc, part, prompt));
+            into.append(promptEl(doc, part, prompt));
             break;
           case 'line':
-            root.append(placed(lineEl(doc, part), part));
+            into.append(placed(lineEl(doc, part), part));
             break;
           case 'box': {
             const box = el(doc, 'hc-box');
             box.append(...part.lines.map((line) => lineEl(doc, line)));
-            root.append(box);
+            into.append(box);
             break;
           }
           case 'wordmark':
-            root.append(placed(wordmarkEl(doc, part), part));
+            into.append(placed(wordmarkEl(doc, part), part));
             break;
         }
       }
