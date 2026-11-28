@@ -3,6 +3,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { deflateSync } from 'node:zlib';
 import { readdirSync, readFileSync } from 'node:fs';
 import { decodePng, inflateZlib } from './png';
+import { PET_KINDS } from './types';
 
 const ART = new URL('../../../harnesses/claude-code/art/', import.meta.url).pathname;
 const artFiles = (dir: string) => readdirSync(`${ART}${dir}`).map((f) => `${dir}/${f}`);
@@ -22,11 +23,7 @@ const reference = async (path: string) => {
 describe('decodePng on the shipped art', () => {
   const sample = [
     'ball.png',
-    ...['cat', 'duck', 'crab'].flatMap((k) => [
-      artFiles(k)[0]!,
-      artFiles(k).at(-1)!,
-      artFiles(k)[17]!,
-    ]),
+    ...PET_KINDS.flatMap((k) => [artFiles(k)[0]!, artFiles(k).at(-1)!, artFiles(k)[17]!]),
   ];
   for (const path of sample) {
     test(`${path} matches the canvas decoder pixel for pixel`, async () => {
@@ -39,7 +36,7 @@ describe('decodePng on the shipped art', () => {
 
   test("every art file decodes with the manifest's frame size", () => {
     const sizes = new Set<string>();
-    for (const kind of ['cat', 'duck', 'crab']) {
+    for (const kind of PET_KINDS) {
       for (const file of artFiles(kind)) {
         const bmp = decodePng(new Uint8Array(readFileSync(`${ART}${file}`)));
         sizes.add(`${bmp.width}x${bmp.height}`);
