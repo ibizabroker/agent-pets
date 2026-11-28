@@ -45,7 +45,7 @@ describe('harness chromes', () => {
   test('Claude Code puts the strip below the prompt and its hint line', () => {
     const { screen, regions } = screenFor('claude-code');
     const hint = [...screen.querySelectorAll('.hc-line')].find((line) =>
-      line.textContent?.includes('auto mode on'),
+      line.textContent?.includes('? for shortcuts'),
     );
     expect(hint && follows(hint, regions.prompt) && follows(regions.strip, hint)).toBe(true);
     expect(screen.firstElementChild?.lastElementChild).toBe(regions.strip);

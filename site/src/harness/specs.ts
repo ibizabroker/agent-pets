@@ -1,11 +1,22 @@
 import type { HarnessId } from '../shared/site';
+import type { LogoId } from './logos';
 
-export type Tone = 'fg' | 'dim' | 'accent';
+export type Tone = 'fg' | 'dim' | 'faint' | 'accent' | 'info' | 'ok' | 'label';
+
+export type Span = {
+  readonly text: string;
+  readonly tone?: Tone;
+  readonly bold?: boolean;
+  readonly italic?: boolean;
+};
+
+export type Rich = string | readonly Span[];
 
 export type Line = {
-  readonly left: string;
-  readonly right?: string;
+  readonly left: Rich;
+  readonly right?: Rich;
   readonly tone?: Tone;
+  readonly center?: boolean;
 };
 
 type Placement = { readonly homeOnly?: boolean; readonly bottom?: boolean };
@@ -18,15 +29,15 @@ export type Part =
       readonly lead: string;
       readonly placeholder: string;
       readonly top?: Line;
+      readonly right?: Rich;
       readonly meta?: Line;
-      readonly bottom?: Line;
     }
   | ({ readonly part: 'line' } & Line & Placement)
-  | { readonly part: 'box'; readonly lines: readonly Line[] }
   | ({
-      readonly part: 'wordmark';
-      readonly label: string;
-      readonly words: readonly { readonly text: string; readonly tone: Tone }[];
+      readonly part: 'logo';
+      readonly logo: LogoId;
+      readonly beside?: readonly Line[];
+      readonly center?: boolean;
     } & Placement);
 
 export type Voice = {
@@ -44,24 +55,30 @@ export type ChromeSpec = {
   readonly parts: readonly Part[];
 };
 
+const KEYS: Rich = [
+  { text: 'tab', tone: 'fg' },
+  { text: ' agents  ', tone: 'dim' },
+  { text: 'ctrl+p', tone: 'fg' },
+  { text: ' commands', tone: 'dim' },
+];
+
 export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
   'claude-code': {
     fullScreen: false,
     voice: { echoSlash: true, userLead: '>', assistantLead: '⏺', toast: 'corner', log: 'tree' },
     parts: [
       {
-        part: 'box',
-        lines: [
-          { left: '✻ Welcome to Claude Code!', tone: 'fg' },
-          { left: '' },
-          { left: '  /help for help, /status for your current setup', tone: 'dim' },
-          { left: '' },
-          { left: '  cwd: ~/agent-pets', tone: 'dim' },
+        part: 'logo',
+        logo: 'claude-code',
+        beside: [
+          { left: [{ text: 'Claude Code', bold: true }] },
+          { left: 'Opus 5.5 · Claude Pro', tone: 'dim' },
+          { left: '~/my-project', tone: 'dim' },
         ],
       },
       { part: 'transcript' },
       { part: 'prompt', lead: '❯', placeholder: 'Try "/pet ball"' },
-      { part: 'line', left: '  ⏵⏵ auto mode on (shift+tab to cycle)', tone: 'dim' },
+      { part: 'line', left: '  ? for shortcuts', tone: 'dim' },
       { part: 'strip' },
     ],
   },
@@ -71,34 +88,32 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       echoSlash: false,
       userLead: '',
       assistantLead: '',
-      assistantMeta: '▣  Build · DeepSeek V4.1 Flash Free',
+      assistantMeta: '▣  Build · Claude Opus 5.5',
       toast: 'corner',
       log: 'dialog',
     },
     parts: [
-      {
-        part: 'wordmark',
-        label: 'opencode',
-        homeOnly: true,
-        words: [
-          { text: 'open', tone: 'dim' },
-          { text: 'code', tone: 'fg' },
-        ],
-      },
+      { part: 'logo', logo: 'opencode', center: true, homeOnly: true },
       { part: 'transcript' },
       {
         part: 'prompt',
         lead: '',
         placeholder: 'Ask anything… "Fix a TODO in the codebase"',
-        meta: { left: 'Build · DeepSeek V4.1 Flash Free OpenCode', tone: 'dim' },
+        meta: {
+          left: [
+            { text: 'Build', tone: 'accent' },
+            { text: ' · ', tone: 'dim' },
+            { text: 'Claude Opus 5.5', tone: 'fg' },
+            { text: ' OpenCode', tone: 'dim' },
+          ],
+        },
       },
       {
         part: 'line',
-        left: '~/agent-pets:main',
-        right: 'shift+tab agents  ctrl+p commands',
+        left: '~/my-project:main',
+        right: KEYS,
         tone: 'dim',
       },
-      { part: 'line', left: '', right: '2.3.2', tone: 'dim', bottom: true },
       { part: 'strip' },
     ],
   },
@@ -106,11 +121,42 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     fullScreen: false,
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
-      { part: 'line', left: 'pi v1.6.0', tone: 'dim' },
+      {
+        part: 'logo',
+        logo: 'pi',
+        beside: [
+          { left: '' },
+          {
+            left: [
+              ['escape', 'interrupt'],
+              ['ctrl+c/ctrl+d', 'clear/exit'],
+              ['/', 'commands'],
+              ['!', 'bash'],
+              ['ctrl+o', 'more'],
+            ].flatMap(([key, action], index) => [
+              { text: index === 0 ? '' : ' · ', tone: 'dim' as const },
+              { text: `${key} `, tone: 'dim' as const },
+              { text: action ?? '', tone: 'fg' as const },
+            ]),
+          },
+        ],
+      },
+      { part: 'line', left: 'Press ctrl+o to show full startup help.', tone: 'dim' },
+      { part: 'line', left: '' },
+      {
+        part: 'line',
+        left: 'Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.',
+        tone: 'dim',
+      },
       { part: 'transcript' },
       { part: 'prompt', lead: '', placeholder: '' },
-      { part: 'line', left: '~/agent-pets (main)', tone: 'dim' },
-      { part: 'line', left: '0.0%/0 (auto)', tone: 'dim' },
+      { part: 'line', left: '~/my-project (main)', tone: 'dim' },
+      {
+        part: 'line',
+        left: '$0.000 0.0%/200k (auto)',
+        right: 'claude-opus-5-5 • medium',
+        tone: 'dim',
+      },
       { part: 'strip' },
     ],
   },
@@ -118,20 +164,36 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     fullScreen: false,
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
-      { part: 'wordmark', label: 'omp', words: [{ text: 'omp', tone: 'accent' }] },
-      { part: 'line', left: 'v19.1.1', tone: 'dim' },
+      { part: 'logo', logo: 'oh-my-pi', center: true },
+      { part: 'line', left: '' },
       {
         part: 'line',
-        left: 'Tip: Type `#` anywhere in your prompt for quick actions',
-        tone: 'dim',
+        left: [
+          { text: 'Tip: ', tone: 'label', italic: true },
+          { text: 'Spaghetti code? Try complaining with /omfg', tone: 'faint', italic: true },
+        ],
+        center: true,
       },
       { part: 'transcript' },
       {
         part: 'prompt',
-        lead: '',
+        lead: '╰─',
         placeholder: '',
-        top: { left: ' π > ⬢ Opus 5.5 > ~/agent-pets > ⑂ main ▶', tone: 'dim' },
-        bottom: { left: '╰─', right: '⇧⇥ to change thinking effort', tone: 'dim' },
+        top: {
+          left: [
+            { text: 'π > ', tone: 'dim' },
+            { text: '◒ Opus 5.5', tone: 'info' },
+            { text: ' > ', tone: 'dim' },
+            { text: '📁 my-project', tone: 'fg' },
+            { text: ' > ', tone: 'dim' },
+            { text: '⑂ main', tone: 'ok' },
+          ],
+          right: [{ text: '0%/200K', tone: 'info' }],
+        },
+        right: [
+          { text: '⇧⇥', tone: 'info' },
+          { text: ' to change thinking effort', tone: 'dim', italic: true },
+        ],
       },
       { part: 'strip' },
     ],
@@ -147,31 +209,33 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       log: 'dialog',
     },
     parts: [
-      {
-        part: 'wordmark',
-        label: 'Kilo CLI',
-        homeOnly: true,
-        words: [
-          { text: 'kilo', tone: 'fg' },
-          { text: 'cli', tone: 'fg' },
-        ],
-      },
+      { part: 'logo', logo: 'kilo', center: true, homeOnly: true },
       { part: 'transcript' },
       {
         part: 'prompt',
         lead: '',
-        placeholder: 'Ask anything...',
-        meta: { left: 'Code · Auto Free Kilo Gateway', tone: 'dim' },
+        placeholder: 'Ask anything... "What is the tech stack of this project?"',
+        meta: {
+          left: [
+            { text: 'Code · ', tone: 'dim' },
+            { text: 'Auto Free', tone: 'fg' },
+            { text: ' Kilo Gateway', tone: 'dim' },
+          ],
+        },
       },
-      { part: 'line', left: '', right: 'tab agents  ctrl+p commands', tone: 'dim' },
+      { part: 'line', left: '', right: KEYS, tone: 'dim' },
       {
         part: 'line',
-        left: '● Tip Press ctrl+v to paste images from your clipboard into the prompt',
-        tone: 'dim',
+        left: [
+          { text: '● Tip ', tone: 'label' },
+          { text: 'Create JSON theme files in ', tone: 'dim' },
+          { text: '.kilo/themes/', tone: 'fg' },
+          { text: ' directory', tone: 'dim' },
+        ],
+        center: true,
         homeOnly: true,
-        bottom: true,
       },
-      { part: 'line', left: '~/agent-pets:main', right: '7.8.32', tone: 'dim', homeOnly: true },
+      { part: 'line', left: '~/my-project:main', tone: 'dim', bottom: true },
       { part: 'strip' },
     ],
   },

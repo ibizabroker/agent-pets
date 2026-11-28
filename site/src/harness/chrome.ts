@@ -1,8 +1,9 @@
 import type { Reply } from '@agent-pets/core';
 import { HARNESS_IDS, HARNESS_NAMES, type HarnessId } from '../shared/site';
 import './harness.css';
-import { CHROME_SPECS, type ChromeSpec, type Line, type Part } from './specs';
-import { wordmarkPixels } from './wordmark';
+import { logoBitmap, SUB_X, SUB_Y } from './logo';
+import { LOGOS } from './logos';
+import { CHROME_SPECS, type ChromeSpec, type Line, type Part, type Rich } from './specs';
 
 export type ChromeRegions = {
   readonly transcript: HTMLElement;
@@ -32,29 +33,79 @@ const el = (doc: Document, className: string, text?: string): HTMLElement => {
   return element;
 };
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const richEl = (doc: Document, rich: Rich, className: string): HTMLElement => {
+  const element = el(doc, className);
+  if (typeof rich === 'string') {
+    element.textContent = rich;
+    return element;
+  }
+  for (const span of rich) {
+    const text = doc.createElement('span');
+    text.textContent = span.text;
+    text.classList.toggle(`hc-tone-${span.tone}`, span.tone !== undefined);
+    text.classList.toggle('hc-bold', span.bold === true);
+    text.classList.toggle('hc-italic', span.italic === true);
+    element.append(text);
+  }
+  return element;
+};
+
 const lineEl = (doc: Document, line: Line, className = 'hc-line'): HTMLElement => {
   const row = el(doc, `${className} hc-tone-${line.tone ?? 'fg'}`);
-  row.append(el(doc, 'hc-left', line.left));
+  row.toggleAttribute('data-center', line.center === true);
+  row.append(richEl(doc, line.left, 'hc-left'));
   if (line.right !== undefined) {
-    row.append(el(doc, 'hc-right', line.right));
+    row.append(richEl(doc, line.right, 'hc-right'));
   }
   return row;
 };
 
-const wordmarkEl = (doc: Document, part: Extract<Part, { part: 'wordmark' }>): HTMLElement => {
-  const mark = el(doc, 'hc-wordmark');
-  mark.setAttribute('role', 'img');
-  mark.setAttribute('aria-label', part.label);
-  for (const word of part.words) {
-    const rows = wordmarkPixels(word.text);
-    const grid = el(doc, `hc-word hc-tone-${word.tone}`);
-    grid.style.setProperty('--cols', String(rows[0]?.length ?? 0));
-    for (const pixel of rows.join('')) {
-      grid.append(el(doc, pixel === '#' ? 'hc-px hc-on' : 'hc-px'));
+const logoSvg = (doc: Document, part: Extract<Part, { part: 'logo' }>): SVGSVGElement => {
+  const logo = LOGOS[part.logo];
+  const { cols, rows, pixels } = logoBitmap(logo);
+  const width = cols * SUB_X;
+  const svg = doc.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${rows * SUB_Y}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', logo.label);
+  svg.style.setProperty('--cols', String(cols));
+  svg.style.aspectRatio = `${cols} / ${rows * 2}`;
+  for (let y = 0; y < rows * SUB_Y; y += 1) {
+    for (let x = 0; x < width;) {
+      const fill = pixels[y * width + x];
+      let end = x + 1;
+      while (end < width && pixels[y * width + end] === fill) {
+        end += 1;
+      }
+      if (fill !== undefined) {
+        const rect = doc.createElementNS(SVG_NS, 'rect');
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', String(end - x));
+        rect.setAttribute('height', '1');
+        rect.style.fill = fill;
+        svg.append(rect);
+      }
+      x = end;
     }
-    mark.append(grid);
   }
-  return mark;
+  return svg;
+};
+
+const logoEl = (doc: Document, part: Extract<Part, { part: 'logo' }>): HTMLElement => {
+  const lockup = el(doc, 'hc-logo');
+  lockup.toggleAttribute('data-center', part.center === true);
+  lockup.append(logoSvg(doc, part));
+  if (part.beside !== undefined) {
+    const text = el(doc, 'hc-logo-text');
+    text.append(...part.beside.map((line) => lineEl(doc, line)));
+    lockup.append(text);
+  }
+  return lockup;
 };
 
 const promptEl = (
@@ -72,12 +123,12 @@ const promptEl = (
     row.append(el(doc, 'hc-prompt-lead', part.lead));
   }
   row.append(input);
+  if (part.right !== undefined) {
+    row.append(richEl(doc, part.right, 'hc-right'));
+  }
   box.append(row);
   if (part.meta) {
     box.append(lineEl(doc, part.meta, 'hc-prompt-meta'));
-  }
-  if (part.bottom) {
-    box.append(lineEl(doc, part.bottom, 'hc-prompt-bottom'));
   }
   return box;
 };
@@ -239,14 +290,8 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
           case 'line':
             into.append(placed(lineEl(doc, part), part));
             break;
-          case 'box': {
-            const box = el(doc, 'hc-box');
-            box.append(...part.lines.map((line) => lineEl(doc, line)));
-            into.append(box);
-            break;
-          }
-          case 'wordmark':
-            into.append(placed(wordmarkEl(doc, part), part));
+          case 'logo':
+            into.append(placed(logoEl(doc, part), part));
             break;
         }
       }
