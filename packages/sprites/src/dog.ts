@@ -1,5 +1,19 @@
+import type { Pose } from '@agent-pets/core';
 import type { Ctx2D } from './ctx';
-import { blob, blush, el, eye, limb, paint, type EyeState, type Outline, type Pt } from './draw';
+import {
+  TAU,
+  blob,
+  blinkAt,
+  blush,
+  clipped,
+  el,
+  eye,
+  limb,
+  paint,
+  type EyeState,
+  type Outline,
+  type Pt,
+} from './draw';
 
 export type DogDesign = Outline & {
   fur: string;
@@ -26,7 +40,14 @@ export type DogDesign = Outline & {
   eyeSize: number;
 };
 
-export type Head = {
+export const DOG_PERIODS: Record<Pose, number> = {
+  walk: 1 / 2,
+  sit: 3,
+  sleep: 1 / 0.32,
+  play: 0.8,
+};
+
+type Head = {
   eyes?: EyeState;
   flap?: number;
   tilt?: number;
@@ -45,7 +66,7 @@ function tongue(c: Ctx2D, d: DogDesign, x: number, y: number): void {
   c.stroke();
 }
 
-export function dogHead(c: Ctx2D, d: DogDesign, hx: number, hy: number, P: Head): void {
+function dogHead(c: Ctx2D, d: DogDesign, hx: number, hy: number, P: Head): void {
   const rx = d.headRx,
     ry = d.headRy,
     eyes = P.eyes ?? 'open',
@@ -148,7 +169,7 @@ type Stand = Head & {
 
 const bodyX = (d: DogDesign) => 56 - Math.max(0, d.bodyRx - 25) * 0.6;
 
-export function dogStand(c: Ctx2D, d: DogDesign, P: Stand): void {
+function dogStand(c: Ctx2D, d: DogDesign, P: Stand): void {
   const k = d.legLen,
     rx = d.bodyRx,
     b = (P.bob ?? 0) + (1 - k) * 12,
@@ -180,3 +201,117 @@ export function dogStand(c: Ctx2D, d: DogDesign, P: Stand): void {
   dogHead(c, d, cx + rx * 1.04, 42 + b + (P.hdy ?? 0), P);
   c.restore();
 }
+
+const HOPS_PER_PLAY = 2;
+
+export const DOG = {
+  walk(c: Ctx2D, d: DogDesign, t: number): void {
+    const ph = (t / DOG_PERIODS.walk) * TAU;
+    const leg = (o: number): Pt => [Math.sin(ph + o) * 5, Math.max(0, Math.cos(ph + o)) * 4];
+    dogStand(c, d, {
+      bob: -Math.abs(Math.sin(ph)) * 1.6,
+      legs: [leg(Math.PI), leg(0), leg(0), leg(Math.PI)],
+      sway: Math.sin(ph),
+      flap: Math.sin(ph * 2) * 0.1,
+      hdy: Math.sin(ph * 2) * 0.8,
+      tongue: true,
+      pant: Math.sin(ph * 2) * 0.7,
+    });
+  },
+  sit(c: Ctx2D, d: DogDesign, t: number): void {
+    const w = (t / DOG_PERIODS.sit) * TAU,
+      drop = (1 - d.legLen) * 8,
+      sw = Math.sin(w * 3),
+      tilt = t >= 1.5 && t < 2.5 ? Math.sin((t - 1.5) * Math.PI) * 0.28 : 0;
+    dogTail(c, d, [34, 78], [20, 80], [12 + sw * 7, 82]);
+    blob(c, d, 48, 74, 21, 14, d.fur);
+    blob(c, d, 36, 85.5, 8, 4.5, d.fur);
+    blob(c, d, 62, 62 + drop, 14, 18 - drop * 0.6, d.fur);
+    dogLeg(c, d, [58, 68], [58, 84], true);
+    dogLeg(c, d, [68, 68], [68, 84], false);
+    dogHead(c, d, 72, 38 + drop + Math.sin(w) * 0.6, {
+      eyes: tilt ? 'open' : blinkAt(t, 0.75),
+      tilt,
+      flap: tilt * 0.6,
+      tongue: !tilt,
+      pant: Math.sin(w * 6) * 0.8,
+    });
+  },
+  sleep(c: Ctx2D, d: DogDesign, t: number): void {
+    const w = (t / DOG_PERIODS.sleep) * TAU,
+      br = Math.sin(w),
+      dream = Math.sin(w * 2) * 1.2,
+      rx = d.bodyRx + 4,
+      cx = 50 - Math.max(0, d.bodyRx - 25) * 0.4,
+      cy = 79,
+      lk = Math.max(0.8, d.legLen);
+    dogTail(c, d, [cx - rx + 3, cy + 2], [cx - rx - 8, cy + 7], [cx - rx - 14, cy + 9]);
+    const pawUp = (f: number, far: boolean, s: number) => {
+      const hip: Pt = [cx + rx * f, cy - (far ? 6 : 5)],
+        knee: Pt = [hip[0] + 1, hip[1] - (far ? 14 : 15) * lk],
+        paw: Pt = [hip[0] + (far ? 5 : 6) + s * dream, hip[1] - (far ? 20 : 21) * lk];
+      limb(c, d, [hip, knee, paw], d.legW, far ? d.furDark : d.fur);
+      if (!far) {
+        el(c, paw[0], paw[1] - 1, d.legW * 0.32, d.legW * 0.24);
+        c.fillStyle = d.belly;
+        c.fill();
+      }
+    };
+    pawUp(-0.55, true, 1);
+    pawUp(0.25, true, -1);
+    const body = () => el(c, cx, cy - br * 0.5, rx, 12 + br * 0.6);
+    body();
+    c.fillStyle = d.fur;
+    c.fill();
+    clipped(
+      c,
+      body,
+      () => {
+        el(c, cx + 3, cy - 8 - br * 0.5, rx * 0.7, 6.5);
+        c.fillStyle = d.belly;
+        c.fill();
+      },
+      d,
+    );
+    pawUp(-0.75, false, -1);
+    pawUp(0.45, false, 1);
+    dogHead(c, d, cx + rx + d.headRx * 0.55, 89 - d.headRy * 0.95 + br * 0.3, {
+      eyes: 'sleep',
+      tilt: 0.42,
+      flap: -0.25,
+      tongue: true,
+    });
+  },
+  play(c: Ctx2D, d: DogDesign, t: number): void {
+    const h = ((t / DOG_PERIODS.play) * HOPS_PER_PLAY) % 1,
+      wag = Math.sin((t / DOG_PERIODS.play) * TAU * 3),
+      z: Pt = [0, 0];
+    if (h < 0.25) {
+      dogStand(c, d, {
+        rot: 0.15,
+        y: 1,
+        legs: [z, [6, 0], z, [6, 0]],
+        hdy: 3,
+        sway: wag,
+        blur: true,
+        flap: 0.2,
+        tongue: true,
+      });
+    } else {
+      const q = Math.sin(((h - 0.25) / 0.75) * Math.PI);
+      dogStand(c, d, {
+        y: -q * 14,
+        rot: -0.3 * q,
+        pivot: [bodyX(d) - d.bodyRx * 0.6, 86],
+        legs: [z, [5, 7], z, [8, 6]],
+        hdy: -1,
+        sway: wag,
+        blur: true,
+        flap: 0.5 * q,
+        eyes: 'happy',
+        tongue: true,
+        tilt: 0.25 * q,
+      });
+    }
+  },
+} satisfies Record<Pose, (c: Ctx2D, d: DogDesign, t: number) => void>;
