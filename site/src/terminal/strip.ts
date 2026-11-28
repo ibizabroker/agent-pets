@@ -1,7 +1,7 @@
 import { POSES, stripCells, type Cell, type Drawing } from '@agent-pets/core';
 import { ART, artUrl, ballUrl, frameUrl } from '../shared/art';
 import type { DrawMode } from '../shared/site';
-import { BLOCK_RECTS, blockBackground } from './blocks';
+import { paintCell } from './blocks';
 import { groupLeft, stripColumns, type CellSize } from './layout';
 
 const preloadPictures = () => {
@@ -27,17 +27,7 @@ const cellElement = (cell: Cell, left: number, top: number, size: CellSize): HTM
   const span = document.createElement('span');
   span.className = 'strip-cell';
   place(span, left, top, size.width, size.height);
-  const rects = BLOCK_RECTS[cell.ch];
-  const ink = cell.fg ?? 'var(--term-fg)';
-  if (rects) {
-    span.style.background = blockBackground(rects, ink, size.width, size.height);
-  } else {
-    span.textContent = cell.ch;
-    span.style.color = ink;
-  }
-  if (cell.bg !== null) {
-    span.style.backgroundColor = cell.bg;
-  }
+  paintCell(span, cell, size);
   return span;
 };
 

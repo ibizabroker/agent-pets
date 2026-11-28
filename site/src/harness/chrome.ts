@@ -14,9 +14,11 @@ export type TranscriptEntry =
   | { readonly kind: 'command'; readonly text: string }
   | { readonly kind: 'reply'; readonly reply: Reply };
 
+export type RenderMode = 'live' | 'replay';
+
 export type HarnessChrome = {
   readonly mount: (screen: HTMLElement) => ChromeRegions;
-  readonly renderEntry: (entry: TranscriptEntry) => HTMLElement;
+  readonly renderEntry: (entry: TranscriptEntry, mode?: RenderMode) => HTMLElement;
 };
 
 const TOAST_MS = 4000;
@@ -169,17 +171,21 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
     return entry;
   };
 
+  const hidden = (doc: Document): HTMLElement => {
+    const silent = el(doc, 'hc-silent');
+    silent.hidden = true;
+    return silent;
+  };
+
   const renderCommand = (doc: Document, text: string): HTMLElement => {
     afterChat = !text.startsWith('/');
     if (!afterChat && !voice.echoSlash) {
-      const silent = el(doc, 'hc-silent');
-      silent.hidden = true;
-      return silent;
+      return hidden(doc);
     }
     return message(doc, 'user', voice.userLead, text);
   };
 
-  const renderReply = (doc: Document, reply: Reply): HTMLElement => {
+  const renderReply = (doc: Document, reply: Reply, mode: RenderMode): HTMLElement => {
     const text = reply.lines.join('\n');
     if (afterChat) {
       const answer = message(doc, 'assistant', voice.assistantLead, text);
@@ -191,9 +197,9 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
     const style = reply.kind === 'toast' ? voice.toast : voice.log;
     switch (style) {
       case 'corner':
-        return toastEl(doc, reply);
+        return mode === 'live' ? toastEl(doc, reply) : hidden(doc);
       case 'dialog':
-        return dialogEl(doc, reply);
+        return mode === 'live' ? dialogEl(doc, reply) : hidden(doc);
       case 'tree':
         return message(doc, 'tree', '⎿', text);
       case 'inline':
@@ -217,28 +223,30 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
       const prompt = el(doc, 'hc-input');
       const strip = el(doc, 'hc-strip');
       promptRegion = prompt;
+      let into = spec.fullScreen ? root : transcript;
       for (const part of spec.parts) {
         switch (part.part) {
           case 'transcript':
             root.append(transcript);
+            into = root;
             break;
           case 'strip':
-            root.append(strip);
+            into.append(strip);
             break;
           case 'prompt':
-            root.append(promptEl(doc, part, prompt));
+            into.append(promptEl(doc, part, prompt));
             break;
           case 'line':
-            root.append(placed(lineEl(doc, part), part));
+            into.append(placed(lineEl(doc, part), part));
             break;
           case 'box': {
             const box = el(doc, 'hc-box');
             box.append(...part.lines.map((line) => lineEl(doc, line)));
-            root.append(box);
+            into.append(box);
             break;
           }
           case 'wordmark':
-            root.append(placed(wordmarkEl(doc, part), part));
+            into.append(placed(wordmarkEl(doc, part), part));
             break;
         }
       }
@@ -251,11 +259,11 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
       screen.replaceChildren(root);
       return { transcript, prompt, strip };
     },
-    renderEntry: (entry) => {
+    renderEntry: (entry, mode = 'live') => {
       const doc = promptRegion?.ownerDocument ?? document;
       return entry.kind === 'command'
         ? renderCommand(doc, entry.text)
-        : renderReply(doc, entry.reply);
+        : renderReply(doc, entry.reply, mode);
     },
   };
 };

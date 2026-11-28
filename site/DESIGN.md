@@ -110,6 +110,8 @@ components:
     backgroundColor: '{colors.tag-linen}'
     textColor: '{colors.tag-linen-ink}'
     rounded: '{rounded.pill}'
+    padding: '4px 16px'
+    height: '36px'
   fabric-tag-hover:
     backgroundColor: '{colors.tag-linen-hover}'
 ---
@@ -216,7 +218,25 @@ Believable and dark. Terminal roast, 22px corners, the stage shadow. A 44px titl
 
 ### Fabric-tag chips
 
-Pill-shaped tags in tag linen on the cushion, with the tag shadow and tag-hover on hover; clicking one types its command into the prompt. The tokens are set, but the chips region does not render chips yet; record their final styling here once it ships.
+Pill-shaped tags in tag linen on the cushion, one per `/pet` verb (spawn, ball, rename, remove, list, hide, show, help), in a wrapping row 8px apart under the terminal. Each is JetBrains Mono at the label size on a 28px line with 4px by 16px padding (36px tall), tag-linen ink, and the tag shadow. Hover swaps to tag-hover; press nudges it down 1px. The label is the bare verb; the accessible name is "Type /pet <verb>". Clicking one types the command into the prompt (with a trailing space when it takes an argument), focuses the prompt and never runs it. Chips are commands, so the mono is within the Mono Means Terminal Rule.
+
+### Harness chromes
+
+Each harness gets a light version of its own screen inside the terminal, built from one spec per harness in `src/harness/specs.ts`: Claude Code's orange welcome box and `❯` prompt between rules, OpenCode's and Kilo's centred home prompt with an ember left bar, Pi's prompt between rules with its footer, oh-my-pi's wordmark and `π >` status line. The strip is always the last rows: under the hint line (Claude Code), under the footer (Pi), under the editor (oh-my-pi), in the footer area (OpenCode, Kilo). Inline harnesses (Claude Code, Pi, oh-my-pi) print their header into the scrollback, so it scrolls away with the chat; full-screen harnesses (OpenCode, Kilo) keep a home screen until the first chat message.
+
+The prompt has no marker of its own: it sits in the chrome's prompt row after the chrome's lead, and takes the chrome's placeholder (Try "/pet ball" where the harness has none). Toasts sit in the top-right corner of the screen in terminal bar; the `/pet` dialog is centred, sizes to its widest line (at least 60ch, never wider than the screen), and dims the screen behind it. Replies keep their line breaks (`pre-wrap`) in every chrome.
+
+### Pet strip and block cells
+
+Pets sit on the 10 by 21 px cell grid: a picture is the shipped 100 by 84 PNG drawn at 50 by 42 CSS px (5 by 2 cells). Block pets are drawn on the same cells, with block elements (`█ ▀ ▄ ▌ ▐`, quadrants and eighths) painted as rectangles snapped to whole pixels, never font glyphs, so rows tile without seams. The gallery uses the same painter (`paintCell` in `src/terminal/blocks.ts`), so a card's picture and blocks are the same size as on the strip. Other characters in the block art (eyes and mouths such as `ʘ ᴗ ‿ ˘`) and the pet emoji in `/pet list` fall back to the system's mono and emoji fonts; the self-hosted JetBrains Mono subsets do not carry them.
+
+### Pet cards
+
+One card per kind in an auto-fit grid (min 10rem): oat-cream-raised with a 1px oat-line border and 22px corners. Inside, a terminal-roast well (14px corners) shows the picture and the blocks side by side with "picture" and "blocks" captions in terminal dim, then the kind name in Fredoka, the pose word in soft ink and the `/pet spawn <kind>` command. The whole card is one button that types the command.
+
+### Install tabs
+
+Pill tabs (44px tall) with a 1px oat-line border and soft ink; the selected tab fills with dark roast and oat-cream text. The panel below is oat-cream-raised with a 1px border and 22px corners, max 68ch.
 
 ### Inline command
 

@@ -104,6 +104,7 @@
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  text-indent: 2ch each-line hanging;
 }
 
 .hc-msg {
@@ -176,7 +177,11 @@
 .hc-dialog {
   top: 18%;
   left: 50%;
-  width: min(60ch, calc(100% - 2 * var(--space-4)));
+  width: max-content;
+  min-width: min(60ch, calc(100% - 2 * var(--space-4)));
+  max-width: calc(100% - 2 * var(--space-4));
+  max-height: calc(82% - 3 * var(--term-row));
+  overflow-y: auto;
   padding: calc(var(--term-row) / 2) 2ch;
   translate: -50% 0;
   animation-name: hc-pop-centre;
@@ -225,7 +230,7 @@
 }
 
 [data-harness='claude-code'] .hc-box {
-  align-self: flex-start;
+  width: fit-content;
   max-width: 100%;
   margin-bottom: var(--term-row);
   padding: 0 2ch 0 1ch;
@@ -362,6 +367,11 @@
   background: var(--term-bar);
 }
 
+[data-harness='pi'] .hc-note,
+[data-harness='oh-my-pi'] .hc-note {
+  margin-block: calc(var(--term-row) / 2);
+}
+
 [data-harness='oh-my-pi'] .hc-wordmark {
   --px: 6px;
   justify-content: flex-start;
@@ -405,13 +415,14 @@
 @media (max-width: 640px) {
   .hs {
     display: flex;
+    justify-content: space-between;
     width: 100%;
   }
 
   .hs-option {
-    flex: auto;
-    padding-inline: 4px;
-    font-size: 0.8125rem;
+    min-width: 32px;
+    padding-inline: 6px;
+    font-size: 0.75rem;
     text-align: center;
   }
 

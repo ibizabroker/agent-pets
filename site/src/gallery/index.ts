@@ -2,6 +2,8 @@ import './gallery.css';
 import { cellFrameOf, POSES, type PetKind, type Pose } from '@agent-pets/core';
 import { ART, frameUrl } from '../shared/art';
 import type { Site } from '../shared/site';
+import { paintCell } from '../terminal/blocks';
+import type { CellSize } from '../terminal/layout';
 import { showingAt, type Showing } from './cycle';
 
 const KINDS: readonly PetKind[] = ['cat', 'dog', 'duck', 'crab'];
@@ -29,20 +31,18 @@ const span = (className: string, text = ''): HTMLSpanElement => {
   return node;
 };
 
-const drawBlocks = (target: HTMLElement, kind: PetKind, { pose, frame }: Showing) => {
+const drawBlocks = (
+  target: HTMLElement,
+  kind: PetKind,
+  { pose, frame }: Showing,
+  size: CellSize,
+) => {
   const rows = cellFrameOf(kind, pose, frame, ART.pets[kind].poses[pose].count, FACING);
   target.replaceChildren(
-    ...rows.map((row) => {
-      const line = span('pet-blocks-row');
-      line.append(
-        ...row.map((cell) => {
-          const node = span('pet-cell', cell.ch);
-          node.style.color = cell.fg ?? '';
-          node.style.backgroundColor = cell.bg ?? '';
-          return node;
-        }),
-      );
-      return line;
+    ...rows.flat().map((cell) => {
+      const node = span('pet-cell');
+      paintCell(node, cell, size);
+      return node;
     }),
   );
 };
@@ -55,7 +55,7 @@ const preload = (kind: PetKind) => {
   }
 };
 
-const card = (kind: PetKind, site: Site) => {
+const card = (kind: PetKind, site: Site, size: CellSize) => {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'pet-card';
@@ -95,14 +95,19 @@ const card = (kind: PetKind, site: Site) => {
     }
     shown = key;
     picture.src = frameUrl(kind, showing.pose, FACING, showing.frame);
-    drawBlocks(blocks, kind, showing);
+    drawBlocks(blocks, kind, showing, size);
     pose.textContent = POSE_WORDS[showing.pose];
   };
   return { button, show };
 };
 
 export const mountGallery = (slot: HTMLElement, site: Site): void => {
-  const cards = KINDS.map((kind) => ({ kind, ...card(kind, site) }));
+  const style = getComputedStyle(slot);
+  const size = {
+    width: parseFloat(style.getPropertyValue('--term-col')),
+    height: parseFloat(style.getPropertyValue('--term-row')),
+  };
+  const cards = KINDS.map((kind) => ({ kind, ...card(kind, site, size) }));
   const list = document.createElement('div');
   list.className = 'pet-cards';
   list.append(...cards.map((c) => c.button));

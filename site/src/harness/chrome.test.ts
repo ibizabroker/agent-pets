@@ -51,6 +51,20 @@ describe('harness chromes', () => {
     expect(screen.firstElementChild?.lastElementChild).toBe(regions.strip);
   });
 
+  test.each(['claude-code', 'pi', 'oh-my-pi'] as const)(
+    '%s prints its header into the scrollback',
+    (harness) => {
+      expect(screenFor(harness).regions.transcript.childElementCount).toBeGreaterThan(0);
+    },
+  );
+
+  test.each(['opencode', 'kilo'] as const)(
+    '%s keeps its home screen off the scrollback',
+    (harness) => {
+      expect(screenFor(harness).regions.transcript.childElementCount).toBe(0);
+    },
+  );
+
   test('Pi puts the strip under its footer', () => {
     const { screen, regions } = screenFor('pi');
     const footer = [...screen.querySelectorAll('.hc-line')].find((line) =>
@@ -84,11 +98,19 @@ describe('harness chromes', () => {
     expect(first.isConnected).toBe(false);
   });
 
+  test('replaying past replies after a harness switch reopens no toast or dialog', () => {
+    const { chrome, regions } = screenFor('kilo');
+    for (const entry of [{ kind: 'command', text: '/pet list' } as const, list, toast]) {
+      regions.transcript.append(chrome.renderEntry(entry, 'replay'));
+    }
+    expect(regions.transcript.querySelector('[role="dialog"], [role="status"]')).toBeNull();
+  });
+
   test('Pi writes replies into the transcript', () => {
     const { regions, append } = screenFor('pi');
     append({ kind: 'command', text: '/pet ball' });
     append(toast);
-    expect(regions.transcript.textContent).toBe('Threw a ball.');
+    expect(regions.transcript.lastElementChild?.textContent).toBe('Threw a ball.');
   });
 
   test('a reply to typed chat reads as the agent answering', async () => {

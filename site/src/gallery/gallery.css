@@ -54,18 +54,12 @@
 
 .pet-blocks {
   display: grid;
-  font-family: var(--font-mono);
-  font-size: calc(var(--term-col) / 0.6);
-  line-height: var(--term-row);
-}
-
-.pet-blocks-row {
-  display: flex;
+  grid-template-columns: repeat(5, var(--term-col));
+  grid-auto-rows: var(--term-row);
+  font: var(--text-term) / var(--term-row) var(--font-mono);
 }
 
 .pet-cell {
-  width: var(--term-col);
-  height: var(--term-row);
   overflow: hidden;
   text-align: center;
   white-space: pre;

@@ -1,5 +1,6 @@
 .strip {
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: calc(2 * var(--term-row));
   overflow: hidden;
@@ -26,13 +27,10 @@
   gap: 1ch;
 }
 
-.prompt-mark {
-  color: var(--term-dim);
-}
-
 .prompt-input {
   flex: 1;
   min-width: 0;
+  text-overflow: ellipsis;
   padding: 0;
   border: 0;
   background: none;
