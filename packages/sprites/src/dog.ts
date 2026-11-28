@@ -53,7 +53,25 @@ type Head = {
   tilt?: number;
   tongue?: boolean;
   pant?: number;
+  bark?: boolean;
 };
+
+function barkLines(c: Ctx2D, d: DogDesign, x: number, y: number): void {
+  c.save();
+  c.strokeStyle = d.line;
+  c.lineWidth = 2.2;
+  c.lineCap = 'round';
+  c.globalAlpha = 0.85;
+  c.beginPath();
+  c.moveTo(x, y - 5);
+  c.lineTo(x + 6, y - 10);
+  c.moveTo(x + 1.5, y);
+  c.lineTo(x + 9, y);
+  c.moveTo(x, y + 5);
+  c.lineTo(x + 6, y + 10);
+  c.stroke();
+  c.restore();
+}
 
 function tongue(c: Ctx2D, d: DogDesign, x: number, y: number): void {
   el(c, x, y, 3.3, 4.5);
@@ -103,21 +121,29 @@ function dogHead(c: Ctx2D, d: DogDesign, hx: number, hy: number, P: Head): void 
   c.fill();
   const tipX = sx + srx,
     my = sy + sry * 0.45;
-  if (P.tongue && eyes !== 'sleep') {
-    tongue(c, d, sx + 2, sy + sry + 3 + (P.pant ?? 0));
+  if (P.bark) {
+    c.beginPath();
+    c.moveTo(tipX - 3, my - 1);
+    c.quadraticCurveTo(tipX - 4, my + 9, sx - srx * 0.4, my + 2);
+    c.closePath();
+    paint(c, '#4A1E22', { lw: 1.6, line: d.line });
+  } else {
+    if (P.tongue && eyes !== 'sleep') {
+      tongue(c, d, sx + 2, sy + sry + 3 + (P.pant ?? 0));
+    }
+    if (P.tongue && eyes === 'sleep') {
+      el(c, sx + 3, sy + sry + 0.5, 1.8, 2.2);
+      c.fillStyle = '#FF7E8E';
+      c.fill();
+    }
+    c.beginPath();
+    c.moveTo(tipX - 3, my);
+    c.quadraticCurveTo(sx + 2, sy + sry * 0.95, sx - srx * 0.45, my + 0.5);
+    c.strokeStyle = d.line;
+    c.lineWidth = 1.6;
+    c.lineCap = 'round';
+    c.stroke();
   }
-  if (P.tongue && eyes === 'sleep') {
-    el(c, sx + 3, sy + sry + 0.5, 1.8, 2.2);
-    c.fillStyle = '#FF7E8E';
-    c.fill();
-  }
-  c.beginPath();
-  c.moveTo(tipX - 3, my);
-  c.quadraticCurveTo(sx + 2, sy + sry * 0.95, sx - srx * 0.45, my + 0.5);
-  c.strokeStyle = d.line;
-  c.lineWidth = 1.6;
-  c.lineCap = 'round';
-  c.stroke();
   el(c, tipX - 2.6, sy - sry * 0.45, 4.4, 3.4);
   c.fillStyle = d.nose;
   c.fill();
@@ -137,6 +163,9 @@ function dogHead(c: Ctx2D, d: DogDesign, hx: number, hy: number, P: Head): void 
     chin: Pt = [hx + rx * 0.45, hy + ry * 0.9];
   limb(c, { lw: 0, line: '' }, [nape, throat, chin], 4.2, d.collar);
   blob(c, d, hx - rx * 0.05, hy + ry * 1.18 + 3, 3.2, 3.2, '#FFD23F');
+  if (P.bark) {
+    barkLines(c, d, tipX + 3, sy);
+  }
   c.restore();
 }
 
