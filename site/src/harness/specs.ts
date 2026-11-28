@@ -114,40 +114,14 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     fullScreen: false,
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
-      {
-        part: 'logo',
-        logo: 'pi',
-        beside: [
-          { left: '' },
-          {
-            left: [
-              ['escape', 'interrupt'],
-              ['ctrl+c/ctrl+d', 'clear/exit'],
-              ['/', 'commands'],
-              ['!', 'bash'],
-              ['ctrl+o', 'more'],
-            ].flatMap(([key, action], index) => [
-              { text: index === 0 ? '' : ' · ', tone: 'dim' as const },
-              { text: `${key} `, tone: 'dim' as const },
-              { text: action ?? '', tone: 'fg' as const },
-            ]),
-          },
-        ],
-      },
-      { part: 'line', left: 'Press ctrl+o to show full startup help.', tone: 'dim' },
-      { part: 'line', left: '' },
-      {
-        part: 'line',
-        left: 'Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.',
-        tone: 'dim',
-      },
+      { part: 'logo', logo: 'pi' },
       { part: 'transcript' },
       { part: 'prompt', lead: '', placeholder: '' },
       { part: 'line', left: '~/my-project (main)', tone: 'dim' },
       {
         part: 'line',
         left: '$0.000 0.0%/200k (auto)',
-        right: 'claude-opus-5-5 • medium',
+        right: 'model-x.x • medium',
         tone: 'dim',
       },
       { part: 'strip' },

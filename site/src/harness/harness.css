@@ -397,8 +397,6 @@
 }
 
 [data-harness='pi'] .hc-logo {
-  align-items: flex-start;
-  gap: 1ch;
   margin-top: var(--term-row);
 }
 
