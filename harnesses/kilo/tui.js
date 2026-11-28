@@ -7,8 +7,13 @@ import { createElement as _$createElement3 } from "@opentui/solid";
 import { createComponent as _$createComponent4 } from "@opentui/solid";
 
 // ../../packages/core/src/types.ts
-var PET_KINDS = ["cat", "duck", "crab"];
-var KIND_EMOJI = { cat: "\uD83D\uDC08", duck: "\uD83E\uDD86", crab: "\uD83E\uDD80" };
+var PET_KINDS = ["cat", "duck", "crab", "dog"];
+var KIND_EMOJI = {
+  cat: "\uD83D\uDC08",
+  duck: "\uD83E\uDD86",
+  crab: "\uD83E\uDD80",
+  dog: "\uD83D\uDC15"
+};
 var framePath = (kind, pose, facing, index) => `${kind}/${pose}-${facing}-${index}.png`;
 var BALL_PATH = "ball.png";
 var MAX_PETS = 3;
@@ -17,7 +22,7 @@ var IDLE_MS = 3 * 60000;
 var MAX_NAME_LENGTH = 16;
 var COMMANDS = [
   {
-    usage: "/pet spawn [cat|duck|crab] [name]",
+    usage: `/pet spawn [${PET_KINDS.join("|")}] [name]`,
     about: "Add a pet. Kind and name are random if left out."
   },
   { usage: "/pet rename <name> <new name>", about: "Give a pet a new name." },
@@ -1166,6 +1171,17 @@ var CRAB = {
   e: "#efeae9",
   z: "#9ec9ff"
 };
+var DOG = {
+  ".": null,
+  b: "#b9602f",
+  d: "#8a3e1a",
+  m: "#c8743f",
+  c: "#3fa7f5",
+  k: "#24130a",
+  p: "#ff7e8e",
+  l: "#e0a27a",
+  z: "#9ec9ff"
+};
 var frame = (pal, glyphs, fg, bg) => glyphs.map((row, r) => [...row].map((ch, i) => ({
   ch,
   fg: pal[fg[r][i]] ?? null,
@@ -1213,10 +1229,26 @@ var crab = () => {
     play: [swatA, swatB, swatA, swatB]
   };
 };
+var dog = () => {
+  const walkA = frame(DOG, ["\u2597 \u2590\u2022\u2584", "\u259C\u2580\u259B\u2580\u2598"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
+  const walkB = frame(DOG, ["\u2590 \u2590\u2022\u2584", "\u259B\u2580\u259C\u2580\u2598"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
+  const sitA = frame(DOG, ["  \u2590\u2022\u2584", " \u259F\u2588\u2580\u2598"], ["..dkm", ".bbcp"], ["...b.", "....."]);
+  const sitTail = frame(DOG, ["  \u2590\u2022\u2584", "\u2597\u259F\u2588\u2580\u2598"], ["..dkm", "bbbcp"], ["...b.", "....."]);
+  const sitBlink = frame(DOG, ["  \u2590-\u2584", " \u259F\u2588\u2580\u2598"], ["..dkm", ".bbcp"], ["...b.", "....."]);
+  const playA = frame(DOG, ["\u2590 \u2590\u2022\u2584", "\u259C\u2580\u259B\u2580\u2598"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
+  const playB = frame(DOG, ["\u2597 \u2590\u2022\u2584", "\u2580\u2580\u2580\u2580\u2598"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
+  return {
+    walk: [walkA, walkB],
+    sit: [sitA, sitA, sitA, sitBlink, sitTail, sitTail, sitA, sitA, sitA, sitA, sitA, sitA],
+    sleep: [frame(DOG, [" \u2596\u2597 z", "\u2582\u2586\u2586\u2586-"], [".bb.z", "bbbbk"], [".....", ".lllb"])],
+    play: [playA, playB, playA, playB]
+  };
+};
 var CELL_ART = {
   cat: cat(),
   duck: duck(),
-  crab: crab()
+  crab: crab(),
+  dog: dog()
 };
 var cellFrameOf = (kind, pose, index, count, facing) => {
   const frames = CELL_ART[kind][pose];
@@ -1716,6 +1748,31 @@ var art_default = {
         walk: {
           count: 4,
           fps: 8.8
+        },
+        sit: {
+          count: 12,
+          fps: 4
+        },
+        sleep: {
+          count: 6,
+          fps: 1.9
+        },
+        play: {
+          count: 8,
+          fps: 10
+        }
+      }
+    },
+    dog: {
+      kind: "dog",
+      box: {
+        columns: 5,
+        rows: 2
+      },
+      poses: {
+        walk: {
+          count: 6,
+          fps: 12
         },
         sit: {
           count: 12,
