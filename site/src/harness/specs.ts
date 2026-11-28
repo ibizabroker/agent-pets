@@ -1,0 +1,174 @@
+import type { HarnessId } from '../shared/site';
+import type { LogoId } from './logos';
+
+export type Tone = 'fg' | 'dim' | 'accent' | 'info' | 'ok';
+
+export type Span = {
+  readonly text: string;
+  readonly tone?: Tone;
+  readonly bold?: boolean;
+};
+
+export type Rich = string | readonly Span[];
+
+export type Line = {
+  readonly left: Rich;
+  readonly right?: Rich;
+  readonly tone?: Tone;
+  readonly center?: boolean;
+};
+
+type Placement = { readonly homeOnly?: boolean; readonly bottom?: boolean };
+
+export type Part =
+  | { readonly part: 'transcript' }
+  | { readonly part: 'strip' }
+  | {
+      readonly part: 'prompt';
+      readonly lead: string;
+      readonly placeholder: string;
+      readonly top?: Line;
+      readonly meta?: Line;
+    }
+  | ({ readonly part: 'line' } & Line & Placement)
+  | ({
+      readonly part: 'logo';
+      readonly logo: LogoId;
+      readonly beside?: readonly Line[];
+      readonly center?: boolean;
+    } & Placement);
+
+export type Voice = {
+  readonly echoSlash: boolean;
+  readonly userLead: string;
+  readonly assistantLead: string;
+  readonly assistantMeta?: string;
+  readonly toast: 'corner' | 'inline';
+  readonly log: 'tree' | 'dialog' | 'inline';
+};
+
+export type ChromeSpec = {
+  readonly fullScreen: boolean;
+  readonly voice: Voice;
+  readonly parts: readonly Part[];
+};
+
+export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
+  'claude-code': {
+    fullScreen: false,
+    voice: { echoSlash: true, userLead: '>', assistantLead: '⏺', toast: 'corner', log: 'tree' },
+    parts: [
+      {
+        part: 'logo',
+        logo: 'claude-code',
+        beside: [
+          { left: [{ text: 'Claude Code', bold: true }] },
+          { left: 'Model x.x', tone: 'dim' },
+          { left: '~/agent-pets', tone: 'dim' },
+        ],
+      },
+      { part: 'transcript' },
+      { part: 'prompt', lead: '❯', placeholder: 'Try "/pet ball"' },
+      { part: 'strip' },
+    ],
+  },
+  opencode: {
+    fullScreen: true,
+    voice: {
+      echoSlash: false,
+      userLead: '',
+      assistantLead: '',
+      assistantMeta: '▣  Build · Model x.x',
+      toast: 'corner',
+      log: 'dialog',
+    },
+    parts: [
+      { part: 'logo', logo: 'opencode', center: true, homeOnly: true },
+      { part: 'transcript' },
+      {
+        part: 'prompt',
+        lead: '',
+        placeholder: 'Try "/pet ball"',
+        meta: {
+          left: [
+            { text: 'Build', tone: 'accent' },
+            { text: ' · ', tone: 'dim' },
+            { text: 'Model x.x', tone: 'fg' },
+          ],
+        },
+      },
+      { part: 'line', left: '~/agent-pets:main', tone: 'dim' },
+      { part: 'strip' },
+    ],
+  },
+  pi: {
+    fullScreen: false,
+    voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
+    parts: [
+      { part: 'logo', logo: 'pi' },
+      { part: 'transcript' },
+      { part: 'prompt', lead: '', placeholder: '' },
+      { part: 'line', left: '~/agent-pets (main)', tone: 'dim' },
+      {
+        part: 'line',
+        left: '$0.000 0.0%/200k (auto)',
+        right: 'model-x.x • medium',
+        tone: 'dim',
+      },
+      { part: 'strip' },
+    ],
+  },
+  'oh-my-pi': {
+    fullScreen: false,
+    voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
+    parts: [
+      { part: 'logo', logo: 'oh-my-pi', center: true },
+      { part: 'transcript' },
+      {
+        part: 'prompt',
+        lead: '╰─',
+        placeholder: '',
+        top: {
+          left: [
+            { text: 'π > ', tone: 'dim' },
+            { text: '◒ Model x.x', tone: 'info' },
+            { text: ' > ', tone: 'dim' },
+            { text: '📁 agent-pets', tone: 'fg' },
+            { text: ' > ', tone: 'dim' },
+            { text: '⑂ main', tone: 'ok' },
+          ],
+          right: [{ text: '0%/200K', tone: 'info' }],
+        },
+      },
+      { part: 'strip' },
+    ],
+  },
+  kilo: {
+    fullScreen: true,
+    voice: {
+      echoSlash: false,
+      userLead: '',
+      assistantLead: '',
+      assistantMeta: '▣  Code · Model x.x',
+      toast: 'corner',
+      log: 'dialog',
+    },
+    parts: [
+      { part: 'logo', logo: 'kilo', center: true, homeOnly: true },
+      { part: 'transcript' },
+      {
+        part: 'prompt',
+        lead: '',
+        placeholder: 'Try "/pet ball"',
+        meta: {
+          left: [
+            { text: 'Code · ', tone: 'dim' },
+            { text: 'Model x.x', tone: 'fg' },
+          ],
+        },
+      },
+      { part: 'line', left: '~/agent-pets:main', tone: 'dim', bottom: true },
+      { part: 'strip' },
+    ],
+  },
+};

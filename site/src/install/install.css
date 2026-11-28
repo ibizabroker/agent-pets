@@ -1,0 +1,104 @@
+.install-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.install-tab {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out);
+}
+
+.install-tab:hover {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
+.install-tab[aria-selected='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ground);
+}
+
+.install-tab:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.install-panel {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 68ch;
+  padding: var(--space-5) var(--space-6);
+  background: var(--ground-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.install-panel:focus-visible {
+  border-radius: var(--radius-lg);
+}
+
+.install-soon strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.install-soon,
+.install-note {
+  color: var(--ink-soft);
+}
+
+.install-note {
+  font-size: var(--text-small);
+}
+
+.install-command {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background: var(--term-bg);
+  color: var(--term-fg);
+  border-radius: var(--radius-md);
+  --focus: var(--term-accent);
+}
+
+.install-command pre {
+  flex: 1;
+  margin: 0;
+  overflow-x: auto;
+  font-size: var(--text-term);
+}
+
+.install-copy {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--term-line);
+  border-radius: var(--radius-sm);
+  background: var(--term-bar);
+  color: var(--term-fg);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .install-panel {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-tab {
+    transition: none;
+  }
+}

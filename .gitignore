@@ -6,3 +6,8 @@ dist/
 .audit/
 .claude/worktrees/
 .kilo/
+
+# impeccable: never commit its skill, agents or working state, wherever they appear
+**/.impeccable/
+**/impeccable/
+**/impeccable-*

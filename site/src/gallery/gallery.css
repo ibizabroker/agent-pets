@@ -1,0 +1,136 @@
+.pet-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-4);
+}
+
+.pet-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  background: var(--ground-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-quick) var(--ease-out),
+    transform var(--dur-quick) var(--ease-out);
+}
+
+.pet-card:hover {
+  border-color: var(--ink-soft);
+}
+
+.pet-card:active {
+  transform: translateY(1px);
+}
+
+.pet-card:focus-visible {
+  border-radius: var(--radius-lg);
+}
+
+.pet-stage {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: var(--space-7);
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  background: var(--term-bg);
+  border-radius: var(--radius-md);
+}
+
+.pet-figure {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.pet-picture {
+  display: block;
+  width: calc(5 * var(--term-col));
+  height: calc(2 * var(--term-row));
+}
+
+.pet-blocks {
+  display: grid;
+  grid-template-columns: repeat(5, var(--term-col));
+  grid-auto-rows: var(--term-row);
+  font: var(--text-term) / var(--term-row) var(--font-mono);
+}
+
+.pet-cell {
+  overflow: hidden;
+  text-align: center;
+  white-space: pre;
+}
+
+.pet-caption {
+  font-size: var(--text-small);
+  color: var(--term-dim);
+}
+
+.pet-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--space-2);
+}
+
+.pet-name {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.pet-pose {
+  color: var(--ink-soft);
+}
+
+.pet-command {
+  justify-self: start;
+  margin-inline: var(--space-2);
+  padding: 0.05em 0.35em;
+  color: var(--ink);
+  background: var(--ground);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 640px) {
+  .pet-cards {
+    gap: var(--space-3);
+  }
+
+  .pet-card {
+    padding: var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  .pet-stage {
+    gap: var(--space-4);
+    padding-inline: var(--space-2);
+  }
+
+  .pet-label {
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    padding-inline: var(--space-1);
+  }
+
+  .pet-command {
+    margin-inline: var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-card {
+    transition: none;
+  }
+
+  .pet-card:active {
+    transform: none;
+  }
+}

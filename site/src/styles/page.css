@@ -1,0 +1,228 @@
+.hero {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-7);
+  min-height: 100svh;
+  padding: var(--space-8) var(--gutter) var(--space-6);
+}
+
+.hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 19rem);
+  align-items: end;
+  gap: var(--space-4) var(--space-7);
+  width: 100%;
+  max-width: var(--window-max);
+  margin-inline: auto;
+}
+
+.hero-copy h1 {
+  font-size: var(--text-display);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.hero-aside {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding-bottom: 0.35rem;
+}
+
+.lead {
+  font-size: var(--text-lead);
+  color: var(--ink-soft);
+}
+
+.hero-install {
+  font-weight: 600;
+}
+
+.lead code {
+  color: var(--ink);
+  background: var(--ground-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.05em 0.35em;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: var(--window-max);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.terminal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-window);
+  font-family: var(--font-mono);
+  font-size: var(--text-term);
+  line-height: var(--term-row);
+  --focus: var(--term-accent);
+}
+
+.terminal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 var(--term-edge);
+  pointer-events: none;
+}
+
+.terminal ::selection {
+  background: var(--term-accent);
+  color: var(--term-bg);
+}
+
+.titlebar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--space-4);
+  min-height: 44px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  background: var(--term-bar);
+  box-shadow: inset 0 -1px 0 var(--term-line);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  color: var(--term-dim);
+}
+
+.titlebar-lights,
+.titlebar-mode {
+  align-self: center;
+}
+
+.titlebar-lights {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.titlebar-lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--term-line);
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+
+.terminal:focus-within .titlebar-lights i:nth-child(1) {
+  background: var(--term-light-close);
+}
+
+.terminal:focus-within .titlebar-lights i:nth-child(2) {
+  background: var(--term-light-min);
+}
+
+.terminal:focus-within .titlebar-lights i:nth-child(3) {
+  background: var(--term-light-max);
+}
+
+.titlebar-tabs {
+  min-width: 0;
+}
+
+.screen {
+  flex: 1;
+  min-height: clamp(18rem, 48svh, 34rem);
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chips:empty {
+  display: none;
+}
+
+.blocks-note {
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+  max-width: calc(var(--window-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-9) var(--gutter) 0;
+}
+
+.section h2 {
+  font-size: var(--text-title);
+}
+
+.section-lead {
+  color: var(--ink-soft);
+  margin-bottom: var(--space-4);
+}
+
+.footer {
+  width: min(var(--window-max), 100% - 2 * var(--gutter));
+  margin: var(--space-9) auto 0;
+  padding: var(--space-6) 0 var(--space-7);
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 760px) {
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding-top: var(--space-7);
+    gap: var(--space-7);
+  }
+
+  .titlebar {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    row-gap: var(--space-2);
+    padding-top: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .titlebar-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-inline: calc(-1 * var(--space-3));
+  }
+
+  .screen {
+    padding-inline: var(--space-3);
+  }
+
+  .section {
+    padding-top: var(--space-8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .titlebar-lights i {
+    transition: none;
+  }
+}
