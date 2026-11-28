@@ -7,7 +7,7 @@ describe('parsePetCommand', () => {
     expect(parsePetCommand('  help ')).toEqual({ type: 'help' });
   });
 
-  test('spawn takes cat, duck, crab or dog in any case and nothing else', () => {
+  test('add takes cat, duck, crab or dog in any case and nothing else', () => {
     for (const [word, kind] of [
       ['cat', 'cat'],
       ['duck', 'duck'],
@@ -15,26 +15,26 @@ describe('parsePetCommand', () => {
       ['dog', 'dog'],
       ['CAT', 'cat'],
     ] as const) {
-      expect(parsePetCommand(`spawn ${word}`)).toEqual({ type: 'spawn', kind, name: null });
+      expect(parsePetCommand(`add ${word}`)).toEqual({ type: 'add', kind, name: null });
     }
     for (const word of ['fox', 'kitten', 'bird']) {
-      expect('error' in (parsePetCommand(`spawn ${word}`) as object)).toBe(true);
+      expect('error' in (parsePetCommand(`add ${word}`) as object)).toBe(true);
     }
   });
 
-  test('bare spawn asks for a random kind', () => {
-    expect(parsePetCommand('spawn')).toEqual({ type: 'spawn', kind: null, name: null });
-    expect(parsePetCommand('spawn  ')).toEqual({ type: 'spawn', kind: null, name: null });
+  test('bare add asks for a random kind', () => {
+    expect(parsePetCommand('add')).toEqual({ type: 'add', kind: null, name: null });
+    expect(parsePetCommand('add  ')).toEqual({ type: 'add', kind: null, name: null });
   });
 
-  test('spawn takes an optional name, spaces allowed', () => {
-    expect(parsePetCommand('spawn duck Quackers')).toEqual({
-      type: 'spawn',
+  test('add takes an optional name, spaces allowed', () => {
+    expect(parsePetCommand('add duck Quackers')).toEqual({
+      type: 'add',
       kind: 'duck',
       name: 'Quackers',
     });
-    expect(parsePetCommand('spawn duck Sir  Quacks')).toEqual({
-      type: 'spawn',
+    expect(parsePetCommand('add duck Sir  Quacks')).toEqual({
+      type: 'add',
       kind: 'duck',
       name: 'Sir Quacks',
     });
@@ -56,11 +56,11 @@ describe('parsePetCommand', () => {
   });
 
   test('bad input returns an error', () => {
-    expect('error' in (parsePetCommand('spawn fox') as object)).toBe(true);
+    expect('error' in (parsePetCommand('add fox') as object)).toBe(true);
     expect('error' in (parsePetCommand('rename Mo') as object)).toBe(true);
     expect('error' in (parsePetCommand('remove') as object)).toBe(true);
     expect('error' in (parsePetCommand('dance') as object)).toBe(true);
-    expect('error' in (parsePetCommand('spawn cat ' + 'x'.repeat(40)) as object)).toBe(true);
+    expect('error' in (parsePetCommand('add cat ' + 'x'.repeat(40)) as object)).toBe(true);
   });
 
   test('rename, remove and the simple verbs', () => {
@@ -99,7 +99,7 @@ describe('subcommandsOf', () => {
   test('names every verb once, each with its help text, and offers help last', () => {
     const subs = subcommandsOf({ forceImage: false });
     expect(subs.map((s) => s.name)).toEqual([
-      'spawn',
+      'add',
       'rename',
       'remove',
       'list',
@@ -117,7 +117,7 @@ describe('subcommandsOf', () => {
       subcommandsOf({ forceImage: true }).map((s) => [s.name, s.args]),
     );
     expect(args).toMatchObject({
-      spawn: '[cat|duck|crab|dog] [name]',
+      add: '[cat|duck|crab|dog] [name]',
       rename: '<name> <new name>',
       remove: '<name>',
       list: '',
@@ -135,9 +135,9 @@ describe('subcommandsOf', () => {
 });
 
 describe('firstArgumentChoices', () => {
-  test('spawn offers the kinds, rename and remove offer the pets, in any case', () => {
+  test('add offers the kinds, rename and remove offer the pets, in any case', () => {
     const pets = ['Momo', 'Bo'];
-    expect(firstArgumentChoices('spawn', pets)).toEqual(['cat', 'duck', 'crab', 'dog']);
+    expect(firstArgumentChoices('add', pets)).toEqual(['cat', 'duck', 'crab', 'dog']);
     expect(firstArgumentChoices('Rename', pets)).toEqual(pets);
     expect(firstArgumentChoices('remove', pets)).toEqual(pets);
   });

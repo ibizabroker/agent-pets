@@ -117,9 +117,9 @@ describe('commands', () => {
   const saved = (contents: Map<string, string>) =>
     parseRoster(JSON.parse(contents.get(ROSTER) ?? 'null'));
 
-  test('spawn saves the pet, shows it and replies with a toast', async () => {
+  test('add saves the pet, shows it and replies with a toast', async () => {
     const { runtime, contents } = await started();
-    const reply = await runtime.command({ type: 'spawn', kind: 'duck', name: 'Quackers' });
+    const reply = await runtime.command({ type: 'add', kind: 'duck', name: 'Quackers' });
     expect(reply).toEqual({ kind: 'toast', lines: ['Quackers joined the strip.'] });
     expect(saved(contents).pets.map((p) => p.name)).toEqual(['Mo', 'Quackers']);
     expect(shownIds(runtime)).toHaveLength(2);

@@ -161,7 +161,7 @@ export const applyCommand = (
     reply: log(`No pet named ${name}.`, namesOf(roster)),
   });
   switch (cmd.type) {
-    case 'spawn': {
+    case 'add': {
       if (roster.pets.length >= MAX_PETS) {
         return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
       }
@@ -199,7 +199,7 @@ export const applyCommand = (
     }
     case 'list': {
       if (roster.pets.length === 0) {
-        return { roster, reply: log('No pets yet. Try /pet spawn cat') };
+        return { roster, reply: log('No pets yet. Try /pet add cat') };
       }
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? ' [hidden]' : ''}:`;
       const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} · ${p.kind}`);
