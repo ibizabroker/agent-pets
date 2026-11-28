@@ -328,7 +328,7 @@
 [data-full-screen] .hc-prompt,
 [data-full-screen] .hc-user {
   padding: calc(var(--term-row) / 2) 2ch;
-  border-left: 2px solid var(--hc-accent);
+  border-left: 2px solid var(--hc-edge, var(--hc-accent));
   background: var(--hc-panel);
 }
 
@@ -364,6 +364,25 @@
   --hc-dim: var(--term-oc-dim);
   --hc-faint: var(--term-oc-dim);
   --hc-accent: var(--term-oc-accent);
+}
+
+[data-harness='kilo'] {
+  --hc-bg: var(--term-kilo-bg);
+  --hc-panel: var(--term-kilo-panel);
+  --hc-fg: var(--term-kilo-fg);
+  --hc-dim: var(--term-kilo-dim);
+  --hc-faint: var(--term-kilo-dim);
+  --hc-accent: var(--term-kilo-accent);
+  --hc-edge: var(--term-kilo-dim);
+  --hc-label: var(--term-kilo-tip);
+}
+
+[data-harness='kilo'] [data-center] {
+  margin-top: calc(3 * var(--term-row));
+}
+
+[data-harness='kilo'] .hc-line[data-bottom] {
+  max-width: none;
 }
 
 [data-harness='pi'] .hc-prompt,
