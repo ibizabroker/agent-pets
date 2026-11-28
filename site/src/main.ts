@@ -1,4 +1,3 @@
-import './styles/index.css';
 import { mountGallery } from './gallery';
 import { mountHarnessSwitcher } from './harness/switcher';
 import { mountInstall } from './install';

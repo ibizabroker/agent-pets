@@ -23,6 +23,9 @@ export type TerminalRegions = {
   readonly blocksNote: HTMLElement;
 };
 
+type Shown = { readonly entry: TranscriptEntry; readonly element: HTMLElement };
+type Tab = { readonly prompt: ReturnType<typeof createPrompt>; readonly entries: Shown[] };
+
 const MAX_ENTRIES = 60;
 const NUDGE = 'Try "/pet ball"';
 
@@ -38,9 +41,10 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
   const runtime = createPetRuntime(memoryIO(), SURFACE);
   const session = createSession(runtime);
   const strip = createStrip(cellSize(regions.screen));
-  const entries: { entry: TranscriptEntry; element: HTMLElement }[] = [];
+  const tabs = new Map<HarnessId, Tab>();
   let chrome: HarnessChrome;
   let mounted: ChromeRegions;
+  let tab: Tab;
 
   const draw = () => {
     strip.draw(runtime.plan(ART), site.state().drawMode);
@@ -57,26 +61,36 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
     return { entry, element };
   };
 
-  const prompt = createPrompt({
-    names: runtime.names,
-    submit: async (text) => {
-      entries.push(...(await session.submit(text)).map((entry) => show(entry, 'live')));
-      for (const { element } of entries.splice(0, Math.max(0, entries.length - MAX_ENTRIES))) {
-        element.remove();
-      }
-      mounted.transcript.scrollTop = mounted.transcript.scrollHeight;
-      draw();
-    },
-  });
+  const createTab = (): Tab => {
+    const entries: Shown[] = [];
+    const prompt = createPrompt({
+      names: runtime.names,
+      submit: async (text) => {
+        entries.push(...(await session.submit(text)).map((entry) => show(entry, 'live')));
+        for (const { element } of entries.splice(0, Math.max(0, entries.length - MAX_ENTRIES))) {
+          element.remove();
+        }
+        mounted.transcript.scrollTop = mounted.transcript.scrollHeight;
+        draw();
+      },
+    });
+    return { prompt, entries };
+  };
 
   const mount = (harness: HarnessId) => {
     chrome = chromeFor(harness);
     mounted = chrome.mount(regions.screen);
+    tab = tabs.get(harness) ?? createTab();
+    tabs.set(harness, tab);
     mounted.transcript.setAttribute('aria-live', 'polite');
-    mounted.prompt.append(prompt.element);
-    prompt.placeholder(mounted.prompt.dataset['placeholder'] || NUDGE);
+    mounted.prompt.append(tab.prompt.element);
+    tab.prompt.placeholder(mounted.prompt.dataset['placeholder'] || NUDGE);
     mounted.strip.append(strip.element);
-    entries.splice(0, entries.length, ...entries.map(({ entry }) => show(entry, 'replay')));
+    tab.entries.splice(
+      0,
+      tab.entries.length,
+      ...tab.entries.map(({ entry }) => show(entry, 'replay')),
+    );
     mounted.transcript.scrollTop = mounted.transcript.scrollHeight;
     runtime.resize(strip.columns());
     draw();
@@ -98,7 +112,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
     regions.screen.closest<HTMLElement>('[data-region="terminal"]') ?? regions.screen;
   site.subscribe((event) => {
     if (event.type === 'type-command') {
-      prompt.type(event.command);
+      tab.prompt.type(event.command);
       const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
       terminal.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
       return;
