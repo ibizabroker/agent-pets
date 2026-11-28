@@ -32,7 +32,7 @@ describe('parseRoster', () => {
       hidden: true,
       pets: [
         { id: '1', kind: 'cat', name: 'A' },
-        { id: '2', kind: 'dog', name: 'B' },
+        { id: '2', kind: 'fox', name: 'B' },
         { id: '3', kind: 'duck', name: 'a' },
         { id: '4', kind: 'crab', name: 'C' },
         { id: '5', kind: 'crab', name: 'D' },
