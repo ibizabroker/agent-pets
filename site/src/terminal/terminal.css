@@ -26,10 +26,6 @@
   gap: 1ch;
 }
 
-.prompt-mark {
-  color: var(--term-dim);
-}
-
 .prompt-input {
   flex: 1;
   min-width: 0;

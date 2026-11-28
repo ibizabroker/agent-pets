@@ -24,6 +24,7 @@ export type TerminalRegions = {
 };
 
 const MAX_ENTRIES = 60;
+const NUDGE = 'Try "/pet ball"';
 
 const cellSize = (element: HTMLElement): CellSize => {
   const style = getComputedStyle(element);
@@ -73,6 +74,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
     mounted = chrome.mount(regions.screen);
     mounted.transcript.setAttribute('aria-live', 'polite');
     mounted.prompt.append(prompt.element);
+    prompt.placeholder(mounted.prompt.dataset['placeholder'] || NUDGE);
     mounted.strip.append(strip.element);
     entries.splice(0, entries.length, ...entries.map(({ entry }) => show(entry, 'replay')));
     mounted.transcript.scrollTop = mounted.transcript.scrollHeight;

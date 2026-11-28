@@ -17,9 +17,6 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string) =>
 export const createPrompt = ({ names, submit }: PromptOptions) => {
   const form = el('form', 'prompt');
   const row = el('div', 'prompt-row');
-  const mark = el('span', 'prompt-mark');
-  mark.textContent = '>';
-  mark.setAttribute('aria-hidden', 'true');
   const input = el('input', 'prompt-input');
   Object.assign(input, {
     type: 'text',
@@ -27,7 +24,6 @@ export const createPrompt = ({ names, submit }: PromptOptions) => {
     autocapitalize: 'off',
     spellcheck: false,
     enterKeyHint: 'send',
-    placeholder: 'Try /pet ball',
   });
   input.setAttribute('aria-label', 'Pet command');
   input.setAttribute('role', 'combobox');
@@ -36,7 +32,7 @@ export const createPrompt = ({ names, submit }: PromptOptions) => {
   const run = el('button', 'prompt-run');
   run.type = 'submit';
   run.textContent = 'Run';
-  row.append(mark, input, run);
+  row.append(input, run);
   const menu = el('ul', 'prompt-menu');
   menu.id = MENU_ID;
   menu.setAttribute('role', 'listbox');
@@ -146,6 +142,9 @@ export const createPrompt = ({ names, submit }: PromptOptions) => {
 
   return {
     element: form,
+    placeholder: (text: string) => {
+      input.placeholder = text;
+    },
     type: (text: string) => {
       fill(text);
       input.focus({ preventScroll: true });
