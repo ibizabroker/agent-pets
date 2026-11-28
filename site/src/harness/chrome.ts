@@ -174,10 +174,7 @@ const createChrome = (harness: HarnessId, spec: ChromeSpec): HarnessChrome => {
   const toastEl = (doc: Document, reply: Reply): HTMLElement => {
     const toast = el(doc, 'hc-toast');
     toast.setAttribute('role', 'status');
-    toast.append(
-      el(doc, 'hc-toast-title', 'agent-pets'),
-      bodyEl(doc, reply.lines),
-    );
+    toast.append(el(doc, 'hc-toast-title', 'agent-pets'), bodyEl(doc, reply.lines));
     setTimeout(() => {
       if (overlay === toast) {
         closeOverlay();
