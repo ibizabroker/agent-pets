@@ -417,6 +417,7 @@
 
   .hs-option {
     flex: auto;
+    min-width: 32px;
     padding-inline: 4px;
     font-size: 0.8125rem;
     text-align: center;
