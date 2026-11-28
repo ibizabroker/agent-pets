@@ -1737,6 +1737,9 @@ var art_default = {
 // src/art.ts
 var ART = art_default;
 
+// src/background.ts
+var rendererBackground = (renderer) => terminalBackground((text) => renderer.isDestroyed ? process.stdout.write(text) : renderer.writeOut(text));
+
 // src/menu.tsx
 import { createComponent as _$createComponent3 } from "@opentui/solid";
 import { memo as _$memo } from "@opentui/solid";
@@ -1815,7 +1818,7 @@ var tui = async (api) => {
     const [r, g, b, a] = api.theme.current.background.toInts();
     return a === 255 ? [r, g, b] : null;
   };
-  const terminal = terminalBackground((text) => process.stdout.write(text));
+  const terminal = rendererBackground(api.renderer);
   process.once("exit", terminal.reset);
   const [frame, setFrame] = createSignal(0);
   const timer = setInterval(() => {
