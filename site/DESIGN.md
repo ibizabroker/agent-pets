@@ -189,7 +189,7 @@ One centered 960px column (`--window-max`) inside a 16px gutter (or the safe-are
 
 The hero fills at least one small-viewport height. At the top, the headline takes the left of the column and the lead plus a "Get them for your agent" link to Install sit on the right, aligned to the headline's last line; 72px of air above leaves room for the sleeping cat. 48px below leaves room for the crab on the window's top edge. The terminal takes the rest; its screen is at least clamp(18rem, 48svh, 34rem) tall. Sections below sit 112px apart (72px on phones) and stay short. Spacing runs on a 4px-based scale (4, 8, 12, 16, 24, 32, 48, 72, 112).
 
-At 640px and below, the hero copy stacks (headline, lead, link), and the title bar takes two rows: the dots and the Pictures/Blocks toggle on top, the tab bar full width beneath.
+At 760px and below, the hero copy stacks (headline, lead, link). At 640px and below, the title bar takes two rows: the dots and the Pictures/Blocks toggle on top, the tab bar full width beneath.
 
 ## Elevation & Depth
 

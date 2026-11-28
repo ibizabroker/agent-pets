@@ -185,15 +185,17 @@
   font-size: var(--text-small);
 }
 
+@media (max-width: 760px) {
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
 @media (max-width: 640px) {
   .hero {
     padding-top: var(--space-7);
     gap: var(--space-7);
-  }
-
-  .hero-copy {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
   }
 
   .titlebar {
