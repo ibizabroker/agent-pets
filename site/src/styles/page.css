@@ -17,7 +17,7 @@
 }
 
 .hero-copy h1 {
-  font-size: var(--text-hero);
+  font-size: var(--text-display);
   line-height: 0.98;
   letter-spacing: -0.02em;
 }

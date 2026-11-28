@@ -26,7 +26,7 @@
   --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --text-display: clamp(2.4rem, 1.6rem + 3.4vw, 4.25rem);
+  --text-display: clamp(2.75rem, 1.4rem + 4.6vw, 5.25rem);
   --text-title: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
   --text-lead: clamp(1.05rem, 1rem + 0.3vw, 1.25rem);
   --text-body: 1rem;
@@ -83,7 +83,6 @@
 /* The terminal window: its size, edge and the shadow it casts on the page. */
 :root {
   --window-max: 960px;
-  --text-hero: clamp(2.75rem, 1.4rem + 4.6vw, 5.25rem);
   --radius-window: 14px;
   --shadow-window:
     0 0 0 1px rgb(43 29 20 / 0.16), 0 1px 2px rgb(74 30 6 / 0.1),
