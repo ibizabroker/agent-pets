@@ -16,7 +16,7 @@ These files are frozen for the parallel work. Change them only in a separate PR.
 
 **Terminal demo** owns `terminal/`. `mountTerminal` fills `screen`, `draw-mode-toggle`, `chips` and `blocks-note`. It runs `createPetRuntime` from `@agent-pets/core` (never `@agent-pets/core/node`) and keeps the roster in memory. On every harness change it calls `chromeFor(harness).mount(screen)`, then moves its own prompt and strip elements into the returned regions, so the roster and transcript survive the switch. It sets `drawMode` with `site.update`. On `type-command` it fills the prompt, focuses it and scrolls the terminal into view. Chips call `site.typeCommand`.
 
-**Harness chromes** own `harness/`. Replace the plain chrome in `chrome.ts` with one chrome per harness, keeping the exported types. Each chrome places the strip where that harness really puts it. `mountHarnessSwitcher` fills `harness-switcher` and calls `site.update({ harness })`. It also follows `state` events, because Install changes the harness too.
+**Harness chromes** own `harness/`. Replace the plain chrome in `chrome.ts` with one chrome per harness, keeping the exported types. Each chrome places the strip where that harness really puts it. `mountHarnessSwitcher` fills `harness-switcher` with one tab per harness (the `screen` is its tab panel) and calls `site.update({ harness })`. It also follows `state` events, because Install changes the harness too.
 
 **Install, gallery and footer** own `install/`, `gallery/` and the `footer` element in `index.html`. Install tabs read and set `harness` through `site`. Gallery cards call `site.typeCommand('/pet spawn <kind>')`. Verify each harness's real link and install command before using it. None are in the shared files yet.
 

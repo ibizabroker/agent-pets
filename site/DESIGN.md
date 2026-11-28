@@ -1,6 +1,6 @@
 ---
 name: agent-pets
-description: A warm pet bed of a page around a real dark terminal where the pets live.
+description: A sunny cream page with a real dark terminal window on it, where the pets live and lounge.
 colors:
   oat-cream: '#f6eee1'
   oat-cream-raised: '#fffaf3'
@@ -9,19 +9,19 @@ colors:
   oat-line: '#e3d4bf'
   ember: '#d65a1f'
   ember-ink: '#a8461a'
-  cushion-orange: '#ec7a3c'
-  cushion-seam: '#b9551f'
-  cushion-ink: '#2b1607'
-  cushion-ink-soft: '#4a2610'
-  tag-linen: '#fff3e6'
-  tag-linen-ink: '#2b1607'
-  tag-linen-hover: '#ffe4c9'
+  tag-linen: '#fffaf3'
+  tag-linen-ink: '#2b1d14'
+  tag-linen-hover: '#fff1e1'
   terminal-roast: '#1d1814'
   terminal-bar: '#2a221d'
   terminal-text: '#ece2d6'
   terminal-dim: '#a29383'
   terminal-line: '#3d332c'
   terminal-ember: '#f2894c'
+  terminal-tab-hover: '#31281f'
+  light-close: '#e9685c'
+  light-minimize: '#e9b448'
+  light-zoom: '#5fb860'
   night-ground: '#1a1411'
   night-ground-raised: '#241c17'
   night-ink: '#f4e9dc'
@@ -29,22 +29,19 @@ colors:
   night-line: '#3a2e26'
   night-ember: '#f28c4f'
   night-ember-ink: '#f6a06b'
-  night-cushion: '#b4501d'
-  night-cushion-seam: '#e07a42'
-  night-cushion-ink: '#fff1e3'
-  night-cushion-ink-soft: '#fff4ea'
-  night-tag: '#3b2519'
-  night-tag-ink: '#fff1e3'
-  night-tag-hover: '#4d3022'
+  night-tag: '#2a201a'
+  night-tag-ink: '#f4e9dc'
+  night-tag-hover: '#35281f'
   night-terminal-roast: '#15110e'
   night-terminal-bar: '#221b17'
+  night-terminal-tab-hover: '#2a221d'
 typography:
   display:
     fontFamily: 'Fredoka, Figtree, ui-rounded, system-ui, sans-serif'
-    fontSize: 'clamp(2.4rem, 1.6rem + 3.4vw, 4.25rem)'
+    fontSize: 'clamp(2.75rem, 1.4rem + 4.6vw, 5.25rem)'
     fontWeight: 600
-    lineHeight: 1.05
-    letterSpacing: '-0.01em'
+    lineHeight: 0.98
+    letterSpacing: '-0.02em'
   title:
     fontFamily: 'Fredoka, Figtree, ui-rounded, system-ui, sans-serif'
     fontSize: 'clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem)'
@@ -71,7 +68,7 @@ rounded:
   sm: '8px'
   md: '14px'
   lg: '22px'
-  cushion: '36px'
+  window: '14px'
   pill: '999px'
 spacing:
   '1': '4px'
@@ -83,24 +80,29 @@ spacing:
   '7': '48px'
   '8': '72px'
   '9': '112px'
-  page-max: '1376px'
+  window-max: '960px'
 components:
-  cushion:
-    backgroundColor: '{colors.cushion-orange}'
-    textColor: '{colors.cushion-ink}'
-    rounded: '{rounded.cushion}'
-    padding: 'clamp(16px, 3vw, 48px)'
   terminal:
     backgroundColor: '{colors.terminal-roast}'
     textColor: '{colors.terminal-text}'
     typography: '{typography.terminal}'
-    rounded: '{rounded.lg}'
+    rounded: '{rounded.window}'
+    width: '960px max'
   terminal-titlebar:
     backgroundColor: '{colors.terminal-bar}'
     textColor: '{colors.terminal-dim}'
     typography: '{typography.label}'
     height: '44px'
-    padding: '8px 16px'
+    padding: '0 12px 0 16px'
+  harness-tab:
+    backgroundColor: 'transparent'
+    textColor: '{colors.terminal-dim}'
+    rounded: '9px 9px 0 0'
+    height: '36px'
+    padding: '0 24px'
+  harness-tab-selected:
+    backgroundColor: '{colors.terminal-roast}'
+    textColor: '{colors.terminal-text}'
   inline-command:
     backgroundColor: '{colors.oat-cream-raised}'
     textColor: '{colors.dark-roast}'
@@ -120,45 +122,43 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Pet Bed"**
+**Creative North Star: "The Sunny Windowsill"**
 
-The page is a pet bed and the terminal is the pet. An oat-cream ground holds one stitched orange cushion, and a warm near-black terminal rests on it. Everything outside the cushion stays quiet: dark-roast ink, generous air, a few short sections. The cushion is the one committed field of color; the terminal is the stage; the pets are the stars.
+The page is a warm, sunlit room and the terminal is a real window in it. An oat-cream ground holds one dark terminal window with a native edge, tabs and shadow, and the pets live inside it. A few of them also lounge outside: a cat asleep on the word "Pets" in the headline, and a crab pottering along the top edge of the window, waiting to be let in. Everything else stays quiet: dark-roast ink, generous air, a few short sections on one 960px column.
 
-The mood is warm, cozy and a little playful, never marketing. Softness comes from big radii, a rounded display face and a dashed seam stitched inside the cushion, not from gradients or ornament. The terminal stays believable: dark in both color schemes, monospace, a real title bar. The page follows the system scheme, warm light or warm dark, with no manual toggle.
+The mood is warm, cozy and a little playful, never marketing. Warmth comes from the cream ground, the rounded display face, the ember accent and the pets themselves, not from gradients, fields of color or ornament. The terminal stays believable: dark in both color schemes, monospace, a tab bar like Ghostty or macOS Terminal. The page follows the system scheme, warm light or warm dark, with no manual toggle.
 
 **Key Characteristics:**
 
-- One cushion-orange field per page, under the stage; the rest is oat-cream (or night ground) and ink.
-- A dark, warm terminal in both schemes.
+- Oat-cream (or night ground) and ink, with ember as the one accent: the first headline word, links, caret, focus.
+- A dark, warm terminal window in both schemes, at most 960px wide, casting a soft natural shadow.
+- One tab per harness in the window's title bar.
 - Fredoka headings, Figtree reading text, JetBrains Mono only for terminals and commands.
-- Big soft corners, a dashed stitch seam, pill-shaped fabric tags.
-- Shipped pet art at its shipped size, always animating.
+- Shipped pet art at its shipped size, always animating, inside the terminal and on the page.
 
 ## Colors
 
-A roasted-coffee-and-oats palette with one hot orange cushion; every neutral leans warm.
+A roasted-coffee-and-oats palette with one ember accent; every neutral leans warm.
 
 ### Primary
 
-- **Cushion Orange** (cushion-orange; night-cushion in dark): the stage field the terminal rests on. Used once per page, edge to edge inside the gutter.
-- **Cushion Seam** (cushion-seam; night-cushion-seam): the dashed 2px stitch inset 10px inside the cushion (6px on phones).
-- **Ember** (ember; night-ember): caret, text selection and focus ring on the page. **Ember Ink** (ember-ink; night-ember-ink) is the link color, darker for reading on cream.
+- **Ember** (ember; night-ember): the first word of the headline ("Pets"), caret, text selection and focus ring on the page. **Ember Ink** (ember-ink; night-ember-ink) is the link color, darker for reading on cream.
 
 ### Secondary
 
-- **Tag Linen** (tag-linen / tag-linen-ink / tag-linen-hover; night-tag family): fabric-tag chips that sit on the cushion.
+- **Tag Linen** (tag-linen / tag-linen-ink / tag-linen-hover; night-tag family): fabric-tag chips under the terminal, a shade lifted off the ground.
+- **Window lights** (light-close, light-minimize, light-zoom): the title bar's three dots, shown only while the terminal has focus, the way a macOS window lights up when it becomes the key window. Unfocused, they are terminal line.
 
 ### Neutral
 
-- **Oat Cream** (oat-cream; night-ground): the page ground. **Oat Cream Raised** (oat-cream-raised; night-ground-raised): inline command wells.
-- **Dark Roast** (dark-roast; night-ink): headings and body. **Dark Roast Soft** (dark-roast-soft; night-ink-soft): lead lines, section leads, footer.
+- **Oat Cream** (oat-cream; night-ground): the page ground. **Oat Cream Raised** (oat-cream-raised; night-ground-raised): inline command wells, cards, the Install panel.
+- **Dark Roast** (dark-roast; night-ink): headings and body. **Dark Roast Soft** (dark-roast-soft; night-ink-soft): the lead, section leads, footer, blocks note.
 - **Oat Line** (oat-line; night-line): hairlines, the footer rule, inline code borders, scrollbar.
-- **Cushion Ink** (cushion-ink / cushion-ink-soft; night pair): text and focus ring on the cushion.
-- **Terminal Roast** (terminal-roast; night-terminal-roast), **Terminal Bar**, **Terminal Text**, **Terminal Dim**, **Terminal Line**, **Terminal Ember**: the terminal's own world. Text, dim, line and ember are shared by both schemes.
+- **Terminal Roast** (terminal-roast; night-terminal-roast), **Terminal Bar**, **Terminal Text**, **Terminal Dim**, **Terminal Line**, **Terminal Ember**, **Terminal Tab Hover**: the terminal's own world. The selected tab is terminal roast, so it joins the screen.
 
 ### Named Rules
 
-**The One Cushion Rule.** Cushion orange is a field, not an accent: it appears once, under the terminal. Don't spend it on buttons, borders or backgrounds elsewhere.
+**The One Accent Rule.** Ember is an accent, not a field: a word, a link, a caret, a ring. No orange panels, cushions or backgrounds.
 
 **The Always-Dark Terminal Rule.** The terminal is near-black warm brown in light and dark schemes alike; only its ground deepens slightly at night.
 
@@ -172,11 +172,11 @@ A roasted-coffee-and-oats palette with one hot orange cushion; every neutral lea
 
 ### Hierarchy
 
-- **Display** (600, clamp 2.4rem to 4.25rem, 1.05): the one-line hero headline, top left.
+- **Display** (600, clamp 2.75rem to 5.25rem, 0.98, -0.02em): the two-line hero headline. "Pets" is set in ember.
 - **Title** (600, clamp 1.6rem to 2.25rem, 1.05): section headings (Install, Meet the pets).
-- **Lead** (400, clamp 1.05rem to 1.25rem, 1.55): the one sentence under the headline, in soft ink.
+- **Lead** (400, clamp 1.05rem to 1.25rem, 1.55): the sentence beside the headline, in soft ink.
 - **Body** (400, 1rem, 1.55): reading text, max 68ch, pretty wrapping.
-- **Label** (400, 0.875rem): title bar, blocks note, footer.
+- **Label** (400, 0.875rem): title bar, blocks note, footer. Harness tabs use 0.8125rem.
 - **Terminal** (14px on a 21px row, 10px column): everything inside the terminal screen. The row and column are a cell grid, not a type suggestion.
 
 ### Named Rules
@@ -185,40 +185,48 @@ A roasted-coffee-and-oats palette with one hot orange cushion; every neutral lea
 
 ## Layout
 
-A single centered column, max 1376px, with a 16px gutter (or the safe-area inset, whichever is larger). The hero fills at least one small-viewport height: headline and lead take the top, at most a fifth of it; the cushion takes the rest. The terminal screen is at least clamp(18rem, 48svh, 34rem) tall. Sections below sit 112px apart (72px on phones) and stay short. Spacing runs on a 4px-based scale (4, 8, 12, 16, 24, 32, 48, 72, 112).
+One centered 960px column (`--window-max`) inside a 16px gutter (or the safe-area inset, whichever is larger). The width comes from the harness screens: about 92 terminal columns at 10px, enough for every harness wordmark and footer. The hero, the terminal, Install, Meet the pets and the footer all share that column.
 
-At 640px and below, the cushion drops to the 22px radius with 24px padding, and the harness switcher moves to its own row in the title bar.
+The hero fills at least one small-viewport height. At the top, the headline takes the left of the column and the lead plus a "Get them for your agent" link to Install sit on the right, aligned to the headline's last line; 72px of air above leaves room for the sleeping cat. 48px below leaves room for the crab on the window's top edge. The terminal takes the rest; its screen is at least clamp(18rem, 48svh, 34rem) tall. Sections below sit 112px apart (72px on phones) and stay short. Spacing runs on a 4px-based scale (4, 8, 12, 16, 24, 32, 48, 72, 112).
+
+At 640px and below, the hero copy stacks (headline, lead, link), and the title bar takes two rows: the dots and the Pictures/Blocks toggle on top, the tab bar full width beneath.
 
 ## Elevation & Depth
 
-Flat page, one lifted object. The ground, sections and cushion are flat; only the terminal casts a shadow, a soft warm-brown drop that makes it rest on the cushion. Dark mode swaps the brown for black at higher opacity.
+Flat page, one lifted object. The ground and sections are flat; the terminal window casts the only large shadow, layered like a native window: a 1px edge ring, a tight contact shadow and two long soft drops in warm brown. Dark mode swaps the brown for black at higher opacity and the edge ring for a faint light one, so the window's edge still reads on the night ground. A 1px inner highlight runs along the window's top edge.
 
 ### Shadow Vocabulary
 
-- **Stage** (`0 18px 40px -18px rgb(74 30 6 / 0.55), 0 4px 10px -4px rgb(74 30 6 / 0.3)`): the terminal on the cushion. Nothing else.
+- **Window** (`--shadow-window`: `0 0 0 1px rgb(43 29 20 / 0.16), 0 1px 2px rgb(74 30 6 / 0.1), 0 22px 44px -18px rgb(74 30 6 / 0.38), 0 50px 90px -40px rgb(74 30 6 / 0.3)`): the terminal window. Nothing else.
 - **Tag** (`0 1px 3px rgb(74 30 6 / 0.25)`): a blurred lift under fabric-tag chips.
 
 ### Named Rules
 
-**The Resting Rule.** Shadows are soft and blurred, warm-tinted, and fall downward as if the object rests on fabric. No hard offset shadows.
+**The Resting Rule.** Shadows are soft and blurred, warm-tinted, and fall downward. No hard offset shadows.
 
 ## Shapes
 
-Big, soft corners throughout: 36px on the cushion, 22px on the terminal, 14px medium, 8px small (inline code, focus ring), and full pills for tags. The cushion carries a 2px dashed seam inset 10px whose radius follows the cushion's, minus the inset. Title-bar dots are 11px circles in terminal-line.
+Soft but not bubbly: 14px on the terminal window (a native window radius), 9px on the top corners of a tab, 22px on cards and the Install panel, 8px small (inline code, focus ring), and full pills for tags and toggles. Title-bar dots are 12px circles.
 
 ## Components
 
-### Cushion
+### Terminal window
 
-Soft, stitched, warm. Cushion orange, 36px corners, fluid padding (16px to 48px), dashed seam inside. It settles in once on load (translateY 18px, scale 0.985, 700ms, cubic-bezier(0.16, 1, 0.3, 1)). Focus rings on it use cushion ink.
+Believable and dark. Terminal roast, 14px corners, the window shadow, max 960px wide. A 44px title bar in terminal bar holds three dots, the harness tabs and the Pictures/Blocks toggle in Figtree label type; a 1px terminal-line rule runs along its bottom. The dots light up red, yellow and green while focus is inside the terminal. The screen uses the 14px/21px mono grid. Selection and focus use terminal ember.
 
-### Terminal
+### Harness tabs
 
-Believable and dark. Terminal roast, 22px corners, the stage shadow. A 44px title bar in terminal bar with a terminal-line bottom border holds three dots, the harness switcher and the Pictures/Blocks toggle in Figtree label type. The screen uses the 14px/21px mono grid. Selection and focus use terminal ember.
+One tab per harness (Claude Code, OpenCode, Pi, oh-my-pi, Kilo), in the title bar like Ghostty's or macOS Terminal's tabs. Tabs share the bar's width equally (up to 168px each), 36px tall, sitting on the bar's bottom rule. The selected tab is terminal roast with a 1px terminal-line border on the top and sides and no bottom edge, so it joins the screen below; the others are transparent in terminal dim, separated by 1px terminal-line hairlines, and fill with terminal tab hover on hover. On phones the tabs size to their labels with 10px padding; all five fit at 390px, and the bar scrolls sideways when narrower.
+
+The tabs follow the ARIA tabs pattern: a `tablist` named "Harness", each tab a `tab` controlling the screen (`role="tabpanel"`, labelled by the selected tab). Only the selected tab is in the tab order; Left and Right arrows (wrapping), Home and End move and select. Selecting a tab calls `site.update({ harness })`, and the tabs follow `state` events, so Install's tabs move them too.
+
+### Pets on the page
+
+The shipped pictures at their shipped size (100 by 84 PNG drawn at 50 by 42 CSS px), never redrawn or resized, always animating at the manifest's frame rates. A cat sleeps on top of the headline's "Pets". A crab walks along the window's top edge at 26px a second, stops to sit for two to five seconds, and walks off again, facing where it goes. It is a button: hovering or focusing it makes it sit still, and clicking types `/pet spawn crab` into the prompt, where the real runtime answers "You already have 3 pets". Under reduced motion the crab stays sitting in one place; both pets keep animating.
 
 ### Fabric-tag chips
 
-Pill-shaped tags in tag linen on the cushion, one per `/pet` verb (spawn, ball, rename, remove, list, hide, show, help), in a wrapping row 8px apart under the terminal. Each is JetBrains Mono at the label size on a 28px line with 4px by 16px padding (36px tall), tag-linen ink, and the tag shadow. Hover swaps to tag-hover; press nudges it down 1px. The label is the bare verb; the accessible name is "Type /pet <verb>". Clicking one types the command into the prompt (with a trailing space when it takes an argument), focuses the prompt and never runs it. Chips are commands, so the mono is within the Mono Means Terminal Rule.
+Pill-shaped tags in tag linen under the terminal, one per `/pet` verb (spawn, ball, rename, remove, list, hide, show, help), in a wrapping row 8px apart. Each is JetBrains Mono at the label size on a 28px line with 4px by 16px padding (36px tall), tag-linen ink, and the tag shadow. Hover swaps to tag-hover; press nudges it down 1px. The label is the bare verb; the accessible name is "Type /pet <verb>". Clicking one types the command into the prompt (with a trailing space when it takes an argument), focuses the prompt and never runs it. Chips are commands, so the mono is within the Mono Means Terminal Rule.
 
 ### Harness chromes
 
@@ -251,15 +259,15 @@ Ember ink, 1.5px underline offset 0.2em, thickening to 2.5px on hover.
 ### Do:
 
 - **Do** ship pet art as-is from `harnesses/claude-code/art`: 2x frames, one 100x84px picture per 5x2-cell box. Never redraw, rescale or recolor a pet.
-- **Do** keep the terminal dark in both color schemes, resting on the one cushion.
-- **Do** honour reduced motion for page decoration (the cushion settle, scroll and entrance effects), and keep the pets animating always; they are the product.
-- **Do** use the 2px focus ring offset 3px, recolored per surface: ember on the page, cushion ink on the cushion, terminal ember in the terminal.
+- **Do** keep the terminal a dark, believable window in both color schemes: real tabs, a native edge, a soft shadow.
+- **Do** honour reduced motion for page decoration (the crab's walk, scroll and entrance effects), and keep the pets animating always; they are the product.
+- **Do** use the 2px focus ring offset 3px, recolored per surface: ember on the page, terminal ember in the terminal (inset 4px on tabs).
 - **Do** name the harnesses by their real names: Claude Code, OpenCode, Pi, oh-my-pi, Kilo.
 
 ### Don't:
 
 - **Don't** invent numbers: no user counts, stars, install counts or testimonials.
 - **Don't** add a hero-plus-screenshot or a feature grid; the live terminal is the hero.
-- **Don't** use cushion orange outside the cushion.
+- **Don't** put a colored field, cushion or frame around the terminal; it sits on the page like a window.
 - **Don't** use JetBrains Mono outside terminals and commands.
 - **Don't** add hard offset shadows, kickers or eyebrow labels above headings.
