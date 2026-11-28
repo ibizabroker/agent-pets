@@ -26,6 +26,12 @@
   color: var(--hc-fg);
 }
 
+.hc-input {
+  --term-fg: var(--hc-fg);
+  --term-dim: var(--hc-faint);
+  --term-accent: var(--hc-fg);
+}
+
 .hc-tone-fg {
   color: var(--hc-fg);
 }
@@ -224,6 +230,25 @@
 .hc-dialog button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+
+[data-harness='claude-code'] {
+  --hc-bg: var(--term-cc-bg);
+  --hc-panel: color-mix(in srgb, var(--term-cc-fg) 12%, var(--term-cc-bg));
+  --hc-fg: var(--term-cc-fg);
+  --hc-dim: var(--term-cc-dim);
+  --hc-faint: var(--term-cc-faint);
+  --hc-accent: var(--term-cc-mascot);
+  --hc-mascot: var(--term-cc-mascot);
+  --rule: var(--term-cc-rule);
+}
+
+[data-harness='claude-code'] .hc-logo {
+  margin-bottom: var(--term-row);
+}
+
+[data-harness='claude-code'] .hc-transcript {
+  flex: 1 1 auto;
 }
 
 [data-harness='claude-code'] .hc-user {
