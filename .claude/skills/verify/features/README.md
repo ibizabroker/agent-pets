@@ -12,7 +12,7 @@ The maintained source for verifying what a user sees from the agent-pets mod in 
 ## Driving conventions
 
 - Type commands exactly as written, with `bin/send.sh "$RUN" "<command>"`.
-- The roster holds at most 3 pets. Remove one before a spawn when it's full.
+- The roster holds at most 3 pets. Remove one before adding another when it's full.
 - Read the strip with `bin/strip.sh`, and the mode with `bin/strip.sh --kind`.
 - On Kilo and omp the roster is scratch (`$RUN/home/.agent-pets/pets.json`) and starts empty, so read side effects there, not in `~/.agent-pets`.
 - On OpenCode and Kilo, `/pet help` and `/pet list` open a dialog. `bin/send.sh` closes it before the next command, and `bin/dismiss.sh "$RUN"` closes it by hand.
@@ -27,7 +27,7 @@ The maintained source for verifying what a user sees from the agent-pets mod in 
 ## Features
 
 - [pet-strip.md](pet-strip.md): pets draw and move under the hint line, in picture or block mode.
-- [roster-commands.md](roster-commands.md): spawn, rename, remove and list, plus the first-run pet.
+- [roster-commands.md](roster-commands.md): add, rename, remove and list, plus the first-run pet.
 - [ball.md](ball.md): `/pet ball` and pets chasing and playing.
 - [help-and-errors.md](help-and-errors.md): `/pet help`, the slash-menu hint and bad input.
 - [force-image.md](force-image.md): `/pet force-image [on|off]` and the `/restart` prefill. Claude Code only.
