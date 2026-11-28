@@ -55,6 +55,13 @@ export type ChromeSpec = {
   readonly parts: readonly Part[];
 };
 
+const KEYS: Rich = [
+  { text: 'tab', tone: 'fg' },
+  { text: ' agents  ', tone: 'dim' },
+  { text: 'ctrl+p', tone: 'fg' },
+  { text: ' commands', tone: 'dim' },
+];
+
 export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
   'claude-code': {
     fullScreen: false,
@@ -81,7 +88,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       echoSlash: false,
       userLead: '',
       assistantLead: '',
-      assistantMeta: '▣  Build · DeepSeek V4.1 Flash Free',
+      assistantMeta: '▣  Build · Claude Opus 5.5',
       toast: 'corner',
       log: 'dialog',
     },
@@ -92,15 +99,21 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
         part: 'prompt',
         lead: '',
         placeholder: 'Ask anything… "Fix a TODO in the codebase"',
-        meta: { left: 'Build · DeepSeek V4.1 Flash Free OpenCode', tone: 'dim' },
+        meta: {
+          left: [
+            { text: 'Build', tone: 'accent' },
+            { text: ' · ', tone: 'dim' },
+            { text: 'Claude Opus 5.5', tone: 'fg' },
+            { text: ' OpenCode', tone: 'dim' },
+          ],
+        },
       },
       {
         part: 'line',
-        left: '~/agent-pets:main',
-        right: 'shift+tab agents  ctrl+p commands',
+        left: '~/my-project:main',
+        right: KEYS,
         tone: 'dim',
       },
-      { part: 'line', left: '', right: '2.3.2', tone: 'dim', bottom: true },
       { part: 'strip' },
     ],
   },
