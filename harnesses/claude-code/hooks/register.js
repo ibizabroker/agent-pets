@@ -1242,13 +1242,13 @@ var dog = () => {
   const sitA = frame(DOG, ["  ▐•▄", " ▟█▀▘"], ["..dkm", ".bbcp"], ["...b.", "....."]);
   const sitTail = frame(DOG, ["  ▐•▄", "▗▟█▀▘"], ["..dkm", "bbbcp"], ["...b.", "....."]);
   const sitBlink = frame(DOG, ["  ▐-▄", " ▟█▀▘"], ["..dkm", ".bbcp"], ["...b.", "....."]);
-  const playA = frame(DOG, ["▐ ▐•▄", "▜▀▛▀▘"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
-  const playB = frame(DOG, ["▗ ▐•▄", "▀▀▀▀▘"], ["b.dkm", "bbbcp"], ["...b.", "....."]);
+  const bow = frame(DOG, ["▞▄   ", " █▐•▀"], ["bb...", ".bdkm"], [".....", "...bk"]);
+  const rear = frame(DOG, [" ▗▐•▄", "▗▟▝▀▘"], [".bdkm", "bbbcp"], ["...b.", "....."]);
   return {
     walk: [walkA, walkB],
     sit: [sitA, sitA, sitA, sitBlink, sitTail, sitTail, sitA, sitA, sitA, sitA, sitA, sitA],
     sleep: [frame(DOG, [" ▖▗ z", "▂▆▆▆-"], [".bb.z", "bbbbk"], [".....", ".lllb"])],
-    play: [playA, playB, playA, playB]
+    play: [bow, rear, bow, rear]
   };
 };
 var CELL_ART = {
