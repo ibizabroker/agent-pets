@@ -2,8 +2,7 @@ import { POSES, stripCells, type Cell, type Drawing } from '@agent-pets/core';
 import { ART, artUrl, ballUrl, frameUrl } from '../shared/art';
 import type { DrawMode } from '../shared/site';
 import { BLOCK_RECTS, blockBackground } from './blocks';
-
-export type CellSize = { readonly width: number; readonly height: number };
+import { groupLeft, stripColumns, type CellSize } from './layout';
 
 const preloadPictures = () => {
   for (const pet of Object.values(ART.pets)) {
@@ -24,10 +23,10 @@ const place = (element: HTMLElement, left: number, top: number, width: number, h
   element.style.height = `${height}px`;
 };
 
-const cellElement = (cell: Cell, column: number, row: number, size: CellSize): HTMLElement => {
+const cellElement = (cell: Cell, left: number, top: number, size: CellSize): HTMLElement => {
   const span = document.createElement('span');
   span.className = 'strip-cell';
-  place(span, column * size.width, row * size.height, size.width, size.height);
+  place(span, left, top, size.width, size.height);
   const rects = BLOCK_RECTS[cell.ch];
   const ink = cell.fg ?? 'var(--term-fg)';
   if (rects) {
@@ -42,7 +41,7 @@ const cellElement = (cell: Cell, column: number, row: number, size: CellSize): H
   return span;
 };
 
-export const createStrip = () => {
+export const createStrip = (size: CellSize) => {
   const element = document.createElement('div');
   element.className = 'strip';
   element.setAttribute('role', 'img');
@@ -50,19 +49,25 @@ export const createStrip = () => {
   let preloaded = false;
   let drawn = '';
 
-  const drawPictures = (drawing: Drawing, size: CellSize) => {
+  const drawPictures = (drawing: Drawing, columns: number) => {
     if (!preloaded) {
       preloaded = true;
       preloadPictures();
     }
-    const items = drawing.groups.flatMap((group) => group.items);
+    const items = drawing.groups.flatMap((group) => {
+      const left = groupLeft(group, columns, element.clientWidth, size);
+      return group.items.map((item) => ({
+        item,
+        left: left + (item.column - group.column) * size.width,
+      }));
+    });
     for (const [id, img] of pictures) {
-      if (!items.some((item) => item.id === id)) {
+      if (!items.some(({ item }) => item.id === id)) {
         img.remove();
         pictures.delete(id);
       }
     }
-    items.forEach((item, layer) => {
+    items.forEach(({ item, left }, layer) => {
       let img = pictures.get(item.id);
       if (!img) {
         img = document.createElement('img');
@@ -77,27 +82,30 @@ export const createStrip = () => {
       if (img.getAttribute('src') !== src) {
         img.src = src;
       }
-      place(
-        img,
-        item.column * size.width,
-        item.top * size.height,
-        item.columns * size.width,
-        item.rows * size.height,
-      );
+      place(img, left, item.top * size.height, item.columns * size.width, item.rows * size.height);
     });
   };
 
-  const drawBlocks = (drawing: Drawing, columns: number, size: CellSize) => {
-    const rows = stripCells(ART, drawing, columns);
-    const signature = JSON.stringify(rows);
+  const drawBlocks = (drawing: Drawing, columns: number) => {
+    const blocks = drawing.groups.map((group) => ({
+      left: groupLeft(group, columns, element.clientWidth, size),
+      rows: stripCells(ART, { ...drawing, groups: [group] }, columns).map((row) =>
+        row.slice(group.column, group.column + group.columns),
+      ),
+    }));
+    const signature = JSON.stringify(blocks);
     if (signature === drawn) {
       return;
     }
     drawn = signature;
     element.replaceChildren(
-      ...rows.flatMap((row, r) =>
-        row.flatMap((cell, c) =>
-          cell.ch === ' ' && cell.bg === null ? [] : [cellElement(cell, c, r, size)],
+      ...blocks.flatMap(({ left, rows }) =>
+        rows.flatMap((row, r) =>
+          row.flatMap((cell, c) =>
+            cell.ch === ' ' && cell.bg === null
+              ? []
+              : [cellElement(cell, left + c * size.width, r * size.height, size)],
+          ),
         ),
       ),
     );
@@ -106,7 +114,8 @@ export const createStrip = () => {
   let mode: DrawMode | null = null;
   return {
     element,
-    draw: (drawing: Drawing, drawMode: DrawMode, columns: number, size: CellSize) => {
+    columns: () => stripColumns(element.clientWidth, size),
+    draw: (drawing: Drawing, drawMode: DrawMode) => {
       if (drawMode !== mode) {
         mode = drawMode;
         drawn = '';
@@ -114,10 +123,11 @@ export const createStrip = () => {
         element.replaceChildren();
         element.dataset['mode'] = drawMode;
       }
+      const columns = stripColumns(element.clientWidth, size);
       if (drawMode === 'pictures') {
-        drawPictures(drawing, size);
+        drawPictures(drawing, columns);
       } else {
-        drawBlocks(drawing, columns, size);
+        drawBlocks(drawing, columns);
       }
     },
   };
