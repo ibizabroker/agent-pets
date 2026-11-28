@@ -1,5 +1,5 @@
 import { HARNESS_IDS, HARNESS_NAMES, type HarnessId, type Site } from '../shared/site';
-import './harness.css';
+import './switcher.css';
 
 const isHarness = (value: string): value is HarnessId =>
   (HARNESS_IDS as readonly string[]).includes(value);
