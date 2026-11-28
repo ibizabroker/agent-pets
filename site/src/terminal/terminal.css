@@ -1,0 +1,17 @@
+.strip {
+  position: relative;
+  width: 100%;
+  height: calc(2 * var(--term-row));
+  overflow: hidden;
+  user-select: none;
+}
+
+.strip-picture,
+.strip-cell {
+  position: absolute;
+}
+
+.strip-cell {
+  text-align: center;
+  line-height: var(--term-row);
+}
