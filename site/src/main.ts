@@ -1,5 +1,6 @@
 import { mountGallery } from './gallery';
 import { mountHarnessSwitcher } from './harness/switcher';
+import { mountHero } from './hero';
 import { mountInstall } from './install';
 import { region } from './shared/regions';
 import { createSite } from './shared/site';
@@ -17,5 +18,6 @@ mountTerminal(
   site,
 );
 mountHarnessSwitcher(region('harness-switcher'), region('screen'), site);
+mountHero(document.getElementById('hero')!, site);
 mountInstall(region('install'), site);
 mountGallery(region('gallery'), site);
