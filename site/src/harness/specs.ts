@@ -1,7 +1,7 @@
 import type { HarnessId } from '../shared/site';
 import type { LogoId } from './logos';
 
-export type Tone = 'fg' | 'dim' | 'faint' | 'accent' | 'info' | 'ok';
+export type Tone = 'fg' | 'dim' | 'accent' | 'info' | 'ok';
 
 export type Span = {
   readonly text: string;
