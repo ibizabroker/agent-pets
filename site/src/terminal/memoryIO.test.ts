@@ -22,7 +22,7 @@ describe('memoryIO', () => {
 
   test('a full strip turns away a fourth pet', async () => {
     const runtime = await started();
-    expect((await runPet(runtime, 'spawn crab')).lines).toEqual([
+    expect((await runPet(runtime, 'add crab')).lines).toEqual([
       'You already have 3 pets. Remove one first.',
     ]);
   });
@@ -30,7 +30,7 @@ describe('memoryIO', () => {
   test('changes stay for the visit and a new visit starts fresh', async () => {
     const runtime = await started();
     await runPet(runtime, 'remove Squeaky');
-    await runPet(runtime, 'spawn crab Pinch');
+    await runPet(runtime, 'add crab Pinch');
     expect(runtime.names()).toEqual(['Mochi', 'Noodle', 'Pinch']);
     expect((await started()).names()).toEqual(['Mochi', 'Noodle', 'Squeaky']);
   });

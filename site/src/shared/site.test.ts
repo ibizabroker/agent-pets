@@ -35,8 +35,8 @@ describe('site', () => {
 
   test('typing a command reaches subscribers without touching state', () => {
     const { site, events } = record();
-    site.typeCommand('/pet spawn crab');
-    expect(events).toEqual([{ type: 'type-command', command: '/pet spawn crab' }]);
+    site.typeCommand('/pet add crab');
+    expect(events).toEqual([{ type: 'type-command', command: '/pet add crab' }]);
     expect(site.state()).toEqual({ harness: 'claude-code', drawMode: 'pictures' });
   });
 

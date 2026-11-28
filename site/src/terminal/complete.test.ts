@@ -15,7 +15,7 @@ describe('completionsFor', () => {
   test('after /pet it offers every subcommand with its usage', () => {
     const offered = completionsFor('/pet ', PETS);
     expect(offered.map((c) => c.label)).toEqual([
-      'spawn [cat|duck|crab|dog] [name]',
+      'add [cat|duck|crab|dog] [name]',
       'rename <name> <new name>',
       'remove <name>',
       'list',
@@ -33,11 +33,11 @@ describe('completionsFor', () => {
   });
 
   test('a finished verb offers its first argument', () => {
-    expect(values('/pet spawn ')).toEqual([
-      '/pet spawn cat ',
-      '/pet spawn duck ',
-      '/pet spawn crab ',
-      '/pet spawn dog ',
+    expect(values('/pet add ')).toEqual([
+      '/pet add cat ',
+      '/pet add duck ',
+      '/pet add crab ',
+      '/pet add dog ',
     ]);
     expect(values('/pet remove n')).toEqual(['/pet remove Noodle']);
     expect(values('/pet rename S')).toEqual(['/pet rename Squeaky ']);
