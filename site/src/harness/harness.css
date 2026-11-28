@@ -321,6 +321,10 @@
   background: var(--hc-panel);
 }
 
+[data-full-screen] .hc-prompt :is(.prompt-menu, .prompt-hint) {
+  left: -2px;
+}
+
 [data-full-screen] .hc-prompt-meta {
   margin-top: calc(var(--term-row) / 2);
 }
