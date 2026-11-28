@@ -3,7 +3,7 @@ import { DRAW_MODES, type DrawMode, type Site } from '../shared/site';
 const MODE_LABELS: Readonly<Record<DrawMode, string>> = { pictures: 'Pictures', blocks: 'Blocks' };
 
 export const CHIPS: readonly { readonly verb: string; readonly command: string }[] = [
-  { verb: 'spawn', command: '/pet spawn ' },
+  { verb: 'add', command: '/pet add ' },
   { verb: 'ball', command: '/pet ball' },
   { verb: 'rename', command: '/pet rename ' },
   { verb: 'remove', command: '/pet remove ' },

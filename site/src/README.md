@@ -18,6 +18,6 @@ These files are frozen for the parallel work. Change them only in a separate PR.
 
 **Harness chromes** own `harness/`. Replace the plain chrome in `chrome.ts` with one chrome per harness, keeping the exported types. Each chrome places the strip where that harness really puts it. `mountHarnessSwitcher` fills `harness-switcher` with one tab per harness (the `screen` is its tab panel) and calls `site.update({ harness })`. It also follows `state` events, because Install changes the harness too.
 
-**Install, gallery and footer** own `install/`, `gallery/` and the `footer` element in `index.html`. Install tabs read and set `harness` through `site`. Gallery cards call `site.typeCommand('/pet spawn <kind>')`. Verify each harness's real link and install command before using it. None are in the shared files yet.
+**Install, gallery and footer** own `install/`, `gallery/` and the `footer` element in `index.html`. Install tabs read and set `harness` through `site`. Gallery cards call `site.typeCommand('/pet add <kind>')`. Verify each harness's real link and install command before using it. None are in the shared files yet.
 
 Each module imports its own stylesheet, for example `import './terminal.css'` in `terminal/index.ts`. Do not edit `styles/page.css` or the other modules' folders. Page decoration honours `prefers-reduced-motion`. Pets always animate.

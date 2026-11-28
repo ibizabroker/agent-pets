@@ -27,7 +27,7 @@ The pets live inside the coding agent's own terminal UI, in the same strip acros
 
 ## Operating Context
 
-- In the real product, pets are controlled with `/pet` commands: `spawn`, `rename`, `remove`, `list`, `ball`, `hide`, `show`, `help`. Up to 3 pets.
+- In the real product, pets are controlled with `/pet` commands: `add`, `rename`, `remove`, `list`, `ball`, `hide`, `show`, `help`. Up to 3 pets.
 - Pets appear as kitty-graphics pictures in terminals that support them (Kitty, Ghostty, WezTerm, Rex) and as coloured block cells elsewhere (for example Terminal.app).
 - Pet states: walking, sitting, sleeping (after about 3 minutes idle), busy while the agent works, and a play celebration when chasing the ball.
 - Install differs per harness: a git-hosted plugin for Claude Code, npm packages for the others (Pi and omp share one).

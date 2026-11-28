@@ -77,7 +77,7 @@ const card = (kind: PetKind, site: Site, size: CellSize) => {
 
   const pose = span('pet-pose');
   pose.setAttribute('aria-hidden', 'true');
-  const command = `/pet spawn ${kind}`;
+  const command = `/pet add ${kind}`;
   const label = span('pet-label');
   label.append(span('pet-name', KIND_NAMES[kind]), pose);
   const code = document.createElement('code');

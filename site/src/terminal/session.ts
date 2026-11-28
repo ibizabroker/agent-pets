@@ -5,8 +5,8 @@ export const JOKES: readonly string[] = [
   'this is not a real terminal :) Try /pet help',
   "I'm just here for the pets. Try /pet ball",
   "Nice try. The pets can't code either. Try /pet list",
-  'No agent in here, only pets. Try /pet spawn',
-  'The pets pretended to work on that. Try /pet spawn crab',
+  'No agent in here, only pets. Try /pet add',
+  'The pets pretended to work on that. Try /pet add crab',
   "Pets don't take requests, only commands. Try /pet hide",
   'Sounds important. Tell your real agent, then try /pet rename',
 ];

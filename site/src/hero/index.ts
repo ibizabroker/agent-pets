@@ -51,7 +51,7 @@ export const mountHero = (root: HTMLElement, site: Site): void => {
   sleeper.className = 'hero-sleeper';
   perch.append(sleeper);
 
-  const command = `/pet spawn ${VISITOR}`;
+  const command = `/pet add ${VISITOR}`;
   const visitorButton = doc.createElement('button');
   visitorButton.type = 'button';
   visitorButton.className = 'hero-visitor';

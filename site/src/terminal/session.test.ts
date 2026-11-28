@@ -55,7 +55,7 @@ describe('routeLine', () => {
   test('sends /pet lines to the pets and anything else to the jokes', () => {
     expect(routeLine('  ')).toBeNull();
     expect(routeLine('/pet')).toEqual({ type: 'pet', args: '' });
-    expect(routeLine(' /PET  spawn crab ')).toEqual({ type: 'pet', args: 'spawn crab' });
+    expect(routeLine(' /PET  add crab ')).toEqual({ type: 'pet', args: 'add crab' });
     expect(routeLine('/petting zoo')).toEqual({ type: 'joke' });
     expect(routeLine('ls -la')).toEqual({ type: 'joke' });
   });
