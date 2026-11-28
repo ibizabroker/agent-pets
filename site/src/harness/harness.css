@@ -103,7 +103,12 @@
 }
 
 .hc-prompt {
+  position: relative;
   flex: none;
+}
+
+.hc-prompt .prompt {
+  position: static;
 }
 
 .hc-prompt-row {

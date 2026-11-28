@@ -64,6 +64,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
   const createTab = (): Tab => {
     const entries: Shown[] = [];
     const prompt = createPrompt({
+      bounds: regions.screen,
       names: runtime.names,
       submit: async (text) => {
         entries.push(...(await session.submit(text)).map((entry) => show(entry, 'live')));
