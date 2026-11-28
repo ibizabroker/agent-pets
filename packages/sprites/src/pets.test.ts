@@ -56,6 +56,21 @@ const headHeight = (kind: PetKind, pose: Pose, frame: number): number => {
   return 0;
 };
 
+const centerX = (kind: PetKind, pose: Pose, frame: number): number => {
+  const alpha = alphaOf(kind, pose, frame);
+  let sum = 0,
+    n = 0;
+  for (let y = 0; y < FRAME_H; y++) {
+    for (let x = 0; x < FRAME_W; x++) {
+      if (alpha(x, y) > 128) {
+        sum += x;
+        n++;
+      }
+    }
+  }
+  return sum / n;
+};
+
 const shownFrames = (kind: PetKind, tickPhaseMs: number): number[] => {
   const world = {
     ...createWorld(0, 80),
@@ -83,11 +98,11 @@ const bounces = (lifts: readonly number[]): number => {
   return s.filter((v, i) => i > 0 && i < s.length - 1 && v > s[i - 1]! && v > s[i + 1]!).length;
 };
 
-const BEAT: Record<PetKind, 'hop' | 'bow-then-rear'> = {
+const BEAT: Record<PetKind, 'hop' | 'bow-then-lunge'> = {
   cat: 'hop',
   duck: 'hop',
   crab: 'hop',
-  dog: 'bow-then-rear',
+  dog: 'bow-then-lunge',
 };
 const TICK_PHASES = [0, 40, 80, 120];
 const kindsThat = (beat: (typeof BEAT)[PetKind]) => PET_KINDS.filter((k) => BEAT[k] === beat);
@@ -101,17 +116,27 @@ test.each(kindsThat('hop').flatMap((kind) => TICK_PHASES.map((phase) => [kind, p
 );
 
 test.each(
-  kindsThat('bow-then-rear').flatMap((kind) => TICK_PHASES.map((phase) => [kind, phase] as const)),
+  kindsThat('bow-then-lunge').flatMap((kind) => TICK_PHASES.map((phase) => [kind, phase] as const)),
 )(
-  'the %s bows low and then rears up in a celebration seen at the tick (tick phase %d ms)',
+  'the %s bows low and lunges forward twice, never rearing up, in a celebration seen at the tick (tick phase %d ms)',
   (kind, phase) => {
-    const standing = [0, 1, 2, 3, 4, 5].map((f) => headHeight(kind, 'walk', f));
-    const low = Math.min(...standing) - 3,
-      high = Math.max(...standing) + 6;
-    const beats = shownFrames(kind, phase)
-      .map((f) => headHeight(kind, 'play', f))
-      .map((h) => (h < low ? 'bow' : h > high ? 'rear' : null))
-      .filter((b, i, a) => b !== null && b !== a[i - 1]);
-    expect(beats).toEqual(['bow', 'rear']);
+    const walk = [0, 1, 2, 3, 4, 5];
+    const heads = walk.map((f) => headHeight(kind, 'walk', f));
+    const low = Math.min(...heads) - 3,
+      high = Math.max(...heads) + 6,
+      forward = Math.max(...walk.map((f) => centerX(kind, 'walk', f))) + 2;
+    const shown = shownFrames(kind, phase);
+    const beats = shown
+      .map((f) =>
+        centerX(kind, 'play', f) > forward
+          ? 'lunge'
+          : headHeight(kind, 'play', f) < low
+            ? 'bow'
+            : null,
+      )
+      .filter((b) => b !== null)
+      .filter((b, i, a) => b !== a[i - 1]);
+    expect(beats).toEqual(['bow', 'lunge', 'bow', 'lunge']);
+    expect(Math.max(...shown.map((f) => headHeight(kind, 'play', f)))).toBeLessThanOrEqual(high);
   },
 );
