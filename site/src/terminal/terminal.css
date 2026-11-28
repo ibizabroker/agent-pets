@@ -1,5 +1,6 @@
 .strip {
   position: relative;
+  isolation: isolate;
   width: 100%;
   height: calc(2 * var(--term-row));
   overflow: hidden;
@@ -29,6 +30,7 @@
 .prompt-input {
   flex: 1;
   min-width: 0;
+  text-overflow: ellipsis;
   padding: 0;
   border: 0;
   background: none;

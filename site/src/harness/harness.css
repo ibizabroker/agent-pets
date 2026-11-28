@@ -104,6 +104,7 @@
   min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  text-indent: 2ch each-line hanging;
 }
 
 .hc-msg {
@@ -179,6 +180,8 @@
   width: max-content;
   min-width: min(60ch, calc(100% - 2 * var(--space-4)));
   max-width: calc(100% - 2 * var(--space-4));
+  max-height: calc(82% - 3 * var(--term-row));
+  overflow-y: auto;
   padding: calc(var(--term-row) / 2) 2ch;
   translate: -50% 0;
   animation-name: hc-pop-centre;
@@ -412,14 +415,14 @@
 @media (max-width: 640px) {
   .hs {
     display: flex;
+    justify-content: space-between;
     width: 100%;
   }
 
   .hs-option {
-    flex: auto;
     min-width: 32px;
-    padding-inline: 4px;
-    font-size: 0.8125rem;
+    padding-inline: 6px;
+    font-size: 0.75rem;
     text-align: center;
   }
 
