@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light;
+
+  --ground: #f6eee1;
+  --ground-raised: #fffaf3;
+  --ink: #2b1d14;
+  --ink-soft: #6a5444;
+  --line: #e3d4bf;
+  --accent: #d65a1f;
+  --accent-ink: #a8461a;
+
+  --cushion: #ec7a3c;
+  --cushion-seam: #b9551f;
+  --cushion-ink: #2b1607;
+  --cushion-ink-soft: #4a2610;
+  --tag: #fff3e6;
+  --tag-ink: #2b1607;
+  --tag-hover: #ffe4c9;
+
+  --term-bg: #1d1814;
+  --term-bar: #2a221d;
+  --term-fg: #ece2d6;
+  --term-dim: #a29383;
+  --term-line: #3d332c;
+  --term-accent: #f2894c;
+
+  --shadow-stage: 0 18px 40px -18px rgb(74 30 6 / 0.55), 0 4px 10px -4px rgb(74 30 6 / 0.3);
+  --shadow-tag: 0 1px 3px rgb(74 30 6 / 0.25);
+
+  --font-display: 'Fredoka', 'Figtree', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-display: clamp(2.4rem, 1.6rem + 3.4vw, 4.25rem);
+  --text-title: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  --text-lead: clamp(1.05rem, 1rem + 0.3vw, 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-term: 14px;
+
+  --term-row: 21px;
+  --term-col: 10px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-9: 112px;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --page-max: 1376px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-cushion: 36px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-enter: 700ms;
+  --dur-quick: 160ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --ground: #1a1411;
+    --ground-raised: #241c17;
+    --ink: #f4e9dc;
+    --ink-soft: #bba693;
+    --line: #3a2e26;
+    --accent: #f28c4f;
+    --accent-ink: #f6a06b;
+
+    --cushion: #b4501d;
+    --cushion-seam: #e07a42;
+    --cushion-ink: #fff1e3;
+    --cushion-ink-soft: #fff4ea;
+    --tag: #3b2519;
+    --tag-ink: #fff1e3;
+    --tag-hover: #4d3022;
+
+    --term-bg: #15110e;
+    --term-bar: #221b17;
+
+    --shadow-stage: 0 18px 40px -18px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.45);
+    --shadow-tag: 0 1px 3px rgb(0 0 0 / 0.35);
+  }
+}

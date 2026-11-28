@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Small pets that live in your coding agent's terminal. Try every /pet command in the browser."
+    />
+    <meta name="theme-color" content="#f6eee1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1411" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="data:," />
+    <title>agent-pets</title>
+  </head>
+  <body>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <header class="hero-copy">
+          <h1 id="hero-title">Pets for your coding agent.</h1>
+          <p class="lead">
+            They live in your agent's terminal. Type a <code>/pet</code> command below and say hi.
+          </p>
+        </header>
+
+        <div class="cushion">
+          <div class="terminal" data-region="terminal">
+            <div class="titlebar">
+              <span class="titlebar-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <div class="titlebar-harness" data-region="harness-switcher"></div>
+              <div class="titlebar-mode" data-region="draw-mode-toggle"></div>
+            </div>
+            <div class="screen" data-region="screen"></div>
+          </div>
+          <div class="chips" data-region="chips"></div>
+          <p class="blocks-note" data-region="blocks-note" hidden>
+            If your terminal doesn't support kitty graphics, this is what you'll see.
+          </p>
+        </div>
+      </section>
+
+      <section class="section install" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Install</h2>
+        <p class="section-lead">Pick your agent to see how the pets move in.</p>
+        <div data-region="install"></div>
+      </section>
+
+      <section class="section pets" id="pets" aria-labelledby="pets-title">
+        <h2 id="pets-title">Meet the pets</h2>
+        <p class="section-lead">Four kinds, drawn as they ship. Tap one to spawn it.</p>
+        <div data-region="gallery"></div>
+      </section>
+    </main>
+
+    <footer class="footer" data-region="footer">
+      <p>
+        agent-pets is open source.
+        <a href="https://github.com/ibizabroker/agent-pets">See it on GitHub</a>.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
