@@ -79,6 +79,7 @@
 
 .hc-line[data-center] {
   justify-content: center;
+  text-align: center;
 }
 
 .hc-left {
@@ -396,6 +397,7 @@
 }
 
 [data-harness='pi'] .hc-logo {
+  align-items: flex-start;
   gap: 1ch;
   margin-top: var(--term-row);
 }
@@ -450,7 +452,9 @@
 }
 
 [data-harness='oh-my-pi'] .hc-prompt-top .hc-left {
-  flex: none;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 0 1.5ch 0 1ch;
   border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
   background: var(--hc-panel);
@@ -491,6 +495,10 @@
 @media (max-width: 640px) {
   .hc {
     padding-inline: var(--space-3);
+  }
+
+  [data-harness='oh-my-pi'] .hc-prompt-row .hc-right {
+    display: none;
   }
 }
 
