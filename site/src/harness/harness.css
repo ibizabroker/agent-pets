@@ -64,10 +64,6 @@
   font-weight: 700;
 }
 
-.hc-italic {
-  font-style: italic;
-}
-
 .hc-line,
 .hc-prompt-top,
 .hc-prompt-meta {
@@ -493,10 +489,6 @@
 @media (max-width: 640px) {
   .hc {
     padding-inline: var(--space-3);
-  }
-
-  [data-harness='oh-my-pi'] .hc-prompt-row .hc-right {
-    display: none;
   }
 }
 

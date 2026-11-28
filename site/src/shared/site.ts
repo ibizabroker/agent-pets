@@ -5,7 +5,7 @@ export const HARNESS_NAMES: Readonly<Record<HarnessId, string>> = {
   'claude-code': 'Claude Code',
   opencode: 'OpenCode',
   pi: 'Pi',
-  'oh-my-pi': 'oh-my-pi',
+  'oh-my-pi': 'omp',
   kilo: 'Kilo',
 };
 

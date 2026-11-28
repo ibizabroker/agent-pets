@@ -53,7 +53,7 @@ const panelBody = (id: HarnessId): HTMLElement[] => {
       el(
         'p',
         { className: 'install-note' },
-        'Pi and oh-my-pi share one package, so one install covers both.',
+        'Pi and omp share one package, so one install covers both.',
       ),
     );
   }

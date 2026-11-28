@@ -7,7 +7,6 @@ export type Span = {
   readonly text: string;
   readonly tone?: Tone;
   readonly bold?: boolean;
-  readonly italic?: boolean;
 };
 
 export type Rich = string | readonly Span[];
@@ -29,7 +28,6 @@ export type Part =
       readonly lead: string;
       readonly placeholder: string;
       readonly top?: Line;
-      readonly right?: Rich;
       readonly meta?: Line;
     }
   | ({ readonly part: 'line' } & Line & Placement)
@@ -132,15 +130,6 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
       { part: 'logo', logo: 'oh-my-pi', center: true },
-      { part: 'line', left: '' },
-      {
-        part: 'line',
-        left: [
-          { text: 'Tip: ', tone: 'label', italic: true },
-          { text: 'Spaghetti code? Try complaining with /omfg', tone: 'faint', italic: true },
-        ],
-        center: true,
-      },
       { part: 'transcript' },
       {
         part: 'prompt',
@@ -149,7 +138,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
         top: {
           left: [
             { text: 'π > ', tone: 'dim' },
-            { text: '◒ Opus 5.5', tone: 'info' },
+            { text: '◒ Model x.x', tone: 'info' },
             { text: ' > ', tone: 'dim' },
             { text: '📁 my-project', tone: 'fg' },
             { text: ' > ', tone: 'dim' },
@@ -157,10 +146,6 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
           ],
           right: [{ text: '0%/200K', tone: 'info' }],
         },
-        right: [
-          { text: '⇧⇥', tone: 'info' },
-          { text: ' to change thinking effort', tone: 'dim', italic: true },
-        ],
       },
       { part: 'strip' },
     ],

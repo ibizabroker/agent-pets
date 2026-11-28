@@ -46,7 +46,6 @@ const richEl = (doc: Document, rich: Rich, className: string): HTMLElement => {
     text.textContent = span.text;
     text.classList.toggle(`hc-tone-${span.tone}`, span.tone !== undefined);
     text.classList.toggle('hc-bold', span.bold === true);
-    text.classList.toggle('hc-italic', span.italic === true);
     element.append(text);
   }
   return element;
@@ -123,9 +122,6 @@ const promptEl = (
     row.append(el(doc, 'hc-prompt-lead', part.lead));
   }
   row.append(input);
-  if (part.right !== undefined) {
-    row.append(richEl(doc, part.right, 'hc-right'));
-  }
   box.append(row);
   if (part.meta) {
     box.append(lineEl(doc, part.meta, 'hc-prompt-meta'));
