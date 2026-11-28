@@ -1,13 +1,12 @@
 import type { HarnessId } from '../shared/site';
 import type { LogoId } from './logos';
 
-export type Tone = 'fg' | 'dim' | 'faint' | 'accent' | 'info' | 'ok' | 'label';
+export type Tone = 'fg' | 'dim' | 'accent' | 'info' | 'ok';
 
 export type Span = {
   readonly text: string;
   readonly tone?: Tone;
   readonly bold?: boolean;
-  readonly italic?: boolean;
 };
 
 export type Rich = string | readonly Span[];
@@ -29,7 +28,6 @@ export type Part =
       readonly lead: string;
       readonly placeholder: string;
       readonly top?: Line;
-      readonly right?: Rich;
       readonly meta?: Line;
     }
   | ({ readonly part: 'line' } & Line & Placement)
@@ -55,13 +53,6 @@ export type ChromeSpec = {
   readonly parts: readonly Part[];
 };
 
-const KEYS: Rich = [
-  { text: 'tab', tone: 'fg' },
-  { text: ' agents  ', tone: 'dim' },
-  { text: 'ctrl+p', tone: 'fg' },
-  { text: ' commands', tone: 'dim' },
-];
-
 export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
   'claude-code': {
     fullScreen: false,
@@ -72,13 +63,12 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
         logo: 'claude-code',
         beside: [
           { left: [{ text: 'Claude Code', bold: true }] },
-          { left: 'Opus 5.5 · Claude Pro', tone: 'dim' },
-          { left: '~/my-project', tone: 'dim' },
+          { left: 'Model x.x', tone: 'dim' },
+          { left: '~/agent-pets', tone: 'dim' },
         ],
       },
       { part: 'transcript' },
       { part: 'prompt', lead: '❯', placeholder: 'Try "/pet ball"' },
-      { part: 'line', left: '  ? for shortcuts', tone: 'dim' },
       { part: 'strip' },
     ],
   },
@@ -88,7 +78,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       echoSlash: false,
       userLead: '',
       assistantLead: '',
-      assistantMeta: '▣  Build · Claude Opus 5.5',
+      assistantMeta: '▣  Build · Model x.x',
       toast: 'corner',
       log: 'dialog',
     },
@@ -98,22 +88,16 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       {
         part: 'prompt',
         lead: '',
-        placeholder: 'Ask anything… "Fix a TODO in the codebase"',
+        placeholder: 'Try "/pet ball"',
         meta: {
           left: [
             { text: 'Build', tone: 'accent' },
             { text: ' · ', tone: 'dim' },
-            { text: 'Claude Opus 5.5', tone: 'fg' },
-            { text: ' OpenCode', tone: 'dim' },
+            { text: 'Model x.x', tone: 'fg' },
           ],
         },
       },
-      {
-        part: 'line',
-        left: '~/my-project:main',
-        right: KEYS,
-        tone: 'dim',
-      },
+      { part: 'line', left: '~/agent-pets:main', tone: 'dim' },
       { part: 'strip' },
     ],
   },
@@ -121,40 +105,14 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     fullScreen: false,
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
-      {
-        part: 'logo',
-        logo: 'pi',
-        beside: [
-          { left: '' },
-          {
-            left: [
-              ['escape', 'interrupt'],
-              ['ctrl+c/ctrl+d', 'clear/exit'],
-              ['/', 'commands'],
-              ['!', 'bash'],
-              ['ctrl+o', 'more'],
-            ].flatMap(([key, action], index) => [
-              { text: index === 0 ? '' : ' · ', tone: 'dim' as const },
-              { text: `${key} `, tone: 'dim' as const },
-              { text: action ?? '', tone: 'fg' as const },
-            ]),
-          },
-        ],
-      },
-      { part: 'line', left: 'Press ctrl+o to show full startup help.', tone: 'dim' },
-      { part: 'line', left: '' },
-      {
-        part: 'line',
-        left: 'Pi can explain its own features and look up its docs. Ask it how to use or extend Pi.',
-        tone: 'dim',
-      },
+      { part: 'logo', logo: 'pi' },
       { part: 'transcript' },
       { part: 'prompt', lead: '', placeholder: '' },
-      { part: 'line', left: '~/my-project (main)', tone: 'dim' },
+      { part: 'line', left: '~/agent-pets (main)', tone: 'dim' },
       {
         part: 'line',
         left: '$0.000 0.0%/200k (auto)',
-        right: 'claude-opus-5-5 • medium',
+        right: 'model-x.x • medium',
         tone: 'dim',
       },
       { part: 'strip' },
@@ -165,15 +123,6 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
       { part: 'logo', logo: 'oh-my-pi', center: true },
-      { part: 'line', left: '' },
-      {
-        part: 'line',
-        left: [
-          { text: 'Tip: ', tone: 'label', italic: true },
-          { text: 'Spaghetti code? Try complaining with /omfg', tone: 'faint', italic: true },
-        ],
-        center: true,
-      },
       { part: 'transcript' },
       {
         part: 'prompt',
@@ -182,18 +131,14 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
         top: {
           left: [
             { text: 'π > ', tone: 'dim' },
-            { text: '◒ Opus 5.5', tone: 'info' },
+            { text: '◒ Model x.x', tone: 'info' },
             { text: ' > ', tone: 'dim' },
-            { text: '📁 my-project', tone: 'fg' },
+            { text: '📁 agent-pets', tone: 'fg' },
             { text: ' > ', tone: 'dim' },
             { text: '⑂ main', tone: 'ok' },
           ],
           right: [{ text: '0%/200K', tone: 'info' }],
         },
-        right: [
-          { text: '⇧⇥', tone: 'info' },
-          { text: ' to change thinking effort', tone: 'dim', italic: true },
-        ],
       },
       { part: 'strip' },
     ],
@@ -204,7 +149,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       echoSlash: false,
       userLead: '',
       assistantLead: '',
-      assistantMeta: '▣  Code · Auto Free',
+      assistantMeta: '▣  Code · Model x.x',
       toast: 'corner',
       log: 'dialog',
     },
@@ -214,28 +159,15 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       {
         part: 'prompt',
         lead: '',
-        placeholder: 'Ask anything... "What is the tech stack of this project?"',
+        placeholder: 'Try "/pet ball"',
         meta: {
           left: [
             { text: 'Code · ', tone: 'dim' },
-            { text: 'Auto Free', tone: 'fg' },
-            { text: ' Kilo Gateway', tone: 'dim' },
+            { text: 'Model x.x', tone: 'fg' },
           ],
         },
       },
-      { part: 'line', left: '', right: KEYS, tone: 'dim' },
-      {
-        part: 'line',
-        left: [
-          { text: '● Tip ', tone: 'label' },
-          { text: 'Create JSON theme files in ', tone: 'dim' },
-          { text: '.kilo/themes/', tone: 'fg' },
-          { text: ' directory', tone: 'dim' },
-        ],
-        center: true,
-        homeOnly: true,
-      },
-      { part: 'line', left: '~/my-project:main', tone: 'dim', bottom: true },
+      { part: 'line', left: '~/agent-pets:main', tone: 'dim', bottom: true },
       { part: 'strip' },
     ],
   },

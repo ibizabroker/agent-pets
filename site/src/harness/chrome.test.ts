@@ -42,12 +42,9 @@ describe('harness chromes', () => {
     expect(screen.children.length).toBe(1);
   });
 
-  test('Claude Code puts the strip below the prompt and its hint line', () => {
+  test('Claude Code puts the strip right below the prompt', () => {
     const { screen, regions } = screenFor('claude-code');
-    const hint = [...screen.querySelectorAll('.hc-line')].find((line) =>
-      line.textContent?.includes('? for shortcuts'),
-    );
-    expect(hint && follows(hint, regions.prompt) && follows(regions.strip, hint)).toBe(true);
+    expect(regions.prompt.closest('.hc-prompt')?.nextElementSibling).toBe(regions.strip);
     expect(screen.firstElementChild?.lastElementChild).toBe(regions.strip);
   });
 

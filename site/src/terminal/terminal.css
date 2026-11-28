@@ -57,10 +57,30 @@
   cursor: pointer;
 }
 
-.prompt-menu {
-  margin: var(--space-1) 0 0;
-  padding: 0;
+.prompt-menu,
+.prompt-hint {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--term-line);
+  background: var(--term-bar);
   list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--term-line) transparent;
+}
+
+.prompt-menu[data-side='up'],
+.prompt-hint[data-side='up'] {
+  bottom: 100%;
+}
+
+.prompt-menu[data-side='down'],
+.prompt-hint[data-side='down'] {
+  top: 100%;
 }
 
 .prompt-option {

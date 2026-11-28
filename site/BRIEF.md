@@ -12,12 +12,12 @@ Agreed with the user in a design interview. Product truth lives in `PRODUCT.md`.
 ## Look
 
 - Warm and cozy page around a believable dark terminal. Reference: the user's sprite picker page (cream background, rounded friendly display type, orange accent). The terminal is the stage, the pets are the stars.
-- The page follows the system colour scheme: warm light, or warm dark. No manual toggle. The terminal is dark in both.
+- The page follows the system colour scheme: warm light, or warm dark. No manual toggle. The terminal is dark in both, on one warm ground shared by every harness and the pet cards.
 - Reduced motion: pets always animate (they are the product). Page decoration, scroll and entrance animations do not move for those visitors.
 
 ## Terminal demo
 
-- **Harness switcher** for Claude Code, OpenCode, Pi, oh-my-pi and Kilo, starting on Claude Code. Each gets a light, recognisable version of its own chrome (prompt box, footer), not a pixel-perfect copy, with the pet strip where it really sits in that harness (Claude Code: below the prompt and hint line; Pi: under the footer; oh-my-pi: just above the footer; OpenCode and Kilo: in the footer area). The roster carries across switches, like the real shared roster.
+- **Harness switcher** for Claude Code, OpenCode, Pi, omp and Kilo, starting on Claude Code. Each gets a light, recognisable version of its own chrome (prompt box, footer), not a pixel-perfect copy, with the pet strip where it really sits in that harness (Claude Code: below the prompt; Pi: under the footer; omp: under its status bar; OpenCode and Kilo: in the footer area). The roster carries across switches, like the real shared roster.
 - **Pets start** as three: a cat, a dog and a duck (Mochi, Noodle, Squeaky). Nothing is saved: every visit starts with these three. No crab, so `/pet spawn crab` hits the real "You already have 3 pets" message and teaches `/pet remove`.
 - **Behaviour** is the real runtime's: pets wander left and right, sit, and sometimes fall asleep, exactly as in an active terminal. No fake agent work, no "skip to sleep".
 - **Commands**: every `/pet` command (spawn, rename, remove, list, ball, hide, show, help) works through `@agent-pets/core`, with the same replies and argument autocomplete as the real harness.

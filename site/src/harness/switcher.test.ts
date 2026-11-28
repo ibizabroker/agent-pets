@@ -58,7 +58,7 @@ describe('harness tabs', () => {
     press('Home');
     expect(selected()).toEqual([tab('Claude Code')]);
     expect(tab('Claude Code').tabIndex).toBe(0);
-    expect(tab('oh-my-pi').tabIndex).toBe(-1);
+    expect(tab('omp').tabIndex).toBe(-1);
   });
 
   test('follow harness changes made elsewhere, such as Install', () => {

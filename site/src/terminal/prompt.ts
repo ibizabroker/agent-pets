@@ -4,6 +4,7 @@ import { completionsFor, type Completion } from './complete';
 type PromptOptions = {
   readonly names: () => readonly string[];
   readonly submit: (text: string) => Promise<void>;
+  readonly bounds: HTMLElement;
 };
 
 const MENU_ID = 'pet-completions';
@@ -14,7 +15,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string) =>
   return element;
 };
 
-export const createPrompt = ({ names, submit }: PromptOptions) => {
+export const createPrompt = ({ names, submit, bounds }: PromptOptions) => {
   const form = el('form', 'prompt');
   const row = el('div', 'prompt-row');
   const input = el('input', 'prompt-input');
@@ -45,6 +46,19 @@ export const createPrompt = ({ names, submit }: PromptOptions) => {
   const history: string[] = [];
   let back = 0;
 
+  const place = (popup: HTMLElement) => {
+    const anchor = popup.offsetParent?.getBoundingClientRect();
+    if (popup.hidden || anchor === undefined) {
+      return;
+    }
+    const frame = bounds.getBoundingClientRect();
+    const above = anchor.top - frame.top;
+    const below = frame.bottom - anchor.bottom;
+    const up = above >= popup.scrollHeight || above >= below;
+    popup.dataset.side = up ? 'up' : 'down';
+    popup.style.maxHeight = `${Math.max(0, Math.floor(up ? above : below))}px`;
+  };
+
   const render = () => {
     options = completionsFor(input.value, names());
     selected = Math.min(selected, options.length - 1);
@@ -74,6 +88,9 @@ export const createPrompt = ({ names, submit }: PromptOptions) => {
     const usage = usageHint(input.value);
     hint.textContent = usage ?? '';
     hint.hidden = usage === undefined || options.length > 0;
+    place(menu);
+    place(hint);
+    menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   };
 
   const fill = (text: string) => {
