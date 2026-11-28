@@ -1,11 +1,22 @@
 import type { HarnessId } from '../shared/site';
+import type { LogoId } from './logos';
 
-export type Tone = 'fg' | 'dim' | 'accent';
+export type Tone = 'fg' | 'dim' | 'faint' | 'accent' | 'info' | 'ok' | 'label';
+
+export type Span = {
+  readonly text: string;
+  readonly tone?: Tone;
+  readonly bold?: boolean;
+  readonly italic?: boolean;
+};
+
+export type Rich = string | readonly Span[];
 
 export type Line = {
-  readonly left: string;
-  readonly right?: string;
+  readonly left: Rich;
+  readonly right?: Rich;
   readonly tone?: Tone;
+  readonly center?: boolean;
 };
 
 type Placement = { readonly homeOnly?: boolean; readonly bottom?: boolean };
@@ -18,15 +29,15 @@ export type Part =
       readonly lead: string;
       readonly placeholder: string;
       readonly top?: Line;
+      readonly right?: Rich;
       readonly meta?: Line;
-      readonly bottom?: Line;
     }
   | ({ readonly part: 'line' } & Line & Placement)
-  | { readonly part: 'box'; readonly lines: readonly Line[] }
   | ({
-      readonly part: 'wordmark';
-      readonly label: string;
-      readonly words: readonly { readonly text: string; readonly tone: Tone }[];
+      readonly part: 'logo';
+      readonly logo: LogoId;
+      readonly beside?: readonly Line[];
+      readonly center?: boolean;
     } & Placement);
 
 export type Voice = {
@@ -50,13 +61,12 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     voice: { echoSlash: true, userLead: '>', assistantLead: '⏺', toast: 'corner', log: 'tree' },
     parts: [
       {
-        part: 'box',
-        lines: [
-          { left: '✻ Welcome to Claude Code!', tone: 'fg' },
-          { left: '' },
-          { left: '  /help for help, /status for your current setup', tone: 'dim' },
-          { left: '' },
-          { left: '  cwd: ~/agent-pets', tone: 'dim' },
+        part: 'logo',
+        logo: 'claude-code',
+        beside: [
+          { left: 'Claude Code', tone: 'fg' },
+          { left: 'Opus 5.5 · Claude Pro', tone: 'dim' },
+          { left: '~/my-project', tone: 'dim' },
         ],
       },
       { part: 'transcript' },
@@ -76,15 +86,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       log: 'dialog',
     },
     parts: [
-      {
-        part: 'wordmark',
-        label: 'opencode',
-        homeOnly: true,
-        words: [
-          { text: 'open', tone: 'dim' },
-          { text: 'code', tone: 'fg' },
-        ],
-      },
+      { part: 'logo', logo: 'opencode', center: true, homeOnly: true },
       { part: 'transcript' },
       {
         part: 'prompt',
@@ -118,7 +120,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     fullScreen: false,
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
-      { part: 'wordmark', label: 'omp', words: [{ text: 'omp', tone: 'accent' }] },
+      { part: 'logo', logo: 'oh-my-pi', center: true },
       { part: 'line', left: 'v19.1.1', tone: 'dim' },
       {
         part: 'line',
@@ -128,10 +130,10 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       { part: 'transcript' },
       {
         part: 'prompt',
-        lead: '',
+        lead: '╰─',
         placeholder: '',
         top: { left: ' π > ⬢ Opus 5.5 > ~/agent-pets > ⑂ main ▶', tone: 'dim' },
-        bottom: { left: '╰─', right: '⇧⇥ to change thinking effort', tone: 'dim' },
+        right: '⇧⇥ to change thinking effort',
       },
       { part: 'strip' },
     ],
@@ -147,15 +149,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       log: 'dialog',
     },
     parts: [
-      {
-        part: 'wordmark',
-        label: 'Kilo CLI',
-        homeOnly: true,
-        words: [
-          { text: 'kilo', tone: 'fg' },
-          { text: 'cli', tone: 'fg' },
-        ],
-      },
+      { part: 'logo', logo: 'kilo', center: true, homeOnly: true },
       { part: 'transcript' },
       {
         part: 'prompt',
