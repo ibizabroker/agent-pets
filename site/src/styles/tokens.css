@@ -9,13 +9,9 @@
   --accent: #d65a1f;
   --accent-ink: #a8461a;
 
-  --cushion: #ec7a3c;
-  --cushion-seam: #b9551f;
-  --cushion-ink: #2b1607;
-  --cushion-ink-soft: #4a2610;
-  --tag: #fff3e6;
-  --tag-ink: #2b1607;
-  --tag-hover: #ffe4c9;
+  --tag: #fffaf3;
+  --tag-ink: #2b1d14;
+  --tag-hover: #fff1e1;
 
   --term-bg: #1d1814;
   --term-bar: #2a221d;
@@ -24,7 +20,6 @@
   --term-line: #3d332c;
   --term-accent: #f2894c;
 
-  --shadow-stage: 0 18px 40px -18px rgb(74 30 6 / 0.55), 0 4px 10px -4px rgb(74 30 6 / 0.3);
   --shadow-tag: 0 1px 3px rgb(74 30 6 / 0.25);
 
   --font-display: 'Fredoka', 'Figtree', ui-rounded, system-ui, sans-serif;
@@ -56,7 +51,6 @@
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 22px;
-  --radius-cushion: 36px;
   --radius-pill: 999px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -76,18 +70,36 @@
     --accent: #f28c4f;
     --accent-ink: #f6a06b;
 
-    --cushion: #b4501d;
-    --cushion-seam: #e07a42;
-    --cushion-ink: #fff1e3;
-    --cushion-ink-soft: #fff4ea;
-    --tag: #3b2519;
-    --tag-ink: #fff1e3;
-    --tag-hover: #4d3022;
+    --tag: #2a201a;
+    --tag-ink: #f4e9dc;
+    --tag-hover: #35281f;
 
     --term-bg: #15110e;
     --term-bar: #221b17;
 
-    --shadow-stage: 0 18px 40px -18px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.45);
     --shadow-tag: 0 1px 3px rgb(0 0 0 / 0.35);
+  }
+}
+
+/* The terminal window: its size, edge and the shadow it casts on the page. */
+:root {
+  --window-max: 960px;
+  --radius-window: 14px;
+  --shadow-window:
+    0 0 0 1px rgb(43 29 20 / 0.16), 0 1px 2px rgb(74 30 6 / 0.1),
+    0 22px 44px -18px rgb(74 30 6 / 0.38), 0 50px 90px -40px rgb(74 30 6 / 0.3);
+  --term-edge: rgb(255 240 225 / 0.07);
+  --term-tab-hover: #31281f;
+  --term-light-close: #e9685c;
+  --term-light-min: #e9b448;
+  --term-light-max: #5fb860;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shadow-window:
+      0 0 0 1px rgb(255 236 214 / 0.1), 0 1px 2px rgb(0 0 0 / 0.4),
+      0 22px 44px -18px rgb(0 0 0 / 0.75), 0 50px 90px -40px rgb(0 0 0 / 0.6);
+    --term-tab-hover: #2a221d;
   }
 }
