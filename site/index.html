@@ -16,15 +16,20 @@
   </head>
   <body>
     <main>
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero" id="hero" aria-labelledby="hero-title">
         <header class="hero-copy">
-          <h1 id="hero-title">Pets for your coding agent.</h1>
-          <p class="lead">
-            They live in your agent's terminal. Type a <code>/pet</code> command below and say hi.
-          </p>
+          <h1 id="hero-title">
+            <span class="hero-perch" data-hero="perch">Pets</span> for your coding agent.
+          </h1>
+          <div class="hero-aside">
+            <p class="lead">
+              They live in your agent's terminal. Type a <code>/pet</code> command below and say hi.
+            </p>
+            <a class="hero-install" href="#install">Get them for your agent</a>
+          </div>
         </header>
 
-        <div class="stage">
+        <div class="stage" data-hero="ledge">
           <div class="terminal" data-region="terminal">
             <div class="titlebar">
               <span class="titlebar-lights" aria-hidden="true"><i></i><i></i><i></i></span>
