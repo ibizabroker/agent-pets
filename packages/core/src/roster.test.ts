@@ -48,27 +48,27 @@ describe('parseRoster', () => {
 describe('applyCommand', () => {
   const rng = seeded(1);
 
-  test('spawn adds a pet with the given or a random unique name', () => {
+  test('add adds a pet with the given or a random unique name', () => {
     const named = applyCommand(
       EMPTY_ROSTER,
-      { type: 'spawn', kind: 'duck', name: 'Quackers' },
+      { type: 'add', kind: 'duck', name: 'Quackers' },
       newId,
       rng,
     );
     expect(named.roster.pets[0]).toMatchObject({ kind: 'duck', name: 'Quackers' });
     let r: Roster = EMPTY_ROSTER;
     for (let i = 0; i < MAX_PETS; i++) {
-      r = applyCommand(r, { type: 'spawn', kind: 'cat', name: null }, newId, rng).roster;
+      r = applyCommand(r, { type: 'add', kind: 'cat', name: null }, newId, rng).roster;
     }
     expect(new Set(r.pets.map((p) => p.name.toLowerCase())).size).toBe(MAX_PETS);
   });
 
-  test('spawn without a kind picks a random kind, and every kind comes up', () => {
+  test('add without a kind picks a random kind, and every kind comes up', () => {
     const kinds = new Set<string>();
     for (let seed = 1; seed <= 30; seed++) {
       const { roster } = applyCommand(
         EMPTY_ROSTER,
-        { type: 'spawn', kind: null, name: null },
+        { type: 'add', kind: null, name: null },
         newId,
         seeded(seed),
       );
@@ -78,10 +78,10 @@ describe('applyCommand', () => {
     expect([...kinds].sort()).toEqual([...PET_KINDS].sort());
   });
 
-  test('spawn without a name draws a free name from PET_NAMES', () => {
+  test('add without a name draws a free name from PET_NAMES', () => {
     let r: Roster = EMPTY_ROSTER;
     for (let i = 0; i < MAX_PETS; i++) {
-      r = applyCommand(r, { type: 'spawn', kind: 'cat', name: null }, newId, rng).roster;
+      r = applyCommand(r, { type: 'add', kind: 'cat', name: null }, newId, rng).roster;
     }
     for (const p of r.pets) {
       expect(PET_NAMES).toContain(p.name);
@@ -89,19 +89,19 @@ describe('applyCommand', () => {
     expect(new Set(r.pets.map((p) => p.name)).size).toBe(MAX_PETS);
   });
 
-  test('spawn skips taken names, then falls back to numbered ones when all are taken', () => {
+  test('add skips taken names, then falls back to numbered ones when all are taken', () => {
     const [first, ...rest] = PET_NAMES as [string, ...string[]];
     const almost = roster(['a', 'cat', first], ['b', 'cat', rest[0] as string]);
     const taken = new Set([first.toLowerCase(), (rest[0] as string).toLowerCase()]);
     for (let seed = 0; seed < 20; seed++) {
-      const spawned = applyCommand(
+      const added = applyCommand(
         almost,
-        { type: 'spawn', kind: 'duck', name: null },
+        { type: 'add', kind: 'duck', name: null },
         newId,
         seeded(seed),
       ).roster.pets[2]!;
-      expect(taken.has(spawned.name.toLowerCase())).toBe(false);
-      expect(PET_NAMES).toContain(spawned.name);
+      expect(taken.has(added.name.toLowerCase())).toBe(false);
+      expect(PET_NAMES).toContain(added.name);
     }
     const everyName: Roster = {
       ...EMPTY_ROSTER,
@@ -112,10 +112,10 @@ describe('applyCommand', () => {
 
   test('enforces MAX_PETS and unique names case-insensitively', () => {
     let r = roster(['a', 'cat', 'Mo'], ['b', 'crab', 'Cheri'], ['c', 'duck', 'Duck']);
-    const full = applyCommand(r, { type: 'spawn', kind: 'cat', name: null }, newId, rng);
+    const full = applyCommand(r, { type: 'add', kind: 'cat', name: null }, newId, rng);
     expect(full.roster).toBe(r);
     r = roster(['a', 'cat', 'Mo']);
-    const dup = applyCommand(r, { type: 'spawn', kind: 'crab', name: 'mo' }, newId, rng);
+    const dup = applyCommand(r, { type: 'add', kind: 'crab', name: 'mo' }, newId, rng);
     expect(dup.roster.pets.length).toBe(1);
     expect(dup.reply.lines.join()).toContain('already');
   });

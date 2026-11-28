@@ -105,7 +105,7 @@ export type Scene = {
 };
 
 export type PetCommand =
-  | { readonly type: 'spawn'; readonly kind: PetKind | null; readonly name: string | null }
+  | { readonly type: 'add'; readonly kind: PetKind | null; readonly name: string | null }
   | { readonly type: 'rename'; readonly name: string; readonly newName: string }
   | { readonly type: 'remove'; readonly name: string }
   | { readonly type: 'list' }
