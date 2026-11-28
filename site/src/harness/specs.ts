@@ -1,7 +1,7 @@
 import type { HarnessId } from '../shared/site';
 import type { LogoId } from './logos';
 
-export type Tone = 'fg' | 'dim' | 'faint' | 'accent' | 'info' | 'ok' | 'label';
+export type Tone = 'fg' | 'dim' | 'faint' | 'accent' | 'info' | 'ok';
 
 export type Span = {
   readonly text: string;
@@ -52,13 +52,6 @@ export type ChromeSpec = {
   readonly voice: Voice;
   readonly parts: readonly Part[];
 };
-
-const KEYS: Rich = [
-  { text: 'tab', tone: 'fg' },
-  { text: ' agents  ', tone: 'dim' },
-  { text: 'ctrl+p', tone: 'fg' },
-  { text: ' commands', tone: 'dim' },
-];
 
 export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
   'claude-code': {
@@ -156,7 +149,7 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       echoSlash: false,
       userLead: '',
       assistantLead: '',
-      assistantMeta: '▣  Code · Auto Free',
+      assistantMeta: '▣  Code · Model x.x',
       toast: 'corner',
       log: 'dialog',
     },
@@ -166,26 +159,13 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
       {
         part: 'prompt',
         lead: '',
-        placeholder: 'Ask anything... "What is the tech stack of this project?"',
+        placeholder: 'Try "/pet ball"',
         meta: {
           left: [
             { text: 'Code · ', tone: 'dim' },
-            { text: 'Auto Free', tone: 'fg' },
-            { text: ' Kilo Gateway', tone: 'dim' },
+            { text: 'Model x.x', tone: 'fg' },
           ],
         },
-      },
-      { part: 'line', left: '', right: KEYS, tone: 'dim' },
-      {
-        part: 'line',
-        left: [
-          { text: '● Tip ', tone: 'label' },
-          { text: 'Create JSON theme files in ', tone: 'dim' },
-          { text: '.kilo/themes/', tone: 'fg' },
-          { text: ' directory', tone: 'dim' },
-        ],
-        center: true,
-        homeOnly: true,
       },
       { part: 'line', left: '~/my-project:main', tone: 'dim', bottom: true },
       { part: 'strip' },

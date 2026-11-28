@@ -12,7 +12,6 @@
   --hc-accent: var(--term-accent);
   --hc-info: var(--term-accent);
   --hc-ok: var(--term-accent);
-  --hc-label: var(--term-accent);
   --hc-mascot: var(--term-accent);
   --hc-wordmark: var(--term-fg);
   --rule: color-mix(in oklab, var(--hc-dim) 45%, transparent);
@@ -54,10 +53,6 @@
 
 .hc-tone-ok {
   color: var(--hc-ok);
-}
-
-.hc-tone-label {
-  color: var(--hc-label);
 }
 
 .hc-bold {
@@ -371,11 +366,6 @@
   --hc-faint: var(--term-kilo-dim);
   --hc-accent: var(--term-kilo-accent);
   --hc-edge: var(--term-kilo-dim);
-  --hc-label: var(--term-kilo-tip);
-}
-
-[data-harness='kilo'] [data-center] {
-  margin-top: calc(3 * var(--term-row));
 }
 
 [data-harness='kilo'] .hc-line[data-bottom] {
@@ -431,7 +421,6 @@
   --hc-accent: var(--term-omp-info);
   --hc-info: var(--term-omp-info);
   --hc-ok: var(--term-omp-ok);
-  --hc-label: var(--term-omp-label);
   --hc-wordmark: var(--term-omp-wordmark);
 }
 
