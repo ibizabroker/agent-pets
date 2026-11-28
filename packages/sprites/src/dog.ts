@@ -118,3 +118,65 @@ export function dogHead(c: Ctx2D, d: DogDesign, hx: number, hy: number, P: Head)
   blob(c, d, hx - rx * 0.05, hy + ry * 1.18 + 3, 3.2, 3.2, '#FFD23F');
   c.restore();
 }
+
+function dogLeg(c: Ctx2D, d: DogDesign, hip: Pt, paw: Pt, far: boolean): void {
+  limb(c, d, [hip, paw], d.legW, far ? d.furDark : d.fur);
+}
+
+function dogTail(c: Ctx2D, d: DogDesign, p0: Pt, p1: Pt, p2: Pt, blur = false): void {
+  if (blur) {
+    c.save();
+    c.globalAlpha = 0.3;
+    for (const k of [-1, 1]) {
+      limb(c, d, [p0, p1, [p2[0] + k * 9, p2[1] + 2]], d.tailW, d.fur);
+    }
+    c.restore();
+  }
+  limb(c, d, [p0, p1, p2], d.tailW, d.fur);
+}
+
+type Stand = Head & {
+  bob?: number;
+  y?: number;
+  rot?: number;
+  pivot?: Pt;
+  legs?: readonly Pt[];
+  hdy?: number;
+  sway?: number;
+  blur?: boolean;
+};
+
+const bodyX = (d: DogDesign) => 56 - Math.max(0, d.bodyRx - 25) * 0.6;
+
+export function dogStand(c: Ctx2D, d: DogDesign, P: Stand): void {
+  const k = d.legLen,
+    rx = d.bodyRx,
+    b = (P.bob ?? 0) + (1 - k) * 12,
+    cx = bodyX(d);
+  c.save();
+  if (P.y) {
+    c.translate(0, P.y);
+  }
+  if (P.rot) {
+    const [px, py] = P.pivot ?? [56, 74];
+    c.translate(px, py);
+    c.rotate(P.rot);
+    c.translate(-px, -py);
+  }
+  const xs = [cx - rx * 0.48, cx + rx * 0.56, cx - rx * 0.72, cx + rx * 0.32];
+  const leg = (i: number, far: boolean) => {
+    const x = xs[i]!,
+      [dx, lift] = P.legs?.[i] ?? [0, 0];
+    dogLeg(c, d, [x, 66 + b + (far ? 0 : 2)], [x + dx * k, 83 - lift * k], far);
+  };
+  leg(0, true);
+  leg(1, true);
+  const sw = P.sway ?? 0,
+    tx = cx - rx + 2;
+  dogTail(c, d, [tx, 58 + b], [tx - 15, 55 + b], [tx - 16 + sw * 8, 36 + b], P.blur);
+  blob(c, d, cx, 62 + b, rx, d.bodyRy, d.fur);
+  leg(2, false);
+  leg(3, false);
+  dogHead(c, d, cx + rx * 1.04, 42 + b + (P.hdy ?? 0), P);
+  c.restore();
+}
