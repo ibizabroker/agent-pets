@@ -15,7 +15,7 @@ Vite + TypeScript, built to static files in `site/` and hosted on GitHub Pages. 
 Two audiences, served in this order:
 
 1. Anyone who lands on the site, often from a shared link, and wants to play with the pets. They type `/pet` commands into a terminal on the page and watch what happens.
-2. Developers who use a coding agent in the terminal (Claude Code, OpenCode, Pi, oh-my-pi or Kilo) and want the pets in their own setup. After playing, they need the install path for their harness.
+2. Developers who use a coding agent in the terminal (Claude Code, OpenCode, Pi, omp or Kilo) and want the pets in their own setup. After playing, they need the install path for their harness.
 
 ## Product Purpose
 
@@ -30,7 +30,7 @@ The pets live inside the coding agent's own terminal UI, in the same strip acros
 - In the real product, pets are controlled with `/pet` commands: `spawn`, `rename`, `remove`, `list`, `ball`, `hide`, `show`, `help`. Up to 3 pets.
 - Pets appear as kitty-graphics pictures in terminals that support them (Kitty, Ghostty, WezTerm, Rex) and as coloured block cells elsewhere (for example Terminal.app).
 - Pet states: walking, sitting, sleeping (after about 3 minutes idle), busy while the agent works, and a play celebration when chasing the ball.
-- Install differs per harness: a git-hosted plugin for Claude Code, npm packages for the others (Pi and oh-my-pi share one).
+- Install differs per harness: a git-hosted plugin for Claude Code, npm packages for the others (Pi and omp share one).
 
 ## Capabilities and Constraints
 
@@ -42,7 +42,7 @@ The pets live inside the coding agent's own terminal UI, in the same strip acros
 ## Brand Commitments
 
 - Pet kinds: cat, duck, crab, dog. Use the existing art and picture size exactly as shipped (`harnesses/*/art`). Do not redraw or resize pets.
-- Name and link the supported harnesses by their real names: Claude Code, OpenCode, Pi, oh-my-pi, Kilo.
+- Name and link the supported harnesses as their users know them: Claude Code, OpenCode, Pi, omp (oh-my-pi's command name), Kilo.
 
 ## Evidence on Hand
 

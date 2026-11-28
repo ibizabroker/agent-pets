@@ -154,13 +154,15 @@ A roasted-coffee-and-oats palette with one ember accent; every neutral leans war
 - **Oat Cream** (oat-cream; night-ground): the page ground. **Oat Cream Raised** (oat-cream-raised; night-ground-raised): inline command wells, cards, the Install panel.
 - **Dark Roast** (dark-roast; night-ink): headings and body. **Dark Roast Soft** (dark-roast-soft; night-ink-soft): the lead, section leads, footer, blocks note.
 - **Oat Line** (oat-line; night-line): hairlines, the footer rule, inline code borders, scrollbar.
-- **Terminal Roast** (terminal-roast; night-terminal-roast), **Terminal Bar**, **Terminal Text**, **Terminal Dim**, **Terminal Line**, **Terminal Ember**, **Terminal Tab Hover**: the terminal's own world. The selected tab is terminal roast, so it joins the screen.
+- **Terminal Roast** (terminal-roast; night-terminal-roast), **Terminal Bar**, **Terminal Text**, **Terminal Dim**, **Terminal Line**, **Terminal Ember**, **Terminal Tab Hover**: the terminal's own world. Every harness screen and every pet card well sits on terminal roast, and the selected tab is terminal roast too, so it joins the screen. Harnesses share Terminal Text, Terminal Dim and Terminal Bar as their neutrals and keep only their own accents.
 
 ### Named Rules
 
 **The One Accent Rule.** Ember is an accent, not a field: a word, a link, a caret, a ring. No orange panels, cushions or backgrounds.
 
-**The Always-Dark Terminal Rule.** The terminal is near-black warm brown in light and dark schemes alike; only its ground deepens slightly at night.
+**The Always-Dark Terminal Rule.** The terminal is near-black warm brown in light and dark schemes alike; only its ground deepens slightly at night (#1d1814 by day, #15110e at night). It stays dark because the shipped pets and the harness accents (Kilo's yellow, omp's cyan and green) were drawn for dark terminals and lose contrast on cream.
+
+**The One Ground Rule.** Every harness draws on the same terminal roast; a harness brings its accent, never its own background or text colours.
 
 ## Typography
 
@@ -216,7 +218,7 @@ Believable and dark. Terminal roast, 14px corners, the window shadow, max 960px 
 
 ### Harness tabs
 
-One tab per harness (Claude Code, OpenCode, Pi, oh-my-pi, Kilo), in the title bar like Ghostty's or macOS Terminal's tabs. Tabs share the bar's width equally (up to 168px each), 36px tall, sitting on the bar's bottom rule. The selected tab is terminal roast with a 1px terminal-line border on the top and sides and no bottom edge, so it joins the screen below; the others are transparent in terminal dim, separated by 1px terminal-line hairlines, and fill with terminal tab hover on hover. On phones the tabs size to their labels with 10px padding; all five fit at 390px, and the bar scrolls sideways when narrower.
+One tab per harness (Claude Code, OpenCode, Pi, omp, Kilo), in the title bar like Ghostty's or macOS Terminal's tabs. Tabs share the bar's width equally (up to 168px each), 36px tall, sitting on the bar's bottom rule. The selected tab is terminal roast with a 1px terminal-line border on the top and sides and no bottom edge, so it joins the screen below; the others are transparent in terminal dim, separated by 1px terminal-line hairlines, and fill with terminal tab hover on hover. On phones the tabs size to their labels with 10px padding; all five fit at 390px, and the bar scrolls sideways when narrower.
 
 The tabs follow the ARIA tabs pattern: a `tablist` named "Harness", each tab a `tab` controlling the screen (`role="tabpanel"`, labelled by the selected tab). Only the selected tab is in the tab order; Left and Right arrows (wrapping), Home and End move and select. Selecting a tab calls `site.update({ harness })`, and the tabs follow `state` events, so Install's tabs move them too.
 
@@ -230,9 +232,11 @@ Pill-shaped tags in tag linen under the terminal, one per `/pet` verb (spawn, ba
 
 ### Harness chromes
 
-Each harness gets its own real screen inside the terminal, built from one spec per harness in `src/harness/specs.ts` and drawn in that tool's own colours (`--term-cc-*`, `--term-oc-*`, `--term-pi-*`, `--term-omp-*`, `--term-kilo-*`). The logos are the tools' own glyph rows, copied from their shipped bundles into `src/harness/logos.ts` and drawn as SVG from a 2 by 6 sub-cell grid, so half blocks, quadrants and sextants render exactly and scale down on phones. Claude Code shows its mascot beside a generic model line and its `❯` prompt between rules. OpenCode and Kilo show their block wordmarks over a centred home prompt with a left bar. Pi shows its pixel logo, key hints and a footer under a teal-ruled prompt. oh-my-pi shows its gradient π lockup, a tip and its powerline status bar. No screen shows a version number, a user's status line, branch or plan. The strip is always the last rows: under the hint line (Claude Code), under the footer (Pi), under the status bar (oh-my-pi), at the bottom of the screen (OpenCode, Kilo). Inline harnesses (Claude Code, Pi, oh-my-pi) print their header into the scrollback, so it scrolls away with the chat; full-screen harnesses (OpenCode, Kilo) keep a home screen until the first chat message.
+Each harness gets its own real screen inside the terminal, built from one spec per harness in `src/harness/specs.ts`, drawn on the shared terminal roast with the shared terminal neutrals plus that tool's own accents (`--term-cc-mascot`, `--term-oc-accent`, `--term-pi-rule`, `--term-omp-*`, `--term-kilo-accent`). The logos are the tools' own glyph rows, copied from their shipped bundles into `src/harness/logos.ts` and drawn as SVG from a 2 by 6 sub-cell grid, so half blocks, quadrants and sextants render exactly and scale down on phones. Every screen is generic: the model is "Model x.x" (Pi's footer writes it as `model-x.x • medium`), the folder is `agent-pets`, and there are no key hints, tips or shortcut lines. Claude Code shows its mascot beside its name, the model and the path, and its `❯` prompt between rules. OpenCode and Kilo show their block wordmarks over a centred home prompt with a left bar and a mode · model line. Pi shows only its pixel logo, then a teal-ruled prompt and its footer. omp shows its gradient π lockup and its powerline status bar. No screen shows a version number, a user's status line or plan. The strip is always the last rows: right under the prompt (Claude Code), under the footer (Pi), under the status bar (omp), at the bottom of the screen (OpenCode, Kilo). Inline harnesses (Claude Code, Pi, omp) print their header into the scrollback, so it scrolls away with the chat; full-screen harnesses (OpenCode, Kilo) keep a home screen until the first chat message.
 
-The prompt has no marker of its own: it sits in the chrome's prompt row after the chrome's lead, and takes the chrome's placeholder (Try "/pet ball" where the harness has none). Toasts sit in the top-right corner of the screen in terminal bar; the `/pet` dialog is centred, sizes to its widest line (at least 60ch, never wider than the screen), and dims the screen behind it. Replies keep their line breaks (`pre-wrap`) in every chrome.
+The prompt has no marker of its own: it sits in the chrome's prompt row after the chrome's lead, and takes the chrome's placeholder (Try "/pet ball" where the harness has none). Toasts sit in the top-right corner of the screen in terminal bar; the `/pet` dialog is centred, sizes to its widest line (at least 60ch, never wider than the screen), and dims the screen behind it. Replies keep their line breaks (`pre-wrap`) in every chrome. A one-line reply (a toast, a joke) wraps flush with its first line; a multi-line reply (`/pet help`, `/pet list`) hangs its wrapped rows by 2ch so each row stays readable.
+
+The completion menu and usage hint never take layout space: they float over the screen in terminal bar with a 1px terminal-line border, as wide as the prompt box, on whichever side of it has more room inside the screen (above when it fits), capped to that room and scrolling past it. Typing `/pet ` therefore never moves the strip; on a phone in omp, where the prompt sits high, the menu opens downward over the strip until it closes.
 
 ### Pet strip and block cells
 
@@ -262,7 +266,7 @@ Ember ink, 1.5px underline offset 0.2em, thickening to 2.5px on hover.
 - **Do** keep the terminal a dark, believable window in both color schemes: real tabs, a native edge, a soft shadow.
 - **Do** honour reduced motion for page decoration (the crab's walk, scroll and entrance effects), and keep the pets animating always; they are the product.
 - **Do** use the 2px focus ring offset 3px, recolored per surface: ember on the page, terminal ember in the terminal (inset 4px on tabs).
-- **Do** name the harnesses by their real names: Claude Code, OpenCode, Pi, oh-my-pi, Kilo.
+- **Do** name the harnesses as their users know them: Claude Code, OpenCode, Pi, omp, Kilo.
 
 ### Don't:
 
