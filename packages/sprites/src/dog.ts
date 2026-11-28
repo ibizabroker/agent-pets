@@ -194,6 +194,8 @@ type Stand = Head & {
   hdy?: number;
   sway?: number;
   blur?: boolean;
+  x?: number;
+  stretch?: number;
 };
 
 const bodyX = (d: DogDesign) => 56 - Math.max(0, d.bodyRx - 25) * 0.6;
@@ -204,8 +206,13 @@ function dogStand(c: Ctx2D, d: DogDesign, P: Stand): void {
     b = (P.bob ?? 0) + (1 - k) * 12,
     cx = bodyX(d);
   c.save();
-  if (P.y) {
-    c.translate(0, P.y);
+  if (P.x || P.y) {
+    c.translate(P.x ?? 0, P.y ?? 0);
+  }
+  if (P.stretch) {
+    c.translate(cx, 83);
+    c.scale(1 + P.stretch, 1 - P.stretch * 0.8);
+    c.translate(-cx, -83);
   }
   if (P.rot) {
     const [px, py] = P.pivot ?? [56, 74];
@@ -231,8 +238,9 @@ function dogStand(c: Ctx2D, d: DogDesign, P: Stand): void {
   c.restore();
 }
 
-const BOW_UNTIL = 3 / 8,
-  REAR_UNTIL = 7 / 8;
+const LUNGES_PER_PLAY = 2,
+  BOW_UNTIL = 3 / 8,
+  LEAP_UNTIL = 6 / 8;
 
 export const DOG = {
   walk(c: Ctx2D, d: DogDesign, t: number): void {
@@ -313,45 +321,62 @@ export const DOG = {
     });
   },
   play(c: Ctx2D, d: DogDesign, t: number): void {
-    const p = (t / DOG_PERIODS.play) % 1,
-      flick = Math.sin(p * TAU * 4),
-      z: Pt = [0, 0];
-    if (p < BOW_UNTIL) {
+    const h = ((t / DOG_PERIODS.play) * LUNGES_PER_PLAY) % 1,
+      front = bodyX(d) + d.bodyRx;
+    if (h < BOW_UNTIL) {
+      const wiggle = Math.sin((h / BOW_UNTIL) * TAU * 1.5);
       dogStand(c, d, {
-        rot: 0.15 + flick * 0.025,
-        y: 1,
-        legs: [z, [6, 0], z, [6, 0]],
+        x: -5,
+        rot: 0.26 + wiggle * 0.04,
+        pivot: [front - d.bodyRx * 0.4, 84],
+        legs: [
+          [-2, -14],
+          [9, 0],
+          [-2, -14],
+          [9, 0],
+        ],
         hdy: 3,
-        sway: flick,
+        sway: wiggle,
         blur: true,
         flap: 0.2,
-        bark: flick > 0,
+        bark: wiggle > 0,
         tongue: true,
       });
-    } else if (p < REAR_UNTIL) {
-      const u = (p - BOW_UNTIL) / (REAR_UNTIL - BOW_UNTIL),
-        q = Math.min(1, Math.sin(u * Math.PI) * 1.5),
-        pad = u * TAU * 2,
-        paw = (o: number): Pt => [5 + Math.sin(pad + o) * 4, 7 + Math.cos(pad + o) * 3];
+    } else if (h < LEAP_UNTIL) {
+      const q = Math.sin(((h - BOW_UNTIL) / (LEAP_UNTIL - BOW_UNTIL)) * Math.PI);
       dogStand(c, d, {
-        rot: -0.62 * q,
-        pivot: [bodyX(d) - d.bodyRx * 0.6, 86],
-        legs: [z, paw(0), z, paw(Math.PI)],
-        hdy: -1,
-        sway: flick,
-        blur: true,
-        flap: 0.5 * q,
+        x: 4,
+        y: -4 - q * 8,
+        rot: 0.02,
+        stretch: 0.12,
+        legs: [
+          [-14, 6],
+          [14, 9],
+          [-14, 6],
+          [14, 9],
+        ],
+        sway: -1,
+        flap: -0.5,
         eyes: 'happy',
         tongue: true,
-        tilt: 0.35 * q,
       });
     } else {
       dogStand(c, d, {
-        bob: -Math.abs(flick) * 2,
-        sway: flick,
+        x: 6,
+        y: 3,
+        rot: 0.2,
+        pivot: [front, 80],
+        stretch: 0.12,
+        legs: [
+          [-8, 0],
+          [11, 0],
+          [-8, 0],
+          [11, 0],
+        ],
+        hdy: 4,
+        sway: 1,
         blur: true,
-        flap: 0.15,
-        eyes: 'happy',
+        flap: 0.35,
         tongue: true,
       });
     }

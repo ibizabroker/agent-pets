@@ -116,7 +116,7 @@ const dog: PetSpec<DogDesign> = {
   periods: DOG_PERIODS,
   rig: DOG,
   design: DOG_DESIGN,
-  timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 8 } },
+  timing: { walk: { count: 6 }, sit: { count: 12 }, sleep: { count: 6 }, play: { count: 16 } },
 };
 
 type Entry = {
