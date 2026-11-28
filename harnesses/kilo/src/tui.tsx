@@ -8,17 +8,13 @@ import {
   type Rgb,
 } from '@agent-pets/core';
 import { nodeIO } from '@agent-pets/core/node';
-import {
-  imageBank,
-  PictureStrip,
-  Strip,
-  terminalBackground,
-} from '@agent-pets/opentui';
+import { imageBank, PictureStrip, Strip } from '@agent-pets/opentui';
 import type { TuiPluginApi, TuiPluginModule } from '@kilocode/plugin/tui';
 import { join } from 'node:path';
 import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
 import { ART } from './art';
+import { rendererBackground } from './background';
 import { openPetMenu } from './menu';
 import { typedPetInput } from './typed';
 
@@ -38,7 +34,7 @@ const tui = async (api: TuiPluginApi) => {
     const [r, g, b, a] = api.theme.current.background.toInts();
     return a === 255 ? [r, g, b] : null;
   };
-  const terminal = terminalBackground((text) => process.stdout.write(text));
+  const terminal = rendererBackground(api.renderer);
   process.once('exit', terminal.reset);
   const [frame, setFrame] = createSignal(0);
   const timer = setInterval(() => {
