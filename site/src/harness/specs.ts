@@ -165,19 +165,35 @@ export const CHROME_SPECS: Readonly<Record<HarnessId, ChromeSpec>> = {
     voice: { echoSlash: false, userLead: '', assistantLead: '', toast: 'inline', log: 'inline' },
     parts: [
       { part: 'logo', logo: 'oh-my-pi', center: true },
-      { part: 'line', left: 'v19.1.1', tone: 'dim' },
+      { part: 'line', left: '' },
       {
         part: 'line',
-        left: 'Tip: Type `#` anywhere in your prompt for quick actions',
-        tone: 'dim',
+        left: [
+          { text: 'Tip: ', tone: 'label', italic: true },
+          { text: 'Spaghetti code? Try complaining with /omfg', tone: 'faint', italic: true },
+        ],
+        center: true,
       },
       { part: 'transcript' },
       {
         part: 'prompt',
         lead: '╰─',
         placeholder: '',
-        top: { left: ' π > ⬢ Opus 5.5 > ~/agent-pets > ⑂ main ▶', tone: 'dim' },
-        right: '⇧⇥ to change thinking effort',
+        top: {
+          left: [
+            { text: 'π > ', tone: 'dim' },
+            { text: '◒ Opus 5.5', tone: 'info' },
+            { text: ' > ', tone: 'dim' },
+            { text: '📁 my-project', tone: 'fg' },
+            { text: ' > ', tone: 'dim' },
+            { text: '⑂ main', tone: 'ok' },
+          ],
+          right: [{ text: '0%/200K', tone: 'info' }],
+        },
+        right: [
+          { text: '⇧⇥', tone: 'info' },
+          { text: ' to change thinking effort', tone: 'dim', italic: true },
+        ],
       },
       { part: 'strip' },
     ],
