@@ -1,3 +1,5 @@
+import type { Cell } from '@agent-pets/core';
+
 export type Rect = readonly [left: number, top: number, right: number, bottom: number];
 
 const UL: Rect = [0, 0, 0.5, 0.5];
@@ -42,3 +44,21 @@ export const blockBackground = (
       return `linear-gradient(${color}, ${color}) ${x}px ${y}px / ${w}px ${h}px no-repeat`;
     })
     .join(', ');
+
+export const paintCell = (
+  target: HTMLElement,
+  cell: Cell,
+  size: { readonly width: number; readonly height: number },
+): void => {
+  const rects = BLOCK_RECTS[cell.ch];
+  const ink = cell.fg ?? 'var(--term-fg)';
+  if (rects) {
+    target.style.background = blockBackground(rects, ink, size.width, size.height);
+  } else {
+    target.textContent = cell.ch;
+    target.style.color = ink;
+  }
+  if (cell.bg !== null) {
+    target.style.backgroundColor = cell.bg;
+  }
+};
