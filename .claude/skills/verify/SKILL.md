@@ -168,6 +168,11 @@ python3 -I .audit/tools/placements.py "$RUN/raw.log" "$M"    # phase0 peak=255, 
 
 The mock model log is the proof a typed `/pet` never reached the model: `grep -c /pet "$RUN/mock/requests.jsonl"` prints `0` while a plain prompt such as `hello there` adds one line.
 
+Claude Code: `launch.sh picture --raw` runs Claude Code under `bin/ptyrec.py`, so `$RUN/raw.log` holds every byte it wrote. Pane resizes still reach it (`rex block call -b "$BLOCK" resize '{"columns":100,"rows":30}'`). Claude Code draws the strip's pictures as chunked kitty uploads (`a=T,U=1,...,m=1` then `m=0`), one image id per mounted Image, uploaded again at each frame change.
+
+- `python3 -I .claude/skills/verify/bin/leakscan.py "$RUN/raw.log"` prints `split_strings` (an escape string cut short by an ESC that does not end it) and `base64_text_runs` (base64 the terminal prints as text). Both are 0 on a clean run.
+- `.claude/skills/verify/bin/clearloop.sh "$RUN" 30` sends `/clear` 30 times. Each one reruns the SessionStart settings hooks, and Rex's hook (`rex __internal session-start`) writes an OSC 7577 resume record straight to the terminal. It prints `resume_records=30 inside_kitty_string=N`. Each record inside a kitty string leaks that upload's base64 onto the screen, so N must be 0.
+
 ## Cleanup
 
 ```sh
