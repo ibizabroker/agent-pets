@@ -40,6 +40,7 @@ let forceFlagAtStartup = false;
 let tipShown = false;
 const HINT_LINE_INDENT_COLUMNS = 2;
 const COMPOSED_CACHE_MAX = 300;
+const UPLOAD_DRAIN_MS = 250;
 
 type Assets = { art: ArtManifest; pngs: Map<string, string> };
 
@@ -60,6 +61,7 @@ let drawn: {
   sources: Map<string, string>;
 } | null = null;
 let imagesDenied = false;
+let sessionStartHooksRunning = 0;
 
 function registerCommand($: EngineInterface) {
   return $.command.register({
@@ -72,6 +74,9 @@ function registerCommand($: EngineInterface) {
 
 function onTick($: EngineInterface, runtime: PetRuntime) {
   runtime.tick().catch(() => {});
+  if (sessionStartHooksRunning > 0) {
+    return;
+  }
   if (!assets || !renderId) {
     return $.ui.invalidate('ui.render');
   }
@@ -308,6 +313,15 @@ export function register(on: On) {
       );
     }
     return next(e);
+  });
+  on('classic.SessionStart', async ($, e, next) => {
+    sessionStartHooksRunning++;
+    try {
+      await $.clock.sleep(UPLOAD_DRAIN_MS);
+      return await next(e);
+    } finally {
+      sessionStartHooksRunning--;
+    }
   });
   on('prompt.submit', ($, e, next) => (noteActivity(), next(e)));
   on('tool.call', ($, e, next) => (noteActivity(), next(e)));
