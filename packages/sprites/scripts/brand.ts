@@ -1,0 +1,116 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  GlobalFonts,
+  createCanvas,
+  loadImage,
+  type Canvas,
+  type Image,
+  type SKRSContext2D,
+} from '@napi-rs/canvas';
+import { PET_KINDS } from '@agent-pets/core';
+import { FRAME_H, FRAME_W, drawFrame } from '../src/pets';
+import type { Ctx2D } from '../src/ctx';
+
+const ROOT = join(import.meta.dir, '../../..');
+const PUBLIC = join(ROOT, 'site/public');
+const FONTS = join(ROOT, 'site/src/styles/fonts');
+const TERMINAL = '#1d1814';
+const LINE = '#3d332c';
+const TEXT = '#ece2d6';
+const DIM = '#a29383';
+const TAGLINE = "Small pixel pets for your coding agent's terminal.";
+
+const BANNER_W = 1280;
+const BANNER_H = 360;
+const BANNER_SCALE = 2;
+const STRIP_TOP = 168;
+const SPRITE_SCALE = 8;
+const TOUCH_ICON = 180;
+
+GlobalFonts.registerFromPath(join(FONTS, 'fredoka-latin.woff2'), 'Fredoka');
+GlobalFonts.registerFromPath(join(FONTS, 'figtree-latin.woff2'), 'Figtree');
+
+function sittingPet(kind: (typeof PET_KINDS)[number]): Canvas {
+  const frame = createCanvas(FRAME_W * SPRITE_SCALE, FRAME_H * SPRITE_SCALE);
+  const g = frame.getContext('2d');
+  g.scale(SPRITE_SCALE, SPRITE_SCALE);
+  drawFrame(g as unknown as Ctx2D, kind, 'sit', 0, 'right');
+  const { data, width, height } = g.getImageData(0, 0, frame.width, frame.height);
+  let left = width,
+    top = height,
+    right = 0,
+    bottom = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if ((data[(y * width + x) * 4 + 3] ?? 0) > 8) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+    }
+  }
+  const trimmed = createCanvas(right - left + 1, bottom - top + 1);
+  trimmed.getContext('2d').drawImage(frame, -left, -top);
+  return trimmed;
+}
+
+function placeOnFloor(
+  g: SKRSContext2D,
+  img: Canvas,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  const s = Math.min(w / img.width, h / img.height);
+  g.drawImage(
+    img,
+    x + (w - img.width * s) / 2,
+    y + h - img.height * s,
+    img.width * s,
+    img.height * s,
+  );
+}
+
+function drawBanner(mark: Image): Buffer {
+  const canvas = createCanvas(BANNER_W * BANNER_SCALE, BANNER_H * BANNER_SCALE);
+  const g = canvas.getContext('2d');
+  g.scale(BANNER_SCALE, BANNER_SCALE);
+  g.beginPath();
+  g.roundRect(0, 0, BANNER_W, BANNER_H, 28);
+  g.fillStyle = TERMINAL;
+  g.fill();
+  g.fillStyle = LINE;
+  g.fillRect(0, STRIP_TOP, BANNER_W, 2);
+  PET_KINDS.forEach((kind, i) => placeOnFloor(g, sittingPet(kind), 140 + i * 270, 190, 220, 150));
+
+  g.font = '600 76px Fredoka';
+  const nameWidth = g.measureText('agent-pets').width;
+  const markSize = 96;
+  const gap = 4;
+  const left = (BANNER_W - (markSize + gap + nameWidth)) / 2;
+  g.drawImage(mark, left, 26, markSize, markSize);
+  g.fillStyle = TEXT;
+  g.textAlign = 'left';
+  g.fillText('agent-pets', left + markSize + gap, 100);
+  g.font = '400 24px Figtree';
+  g.fillStyle = DIM;
+  g.textAlign = 'center';
+  g.fillText(TAGLINE, BANNER_W / 2, 146);
+  return canvas.toBuffer('image/png');
+}
+
+function drawTouchIcon(mark: Image): Buffer {
+  const canvas = createCanvas(TOUCH_ICON, TOUCH_ICON);
+  const g = canvas.getContext('2d');
+  g.fillStyle = TERMINAL;
+  g.fillRect(0, 0, TOUCH_ICON, TOUCH_ICON);
+  g.drawImage(mark, 0, 0, TOUCH_ICON, TOUCH_ICON);
+  return canvas.toBuffer('image/png');
+}
+
+const mark = await loadImage(readFileSync(join(PUBLIC, 'favicon.svg')));
+writeFileSync(join(PUBLIC, 'banner.png'), drawBanner(mark));
+writeFileSync(join(PUBLIC, 'apple-touch-icon.png'), drawTouchIcon(mark));
