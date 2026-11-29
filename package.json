@@ -12,6 +12,7 @@
     "typecheck": "bun run typecheck:packages && tsc -p harnesses/claude-code",
     "build:opencode": "bun run --cwd harnesses/opencode build",
     "build:kilo": "bun run --cwd harnesses/kilo build",
+    "build:pi": "bun run --cwd harnesses/pi build",
     "dev:site": "bun run --cwd site dev",
     "build:site": "bun run --cwd site build",
     "preview:site": "bun run --cwd site preview",
