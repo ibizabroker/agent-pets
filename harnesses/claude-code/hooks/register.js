@@ -1410,6 +1410,7 @@ var forceFlagAtStartup = false;
 var tipShown = false;
 var HINT_LINE_INDENT_COLUMNS = 2;
 var COMPOSED_CACHE_MAX = 300;
+var UPLOAD_DRAIN_MS = 250;
 var assetsLoad;
 var assets = null;
 var bitmaps = new Map;
@@ -1418,6 +1419,7 @@ var rasters = new Map;
 var renderId = "";
 var drawn = null;
 var imagesDenied = false;
+var sessionStartHooksRunning = 0;
 function registerCommand($) {
   return $.command.register({
     name: "pet",
@@ -1427,6 +1429,9 @@ function registerCommand($) {
 }
 function onTick($, runtime) {
   runtime.tick().catch(() => {});
+  if (sessionStartHooksRunning > 0) {
+    return;
+  }
   if (!assets || !renderId) {
     return $.ui.invalidate("ui.render");
   }
@@ -1597,6 +1602,15 @@ function register(on) {
       $.ui.log("Pets are drawn from blocks. Run /pet force-image and restart to see them as pictures.");
     }
     return next(e);
+  });
+  on("classic.SessionStart", async ($, e, next) => {
+    sessionStartHooksRunning++;
+    try {
+      await $.clock.sleep(UPLOAD_DRAIN_MS);
+      return await next(e);
+    } finally {
+      sessionStartHooksRunning--;
+    }
   });
   on("prompt.submit", ($, e, next) => (noteActivity(), next(e)));
   on("tool.call", ($, e, next) => (noteActivity(), next(e)));
