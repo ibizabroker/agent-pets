@@ -14,14 +14,14 @@ The maintained source for verifying what a user sees from the agent-pets mod in 
 - Type commands exactly as written, with `bin/send.sh "$RUN" "<command>"`.
 - The roster holds at most 3 pets. Remove one before adding another when it's full.
 - Read the strip with `bin/strip.sh`, and the mode with `bin/strip.sh --kind`.
-- On Kilo and omp the roster is scratch (`$RUN/home/.agent-pets/pets.json`) and starts empty, so read side effects there, not in `~/.agent-pets`.
+- On Kilo and omp the roster is scratch (`$RUN/home/.agent-pets/<harness>/pets.json`) and starts empty, so read side effects there, not in `~/.agent-pets`.
 - On OpenCode and Kilo, `/pet help` and `/pet list` open a dialog. `bin/send.sh` closes it before the next command, and `bin/dismiss.sh "$RUN"` closes it by hand.
 
 ## Proof and skip reporting
 
 - Keep the per-command capture files, and name the feature ID with each.
 - On Kilo and omp, `bin/doctor.sh "$RUN"` at the end must still say `mock model saw 0 ... /pet requests`.
-- Roster changes also need the `~/.agent-pets/pets.json` contents read before cleanup.
+- Roster changes also need the harness's `~/.agent-pets/<harness>/pets.json` contents read before cleanup.
 - Report a path you couldn't reach with the command tried and the unmet precondition. Do not report it as verified through a different path.
 
 ## Features
