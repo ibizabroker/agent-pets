@@ -1,6 +1,6 @@
 import { createPetRuntime, SURFACE, type PetRuntime } from '@agent-pets/core';
 import { nodeIO } from '@agent-pets/core/node';
-import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
+import { CONFIG_DIR_NAME, type ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { getCapabilities } from '@earendil-works/pi-tui';
 import { watchActivity } from './activity';
 import { ART, ART_DIR } from './art';
@@ -20,7 +20,7 @@ export default function (pi: ExtensionAPI) {
       return;
     }
     showUsageHints(ctx.ui);
-    const pets = createPetRuntime(nodeIO(), SURFACE);
+    const pets = createPetRuntime(nodeIO(CONFIG_DIR_NAME === '.omp' ? 'omp' : 'pi'), SURFACE);
     await pets.start();
     runtime = pets;
     const pictures =

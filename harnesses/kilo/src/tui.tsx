@@ -19,7 +19,7 @@ import { openPetMenu } from './menu';
 import { typedPetInput } from './typed';
 
 const tui = async (api: TuiPluginApi) => {
-  const runtime = createPetRuntime(nodeIO(), SURFACE);
+  const runtime = createPetRuntime(nodeIO('kilo'), SURFACE);
   await runtime.start();
   const images = imageBank(join(import.meta.dirname, 'art'));
   const blocksOnly = process.env.AGENT_PETS_DRAW === 'block';

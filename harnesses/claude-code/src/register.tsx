@@ -12,6 +12,7 @@ import {
   groupKey,
   isSingle,
   parsePetCommand,
+  rosterPathFor,
   STRIP_ROWS,
   supportsImages,
   TICK_MS,
@@ -151,7 +152,7 @@ async function start($: EngineInterface): Promise<PetRuntime> {
   forceFlagAtStartup =
     (await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')) === '1';
   const created = createPetRuntime(
-    engineIO($, `${home}/.agent-pets/pets.json`),
+    engineIO($, rosterPathFor(String(home), 'claude-code')),
     SURFACE,
   );
   await created.start();
