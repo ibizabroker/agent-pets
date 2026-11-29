@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: launch.sh [claude] <block|picture> [--fresh-roster]
+# Usage: launch.sh [claude] <block|picture> [--fresh-roster] [--raw]
 #        launch.sh opencode [block|picture] [--plugin <dir>] [--fresh-roster]
 #        launch.sh pi [block|picture] [--plugin <dir>] [--fresh-roster]
 #        launch.sh kilo [block|picture] [--plugin <dir>] [--raw]
@@ -11,12 +11,14 @@
 # kilo runs entirely in the run dir: HOME and the XDG dirs are $RUN/home and $RUN/xdg/*, so the user's
 # Kilo config and the real roster are never touched, and a mock model (mock-model.mjs) answers every
 # prompt. KILO_BIN overrides the `kilo` on PATH. --raw also records Kilo's bytes to $RUN/raw.log.
+# For claude, --raw records every byte Claude Code writes to $RUN/raw.log through ptyrec.py, which
+# also passes pane resizes on, and logs each read's time and offset to $RUN/raw.log.idx.
 # omp (oh-my-pi) loads the Pi extension (harnesses/pi by default) and runs the same way: scratch HOME
 # and PI_CODING_AGENT_DIR under $RUN, a clean env (env -i, so no API key or user profile leaks in),
 # the mock model as its only provider, and every byte written kept in $RUN/write.log. OMP_BIN
 # overrides the `omp` on PATH.
 set -euo pipefail
-usage="usage: launch.sh [claude] <block|picture> [--fresh-roster] | launch.sh opencode|pi [block|picture] [--plugin <dir>] [--fresh-roster] | launch.sh kilo [block|picture] [--plugin <dir>] [--raw] | launch.sh omp [block|picture] [--plugin <dir>]"
+usage="usage: launch.sh [claude] <block|picture> [--fresh-roster] [--raw] | launch.sh opencode|pi [block|picture] [--plugin <dir>] [--fresh-roster] | launch.sh kilo [block|picture] [--plugin <dir>] [--raw] | launch.sh omp [block|picture] [--plugin <dir>]"
 harness=claude
 case "${1:-}" in claude | opencode | pi | kilo | omp) harness="$1"; shift ;; esac
 repo="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -32,7 +34,7 @@ if [ "$harness" = opencode ] || [ "$harness" = kilo ]; then mode=picture; case "
 while [ $# -gt 0 ]; do
   case "$1" in
     --fresh-roster) { [ "$harness" = kilo ] || [ "$harness" = omp ]; } && { echo "$harness always starts with an empty scratch roster" >&2; exit 2; }; fresh=1 ;;
-    --raw) [ "$harness" = kilo ] || { echo "$usage" >&2; exit 2; }; raw=1 ;;
+    --raw) { [ "$harness" = kilo ] || [ "$harness" = claude ]; } || { echo "$usage" >&2; exit 2; }; raw=1 ;;
     --plugin) plugin="$(cd "${2:?--plugin needs a dir}" && pwd)"; build=0; shift ;;
     *) echo "$usage" >&2; exit 2 ;;
   esac
@@ -132,7 +134,8 @@ elif [ "$harness" = pi ]; then
   ready="%/"
 else
   flag=0; [ "$mode" = picture ] && flag=1
-  cmd=(env "CLAUDE_CODE_FORCE_TERMINAL_IMAGES=$flag" claude --plugin-dir "$repo/harnesses/claude-code"
+  rec=(); [ -n "$raw" ] && rec=(python3 "$repo/.claude/skills/verify/bin/ptyrec.py" "$run/raw.log")
+  cmd=(env "CLAUDE_CODE_FORCE_TERMINAL_IMAGES=$flag" ${rec[@]+"${rec[@]}"} claude --plugin-dir "$repo/harnesses/claude-code"
     --settings "{\"env\":{\"CLAUDE_CODE_FORCE_TERMINAL_IMAGES\":\"$flag\"}}")
   ready="auto mode\|shift+tab"
 fi
