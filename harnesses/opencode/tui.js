@@ -1774,7 +1774,7 @@ var terminalBackground = (write) => {
 var encoder = new TextEncoder;
 var rendererBackground = (renderer) => terminalBackground((text) => {
   const session = renderer.nativeSession;
-  return session.open ? session.write(encoder.encode(text)) : process.stdout.write(text);
+  return session?.open ? session.write(encoder.encode(text)) : process.stdout.write(text);
 });
 
 // src/tui.tsx

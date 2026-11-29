@@ -38,4 +38,16 @@ describe('rendererBackground', () => {
       stdout.mockRestore();
     }
   });
+
+  test('on an OpenCode renderer without a native session, it falls back to stdout', () => {
+    const stdout = spyOn(process.stdout, 'write').mockImplementation(() => true);
+    try {
+      rendererBackground({} as never).paint([12, 10, 9]);
+      expect(stdout.mock.calls.map(([chunk]) => String(chunk))).toEqual([
+        '\x1b]11;rgb:0c/0a/09\x1b\\',
+      ]);
+    } finally {
+      stdout.mockRestore();
+    }
+  });
 });
