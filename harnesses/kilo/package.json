@@ -1,19 +1,41 @@
 {
-  "name": "agent-pets-kilo",
+  "name": "@agent-pets/kilo",
   "version": "0.1.0",
-  "private": true,
+  "description": "Pixel pets that walk along the bottom of Kilo while you code.",
+  "keywords": [
+    "kilo",
+    "kilo-plugin",
+    "kilocode",
+    "pets",
+    "tui"
+  ],
+  "homepage": "https://ibizabroker.github.io/agent-pets/",
+  "bugs": "https://github.com/ibizabroker/agent-pets/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibizabroker/agent-pets.git",
+    "directory": "harnesses/kilo"
+  },
+  "files": [
+    "tui.js",
+    "art",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
   "exports": {
     "./tui": "./tui.js"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "bun run build.ts"
   },
-  "dependencies": {
-    "@agent-pets/core": "workspace:*",
-    "@agent-pets/opentui": "workspace:*"
-  },
   "devDependencies": {
+    "@agent-pets/core": "workspace:*",
+    "@agent-pets/opentui": "workspace:*",
     "@kilocode/plugin": "7.8.32",
     "@opentui/core": "0.8.4",
     "@opentui/keymap": "0.8.4",

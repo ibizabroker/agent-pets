@@ -1,19 +1,40 @@
 {
-  "name": "agent-pets-opencode",
+  "name": "@agent-pets/opencode",
   "version": "0.1.0",
-  "private": true,
+  "description": "Pixel pets that walk along the bottom of OpenCode while you code.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "pets",
+    "tui"
+  ],
+  "homepage": "https://ibizabroker.github.io/agent-pets/",
+  "bugs": "https://github.com/ibizabroker/agent-pets/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibizabroker/agent-pets.git",
+    "directory": "harnesses/opencode"
+  },
+  "files": [
+    "tui.js",
+    "art",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
   "exports": {
     "./tui": "./tui.js"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "bun run build.ts"
   },
-  "dependencies": {
-    "@agent-pets/core": "workspace:*",
-    "@agent-pets/opentui": "workspace:*"
-  },
   "devDependencies": {
+    "@agent-pets/core": "workspace:*",
+    "@agent-pets/opentui": "workspace:*",
     "@opencode/plugin": "2.3.2",
     "@opencode/theme": "2.3.2",
     "@opentui/core": "0.8.4",
