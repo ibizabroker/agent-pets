@@ -3,6 +3,13 @@ name: Pages
 on:
   push:
     branches: [main]
+    paths:
+      - site/**
+      - packages/core/**
+      - harnesses/claude-code/art/**
+      - package.json
+      - bun.lock
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
