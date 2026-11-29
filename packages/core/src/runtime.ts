@@ -15,6 +15,12 @@ export const TICK_MS = 125;
 const ROSTER_POLL_TICKS = 16;
 const DEFAULT_COLUMNS = 80;
 
+export const HARNESSES = ['claude-code', 'opencode', 'kilo', 'pi', 'omp'] as const;
+export type Harness = (typeof HARNESSES)[number];
+
+export const rosterPathFor = (home: string, harness: Harness) =>
+  `${home}/.agent-pets/${harness}/pets.json`;
+
 export type RuntimeIO = {
   readText(path: string): Promise<string | null>;
   writeText(path: string, text: string): Promise<void>;
