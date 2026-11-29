@@ -52,6 +52,7 @@ const setVersion = async (version: string | undefined) => {
     await Bun.write(path, text.replace(VERSION_FIELD, `"version": "${version}"`));
     console.log(`${file} -> ${version}`);
   }
+  run(['bun', 'install']);
 };
 
 const check = async (tag: string | undefined) => {
