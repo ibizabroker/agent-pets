@@ -44,6 +44,16 @@ case "$harness:$mode" in
   claude:block | claude:picture | omp:block | omp:picture | opencode:block | opencode:picture | kilo:block | kilo:picture | pi:block | pi:picture) ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
+# Pi and omp load the packed package from a temp dir outside the repo, as users get it. Loaded from
+# the checkout, the bundle's imports resolve to the repo's own Pi copy instead of the running host.
+pack_pi() {
+  (cd "$repo" && bun run build:pi >/dev/null)
+  local pack
+  pack="$(mktemp -d "${TMPDIR:-/tmp}/agent-pets-pi.XXXXXX")"
+  (cd "$repo/harnesses/pi" && bun pm pack --destination "$pack" --quiet >/dev/null)
+  tar -xzf "$pack"/*.tgz -C "$pack"
+  plugin="$pack/package"
+}
 if [ "$harness" = opencode ]; then
   if [ "$build" = 1 ]; then
     grep -q '"build:opencode"' "$repo/package.json" || { echo "no build:opencode script yet: pass --plugin <dir>" >&2; exit 2; }
@@ -58,17 +68,21 @@ elif [ "$harness" = omp ]; then
   omp_bin="$(command -v "${OMP_BIN:-omp}")" || { echo "no omp on PATH: install oh-my-pi or set OMP_BIN" >&2; exit 2; }
   [ -f "$plugin/package.json" ] || { echo "omp extension dir $plugin not found" >&2; exit 2; }
   [ -d "$repo/node_modules" ] || (cd "$repo" && bun install >/dev/null)
+  [ "$build" = 1 ] && pack_pi
 elif [ "$harness" = pi ]; then
   [ -f "$plugin/package.json" ] || { echo "pi extension dir $plugin not found" >&2; exit 2; }
   [ -d "$repo/node_modules" ] || (cd "$repo" && bun install >/dev/null)
+  [ "$build" = 1 ] && pack_pi
 else
   (cd "$repo" && bun run build:claude >/dev/null)
 fi
 run="$repo/.audit/verify/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$run/backup"
-[ -f "$HOME/.agent-pets/pets.json" ] && cp -p "$HOME/.agent-pets/pets.json" "$run/backup/pets.json"
+roster="$HOME/.agent-pets/${harness/#claude/claude-code}/pets.json"
+echo "$roster" > "$run/roster"
+[ -f "$roster" ] && cp -p "$roster" "$run/backup/pets.json"
 [ -f "$HOME/.claude/settings.json" ] && cp -p "$HOME/.claude/settings.json" "$run/backup/settings.json"
-[ -n "$fresh" ] && rm -f "$HOME/.agent-pets/pets.json"
+[ -n "$fresh" ] && rm -f "$roster"
 echo "$harness" > "$run/harness"
 { [ "$harness" = kilo ] || [ "$harness" = omp ]; } && touch "$run/marker"
 if [ "$harness" = opencode ]; then

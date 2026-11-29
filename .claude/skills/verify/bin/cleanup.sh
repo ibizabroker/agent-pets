@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: cleanup.sh <run-dir>
-# Closes the pane this run started, restores the user's pets and settings files from the run's
+# Closes the pane this run started, restores the user's pets file for this harness and the settings file from the run's
 # backup, and proves the restore with cmp. Evidence in <run-dir> is kept.
 set -uo pipefail
 run="${1:?usage: cleanup.sh <run-dir>}"
@@ -11,6 +11,9 @@ if [ -n "$block" ]; then
   rex block close "$block" >/dev/null 2>&1 || true
 fi
 status=0
+roster="$(cat "$run/roster")"
+plugin="$(cat "$run/plugin" 2>/dev/null || true)"
+case "$plugin" in */agent-pets-pi.*/package) rm -rf "${plugin%/package}" ;; esac
 if [ -f "$run/mock/pid" ]; then
   kill "$(cat "$run/mock/pid")" 2>/dev/null || true
   echo "ok   mock model stopped"
@@ -20,7 +23,7 @@ if [ "$(cat "$run/harness" 2>/dev/null)" = omp ]; then
   # were never opened for writing. Prove the roster, and list anything newer in the user's dirs.
   # omp puts its daemon lock in /tmp/omp-<uid> whatever TMPDIR says. The user's own omp shares it,
   # so it is left alone.
-  real="$HOME/.agent-pets/pets.json"
+  real="$roster"
   if [ -f "$run/backup/pets.json" ]; then
     cmp -s "$run/backup/pets.json" "$real" && echo "ok   pets.json unchanged" || { echo "FAIL pets.json differs from backup"; status=1; }
   else
@@ -38,7 +41,7 @@ fi
 if [ "$(cat "$run/harness" 2>/dev/null)" = kilo ]; then
   # Kilo ran with HOME and XDG dirs inside the run, so the real roster was never opened for writing.
   # Prove that instead of restoring.
-  real="$HOME/.agent-pets/pets.json"
+  real="$roster"
   if [ -f "$run/backup/pets.json" ]; then
     cmp -s "$run/backup/pets.json" "$real" && echo "ok   pets.json unchanged" || { echo "FAIL pets.json differs from backup"; status=1; }
   else
@@ -51,8 +54,9 @@ if [ "$(cat "$run/harness" 2>/dev/null)" = kilo ]; then
 fi
 for f in pets settings; do
   src="$run/backup/$f.json"
-  dst="$HOME/.agent-pets/pets.json"; [ "$f" = settings ] && dst="$HOME/.claude/settings.json"
+  dst="$roster"; [ "$f" = settings ] && dst="$HOME/.claude/settings.json"
   if [ -f "$src" ]; then
+    mkdir -p "$(dirname "$dst")"
     cp -p "$src" "$dst"
     cmp -s "$src" "$dst" && echo "ok   $f restored" || { echo "FAIL $f differs from backup"; status=1; }
   elif [ "$f" = pets ]; then

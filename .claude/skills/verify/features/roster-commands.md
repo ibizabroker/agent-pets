@@ -1,6 +1,6 @@
 # Roster commands
 
-Users own up to 3 pets, kept in `~/.agent-pets/pets.json` and shared by every Claude Code session. Kinds are cat, duck, crab and dog. Names are free-form, or drawn at random from a 50-name list.
+Users own up to 3 pets, kept in `~/.agent-pets/claude-code/pets.json` and shared by every Claude Code session. Each other harness keeps its own roster in `~/.agent-pets/<harness>/pets.json`. Kinds are cat, duck, crab and dog. Names are free-form, or drawn at random from a 50-name list.
 
 ## Sub-features
 
@@ -15,13 +15,13 @@ Users own up to 3 pets, kept in `~/.agent-pets/pets.json` and shared by every Cl
 ## How to get to it (user POV)
 
 - Type `/pet` commands at the Claude Code prompt, or at the OpenCode prompt (they are slash commands there too).
-- First run: start Claude Code with no `~/.agent-pets/pets.json`.
+- First run: start Claude Code with no `~/.agent-pets/claude-code/pets.json`.
 
 ## Driving it with Rex
 
 Preconditions: block mode is easiest to read: `bin/launch.sh block`.
 
-- **First run:** `bin/launch.sh block --fresh-roster`. Then `cat ~/.agent-pets/pets.json` shows exactly one pet with a kind from `cat|duck|crab|dog`, and the strip shows one pet.
+- **First run:** `bin/launch.sh block --fresh-roster`. Then `cat ~/.agent-pets/claude-code/pets.json` shows exactly one pet with a kind from `cat|duck|crab|dog`, and the strip shows one pet.
 - **Add with nothing:** `bin/send.sh "$RUN" "/pet add"`. A toast `<Name> joined the strip.` appears, and the file gains a pet of some kind.
 - **Add named:** `bin/send.sh "$RUN" "/pet add duck Quackers"`. The toast says `Quackers joined the strip.`.
 - **List:** `bin/send.sh "$RUN" "/pet list"`. The capture shows `⎿  agent-pets: Your pets (N of 3):` with one line per pet.
@@ -33,7 +33,7 @@ Preconditions: block mode is easiest to read: `bin/launch.sh block`.
 
 Launch with `bin/launch.sh opencode` (add `--fresh-roster` for the first run). The commands are the same and `bin/send.sh` sends them the same way.
 
-- **Add:** `bin/send.sh "$RUN" "/pet add duck Quackers"`. A toast `Quackers joined the strip.` shows in the capture, and `~/.agent-pets/pets.json` gains the pet.
+- **Add:** `bin/send.sh "$RUN" "/pet add duck Quackers"`. A toast `Quackers joined the strip.` shows in the capture, and `~/.agent-pets/claude-code/pets.json` gains the pet.
 - **List:** `bin/send.sh "$RUN" "/pet list"`. A dialog opens with `Your pets (N of 3):` and one line per pet, in the capture. Close it with `bin/dismiss.sh "$RUN"`.
 - **Rename, remove, limit:** as above. Results are toasts, and the pets file changes.
 
@@ -48,7 +48,7 @@ Launch with `bin/launch.sh pi block` (add `--fresh-roster` for the first run). R
 
 ### Kilo
 
-Launch with `bin/launch.sh kilo block`. The roster is `$RUN/home/.agent-pets/pets.json`, empty at launch, so the first-run pet exists and the 3-pet limit takes two adds to reach. `bin/send.sh` sends `/pet`, a space and the arguments separately, then Enter.
+Launch with `bin/launch.sh kilo block`. The roster is `$RUN/home/.agent-pets/kilo/pets.json`, empty at launch, so the first-run pet exists and the 3-pet limit takes two adds to reach. `bin/send.sh` sends `/pet`, a space and the arguments separately, then Enter.
 
 - **Add:** `bin/send.sh "$RUN" "/pet add duck Quackers"`. The toast `Quackers joined the strip.` shows in the capture, and the scratch roster gains the pet.
 - **List:** `bin/send.sh "$RUN" "/pet list"` opens a dialog titled `/pet` with `Your pets (N of 3):` and `🦆 Quackers · duck` lines. `bin/dismiss.sh "$RUN"` closes it.
@@ -57,7 +57,7 @@ Launch with `bin/launch.sh kilo block`. The roster is `$RUN/home/.agent-pets/pet
 
 ### omp
 
-Launch with `bin/launch.sh omp block`. The roster is `$RUN/home/.agent-pets/pets.json`, empty at launch, so the first-run pet exists and the 3-pet limit takes two adds to reach. Replies are grey notify blocks in the chat, as on Pi, so read them from the capture `send.sh` saves.
+Launch with `bin/launch.sh omp block`. The roster is `$RUN/home/.agent-pets/omp/pets.json`, empty at launch, so the first-run pet exists and the 3-pet limit takes two adds to reach. Replies are grey notify blocks in the chat, as on Pi, so read them from the capture `send.sh` saves.
 
 - **Add:** `bin/send.sh "$RUN" "/pet add duck Quackers"` gives ` Quackers joined the strip.` and the scratch roster gains the pet.
 - **List:** ` Your pets (2 of 3):` then ` 🦆 Cookie · duck` lines.
