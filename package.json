@@ -15,6 +15,7 @@
     "build:pi": "bun run --cwd harnesses/pi build",
     "dev:site": "bun run --cwd site dev",
     "build:site": "bun run --cwd site build",
+    "build:brand": "bun run packages/sprites/scripts/brand.ts",
     "preview:site": "bun run --cwd site preview",
     "typecheck:packages": "tsc -p packages/core && tsc -p packages/sprites && tsc -p packages/opentui && tsc -p harnesses/opencode && tsc -p harnesses/kilo && tsc -p harnesses/pi && tsc -p scripts && tsc -p site",
     "build:claude": "bun build harnesses/claude-code/src/register.tsx --outfile harnesses/claude-code/hooks/register.js --format esm --target browser --external claude-code --jsx-factory h --jsx-fragment Fragment && ! grep -qE '\\bh[0-9]+\\(' harnesses/claude-code/hooks/register.js",
