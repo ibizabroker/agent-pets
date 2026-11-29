@@ -1,8 +1,6 @@
-# agent-pets
+![agent-pets: a cat, a duck, a crab and a dog sitting under a terminal prompt](site/public/banner.png)
 
-Small pixel pets for your coding agent's terminal. A cat, a duck, a crab and a dog walk in a 2-row strip at the bottom of the screen. They play while you're idle, look busy while the agent works, and chase a ball when you throw one.
-
-Try them in your browser at https://ibizabroker.github.io/agent-pets/.
+Pets that live at the bottom of your agent's terminal. They wander while you're idle, look busy while the agent works, and chase a ball when you throw one. [Try them out in your browser](https://ibizabroker.github.io/agent-pets/).
 
 ## Install
 
@@ -37,6 +35,14 @@ You can keep up to 3 pets in each agent.
 - Terminals with kitty graphics, such as kitty, Ghostty and WezTerm, show the pets as pictures. Other terminals show them as text blocks. Set `AGENT_PETS_DRAW=block` to always use blocks.
 - In Claude Code, `/pet force-image on` shows pictures in a terminal that supports them but isn't detected, such as Rex.
 - Each agent keeps its own pets, in `~/.agent-pets/<agent>/pets.json`.
+
+## How it works
+
+- The pets live in a strip 2 rows tall, and each pet takes 5 columns of it. The strip updates 8 times a second.
+- Every frame is drawn ahead of time as a 100×84 PNG. A pet walks at 8 to 12 frames a second, sits at 4 and sleeps at 2. The dog plays at 20.
+- With kitty graphics, each frame is shown as an image. Without it, each pet has its own drawing in colored block characters, 5 cells wide and 2 rows tall.
+- When nothing happens for 3 minutes and the agent isn't working, the pets fall asleep. They wake up when the agent starts working.
+- If you have the same agent open in several windows, they share one set of pets. A pet you add in one window shows up in the others within 2 seconds.
 
 ## Contributing
 
