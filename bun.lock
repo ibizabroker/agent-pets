@@ -19,13 +19,11 @@
       },
     },
     "harnesses/kilo": {
-      "name": "agent-pets-kilo",
+      "name": "@agent-pets/kilo",
       "version": "0.1.0",
-      "dependencies": {
+      "devDependencies": {
         "@agent-pets/core": "workspace:*",
         "@agent-pets/opentui": "workspace:*",
-      },
-      "devDependencies": {
         "@kilocode/plugin": "7.8.32",
         "@opentui/core": "0.8.4",
         "@opentui/keymap": "0.8.4",
@@ -34,13 +32,11 @@
       },
     },
     "harnesses/opencode": {
-      "name": "agent-pets-opencode",
+      "name": "@agent-pets/opencode",
       "version": "0.1.0",
-      "dependencies": {
+      "devDependencies": {
         "@agent-pets/core": "workspace:*",
         "@agent-pets/opentui": "workspace:*",
-      },
-      "devDependencies": {
         "@opencode/plugin": "2.3.2",
         "@opencode/theme": "2.3.2",
         "@opentui/core": "0.8.4",
@@ -49,12 +45,10 @@
       },
     },
     "harnesses/pi": {
-      "name": "agent-pets-pi",
+      "name": "@agent-pets/pi",
       "version": "0.1.0",
-      "dependencies": {
-        "@agent-pets/core": "workspace:*",
-      },
       "devDependencies": {
+        "@agent-pets/core": "workspace:*",
         "@earendil-works/pi-coding-agent": "1.6.0",
       },
       "peerDependencies": {
@@ -98,7 +92,13 @@
 
     "@agent-pets/core": ["@agent-pets/core@workspace:packages/core"],
 
+    "@agent-pets/kilo": ["@agent-pets/kilo@workspace:harnesses/kilo"],
+
+    "@agent-pets/opencode": ["@agent-pets/opencode@workspace:harnesses/opencode"],
+
     "@agent-pets/opentui": ["@agent-pets/opentui@workspace:packages/opentui"],
+
+    "@agent-pets/pi": ["@agent-pets/pi@workspace:harnesses/pi"],
 
     "@agent-pets/site": ["@agent-pets/site@workspace:site"],
 
@@ -591,12 +591,6 @@
     "abbrev": ["abbrev@4.0.0", "", {}, "sha512-a1wflyaL0tHtJSmLSOVybYhy22vRih4eduhhrkcjgrWGnRfrZtovJ2FRjxuTtkkj47O/baf0R86QU5OuYpz8fA=="],
 
     "agent-base": ["agent-base@9.0.0", "", {}, "sha512-TQf59BsZnytt8GdJKLPfUZ54g/iaUL2OWDSFCCvMOhsHduDQxO8xC4PNeyIkVcA5KwL2phPSv0douC0fgWzmnA=="],
-
-    "agent-pets-kilo": ["agent-pets-kilo@workspace:harnesses/kilo"],
-
-    "agent-pets-opencode": ["agent-pets-opencode@workspace:harnesses/opencode"],
-
-    "agent-pets-pi": ["agent-pets-pi@workspace:harnesses/pi"],
 
     "ansi-regex": ["ansi-regex@6.6.0", "", {}, "sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g=="],
 

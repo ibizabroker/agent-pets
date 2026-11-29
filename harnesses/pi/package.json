@@ -1,18 +1,38 @@
 {
-  "name": "agent-pets-pi",
+  "name": "@agent-pets/pi",
   "version": "0.1.0",
-  "private": true,
+  "description": "Pixel pets that walk along the bottom of Pi and omp while you code.",
   "keywords": [
-    "pi-package"
+    "oh-my-pi",
+    "omp",
+    "pets",
+    "pi",
+    "pi-package",
+    "tui"
+  ],
+  "homepage": "https://ibizabroker.github.io/agent-pets/",
+  "bugs": "https://github.com/ibizabroker/agent-pets/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibizabroker/agent-pets.git",
+    "directory": "harnesses/pi"
+  },
+  "files": [
+    "agent-pets",
+    "art",
+    "README.md",
+    "LICENSE"
   ],
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "bun run build.ts"
   },
-  "dependencies": {
-    "@agent-pets/core": "workspace:*"
-  },
   "devDependencies": {
+    "@agent-pets/core": "workspace:*",
     "@earendil-works/pi-coding-agent": "1.6.0"
   },
   "peerDependencies": {
