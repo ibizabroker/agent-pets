@@ -1771,7 +1771,11 @@ var terminalBackground = (write) => {
   return { paint, reset: () => paint(null) };
 };
 // src/background.ts
-var rendererBackground = (_renderer) => terminalBackground((text) => process.stdout.write(text));
+var encoder = new TextEncoder;
+var rendererBackground = (renderer) => terminalBackground((text) => {
+  const session = renderer.nativeSession;
+  return session.open ? session.write(encoder.encode(text)) : process.stdout.write(text);
+});
 
 // src/tui.tsx
 var tui_default = Plugin.define({
