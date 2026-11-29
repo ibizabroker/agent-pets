@@ -12,12 +12,8 @@ import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
 import { ART } from './art';
 import { nodeIO } from '@agent-pets/core/node';
-import {
-  imageBank,
-  PictureStrip,
-  Strip,
-  terminalBackground,
-} from '@agent-pets/opentui';
+import { imageBank, PictureStrip, Strip } from '@agent-pets/opentui';
+import { rendererBackground } from './background';
 
 export default Plugin.define({
   id: 'agent-pets',
@@ -37,7 +33,7 @@ export default Plugin.define({
       const [r, g, b, a] = context.theme.background.base.toInts();
       return a === 255 ? [r, g, b] : null;
     };
-    const terminal = terminalBackground((text) => process.stdout.write(text));
+    const terminal = rendererBackground(context.renderer);
     process.once('exit', terminal.reset);
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {

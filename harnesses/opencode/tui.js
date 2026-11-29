@@ -1770,6 +1770,9 @@ var terminalBackground = (write) => {
   };
   return { paint, reset: () => paint(null) };
 };
+// src/background.ts
+var rendererBackground = (_renderer) => terminalBackground((text) => process.stdout.write(text));
+
 // src/tui.tsx
 var tui_default = Plugin.define({
   id: "agent-pets",
@@ -1786,7 +1789,7 @@ var tui_default = Plugin.define({
       const [r, g, b, a] = context.theme.background.base.toInts();
       return a === 255 ? [r, g, b] : null;
     };
-    const terminal = terminalBackground((text) => process.stdout.write(text));
+    const terminal = rendererBackground(context.renderer);
     process.once("exit", terminal.reset);
     const [frame, setFrame] = createSignal(0);
     const timer = setInterval(() => {
