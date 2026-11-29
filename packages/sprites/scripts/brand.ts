@@ -21,10 +21,6 @@ const TEXT = '#ece2d6';
 const DIM = '#a29383';
 const TAGLINE = "Small pixel pets for your coding agent's terminal.";
 
-const BANNER_W = 1280;
-const BANNER_H = 360;
-const BANNER_SCALE = 2;
-const STRIP_TOP = 168;
 const SPRITE_SCALE = 8;
 const TOUCH_ICON = 180;
 
@@ -74,31 +70,96 @@ function placeOnFloor(
   );
 }
 
-function drawBanner(mark: Image): Buffer {
-  const canvas = createCanvas(BANNER_W * BANNER_SCALE, BANNER_H * BANNER_SCALE);
+type Card = {
+  readonly width: number;
+  readonly height: number;
+  readonly scale: number;
+  readonly radius: number;
+  readonly markTop: number;
+  readonly markSize: number;
+  readonly nameSize: number;
+  readonly nameBaseline: number;
+  readonly taglineSize: number;
+  readonly taglineBaseline: number;
+  readonly stripTop: number;
+  readonly petLeft: number;
+  readonly petStep: number;
+  readonly petTop: number;
+  readonly petWidth: number;
+  readonly petHeight: number;
+};
+
+const README_BANNER: Card = {
+  width: 1280,
+  height: 360,
+  scale: 2,
+  radius: 28,
+  markTop: 26,
+  markSize: 96,
+  nameSize: 76,
+  nameBaseline: 100,
+  taglineSize: 24,
+  taglineBaseline: 146,
+  stripTop: 168,
+  petLeft: 140,
+  petStep: 270,
+  petTop: 190,
+  petWidth: 220,
+  petHeight: 150,
+};
+
+const LINK_PREVIEW: Card = {
+  width: 1200,
+  height: 630,
+  scale: 1,
+  radius: 0,
+  markTop: 62,
+  markSize: 150,
+  nameSize: 118,
+  nameBaseline: 180,
+  taglineSize: 36,
+  taglineBaseline: 262,
+  stripTop: 318,
+  petLeft: 90,
+  petStep: 265,
+  petTop: 362,
+  petWidth: 225,
+  petHeight: 215,
+};
+
+function drawCard(card: Card, mark: Image): Buffer {
+  const canvas = createCanvas(card.width * card.scale, card.height * card.scale);
   const g = canvas.getContext('2d');
-  g.scale(BANNER_SCALE, BANNER_SCALE);
+  g.scale(card.scale, card.scale);
   g.beginPath();
-  g.roundRect(0, 0, BANNER_W, BANNER_H, 28);
+  g.roundRect(0, 0, card.width, card.height, card.radius);
   g.fillStyle = TERMINAL;
   g.fill();
   g.fillStyle = LINE;
-  g.fillRect(0, STRIP_TOP, BANNER_W, 2);
-  PET_KINDS.forEach((kind, i) => placeOnFloor(g, sittingPet(kind), 140 + i * 270, 190, 220, 150));
+  g.fillRect(0, card.stripTop, card.width, 2);
+  PET_KINDS.forEach((kind, i) =>
+    placeOnFloor(
+      g,
+      sittingPet(kind),
+      card.petLeft + i * card.petStep,
+      card.petTop,
+      card.petWidth,
+      card.petHeight,
+    ),
+  );
 
-  g.font = '600 76px Fredoka';
+  g.font = `600 ${card.nameSize}px Fredoka`;
   const nameWidth = g.measureText('agent-pets').width;
-  const markSize = 96;
-  const gap = 4;
-  const left = (BANNER_W - (markSize + gap + nameWidth)) / 2;
-  g.drawImage(mark, left, 26, markSize, markSize);
+  const gap = card.markSize / 24;
+  const left = (card.width - (card.markSize + gap + nameWidth)) / 2;
+  g.drawImage(mark, left, card.markTop, card.markSize, card.markSize);
   g.fillStyle = TEXT;
   g.textAlign = 'left';
-  g.fillText('agent-pets', left + markSize + gap, 100);
-  g.font = '400 24px Figtree';
+  g.fillText('agent-pets', left + card.markSize + gap, card.nameBaseline);
+  g.font = `400 ${card.taglineSize}px Figtree`;
   g.fillStyle = DIM;
   g.textAlign = 'center';
-  g.fillText(TAGLINE, BANNER_W / 2, 146);
+  g.fillText(TAGLINE, card.width / 2, card.taglineBaseline);
   return canvas.toBuffer('image/png');
 }
 
@@ -112,5 +173,6 @@ function drawTouchIcon(mark: Image): Buffer {
 }
 
 const mark = await loadImage(readFileSync(join(PUBLIC, 'favicon.svg')));
-writeFileSync(join(PUBLIC, 'banner.png'), drawBanner(mark));
+writeFileSync(join(PUBLIC, 'banner.png'), drawCard(README_BANNER, mark));
+writeFileSync(join(PUBLIC, 'link-preview.png'), drawCard(LINK_PREVIEW, mark));
 writeFileSync(join(PUBLIC, 'apple-touch-icon.png'), drawTouchIcon(mark));
