@@ -49,17 +49,8 @@
   border-radius: var(--radius-lg);
 }
 
-.install-soon strong {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.install-soon,
 .install-note {
   color: var(--ink-soft);
-}
-
-.install-note {
   font-size: var(--text-small);
 }
 

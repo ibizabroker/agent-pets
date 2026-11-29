@@ -17,21 +17,10 @@ describe('install record', () => {
     expect(Object.keys(INSTALLS).sort()).toEqual([...HARNESS_IDS].sort());
   });
 
-  test('an unpublished harness carries no command', () => {
+  test('every command installs its own package', () => {
     for (const id of HARNESS_IDS) {
-      const { install } = INSTALLS[id];
-      if (install.status === 'coming-soon') {
-        expect([id, Object.keys(install)]).toEqual([id, ['status']]);
-      }
-    }
-  });
-
-  test('a published command installs its own package', () => {
-    for (const id of HARNESS_IDS) {
-      const { install, packageName } = INSTALLS[id];
-      if (install.status === 'published') {
-        expect([id, install.command]).toEqual([id, expect.stringContaining(packageName)]);
-      }
+      const { command, packageName } = INSTALLS[id];
+      expect([id, command]).toEqual([id, expect.stringContaining(packageName)]);
     }
   });
 

@@ -1,49 +1,44 @@
 import type { HarnessId } from '../shared/site';
 
-export const REPO_URL = 'https://github.com/ibizabroker/agent-pets';
-
-export type Install =
-  | { readonly status: 'published'; readonly command: string }
-  | { readonly status: 'coming-soon' };
-
 export type HarnessInstall = {
   readonly homepage: string;
   readonly ships: 'plugin' | 'npm';
   readonly packageName: string;
-  readonly install: Install;
+  readonly command: string;
 };
-
-const COMING_SOON: Install = { status: 'coming-soon' };
 
 export const INSTALLS: Readonly<Record<HarnessId, HarnessInstall>> = {
   'claude-code': {
     homepage: 'https://code.claude.com/docs/en/overview',
     ships: 'plugin',
     packageName: 'agent-pets',
-    install: COMING_SOON,
+    command: [
+      'claude plugin marketplace add ibizabroker/agent-pets',
+      'claude plugin install agent-pets@agent-pets',
+    ].join('\n'),
   },
   opencode: {
     homepage: 'https://opencode.ai',
     ships: 'npm',
     packageName: '@agent-pets/opencode',
-    install: COMING_SOON,
+    command: 'opencode plugin add @agent-pets/opencode',
   },
   pi: {
     homepage: 'https://pi.dev',
     ships: 'npm',
     packageName: '@agent-pets/pi',
-    install: COMING_SOON,
+    command: 'pi install npm:@agent-pets/pi',
   },
   'oh-my-pi': {
     homepage: 'https://github.com/can1357/oh-my-pi',
     ships: 'npm',
     packageName: '@agent-pets/pi',
-    install: COMING_SOON,
+    command: 'omp plugin install @agent-pets/pi',
   },
   kilo: {
     homepage: 'https://kilo.ai/cli',
     ships: 'npm',
     packageName: '@agent-pets/kilo',
-    install: COMING_SOON,
+    command: 'kilo plugin @agent-pets/kilo --global',
   },
 };
