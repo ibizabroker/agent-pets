@@ -1,0 +1,51 @@
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: npm with trusted publishing
+        run: npm install -g npm@^11.15.0
+
+      - run: bun install --frozen-lockfile
+
+      - name: Tag matches every package version
+        run: bun scripts/release.ts check "$GITHUB_REF_NAME"
+
+      - name: Lint, format, typecheck and test
+        run: |
+          bun run lint
+          bun run format:check
+          bun run typecheck:packages
+          bun test
+
+      - name: Bundles are up to date
+        run: |
+          bun run build:claude
+          bun run build:opencode
+          bun run build:kilo
+          bun run build:pi
+          git diff --exit-code -- harnesses/claude-code/hooks/register.js harnesses/opencode/tui.js harnesses/kilo/tui.js harnesses/pi/agent-pets/index.js
+
+      - name: Publish to npm
+        run: bun scripts/release.ts publish
