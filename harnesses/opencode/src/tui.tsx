@@ -18,7 +18,7 @@ import { rendererBackground } from './background';
 export default Plugin.define({
   id: 'agent-pets',
   async setup(context) {
-    const runtime = createPetRuntime(nodeIO(), SURFACE);
+    const runtime = createPetRuntime(nodeIO('opencode'), SURFACE);
     await runtime.start();
     const images = imageBank(join(import.meta.dirname, 'art'));
     const blocksOnly = process.env.AGENT_PETS_DRAW === 'block';

@@ -1294,6 +1294,7 @@ var stripCells = (art, drawing, columns) => composeCells(columns, STRIP_ROWS, 0,
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
 var DEFAULT_COLUMNS = 80;
+var rosterPathFor = (home, harness) => `${home}/.agent-pets/${harness}/pets.json`;
 var createPetRuntime = (io, surface) => {
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let rosterMtimeMs = 0;
@@ -1395,7 +1396,7 @@ var runPet = async (runtime, input) => {
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
-import { join as join3 } from "path";
+import { join as join2 } from "path";
 import { createSignal, Show } from "solid-js";
 
 // src/activity.ts
@@ -1526,10 +1527,10 @@ var ART = art_default;
 // ../../packages/core/src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "fs/promises";
 import { homedir } from "os";
-import { dirname, join } from "path";
+import { dirname } from "path";
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var isMissing = (err) => err.code === "ENOENT";
-var nodeIO = (home = homedir()) => ({
+var nodeIO = (harness, home = homedir()) => ({
   readText: (path) => readFile(path, "utf8").catch((err) => {
     if (isMissing(err)) {
       return null;
@@ -1544,12 +1545,12 @@ var nodeIO = (home = homedir()) => ({
   now: Date.now,
   rng: Math.random,
   newId,
-  rosterPath: join(home, ".agent-pets", "pets.json")
+  rosterPath: rosterPathFor(home, harness)
 });
 
 // ../../packages/opentui/src/images.ts
 import { readFileSync } from "fs";
-import { join as join2 } from "path";
+import { join } from "path";
 import { NativeImage } from "@opentui/core";
 var CACHE_MAX = 300;
 var RETIRE_AFTER_MS = 1000;
@@ -1570,7 +1571,7 @@ var imageBank = (artDir) => {
   const bitmapOf = (file) => {
     let bitmap = bitmaps.get(file);
     if (!bitmap) {
-      bitmap = decodePng(readFileSync(join2(artDir, file)));
+      bitmap = decodePng(readFileSync(join(artDir, file)));
       bitmaps.set(file, bitmap);
     }
     return bitmap;
@@ -1781,9 +1782,9 @@ var rendererBackground = (renderer) => terminalBackground((text) => {
 var tui_default = Plugin.define({
   id: "agent-pets",
   async setup(context) {
-    const runtime = createPetRuntime(nodeIO(), SURFACE);
+    const runtime = createPetRuntime(nodeIO("opencode"), SURFACE);
     await runtime.start();
-    const images = imageBank(join3(import.meta.dirname, "art"));
+    const images = imageBank(join2(import.meta.dirname, "art"));
     const blocksOnly = process.env.AGENT_PETS_DRAW === "block";
     const [kitty, setKitty] = createSignal(!blocksOnly && context.renderer.capabilities?.kitty_graphics === true);
     const onCapabilities = (caps) => setKitty(!blocksOnly && caps.kitty_graphics);

@@ -1323,6 +1323,7 @@ var blockCells = (art, group, placements) => {
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
 var DEFAULT_COLUMNS = 80;
+var rosterPathFor = (home, harness) => `${home}/.agent-pets/${harness}/pets.json`;
 var createPetRuntime = (io, surface) => {
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let rosterMtimeMs = 0;
@@ -1489,7 +1490,7 @@ async function start2($) {
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get("TERM_PROGRAM");
   forceFlagAtStartup = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
-  const created = createPetRuntime(engineIO($, `${home}/.agent-pets/pets.json`), SURFACE2);
+  const created = createPetRuntime(engineIO($, rosterPathFor(String(home), "claude-code")), SURFACE2);
   await created.start();
   runtime2 = created;
   $.clock.every(TICK_MS, () => onTick($, created));
