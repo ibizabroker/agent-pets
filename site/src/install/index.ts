@@ -1,6 +1,6 @@
 import './install.css';
 import { HARNESS_IDS, HARNESS_NAMES, type HarnessId, type Site } from '../shared/site';
-import { INSTALLS, REPO_URL } from './harnesses';
+import { INSTALLS } from './harnesses';
 
 const PANEL_ID = 'install-panel';
 const tabId = (id: HarnessId) => `install-tab-${id}`;
@@ -28,32 +28,24 @@ const commandBlock = (command: string): HTMLElement => {
 };
 
 const panelBody = (id: HarnessId): HTMLElement[] => {
-  const { homepage, ships, install } = INSTALLS[id];
+  const { homepage, ships, command } = INSTALLS[id];
   const name = HARNESS_NAMES[id];
   const what = ships === 'plugin' ? 'a plugin' : 'an npm package';
   const body: HTMLElement[] = [
     el('p', {}, 'The pets move into ', link(homepage, name), ` as ${what}.`),
+    commandBlock(command),
+    el(
+      'p',
+      { className: 'install-note' },
+      `Then restart ${name}. A pet appears on the first start.`,
+    ),
   ];
-  if (install.status === 'published') {
-    body.push(commandBlock(install.command));
-  } else {
-    body.push(
-      el(
-        'p',
-        { className: 'install-soon' },
-        el('strong', {}, 'Coming soon. '),
-        `The ${ships === 'plugin' ? 'plugin' : 'package'} isn't published yet. Until then, the source is `,
-        link(REPO_URL, 'on GitHub'),
-        '.',
-      ),
-    );
-  }
   if (id === 'pi' || id === 'oh-my-pi') {
     body.push(
       el(
         'p',
         { className: 'install-note' },
-        'Pi and omp share one package, so one install covers both.',
+        'Pi and omp use the same package. Install it in each one you use; each keeps its own pets.',
       ),
     );
   }
