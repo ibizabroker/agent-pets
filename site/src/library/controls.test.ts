@@ -17,7 +17,7 @@ const catalog = parseCatalog({
   ],
 });
 
-const mount = (url = 'https://example.test/agent-pets/library/') => {
+const mount = (url = 'https://example.test/agent-pets/library/', compact = false) => {
   const kit = setup(url);
   const regions = {
     search: kit.slot('search'),
@@ -26,8 +26,19 @@ const mount = (url = 'https://example.test/agent-pets/library/') => {
   };
   const calls: { query: Query; results: Results }[] = [];
   const params = () => new URLSearchParams(kit.window.location.search);
-  mountControls(regions, catalog, queryFromParams(params(), catalog), (query, results) =>
-    calls.push({ query, results }),
+  const phone = {
+    matches: compact,
+    listeners: [] as (() => void)[],
+    addEventListener(_type: 'change', listener: () => void) {
+      this.listeners.push(listener);
+    },
+  };
+  mountControls(
+    regions,
+    catalog,
+    queryFromParams(params(), catalog),
+    (query, results) => calls.push({ query, results }),
+    phone,
   );
   const input = regions.search.querySelector<HTMLInputElement>('input')!;
   const count = () => regions.results.querySelector('h2')!.textContent;
@@ -46,6 +57,7 @@ const mount = (url = 'https://example.test/agent-pets/library/') => {
   return {
     ...kit,
     regions,
+    phone,
     calls,
     input,
     count,
@@ -110,6 +122,21 @@ describe('library controls', () => {
     expect(chips()).toBe(9);
     click(regions.chips.querySelector('.chip-more')!);
     expect(chips()).toBe(11);
+  });
+
+  test('on a phone every kind is in the row and there is no more button', () => {
+    const { regions, chip } = mount(undefined, true);
+    expect(regions.chips.querySelectorAll('.chip').length).toBe(KINDS.length);
+    expect(regions.chips.querySelector('.chip-more')).toBeNull();
+    expect(chip('yak')).not.toBeNull();
+  });
+
+  test('turning the phone on or off re-renders the row', () => {
+    const { regions, phone } = mount();
+    expect(regions.chips.querySelector('.chip-more')).not.toBeNull();
+    phone.matches = true;
+    phone.listeners.forEach((listener) => listener());
+    expect(regions.chips.querySelector('.chip-more')).toBeNull();
   });
 
   test('sorting grouped by kind keeps the count and writes the address', () => {

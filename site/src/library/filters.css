@@ -148,14 +148,6 @@
     height: 40px;
   }
 
-  .chip[aria-pressed='true'] {
-    order: -1;
-  }
-
-  .chip-more {
-    display: none;
-  }
-
   .bar {
     flex-wrap: nowrap;
   }
