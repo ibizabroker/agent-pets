@@ -78,7 +78,7 @@ export const createCard = (
   button.setAttribute('aria-label', `Adopt ${pet.name} the ${kindName(pet.kind).toLowerCase()}`);
   let reset: ReturnType<typeof setTimeout> | undefined;
   button.addEventListener('click', () => {
-    void adopt(pet).then((copied) => {
+    void adopt(pet, button).then((copied) => {
       if (copied) {
         button.textContent = 'Copied';
         clearTimeout(reset);

@@ -2,7 +2,7 @@ import type { LibraryPet } from './catalog';
 
 const TOAST_MS = 4000;
 
-export type Adopt = (pet: LibraryPet) => Promise<boolean>;
+export type Adopt = (pet: LibraryPet, opener: HTMLElement) => Promise<boolean>;
 
 export const adoptCommand = (pet: LibraryPet): string => `/pet adopt ${pet.id}`;
 
@@ -23,6 +23,7 @@ export const createAdopt = (doc: Document): Adopt => {
   toast.dataset.open = 'false';
   doc.body.append(toast);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let opener: HTMLElement | null = null;
 
   const say = (message: string, ...extra: HTMLElement[]) => {
     clearTimeout(timer);
@@ -33,9 +34,19 @@ export const createAdopt = (doc: Document): Adopt => {
   };
 
   const dismiss = () => {
+    const focused = toast.contains(doc.activeElement);
     toast.dataset.open = 'false';
     toast.replaceChildren();
+    if (focused && opener?.isConnected) {
+      opener.focus();
+    }
   };
+
+  toast.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toast.dataset.open === 'true') {
+      dismiss();
+    }
+  });
 
   const offerCommand = (pet: LibraryPet) => {
     const field = doc.createElement('input');
@@ -57,7 +68,8 @@ export const createAdopt = (doc: Document): Adopt => {
     field.select();
   };
 
-  return async (pet) => {
+  return async (pet, from) => {
+    opener = from;
     const copied = await copy(win, adoptCommand(pet));
     if (copied) {
       say('Copied. Paste it into your agent.');
