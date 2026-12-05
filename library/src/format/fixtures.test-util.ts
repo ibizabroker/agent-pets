@@ -36,6 +36,38 @@ export const blocksJson = () => ({
   right: blockPoses(),
 });
 
+const file = (id: string, name: string, bytes: number) => ({
+  path: `pets/${id}/${name}`,
+  bytes,
+  sha256: SHA,
+});
+
+export const indexPet = (id: string, added: string) => ({
+  id,
+  species: id.slice(0, id.lastIndexOf('-')),
+  name: 'Frog',
+  emoji: '🐸',
+  version: 1,
+  added,
+  sheet: { width: 1200, height: 336 },
+  files: {
+    pet: file(id, 'pet.json', 412),
+    sheet: file(id, 'sheet.png', 98_304),
+    blocks: file(id, 'blocks.json', 2_048),
+    thumb: file(id, 'thumb.png', 3_100),
+  },
+});
+
+export const indexJson = () => ({
+  format: 1,
+  pets: [
+    indexPet('toad-1', '2026-12-05'),
+    indexPet('frog-2', '2026-12-04'),
+    indexPet('frog-10', '2026-12-04'),
+    indexPet('frog-1', '2026-11-30'),
+  ],
+});
+
 export const rejectsAt = (parse: () => unknown, field: string) => {
   try {
     parse();
