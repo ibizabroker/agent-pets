@@ -22,10 +22,10 @@ Preconditions:
 
 - Baseline from the README.
 
-- **Render.** Run `bun run --cwd library build --pets test/fixtures/pets --out <run>/site/dist`. Stdout ends `built 1 pet(s) into <run>/site/dist`, exit 0.
-- **Frames.** Run `verify.ts frames <run>/site/dist/pets/cat-1/sheet.png --pet library/test/fixtures/pets/cat-1/pet.json --out <run>/evidence/build/frames --ref library/test/fixtures/reference`. Expect `sheet.png is 1200x336, pet.json implies 1200x336`, five reference lines with `0 pixels differ`, `32 frames written`, and no `is empty` line.
+- **Render.** Run `bun run --cwd library build --pets test/fixtures/pets --out <run>/site/dist/library`, as SKILL.md's Launch does. Stdout ends `built 1 pet(s) into <run>/site/dist/library`, exit 0.
+- **Frames.** Run `verify.ts frames <run>/site/dist/library/pets/cat-1/sheet.png --pet library/test/fixtures/pets/cat-1/pet.json --out <run>/evidence/build/frames --ref library/test/fixtures/reference`. Expect `sheet.png is 1200x336, pet.json implies 1200x336`, five reference lines with `0 pixels differ`, `32 frames written`, and no `is empty` line.
 - **Look.** Read `<run>/evidence/build/frames/sheet@3x.png`. Rows are walk (6 frames), sit (12), sleep (6, with z's) and play (8), all facing right, on transparency.
-- **Thumb.** Run `verify.ts diff <run>/site/dist/pets/cat-1/thumb.png <run>/evidence/build/frames/sit-right-0.png`. Expect `0 of 8400 pixels differ`.
+- **Thumb.** Run `verify.ts diff <run>/site/dist/library/pets/cat-1/thumb.png <run>/evidence/build/frames/sit-right-0.png`. Expect `0 of 8400 pixels differ`.
 - **Index.** Serve and adopt it as in [published-site.md](./published-site.md). Every file line says `sha256 matches index.json`.
 - **Deterministic.** Build again into `<run>/site/dist2` and run `verify.ts diff` on the two `sheet.png` files. Expect 0 pixels, and `cmp` reports the bytes identical.
 - **Left rows.** In `<run>/work/pets/cat-1/pet.json`, set `"facing": "both"`, run `bun run --cwd library blocks cat-1 --pets <run>/work/pets --force` (the fixture `blocks.json` has no `left` grids), and build `--pets <run>/work/pets --out <run>/site/dist-both`. Read its `sheet@3x.png`: rows 5 to 8 are the same poses facing left. `frames` reports `1200x672` and writes `*-left-*` frames. The sleep-left-1 frame matches `library/test/fixtures/reference/cat-sleep-left-1.png`.
