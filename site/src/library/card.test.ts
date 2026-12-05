@@ -107,6 +107,34 @@ describe('a library card once its art loads', () => {
   });
 });
 
+describe('a library card while its sheet is still coming', () => {
+  test('draws the first block frame as soon as the blocks arrive', async () => {
+    let arrive: (url: string) => void = () => {};
+    const { card, sheet, thumb, cells } = open(() => ({
+      blocks: Promise.resolve(blocks),
+      sheetUrl: new Promise<string>((resolve) => (arrive = resolve)),
+    }));
+    const loaded = card.load(signal);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(cells()).toEqual(Array(10).fill('a'));
+    expect(thumb.hidden).toBe(false);
+    expect(sheet.hidden).toBe(true);
+    arrive('pets/cat-1/sheet.png');
+    await loaded;
+    expect(sheet.hidden).toBe(false);
+  });
+
+  test('ignores art that arrives after it was disposed', async () => {
+    const { card, sheet, cells } = open(art);
+    const loaded = card.load(signal);
+    card.dispose();
+    await loaded;
+    expect(sheet.hidden).toBe(true);
+    expect(cells()).toEqual([]);
+  });
+});
+
 describe('a library card whose art fails', () => {
   test('keeps the thumbnail and never draws', async () => {
     const { card, thumb, sheet, cells } = open(() => ({
