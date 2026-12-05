@@ -4,6 +4,7 @@ import { renderChips, revealSelected } from './chips';
 import {
   arrange,
   countLabel,
+  filterPets,
   kindFacets,
   queryFromParams,
   queryToParams,
@@ -35,14 +36,10 @@ const isTyping = (target: EventTarget | null): boolean => {
   );
 };
 
-const shown = (results: Results): number =>
-  results.layout === 'flat'
-    ? results.pets.length
-    : results.groups.reduce((sum, group) => sum + group.total, 0);
-
 export type Controls = {
   readonly go: (change: (query: Query) => Query, how: 'push' | 'replace') => void;
   readonly clear: () => void;
+  readonly focusSearch: () => void;
 };
 
 export const mountControls = (
@@ -83,7 +80,11 @@ export const mountControls = (
     search.focus();
   };
 
-  const controls: Controls = { go: (change, how) => update(change(query), how), clear };
+  const controls: Controls = {
+    go: (change, how) => update(change(query), how),
+    clear,
+    focusSearch: search.focus,
+  };
 
   const toggle = (kind: Kind) => {
     const kinds = new Set(query.kinds);
@@ -113,7 +114,7 @@ export const mountControls = (
       search.focus();
     }
     bar.render({
-      label: countLabel(shown(results), catalog.pets.length),
+      label: countLabel(filterPets(catalog.pets, query).length, catalog.pets.length),
       sort: query.sort,
       filtered: query.q.trim() !== '' || query.kinds.size > 0,
     });

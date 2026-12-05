@@ -233,6 +233,20 @@ describe('grouped by kind', () => {
     expect(count()).toBe('8 pets');
   });
 
+  test('a spotlight pet leaves its kind four others and a heading that counts them', () => {
+    const { grid, spot, count } = mount(
+      { ...EMPTY_QUERY, sort: 'kind', pet: 'cat-1' as never },
+      shelf,
+    );
+    expect(sections(grid)).toEqual([
+      { kind: 'Cat', total: ', 5 pets', cards: 4, all: 'See all 5' },
+      { kind: 'Fox', total: ', 2 pets', cards: 2, all: null },
+    ]);
+    expect(spot()?.querySelectorAll('.lib-card')).toHaveLength(1);
+    expect(grid.querySelectorAll('a[href="?pet=cat-1"]')).toHaveLength(1);
+    expect(count()).toBe('8 pets');
+  });
+
   test('a heading reads with a gap between the kind and its count', () => {
     const { grid } = grouped();
     const headings = [...grid.querySelectorAll('.lib-group h3')].map((h) => h.textContent);

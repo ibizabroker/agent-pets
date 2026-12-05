@@ -17,7 +17,7 @@ const emptyNotice = (
       label: `Search for “${suggestion}” instead`,
       run: () => {
         controls.go((current) => ({ ...current, q: suggestion }), 'push');
-        doc.querySelector<HTMLInputElement>('.search-input')?.focus();
+        controls.focusSearch();
       },
     });
   }
