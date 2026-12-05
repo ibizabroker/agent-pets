@@ -25,6 +25,7 @@
 
 .library {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   width: min(var(--window-max), 100% - 2 * var(--gutter));
   margin: var(--space-7) auto 0;
@@ -51,9 +52,24 @@
   color: var(--ink-soft);
 }
 
+.library-controls {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  background: var(--ground);
+}
+
 .library-search:empty,
 .library-chips:empty,
 .library-results:empty,
 .library-grid:empty {
+  display: none;
+}
+
+.library-controls:not(:has(> :not(:empty))) {
   display: none;
 }
