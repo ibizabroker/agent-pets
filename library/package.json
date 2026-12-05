@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "new": "bun scripts/new.ts",
     "test": "bun test",
     "typecheck": "tsc -p ."
   },
