@@ -140,12 +140,26 @@ describe('a link to one pet', () => {
   const fox = (extra: Partial<Query> = {}) =>
     mount({ ...EMPTY_QUERY, pet: 'fox-1' as never, ...extra });
 
-  test('opens on that pet above the grid and keeps the count of the whole library', () => {
+  test('opens on that pet above the grid and counts the pets the filters match', () => {
     const { heading, spot, names, count } = fox();
     expect(heading()).toBe('Meet Rusty.');
     expect(spot()?.querySelectorAll('.lib-adopt')).toHaveLength(1);
-    expect(names()).toHaveLength(5);
+    expect(names()).toEqual(['Rusty', 'Loaf', 'Mochi', 'Ember']);
     expect(count()).toBe('4 pets');
+  });
+
+  test('the pet is not repeated in the grid, flat or grouped', () => {
+    const { grid } = fox();
+    expect(grid.querySelectorAll('.lib-spot .lib-name a')).toHaveLength(1);
+    expect(grid.querySelectorAll('.lib-card')).toHaveLength(4);
+    const grouped = fox({ sort: 'kind' }).grid;
+    expect(grouped.querySelectorAll('.lib-name')).toHaveLength(4);
+    expect(grouped.querySelectorAll('.lib-group .lib-name a[href="?pet=fox-1"]')).toHaveLength(0);
+  });
+
+  test('the note comes before the card so a phone shows it first', () => {
+    const { spot } = fox();
+    expect(spot()?.firstElementChild?.className).toBe('lib-spot-note');
   });
 
   test('a card name is a link to its own address', () => {

@@ -61,6 +61,15 @@ describe('the library grid', () => {
     expect(more().textContent).toBe('Show 48 more');
   });
 
+  test('leaves the spotlight pet out of the grid and the count below it', () => {
+    const { grid, names, count, slot } = open();
+    const all = pets(30);
+    grid.render({ ...show(all), spotlight: all[4]! });
+    expect(slot.querySelectorAll('.lib-card')).toHaveLength(25);
+    expect(names().filter((name) => name === 'Cat 5')).toHaveLength(1);
+    expect(count()).toBe('Showing 24 of 29');
+  });
+
   test('adds 48 pets at a time and focuses the first new Adopt button', () => {
     const { grid, names, count, more, document } = open();
     grid.render(show(pets(500)));
