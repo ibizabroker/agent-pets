@@ -1,9 +1,10 @@
 import type { CellSize } from '../terminal/layout';
 import { createAdopt } from './adopt';
 import type { Loader } from './card';
-import type { LibraryPet } from './catalog';
+import { kindName, type Kind, type LibraryPet } from './catalog';
 import { el } from './dom';
 import { fetchArt } from './loader';
+import type { KindGroup } from './query';
 import { createShowcase, type Showcase } from './showcase';
 
 export const FIRST_BATCH = 24;
@@ -11,6 +12,11 @@ export const MORE_BATCH = 48;
 
 export type GridBody =
   | { readonly layout: 'flat'; readonly pets: readonly LibraryPet[] }
+  | {
+      readonly layout: 'grouped';
+      readonly groups: readonly KindGroup[];
+      readonly seeAll: (kind: Kind) => void;
+    }
   | { readonly layout: 'notice'; readonly notice: HTMLElement };
 
 export type GridView = {
@@ -33,6 +39,28 @@ const cardList = (
   const list = el(doc, 'ul', 'lib-cards');
   list.append(...pets.map((pet) => showcase.card(pet)));
   return list;
+};
+
+const groupOf = (
+  doc: Document,
+  showcase: Showcase,
+  { kind, newest, total }: KindGroup,
+  seeAll: (kind: Kind) => void,
+): HTMLElement => {
+  const title = el(doc, 'h3', undefined, kindName(kind));
+  title.append(el(doc, 'span', 'lib-group-total', String(total)));
+  const head = el(doc, 'div', 'lib-group-head');
+  head.append(title);
+  if (total > newest.length) {
+    const button = el(doc, 'button', 'text-button', `See all ${total}`);
+    button.type = 'button';
+    button.setAttribute('aria-label', `See all ${total} ${kindName(kind).toLowerCase()} pets`);
+    button.addEventListener('click', () => seeAll(kind));
+    head.append(button);
+  }
+  const group = el(doc, 'section', 'lib-group');
+  group.append(head, cardList(doc, showcase, newest));
+  return group;
 };
 
 const spotlightOf = (
@@ -108,6 +136,9 @@ export const mountGrid = (
       }
       if (view.body.layout === 'notice') {
         parts.push(view.body.notice);
+      } else if (view.body.layout === 'grouped') {
+        const { groups, seeAll } = view.body;
+        parts.push(...groups.map((group) => groupOf(doc, showcase, group, seeAll)));
       } else if (view.body.pets.length > 0) {
         parts.push(...flat(view.body.pets));
       }
