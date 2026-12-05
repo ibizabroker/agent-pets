@@ -6,17 +6,26 @@ import type { PoseBlocks } from './blocks';
 import { kindName, type LibraryPet } from './catalog';
 import { blockFrameIndex, sheetCrop, SHEET_FRAME } from './frames';
 
-export type CardArt = { readonly sheetUrl: string; readonly blocks: PoseBlocks };
-export type Loader = (pet: LibraryPet) => Promise<CardArt>;
-export type CardEnv = { readonly load: Loader; readonly adopt: Adopt; readonly size: CellSize };
+export type CardArt = {
+  readonly blocks: Promise<PoseBlocks>;
+  readonly sheetUrl: Promise<string>;
+};
+export type Loader = (pet: LibraryPet, signal: AbortSignal) => CardArt;
+export type CardEnv = {
+  readonly load: Loader;
+  readonly adopt: Adopt;
+  readonly size: CellSize;
+  readonly elapsed: () => number;
+};
 
 const COPIED_MS = 2400;
 
 export type Card = {
   readonly element: HTMLLIElement;
   readonly ready: boolean;
-  load(): Promise<void>;
+  load(signal: AbortSignal): Promise<void>;
   draw(elapsedMs: number): void;
+  dispose(): void;
 };
 
 const span = (doc: Document, className: string, text = ''): HTMLSpanElement => {
@@ -29,7 +38,7 @@ const span = (doc: Document, className: string, text = ''): HTMLSpanElement => {
 export const createCard = (
   doc: Document,
   pet: LibraryPet,
-  { load, adopt, size }: CardEnv,
+  { load, adopt, size, elapsed }: CardEnv,
 ): Card => {
   const thumb = doc.createElement('img');
   thumb.className = 'lib-thumb';
@@ -86,12 +95,14 @@ export const createCard = (
   element.className = 'lib-card';
   element.append(stage, caption);
 
-  let art: CardArt | null = null;
+  let poseBlocks: PoseBlocks | null = null;
+  let sheetUrl: string | null = null;
   let loading: Promise<void> | null = null;
+  let disposed = false;
   let shown = '';
 
   const show = ({ pose, frame }: Showing) => {
-    if (art === null) {
+    if (poseBlocks === null) {
       return;
     }
     const key = `${pose}-${frame}`;
@@ -102,28 +113,49 @@ export const createCard = (
     const crop = sheetCrop(pet.poses, pose, frame);
     sheet.style.backgroundSize = crop.size;
     sheet.style.backgroundPosition = crop.position;
-    const poseBlocks = art.blocks[pose];
-    const index = blockFrameIndex(frame, pet.poses[pose].count, poseBlocks.length);
-    paintBlocks(blocks, poseBlocks[index]!, size);
+    const frames = poseBlocks[pose];
+    const index = blockFrameIndex(frame, pet.poses[pose].count, frames.length);
+    paintBlocks(blocks, frames[index]!, size);
+  };
+
+  const release = () => {
+    if (sheetUrl !== null) {
+      URL.revokeObjectURL(sheetUrl);
+    }
+  };
+
+  const fetchArt = async (signal: AbortSignal) => {
+    const art = load(pet, signal);
+    await Promise.allSettled([
+      art.blocks.then((loaded) => {
+        if (!disposed) {
+          poseBlocks = loaded;
+          show(showingAt(pet, elapsed()));
+        }
+      }),
+      art.sheetUrl.then((url) => {
+        sheetUrl = url;
+        if (disposed) {
+          release();
+          return;
+        }
+        sheet.style.backgroundImage = `url("${url}")`;
+        sheet.hidden = false;
+        thumb.hidden = true;
+      }),
+    ]);
   };
 
   return {
     element,
     get ready() {
-      return art !== null;
+      return poseBlocks !== null;
     },
-    load: () => {
-      loading ??= load(pet).then(
-        (loaded) => {
-          art = loaded;
-          sheet.style.backgroundImage = `url("${loaded.sheetUrl}")`;
-          sheet.hidden = false;
-          thumb.hidden = true;
-        },
-        () => undefined,
-      );
-      return loading;
-    },
+    load: (signal) => (loading ??= fetchArt(signal)),
     draw: (elapsedMs) => show(showingAt(pet, elapsedMs)),
+    dispose: () => {
+      disposed = true;
+      release();
+    },
   };
 };
