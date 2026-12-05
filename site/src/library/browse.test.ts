@@ -50,7 +50,13 @@ const mount = (initial: Query = EMPTY_QUERY) => {
   const buttons = () => [...grid.querySelectorAll('.lib-notice button')].map((b) => b.textContent);
   const count = () => regions.results.querySelector('h2')?.textContent;
   const sort = regions.results.querySelector<HTMLSelectElement>('select')!;
-  return { ...kit, names, input, sort, notice, buttons, count, grid };
+  const spot = () => grid.querySelector('.lib-spot');
+  const heading = () => spot()?.querySelector('h3')?.textContent;
+  const link = (name: string) =>
+    [...grid.querySelectorAll<HTMLAnchorElement>('.lib-name a')].find(
+      (a) => a.textContent === name,
+    )!;
+  return { ...kit, names, input, sort, notice, buttons, count, grid, spot, heading, link, regions };
 };
 
 describe('the library grid follows the controls', () => {
@@ -118,5 +124,61 @@ describe('the library when nothing matches', () => {
       expect(button.type).toBe('button');
       expect(button.tabIndex).toBe(0);
     }
+  });
+});
+
+describe('a link to one pet', () => {
+  const fox = (extra: Partial<Query> = {}) =>
+    mount({ ...EMPTY_QUERY, pet: 'fox-1' as never, ...extra });
+
+  test('opens on that pet above the grid and keeps the count of the whole library', () => {
+    const { heading, spot, names, count } = fox();
+    expect(heading()).toBe('Meet Rusty.');
+    expect(spot()?.querySelectorAll('.lib-adopt')).toHaveLength(1);
+    expect(names()).toHaveLength(5);
+    expect(count()).toBe('4 pets');
+  });
+
+  test('a card name is a link to its own address', () => {
+    const { link } = mount();
+    expect(link('Mochi').getAttribute('href')).toBe('?pet=cat-2');
+  });
+
+  test('pressing a name opens that pet, adds a history entry and moves focus to it', () => {
+    const { link, click, heading, window, document, spot } = mount();
+    const before = window.history.length;
+    click(link('Mochi'));
+    expect(heading()).toBe('Meet Mochi.');
+    expect(window.location.search).toBe('?pet=cat-2');
+    expect(window.history.length).toBe(before + 1);
+    expect(document.activeElement).toBe(spot()?.querySelector('h3') ?? null);
+  });
+
+  test('a modified click is left to the browser', () => {
+    const { link, window, spot } = mount();
+    link('Mochi').dispatchEvent(
+      new window.MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }) as never,
+    );
+    expect(spot()).toBeNull();
+  });
+
+  test('Back to the library drops the pet and keeps the other filters', () => {
+    const { regions, click, spot, window, names, grid } = fox();
+    click(regions.chips.querySelector('[data-kind="fox"]')!);
+    expect(window.location.search).toBe('?kind=fox&pet=fox-1');
+    click(
+      [...grid.querySelectorAll('.lib-spot button')].find(
+        (b) => b.textContent === 'Back to the library',
+      )!,
+    );
+    expect(spot()).toBeNull();
+    expect(window.location.search).toBe('?kind=fox');
+    expect(names()).toEqual(['Rusty', 'Ember']);
+  });
+
+  test('typing a search leaves the single pet view', () => {
+    const { input, type, spot } = fox();
+    type(input, 'ember');
+    expect(spot()).toBeNull();
   });
 });
