@@ -116,6 +116,32 @@ components:
     height: '36px'
   fabric-tag-hover:
     backgroundColor: '{colors.tag-linen-hover}'
+  library-search:
+    backgroundColor: '{colors.oat-cream-raised}'
+    textColor: '{colors.dark-roast}'
+    rounded: '{rounded.md}'
+    height: '56px'
+    padding: '0 56px 0 52px'
+  kind-chip:
+    backgroundColor: 'transparent'
+    textColor: '{colors.dark-roast-soft}'
+    rounded: '{rounded.pill}'
+    height: '36px'
+    padding: '0 14px'
+  kind-chip-selected:
+    backgroundColor: '{colors.dark-roast}'
+    textColor: '{colors.oat-cream}'
+  adopt-button:
+    backgroundColor: '{colors.dark-roast}'
+    textColor: '{colors.oat-cream}'
+    rounded: '{rounded.pill}'
+    height: '40px min'
+    padding: '0 16px'
+  library-toast:
+    backgroundColor: '{colors.terminal-roast}'
+    textColor: '{colors.terminal-text}'
+    rounded: '{rounded.md}'
+    padding: '12px 16px'
 ---
 
 # Design System: agent-pets
@@ -126,11 +152,13 @@ components:
 
 The page is a warm, sunlit room and the terminal is a real window in it. An oat-cream ground holds one dark terminal window with a native edge, tabs and shadow, and the pets live inside it. A few of them also lounge outside: a cat asleep on the word "Pets" in the headline, and a crab pottering along the top edge of the window, waiting to be let in. Everything else stays quiet: dark-roast ink, generous air, a few short sections on one 960px column.
 
+A second page, the library at `/agent-pets/library/`, is where visitors find more pets to adopt. It has no terminal window. It is a search-first catalog on the same cream ground, with each pet in a card whose dark well is the terminal's ground.
+
 The mood is warm, cozy and a little playful, never marketing. Warmth comes from the cream ground, the rounded display face, the ember accent and the pets themselves, not from gradients, fields of color or ornament. The terminal stays believable: dark in both color schemes, monospace, a tab bar like Ghostty or macOS Terminal. The page follows the system scheme, warm light or warm dark, with no manual toggle.
 
 **Key Characteristics:**
 
-- Oat-cream (or night ground) and ink, with ember as the one accent: the first headline word, links, caret, focus.
+- Oat-cream (or night ground) and ink, with ember as the one accent: one word in each page's headline, links, caret, focus.
 - A dark, warm terminal window in both schemes, at most 960px wide, casting a soft natural shadow.
 - One tab per harness in the window's title bar.
 - Fredoka headings, Figtree reading text, JetBrains Mono only for terminals and commands.
@@ -142,7 +170,7 @@ A roasted-coffee-and-oats palette with one ember accent; every neutral leans war
 
 ### Primary
 
-- **Ember** (ember; night-ember): the first word of the headline ("Pets"), caret, text selection and focus ring on the page. **Ember Ink** (ember-ink; night-ember-ink) is the link color, darker for reading on cream.
+- **Ember** (ember; night-ember): the first word of the home headline ("Pets") and the last word of the library's ("pet."), caret, text selection and focus ring on the page. **Ember Ink** (ember-ink; night-ember-ink) is the link color, darker for reading on cream.
 
 ### Secondary
 
@@ -154,7 +182,7 @@ A roasted-coffee-and-oats palette with one ember accent; every neutral leans war
 - **Oat Cream** (oat-cream; night-ground): the page ground. **Oat Cream Raised** (oat-cream-raised; night-ground-raised): inline command wells, cards, the Install panel.
 - **Dark Roast** (dark-roast; night-ink): headings and body. **Dark Roast Soft** (dark-roast-soft; night-ink-soft): the lead, section leads, footer, blocks note.
 - **Oat Line** (oat-line; night-line): hairlines, the footer rule, inline code borders, scrollbar.
-- **Terminal Roast** (terminal-roast; night-terminal-roast), **Terminal Bar**, **Terminal Text**, **Terminal Dim**, **Terminal Line**, **Terminal Ember**, **Terminal Tab Hover**: the terminal's own world. Every harness screen and every pet card well sits on terminal roast, and the selected tab is terminal roast too, so it joins the screen. Harnesses share Terminal Text, Terminal Dim and Terminal Bar as their neutrals and keep only their own accents.
+- **Terminal Roast** (terminal-roast; night-terminal-roast), **Terminal Bar**, **Terminal Text**, **Terminal Dim**, **Terminal Line**, **Terminal Ember**, **Terminal Tab Hover**: the terminal's own world. Every harness screen, every pet card well and the library's Adopt toast sit on terminal roast, and the selected tab is terminal roast too, so it joins the screen. Harnesses share Terminal Text, Terminal Dim and Terminal Bar as their neutrals and keep only their own accents.
 
 ### Named Rules
 
@@ -174,7 +202,7 @@ A roasted-coffee-and-oats palette with one ember accent; every neutral leans war
 
 ### Hierarchy
 
-- **Display** (600, clamp 2.75rem to 5.25rem, 0.98, -0.02em): the two-line hero headline. "Pets" is set in ember.
+- **Display** (600, clamp 2.75rem to 5.25rem, 0.98, -0.02em): the two-line hero headline, where "Pets" is set in ember, and the library's "Adopt a pet.", where "pet." is.
 - **Title** (600, clamp 1.6rem to 2.25rem, 1.05): section headings (Install, Meet the pets).
 - **Lead** (400, clamp 1.05rem to 1.25rem, 1.55): the sentence beside the headline, in soft ink.
 - **Body** (400, 1rem, 1.55): reading text, max 68ch, pretty wrapping.
@@ -183,7 +211,7 @@ A roasted-coffee-and-oats palette with one ember accent; every neutral leans war
 
 ### Named Rules
 
-**The Mono Means Terminal Rule.** JetBrains Mono appears only inside the terminal and in commands (`/pet ...`, install lines). Never for labels, numbers or decoration.
+**The Mono Means Terminal Rule.** JetBrains Mono appears only inside the terminal and in commands (`/pet ...`, install lines, the library's copy-failed field), plus the `/` key hint in the library's search box. Never for labels, numbers or decoration.
 
 ## Layout
 
@@ -193,13 +221,19 @@ The hero fills at least one small-viewport height. At the top, the headline take
 
 At 760px and below, the hero copy stacks (headline, lead, link). At 640px and below, the title bar takes two rows: the dots and the Pictures/Blocks toggle on top, the tab bar full width beneath.
 
+### Library page
+
+The library uses the same 960px column and gutter. A slim top row holds the "agent-pets" wordmark (Fredoka 600, 1.375rem, ink, linking home) on the left and a "Get agent-pets" link to the home page's Install on the right. 48px below it, the intro holds the "Adopt a pet." heading and a one-sentence lead, at most 36rem wide. Then come the search box, the kind chips, the results bar and the grid, 24px apart, and a soft-ink line under the grid that names the four starter pets and links to them on the home page. The home page's footer closes the page.
+
+The grid has 4 columns, 3 at 960px and below, 2 at 720px and below, and 1 at 340px and below. At 640px and below, the chips become one sideways-scrolling row, the results bar stacks the count over Clear filters, and the spotlight stacks its note above its card.
+
 ## Elevation & Depth
 
 Flat page, one lifted object. The ground and sections are flat; the terminal window casts the only large shadow, layered like a native window: a 1px edge ring, a tight contact shadow and two long soft drops in warm brown. Dark mode swaps the brown for black at higher opacity and the edge ring for a faint light one, so the window's edge still reads on the night ground. A 1px inner highlight runs along the window's top edge.
 
 ### Shadow Vocabulary
 
-- **Window** (`--shadow-window`: `0 0 0 1px rgb(43 29 20 / 0.16), 0 1px 2px rgb(74 30 6 / 0.1), 0 22px 44px -18px rgb(74 30 6 / 0.38), 0 50px 90px -40px rgb(74 30 6 / 0.3)`): the terminal window. Nothing else.
+- **Window** (`--shadow-window`: `0 0 0 1px rgb(43 29 20 / 0.16), 0 1px 2px rgb(74 30 6 / 0.1), 0 22px 44px -18px rgb(74 30 6 / 0.38), 0 50px 90px -40px rgb(74 30 6 / 0.3)`): the terminal window, and the library's Adopt toast, a small piece of terminal floating over the page. Nothing else.
 - **Tag** (`0 1px 3px rgb(74 30 6 / 0.25)`): a blurred lift under fabric-tag chips.
 
 ### Named Rules
@@ -208,7 +242,7 @@ Flat page, one lifted object. The ground and sections are flat; the terminal win
 
 ## Shapes
 
-Soft but not bubbly: 14px on the terminal window (a native window radius), 9px on the top corners of a tab, 22px on cards and the Install panel, 8px small (inline code, focus ring), and full pills for tags and toggles. Title-bar dots are 12px circles.
+Soft but not bubbly: 14px on the terminal window (a native window radius), the library's search box and its toast, 9px on the top corners of a tab, 22px on cards, notices and the Install panel, 8px small (inline code, focus ring), and full pills for tags, toggles, kind chips, the sort menu, and the Adopt and Show more buttons. Title-bar dots are 12px circles.
 
 ## Components
 
@@ -244,7 +278,7 @@ Pets sit on the 10 by 21 px cell grid: a picture is the shipped 100 by 84 PNG dr
 
 ### Pet cards
 
-One card per kind in an auto-fit grid (min 10rem): oat-cream-raised with a 1px oat-line border and 22px corners. Inside, a terminal-roast well (14px corners) shows the picture and the blocks side by side with "picture" and "blocks" captions in terminal dim, then the kind name in Fredoka, the pose word in soft ink and the `/pet add <kind>` command. The whole card is one button that types the command.
+One card per kind in an auto-fit grid (min 10rem): oat-cream-raised with a 1px oat-line border and 22px corners. Inside, a terminal-roast well (14px corners) shows the picture and the blocks side by side with "picture" and "blocks" captions in terminal dim, then the kind name in Fredoka, the pose word in soft ink and the `/pet add <kind>` command. The whole card is one button that types the command. The well and its figures (`.pet-stage` in `src/shared/pet-well.css`) are shared with the library card, and both cards cycle walking, sitting, sleeping and playing for 3.2 seconds each.
 
 ### Install tabs
 
@@ -256,7 +290,7 @@ Pill tabs (44px tall) with a 1px oat-line border and soft ink; the selected tab 
 
 ### Links
 
-Ember ink, 1.5px underline offset 0.2em, thickening to 2.5px on hover.
+Ember ink, 1.5px underline offset 0.2em, thickening to 2.5px on hover. The library's text buttons (Clear filters, See all, Back to the library, Try again, the search suggestion) look the same at weight 600.
 
 ## Do's and Don'ts
 
@@ -264,7 +298,7 @@ Ember ink, 1.5px underline offset 0.2em, thickening to 2.5px on hover.
 
 - **Do** ship pet art as-is from `harnesses/claude-code/art`: 2x frames, one 100x84px picture per 5x2-cell box. Never redraw, rescale or recolor a pet.
 - **Do** keep the terminal a dark, believable window in both color schemes: real tabs, a native edge, a soft shadow.
-- **Do** honour reduced motion for page decoration (the crab's walk, scroll and entrance effects), and keep the pets animating always; they are the product.
+- **Do** honour reduced motion for page decoration (the crab's walk, scroll and entrance effects, the library toast's rise and Adopt's press), and keep the pets animating always; they are the product.
 - **Do** use the 2px focus ring offset 3px, recolored per surface: ember on the page, terminal ember in the terminal (inset 4px on tabs).
 - **Do** name the harnesses as their users know them: Claude Code, OpenCode, Pi, omp, Kilo.
 
