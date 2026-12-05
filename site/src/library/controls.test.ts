@@ -116,6 +116,25 @@ describe('library controls', () => {
     expect(document.activeElement).toBe(chip('cat'));
   });
 
+  test('deselecting a kind past the first few puts focus on the more button', () => {
+    const { chip, click, regions, document } = mount(
+      'https://example.test/agent-pets/library/?kind=yak',
+    );
+    chip('yak').focus();
+    click(chip('yak'));
+    expect(document.activeElement).toBe(regions.chips.querySelector('.chip-more'));
+  });
+
+  test('a chip that turns off and has no matches hands focus to the search box', () => {
+    const { chip, click, input, document } = mount(
+      'https://example.test/agent-pets/library/?q=mochi&kind=fox',
+      true,
+    );
+    chip('fox').focus();
+    click(chip('fox'));
+    expect(document.activeElement).toBe(input);
+  });
+
   test('more kinds opens the rest of the chips', () => {
     const { regions, click } = mount();
     const chips = () => regions.chips.querySelectorAll('.chip').length;

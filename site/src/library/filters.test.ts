@@ -71,6 +71,32 @@ describe('kind chips', () => {
   });
 });
 
+describe('chip focus', () => {
+  const rerender = (container: HTMLElement, facets: KindFacet[], selected: string[]) =>
+    renderChips(
+      container,
+      { facets, selected: new Set(selected as Kind[]), expanded: false, compact: false },
+      () => {},
+      () => {},
+    );
+
+  test('moves to the more button when the focused chip leaves the row', () => {
+    const facets = many(VISIBLE_KINDS + 3);
+    const last = facets.at(-1)!.kind;
+    const { container, document } = chips(facets, [last]);
+    container.querySelector<HTMLElement>(`[data-kind="${last}"]`)!.focus();
+    expect(rerender(container, facets, [])).toBe(true);
+    expect(document.activeElement).toBe(container.querySelector('[data-more]'));
+  });
+
+  test('reports lost focus when there is no more button to take it', () => {
+    const facets = many(3);
+    const { container } = chips(facets, [facets[2]!.kind]);
+    container.querySelector<HTMLElement>(`[data-kind="${facets[2]!.kind}"]`)!.focus();
+    expect(rerender(container, facets.slice(0, 2), [])).toBe(false);
+  });
+});
+
 describe('results bar', () => {
   const mount = () => {
     const kit = setup();

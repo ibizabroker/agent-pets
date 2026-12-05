@@ -84,7 +84,7 @@ export const mountControls = (
 
   const render = () => {
     const results = arrange(catalog.pets, query);
-    renderChips(
+    const kept = renderChips(
       regions.chips,
       {
         facets: kindFacets(catalog.pets, query),
@@ -98,6 +98,9 @@ export const mountControls = (
         render();
       },
     );
+    if (!kept) {
+      search.focus();
+    }
     bar.render({
       label: countLabel(shown(results), catalog.pets.length),
       sort: query.sort,
