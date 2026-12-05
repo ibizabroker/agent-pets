@@ -2,11 +2,10 @@ import '../styles/index.css';
 import '../shared/pet-well.css';
 import './library.css';
 import './cards.css';
-import { mountBrowse } from './browse';
 import { mountGrid } from './grid';
-import { queryFromParams } from './query';
 import { region } from './regions';
-import { problemNote, readCatalog } from './source';
+import { readCatalog } from './source';
+import { startLibrary } from './start';
 import { watchStuck } from './stuck';
 
 watchStuck(region('search'));
@@ -20,15 +19,8 @@ const grid = mountGrid(slot, {
   },
 });
 
-const catalog = await readCatalog('./index.json');
-if (catalog === null) {
-  slot.replaceChildren(problemNote(document));
-} else {
-  const initial = queryFromParams(new URLSearchParams(location.search), catalog);
-  mountBrowse(
-    { search: region('search'), chips: region('chips'), results: region('results') },
-    catalog,
-    initial,
-    grid,
-  );
-}
+await startLibrary(
+  { search: region('search'), chips: region('chips'), results: region('results'), grid: slot },
+  grid,
+  () => readCatalog('./index.json'),
+);

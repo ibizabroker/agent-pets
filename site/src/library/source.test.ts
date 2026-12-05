@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { Window } from 'happy-dom';
 import { rawPet } from './fixtures';
-import { problemNote, readCatalog } from './source';
+import { readCatalog } from './source';
 
 const reply = (response: Response) => (async () => response) as unknown as typeof fetch;
 
@@ -28,12 +27,5 @@ describe('reading the library index', () => {
       throw new TypeError('offline');
     }) as unknown as typeof fetch;
     expect(await readCatalog('./index.json', offline)).toBeNull();
-  });
-});
-
-describe('the note shown when the pets did not load', () => {
-  test('is a short plain sentence', () => {
-    const note = problemNote(new Window().document as unknown as Document);
-    expect(note.textContent).toBe('The pets did not load. Reload the page to try again.');
   });
 });
