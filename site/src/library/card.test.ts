@@ -52,6 +52,11 @@ describe('a library card before its art loads', () => {
     expect(card.element.textContent).not.toContain('cat-1');
   });
 
+  test('keeps a long name on one line and offers it whole as a title', () => {
+    const { card } = open(art);
+    expect(card.element.querySelector<HTMLElement>('.lib-name')!.title).toBe('Loaf');
+  });
+
   test('keeps the picture and blocks in a well hidden from screen readers', () => {
     const { card } = open(art);
     const stage = card.element.querySelector('.pet-stage')!;
@@ -77,6 +82,23 @@ describe('a library card once its art loads', () => {
     expect(sheet.style.backgroundImage).toContain('pets/cat-1/sheet.png');
     expect(sheet.style.backgroundPosition).toBe('0px 0px');
     expect(cells()).toEqual(Array(10).fill('a'));
+  });
+
+  test('says what the pet is doing under the well, as the home card does', async () => {
+    const {
+      card,
+      card: { element },
+    } = open(art);
+    await card.load(signal);
+    const word = () => element.querySelector('.lib-pose')!.textContent;
+    card.draw(0);
+    expect(word()).toBe('walking');
+    card.draw(3200);
+    expect(word()).toBe('sitting');
+    card.draw(6400);
+    expect(word()).toBe('sleeping');
+    card.draw(9600);
+    expect(word()).toBe('playing');
   });
 
   test('moves through the poses 3.2 seconds apart, a row of the sheet each', async () => {
