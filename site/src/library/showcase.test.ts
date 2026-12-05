@@ -181,6 +181,26 @@ describe('when art loads', () => {
     expect(loads).toEqual(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-6']);
   });
 
+  test('keeps watching a queued card until its load starts, so one that left is dropped', async () => {
+    const { near, cards, loads, releases, settle } = open({ hold: true, count: 6 });
+    cards.forEach((card) => near.report(card, true));
+    await settle();
+    expect(loads).toEqual(['cat-1', 'cat-2', 'cat-3', 'cat-4']);
+    expect(cards.map((card) => near.watching.has(card))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
+    near.report(cards[4]!, false);
+    releases[0]!();
+    await settle();
+    expect(loads).toEqual(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-6']);
+    expect(near.watching.has(cards[4]!)).toBe(true);
+  });
+
   test('aborts loads in flight and draws nothing into a cleared card', async () => {
     const { showcase, near, cards, signals, releases, settle } = open({ hold: true });
     near.report(cards[0]!, true);
