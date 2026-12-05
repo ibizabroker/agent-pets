@@ -1,8 +1,11 @@
 import '../styles/index.css';
+import '../shared/pet-well.css';
 import './library.css';
+import './cards.css';
 import { parseCatalog } from './catalog';
 import { mountControls } from './controls';
-import { queryFromParams } from './query';
+import { mountGrid } from './grid';
+import { arrange, queryFromParams } from './query';
 import { watchStuck } from './stuck';
 
 const at = (name: string): HTMLElement => {
@@ -15,10 +18,22 @@ const at = (name: string): HTMLElement => {
 
 watchStuck(at('search'));
 
+const slot = at('grid');
+const style = getComputedStyle(slot);
+const grid = mountGrid(slot, {
+  size: {
+    width: parseFloat(style.getPropertyValue('--term-col')),
+    height: parseFloat(style.getPropertyValue('--term-row')),
+  },
+});
+
 const catalog = parseCatalog(await (await fetch('./index.json')).json());
+const initial = queryFromParams(new URLSearchParams(location.search), catalog);
+const results = arrange(catalog.pets, initial);
+grid.render(results.layout === 'flat' ? results.pets : []);
 mountControls(
   { search: at('search'), chips: at('chips'), results: at('results') },
   catalog,
-  queryFromParams(new URLSearchParams(location.search), catalog),
+  initial,
   () => {},
 );
