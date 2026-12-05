@@ -17,10 +17,7 @@ export type Card = {
   readonly ready: boolean;
   load(): Promise<void>;
   draw(elapsedMs: number): void;
-  still(): void;
 };
-
-const STILL: Showing = { pose: 'sit', frame: 0 };
 
 const span = (doc: Document, className: string, text = ''): HTMLSpanElement => {
   const node = doc.createElement('span');
@@ -128,6 +125,5 @@ export const createCard = (
       return loading;
     },
     draw: (elapsedMs) => show(showingAt(pet, elapsedMs)),
-    still: () => show(STILL),
   };
 };
