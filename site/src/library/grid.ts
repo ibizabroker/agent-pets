@@ -81,8 +81,22 @@ const spotlightOf = (
     button,
   );
   const spot = el(doc, 'section', 'lib-spot');
-  spot.append(cardList(doc, showcase, [pet]), note);
+  spot.append(note, cardList(doc, showcase, [pet]));
   return spot;
+};
+
+const without = (body: GridBody, spotlight: LibraryPet | null): GridBody => {
+  if (spotlight === null || body.layout === 'notice') {
+    return body;
+  }
+  const others = (pets: readonly LibraryPet[]) => pets.filter((pet) => pet.id !== spotlight.id);
+  if (body.layout === 'flat') {
+    return { ...body, pets: others(body.pets) };
+  }
+  const groups = body.groups
+    .map((group) => ({ ...group, newest: others(group.newest) }))
+    .filter((group) => group.newest.length > 0);
+  return { ...body, groups };
 };
 
 export const mountGrid = (
@@ -134,13 +148,14 @@ export const mountGrid = (
       if (view.spotlight !== null) {
         parts.push(spotlightOf(doc, showcase, view.spotlight, view.back));
       }
-      if (view.body.layout === 'notice') {
-        parts.push(view.body.notice);
-      } else if (view.body.layout === 'grouped') {
-        const { groups, seeAll } = view.body;
+      const body = without(view.body, view.spotlight);
+      if (body.layout === 'notice') {
+        parts.push(body.notice);
+      } else if (body.layout === 'grouped') {
+        const { groups, seeAll } = body;
         parts.push(...groups.map((group) => groupOf(doc, showcase, group, seeAll)));
-      } else if (view.body.pets.length > 0) {
-        parts.push(...flat(view.body.pets));
+      } else if (body.pets.length > 0) {
+        parts.push(...flat(body.pets));
       }
       slot.replaceChildren(...parts);
     },
