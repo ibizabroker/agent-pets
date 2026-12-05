@@ -246,3 +246,76 @@
     transform: none;
   }
 }
+
+.lib-notice {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.lib-notice h3 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.lib-notice p {
+  max-width: 40ch;
+  color: var(--ink-soft);
+}
+
+.lib-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-5);
+  padding-top: var(--space-2);
+}
+
+.lib-skeleton :is(.pet-caption, .lib-name, .lib-pose, .lib-kind, .lib-adopt) {
+  color: transparent;
+  user-select: none;
+}
+
+.lib-skeleton :is(.lib-name, .lib-kind) {
+  align-self: center;
+  width: 45%;
+  background: var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.lib-skeleton .lib-adopt {
+  background: var(--line);
+  border-color: var(--line);
+}
+
+.lib-ghost-search {
+  height: 56px;
+  background: var(--ground-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.lib-ghost-bar {
+  width: 12rem;
+  height: 40px;
+  background: var(--line);
+  border-radius: var(--radius-pill);
+}
+
+.lib-ghost-chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow: hidden;
+}
+
+.lib-ghost-chips span {
+  flex: none;
+  width: 5.5rem;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+}
