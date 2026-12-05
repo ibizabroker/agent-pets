@@ -9,6 +9,7 @@ export type ChipsView = {
   readonly facets: readonly KindFacet[];
   readonly selected: ReadonlySet<Kind>;
   readonly expanded: boolean;
+  readonly compact: boolean;
 };
 
 export const renderChips = (
@@ -23,7 +24,8 @@ export const renderChips = (
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', 'Kind');
   const visible = view.facets.filter(
-    (facet, index) => view.expanded || index < VISIBLE_KINDS || view.selected.has(facet.kind),
+    (facet, index) =>
+      view.compact || view.expanded || index < VISIBLE_KINDS || view.selected.has(facet.kind),
   );
   for (const { kind, count } of visible) {
     const on = view.selected.has(kind);
@@ -37,7 +39,7 @@ export const renderChips = (
     group.append(chip);
   }
   const hidden = view.facets.length - visible.length;
-  if (hidden > 0 || (view.expanded && view.facets.length > VISIBLE_KINDS)) {
+  if (!view.compact && (hidden > 0 || (view.expanded && view.facets.length > VISIBLE_KINDS))) {
     const more = el(
       container,
       'button',
@@ -58,4 +60,11 @@ export const renderChips = (
         : group.querySelector<HTMLElement>('[data-more]');
     same?.focus();
   }
+};
+
+export const revealSelected = (container: HTMLElement): void => {
+  container.querySelector<HTMLElement>('.chip[aria-pressed="true"]')?.scrollIntoView({
+    block: 'nearest',
+    inline: 'nearest',
+  });
 };

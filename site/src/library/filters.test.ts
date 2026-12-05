@@ -9,14 +9,14 @@ const facet = (kind: string, count: number): KindFacet => ({ kind: kind as Kind,
 const many = (n: number): KindFacet[] =>
   Array.from({ length: n }, (_, i) => facet(`kind-${'a'.repeat(i + 1)}`, 5));
 
-const chips = (facets: KindFacet[], selected: string[] = [], expanded = false) => {
+const chips = (facets: KindFacet[], selected: string[] = [], expanded = false, compact = false) => {
   const kit = setup();
   const container = kit.slot('chips');
   const toggled: string[] = [];
   let expands = 0;
   renderChips(
     container,
-    { facets, selected: new Set(selected as Kind[]), expanded },
+    { facets, selected: new Set(selected as Kind[]), expanded, compact },
     (kind) => toggled.push(kind),
     () => (expands += 1),
   );
@@ -43,6 +43,12 @@ describe('kind chips', () => {
     const { names } = chips(facets, [facets.at(-1)!.kind]);
     expect(names().length).toBe(VISIBLE_KINDS + 2);
     expect(names().at(-1)).toBe('2 more kinds');
+  });
+
+  test('on a phone show every kind in the row and no more button', () => {
+    const { names } = chips(many(VISIBLE_KINDS + 12), [], false, true);
+    expect(names().length).toBe(VISIBLE_KINDS + 12);
+    expect(names().some((name) => /more|Fewer/.test(name!))).toBe(false);
   });
 
   test('expanded shows every kind and offers fewer', () => {

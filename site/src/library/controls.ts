@@ -1,6 +1,6 @@
 import type { Catalog, Kind } from './catalog';
 import { mountBar } from './bar';
-import { renderChips } from './chips';
+import { renderChips, revealSelected } from './chips';
 import {
   arrange,
   countLabel,
@@ -11,6 +11,13 @@ import {
   type Results,
 } from './query';
 import { mountSearch } from './search';
+
+export type Phone = {
+  readonly matches: boolean;
+  readonly addEventListener: (type: 'change', listener: () => void) => void;
+};
+
+export const PHONE_QUERY = '(max-width: 640px)';
 
 export type ControlRegions = {
   readonly search: HTMLElement;
@@ -38,8 +45,10 @@ export const mountControls = (
   catalog: Catalog,
   initial: Query,
   onChange: (query: Query, results: Results) => void,
+  phone?: Phone,
 ): void => {
   const win = regions.search.ownerDocument.defaultView!;
+  const narrow = phone ?? win.matchMedia(PHONE_QUERY);
   let query = initial;
   let expanded = false;
 
@@ -81,6 +90,7 @@ export const mountControls = (
         facets: kindFacets(catalog.pets, query),
         selected: query.kinds,
         expanded,
+        compact: narrow.matches,
       },
       toggle,
       () => {
@@ -103,9 +113,11 @@ export const mountControls = (
     render();
   };
 
-  win.addEventListener('popstate', () =>
-    update(queryFromParams(new URLSearchParams(win.location.search), catalog), 'none'),
-  );
+  win.addEventListener('popstate', () => {
+    update(queryFromParams(new URLSearchParams(win.location.search), catalog), 'none');
+    revealSelected(regions.chips);
+  });
+  narrow.addEventListener('change', render);
   win.document.addEventListener('keydown', (event) => {
     if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       if (!isTyping(event.target)) {
@@ -116,4 +128,5 @@ export const mountControls = (
   });
 
   render();
+  revealSelected(regions.chips);
 };
