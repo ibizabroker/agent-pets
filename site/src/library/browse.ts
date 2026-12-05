@@ -46,6 +46,7 @@ export const mountBrowse = (
 ): void => {
   const doc = regions.results.ownerDocument;
   const known = vocabulary(catalog.pets);
+  const byId = new Map(catalog.pets.map((pet) => [pet.id, pet]));
   mountControls(
     regions,
     catalog,
@@ -59,7 +60,18 @@ export const mountBrowse = (
               layout: 'notice',
               notice: emptyNotice(doc, query, suggestQuery(query.q, known), controls),
             };
-      grid.render(body);
+      grid.render({
+        body,
+        spotlight: query.pet === null ? null : (byId.get(query.pet) ?? null),
+        open: (pet) => {
+          controls.go((current) => ({ ...current, pet: pet.id }), 'push');
+          grid.focus('spotlight');
+        },
+        back: () => {
+          controls.go((current) => ({ ...current, pet: null }), 'push');
+          grid.focus('first');
+        },
+      });
     },
     phone,
   );

@@ -31,6 +31,7 @@ const open = (load: () => CardArt, adopt: Adopt = async () => true) => {
       return load();
     },
     adopt,
+    open: () => {},
     size,
     elapsed: () => 0,
   });
