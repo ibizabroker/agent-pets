@@ -9,7 +9,7 @@ export const paintBlocks = (
 ): void => {
   target.replaceChildren(
     ...cells.flat().map((cell) => {
-      const node = document.createElement('span');
+      const node = target.ownerDocument.createElement('span');
       node.className = 'pet-cell';
       paintCell(node, cell, size);
       return node;
