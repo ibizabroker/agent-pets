@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "cat-2",
+  "species": "cat",
+  "name": "Socks",
+  "emoji": "🐱",
+  "version": 1,
+  "added": "2026-12-04",
+  "facing": "right",
+  "box": {
+    "columns": 5,
+    "rows": 2
+  },
+  "poses": {
+    "walk": {
+      "count": 6,
+      "fps": 10.2
+    },
+    "sit": {
+      "count": 12,
+      "fps": 4
+    },
+    "sleep": {
+      "count": 6,
+      "fps": 1.9
+    },
+    "play": {
+      "count": 8,
+      "fps": 10
+    }
+  },
+  "behavior": {
+    "walkSpeed": 4,
+    "play": true
+  }
+}
