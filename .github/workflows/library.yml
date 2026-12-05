@@ -47,3 +47,6 @@ jobs:
 
       - name: Test
         run: bun run test:library
+
+      - name: Check pets
+        run: bun run --cwd library check
