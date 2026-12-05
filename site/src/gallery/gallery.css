@@ -30,46 +30,6 @@
   border-radius: var(--radius-lg);
 }
 
-.pet-stage {
-  display: flex;
-  justify-content: center;
-  align-items: end;
-  gap: var(--space-7);
-  padding: var(--space-5) var(--space-4) var(--space-3);
-  background: var(--term-bg);
-  border-radius: var(--radius-md);
-}
-
-.pet-figure {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-}
-
-.pet-picture {
-  display: block;
-  width: calc(5 * var(--term-col));
-  height: calc(2 * var(--term-row));
-}
-
-.pet-blocks {
-  display: grid;
-  grid-template-columns: repeat(5, var(--term-col));
-  grid-auto-rows: var(--term-row);
-  font: var(--text-term) / var(--term-row) var(--font-mono);
-}
-
-.pet-cell {
-  overflow: hidden;
-  text-align: center;
-  white-space: pre;
-}
-
-.pet-caption {
-  font-size: var(--text-small);
-  color: var(--term-dim);
-}
-
 .pet-label {
   display: flex;
   align-items: baseline;
@@ -107,11 +67,6 @@
 
   .pet-card {
     padding: var(--space-2) var(--space-2) var(--space-3);
-  }
-
-  .pet-stage {
-    gap: var(--space-4);
-    padding-inline: var(--space-2);
   }
 
   .pet-label {
