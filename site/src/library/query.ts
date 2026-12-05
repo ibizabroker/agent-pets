@@ -1,4 +1,4 @@
-import type { Kind, LibraryPet, PetId } from './catalog';
+import type { Catalog, Kind, LibraryPet, PetId } from './catalog';
 
 export const SORTS = ['new', 'name', 'kind'] as const;
 export type Sort = (typeof SORTS)[number];
@@ -118,4 +118,36 @@ export const arrange = (pets: readonly LibraryPet[], query: Query): Results => {
 export const countLabel = (shown: number, total: number): string => {
   const noun = total === 1 ? 'pet' : 'pets';
   return shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`;
+};
+
+export const queryFromParams = (params: URLSearchParams, catalog: Catalog): Query => {
+  const q = params.get('q') ?? '';
+  const sort = params.get('sort');
+  const pet = params.get('pet') as PetId | null;
+  const kinds = (params.get('kind') ?? '')
+    .split(',')
+    .filter((kind): kind is Kind => catalog.kinds.has(kind as Kind));
+  return {
+    q: q.trim() === '' ? '' : q,
+    kinds: new Set(kinds),
+    sort: SORTS.find((known) => known === sort) ?? 'new',
+    pet: pet !== null && catalog.byId.has(pet) ? pet : null,
+  };
+};
+
+export const queryToParams = (query: Query): URLSearchParams => {
+  const params = new URLSearchParams();
+  if (query.q.trim() !== '') {
+    params.set('q', query.q);
+  }
+  if (query.kinds.size > 0) {
+    params.set('kind', [...query.kinds].sort().join(','));
+  }
+  if (query.sort !== 'new') {
+    params.set('sort', query.sort);
+  }
+  if (query.pet !== null) {
+    params.set('pet', query.pet);
+  }
+  return params;
 };
