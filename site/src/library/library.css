@@ -1,4 +1,5 @@
 @import './controls.css';
+@import './filters.css';
 
 .library-top {
   display: flex;
