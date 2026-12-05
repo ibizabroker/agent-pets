@@ -51,7 +51,7 @@ export const mountControls = (
   initial: Query,
   onChange: (query: Query, results: Results, controls: Controls) => void,
   phone?: Phone,
-): Controls => {
+): void => {
   const win = regions.search.ownerDocument.defaultView!;
   const narrow = phone ?? win.matchMedia(PHONE_QUERY);
   let query = initial;
@@ -143,5 +143,4 @@ export const mountControls = (
 
   render();
   revealSelected(regions.chips);
-  return controls;
 };

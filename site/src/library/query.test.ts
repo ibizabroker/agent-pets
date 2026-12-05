@@ -140,6 +140,12 @@ describe('arrange', () => {
     }
   });
 
+  test('kind with one kind left lists the pets flat instead of one heading', () => {
+    const result = arrange(pets, ask({ sort: 'kind', kinds: kinds('cat') }));
+    expect(result.layout === 'flat' && names(result.pets)).toEqual(['Mochi', 'Éclair', 'Biscuit']);
+    expect(arrange(pets, ask({ sort: 'kind', q: 'zzzz' }))).toEqual({ layout: 'flat', pets: [] });
+  });
+
   test('a group shows its four newest pets and the full total', () => {
     const many = Array.from({ length: 7 }, (_, i) => pet('cat', i + 1, `Cat ${i}`));
     const [group] = groupByKind(many);
@@ -148,9 +154,9 @@ describe('arrange', () => {
   });
 
   test('filters apply before grouping', () => {
-    const result = arrange(pets, ask({ sort: 'kind', q: 'cat' }));
+    const result = arrange(pets, ask({ sort: 'kind', kinds: kinds('fox', 'rabbit') }));
     expect(result.layout === 'grouped' && result.groups.map((group) => String(group.kind))).toEqual(
-      ['cat'],
+      ['fox', 'rabbit'],
     );
   });
 });

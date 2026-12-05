@@ -87,11 +87,6 @@
   border-radius: var(--radius-pill);
 }
 
-.lib-problem {
-  padding: var(--space-5) 0;
-  color: var(--ink-soft);
-}
-
 .lib-footer {
   display: grid;
   justify-items: center;
