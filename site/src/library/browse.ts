@@ -15,7 +15,10 @@ const emptyNotice = (
   if (suggestion !== null) {
     actions.unshift({
       label: `Search for “${suggestion}” instead`,
-      run: () => controls.go((current) => ({ ...current, q: suggestion }), 'push'),
+      run: () => {
+        controls.go((current) => ({ ...current, q: suggestion }), 'push');
+        doc.querySelector<HTMLInputElement>('.search-input')?.focus();
+      },
     });
   }
   return notice(doc, {

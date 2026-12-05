@@ -92,6 +92,17 @@ describe('the library when its index does not load', () => {
     expect(names()).toEqual(['Loaf', 'Rusty']);
   });
 
+  test('a retry that works moves focus to the search box', async () => {
+    const { regions, settle, started, click, document } = open();
+    await settle(null);
+    await started;
+    const retry = regions.grid.querySelector('button')!;
+    retry.focus();
+    click(retry);
+    await settle(catalog);
+    expect(document.activeElement).toBe(regions.search.querySelector('input'));
+  });
+
   test('a retry that fails again puts focus back on Try again', async () => {
     const { regions, settle, started, click, document } = open();
     await settle(null);
