@@ -281,10 +281,8 @@
 }
 
 .lib-skeleton :is(.lib-name, .lib-kind) {
-  align-self: center;
   width: 45%;
-  background: var(--line);
-  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--line), var(--line)) center / 100% 70% no-repeat;
 }
 
 .lib-skeleton .lib-adopt {
@@ -396,4 +394,19 @@
   letter-spacing: 0;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .lib-ghost-search {
+    height: 52px;
+  }
+
+  .lib-ghost-chips {
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 2px var(--gutter);
+  }
+
+  .lib-ghost-chips span {
+    height: 40px;
+  }
 }
