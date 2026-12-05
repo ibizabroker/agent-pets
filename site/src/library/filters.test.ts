@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'bun:test';
-import { mountBar } from './bar';
+import { afterEach, describe, expect, jest, test } from 'bun:test';
+import { ANNOUNCE_DELAY_MS, mountBar } from './bar';
 import type { Kind } from './catalog';
 import { renderChips, VISIBLE_KINDS } from './chips';
 import type { KindFacet } from './query';
@@ -119,6 +119,30 @@ describe('results bar', () => {
     expect(clear.hidden).toBe(false);
     bar.render({ label: '500 pets', sort: 'new', filtered: false });
     expect(clear.hidden).toBe(true);
+  });
+
+  describe('announcements', () => {
+    afterEach(() => jest.useRealTimers());
+
+    test('the count heading is not a live region', () => {
+      const { container } = mount();
+      expect(container.querySelector('h2')!.hasAttribute('aria-live')).toBe(false);
+    });
+
+    test('a hidden status says the count once, after the last change settles', () => {
+      jest.useFakeTimers();
+      const { bar, container } = mount();
+      const status = container.querySelector('[role="status"]')!;
+      bar.render({ label: '500 pets', sort: 'new', filtered: false });
+      expect(status.textContent).toBe('500 pets');
+      bar.render({ label: '37 of 500 pets', sort: 'new', filtered: true });
+      jest.advanceTimersByTime(ANNOUNCE_DELAY_MS - 1);
+      bar.render({ label: '3 of 500 pets', sort: 'new', filtered: true });
+      jest.advanceTimersByTime(ANNOUNCE_DELAY_MS - 1);
+      expect(status.textContent).toBe('500 pets');
+      jest.advanceTimersByTime(1);
+      expect(status.textContent).toBe('3 of 500 pets');
+    });
   });
 
   test('offers the three sorts, newest first by default', () => {

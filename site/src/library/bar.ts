@@ -13,6 +13,8 @@ const SORT_LABELS: ReadonlyArray<readonly [Sort, string]> = [
   ['kind', 'Grouped by kind'],
 ];
 
+export const ANNOUNCE_DELAY_MS = 500;
+
 export type Bar = { readonly render: (view: BarView) => void };
 
 export const mountBar = (
@@ -23,7 +25,10 @@ export const mountBar = (
   const bar = el(container, 'div', 'bar');
   const left = el(container, 'div', 'bar-count');
   const count = el(container, 'h2');
-  count.setAttribute('aria-live', 'polite');
+  const status = el(container, 'p', 'visually-hidden');
+  status.setAttribute('role', 'status');
+  let announced: string | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const clear = el(container, 'button', 'text-button', 'Clear filters');
   clear.type = 'button';
   clear.addEventListener('click', onClear);
@@ -46,12 +51,22 @@ export const mountBar = (
   label.htmlFor = select.id;
   const tools = el(container, 'span', 'select');
   tools.append(label, select, icon(container, '<path d="m6 9 6 6 6-6" />', 14));
-  bar.append(left, tools);
+  bar.append(left, tools, status);
   container.replaceChildren(bar);
 
   return {
     render: (view) => {
       count.textContent = view.label;
+      clearTimeout(timer);
+      if (announced === null) {
+        announced = view.label;
+        status.textContent = view.label;
+      } else if (view.label !== announced) {
+        timer = setTimeout(() => {
+          announced = view.label;
+          status.textContent = view.label;
+        }, ANNOUNCE_DELAY_MS);
+      }
       clear.hidden = !view.filtered;
       select.value = view.sort;
     },
