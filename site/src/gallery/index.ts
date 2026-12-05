@@ -1,9 +1,9 @@
 import './gallery.css';
 import '../shared/pet-well.css';
-import { cellFrameOf, POSES, type Cell, type PetKind, type Pose } from '@agent-pets/core';
+import { cellFrameOf, POSES, type PetKind, type Pose } from '@agent-pets/core';
 import { ART, frameUrl } from '../shared/art';
+import { paintBlocks } from '../shared/paint-blocks';
 import type { Site } from '../shared/site';
-import { paintCell } from '../terminal/blocks';
 import type { CellSize } from '../terminal/layout';
 import { showingAt, type Showing } from './cycle';
 
@@ -30,20 +30,6 @@ const span = (className: string, text = ''): HTMLSpanElement => {
   node.className = className;
   node.textContent = text;
   return node;
-};
-
-export const paintBlocks = (
-  target: HTMLElement,
-  cells: readonly (readonly Cell[])[],
-  size: CellSize,
-): void => {
-  target.replaceChildren(
-    ...cells.flat().map((cell) => {
-      const node = span('pet-cell');
-      paintCell(node, cell, size);
-      return node;
-    }),
-  );
 };
 
 const drawBlocks = (
