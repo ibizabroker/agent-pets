@@ -1,6 +1,6 @@
 import type { Catalog, Kind, LibraryPet, PetId } from './catalog';
 
-export const SORTS = ['new', 'name', 'kind'] as const;
+const SORTS = ['new', 'name', 'kind'] as const;
 export type Sort = (typeof SORTS)[number];
 
 export type Query = {
@@ -23,6 +23,8 @@ const KIND_ALIASES: Readonly<Record<string, readonly string[]>> = {
 
 const MAX_EDITS = 2;
 const MIN_TYPO_LENGTH = 3;
+const MAX_TYPO_LENGTH = 32;
+const MAX_TYPO_WORDS = 8;
 export const GROUP_PREVIEW = 4;
 
 const normalize = (text: string): string =>
@@ -53,8 +55,6 @@ const matchesWords = (pet: LibraryPet, wanted: readonly string[]): boolean => {
   const have = wordsOf(pet);
   return wanted.every((word) => have.some((candidate) => candidate.startsWith(word)));
 };
-
-export const matchesText = (pet: LibraryPet, q: string): boolean => matchesWords(pet, words(q));
 
 export const filterPets = (pets: readonly LibraryPet[], query: Query): LibraryPet[] => {
   const wanted = words(query.q);
@@ -162,7 +162,7 @@ export const vocabulary = (pets: readonly LibraryPet[]): ReadonlySet<string> => 
   return known;
 };
 
-export const editDistance = (a: string, b: string): number => {
+const editDistance = (a: string, b: string): number => {
   const rows: number[][] = Array.from({ length: a.length + 1 }, (_, i) => {
     const row = new Array<number>(b.length + 1).fill(0);
     row[0] = i;
@@ -191,6 +191,9 @@ const nearestWord = (word: string, known: ReadonlySet<string>): string | null =>
     if (candidate.startsWith(word)) {
       return word;
     }
+    if (Math.abs(candidate.length - word.length) > MAX_EDITS) {
+      continue;
+    }
     const distance = editDistance(word, candidate);
     if (distance < bestDistance || (distance === bestDistance && candidate < (best ?? ''))) {
       best = candidate;
@@ -201,9 +204,13 @@ const nearestWord = (word: string, known: ReadonlySet<string>): string | null =>
 };
 
 export const suggestQuery = (q: string, known: ReadonlySet<string>): string | null => {
-  const typed = words(q);
+  const typed = words(q).slice(0, MAX_TYPO_WORDS);
   const fixed = typed.map((word) =>
-    word.length < MIN_TYPO_LENGTH ? word : nearestWord(word, known),
+    word.length < MIN_TYPO_LENGTH
+      ? word
+      : word.length > MAX_TYPO_LENGTH
+        ? null
+        : nearestWord(word, known),
   );
   if (typed.length === 0 || fixed.includes(null)) {
     return null;
