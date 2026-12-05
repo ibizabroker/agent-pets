@@ -74,7 +74,9 @@ export const mountControls = (
     (sort) => update({ ...query, sort }, 'push'),
     () => clear(),
   );
-  const search = mountSearch(regions.search, initial.q, (q) => update({ ...query, q }, 'replace'));
+  const search = mountSearch(regions.search, initial.q, (q) =>
+    update({ ...query, q, pet: null }, 'replace'),
+  );
 
   const clear = () => {
     update({ ...query, q: '', kinds: new Set() }, 'push');

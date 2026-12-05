@@ -15,6 +15,7 @@ export type Loader = (pet: LibraryPet, signal: AbortSignal) => CardArt;
 export type CardEnv = {
   readonly load: Loader;
   readonly adopt: Adopt;
+  readonly open: (pet: LibraryPet) => void;
   readonly size: CellSize;
   readonly elapsed: () => number;
 };
@@ -39,7 +40,7 @@ const span = (doc: Document, className: string, text = ''): HTMLSpanElement => {
 export const createCard = (
   doc: Document,
   pet: LibraryPet,
-  { load, adopt, size, elapsed }: CardEnv,
+  { load, adopt, open, size, elapsed }: CardEnv,
 ): Card => {
   const thumb = doc.createElement('img');
   thumb.className = 'lib-thumb';
@@ -64,8 +65,17 @@ export const createCard = (
 
   const name = doc.createElement('p');
   name.className = 'lib-name';
-  name.textContent = pet.name;
   name.title = pet.name;
+  const link = doc.createElement('a');
+  link.href = `?pet=${encodeURIComponent(pet.id)}`;
+  link.textContent = pet.name;
+  link.addEventListener('click', (event) => {
+    if (event.button === 0 && !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+      event.preventDefault();
+      open(pet);
+    }
+  });
+  name.append(link);
   const poseWord = span(doc, 'lib-pose');
   poseWord.setAttribute('aria-hidden', 'true');
   const label = doc.createElement('div');

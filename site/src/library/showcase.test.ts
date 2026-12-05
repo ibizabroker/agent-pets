@@ -60,6 +60,7 @@ const open = ({ reduced = false, fail = false, hold = false, count = 3 } = {}) =
   const showcase = createShowcase(document, {
     size: { width: 10, height: 21 },
     adopt: async () => true,
+    open: () => {},
     load: (each, signal) => {
       loads.push(each.id);
       signals.push(signal);
