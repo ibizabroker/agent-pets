@@ -27,3 +27,10 @@ export {
   type Side,
   type Species,
 } from './format/pet';
+export {
+  parseBlocksJson,
+  type BlockFrame,
+  type BlockPoses,
+  type BlocksJson,
+  type Palette,
+} from './format/blocks';
