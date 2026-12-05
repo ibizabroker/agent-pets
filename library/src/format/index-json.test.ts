@@ -49,6 +49,13 @@ describe('parseIndexJson', () => {
       'pets[0].sheet.height',
       (i) => (i.pets[0].sheet.height = 420),
     ],
+    ['missing poses', 'pets[0].poses', (i) => delete i.pets[0].poses],
+    ['a missing pose', 'pets[0].poses.sleep', (i) => delete i.pets[0].poses.sleep],
+    [
+      'a pose frame count of 0',
+      'pets[1].poses.walk.count',
+      (i) => (i.pets[1].poses.walk.count = 0),
+    ],
     ['a missing file', 'pets[0].files.thumb', (i) => delete i.pets[0].files.thumb],
     [
       'a path outside the pet',

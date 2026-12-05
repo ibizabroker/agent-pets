@@ -6,12 +6,15 @@ import {
   parseFormat,
   parseIsoDate,
   parsePetId,
+  parsePoses,
   parseSha256,
   parseSpecies,
   splitPetId,
   type FORMAT,
   type IsoDate,
   type PetId,
+  type Pose,
+  type PoseFrames,
   type Sha256,
   type Species,
 } from './pet';
@@ -38,6 +41,7 @@ export type IndexPet = {
   readonly added: IsoDate;
   readonly sheet: { readonly width: number; readonly height: number };
   readonly files: Readonly<Record<PetFile, FileEntry>>;
+  readonly poses: Readonly<Record<Pose, PoseFrames>>;
 };
 
 export type IndexJson = { readonly format: typeof FORMAT; readonly pets: readonly IndexPet[] };
@@ -95,6 +99,7 @@ const parsePet = (value: unknown, field: string): IndexPet => {
     'added',
     'sheet',
     'files',
+    'poses',
   ]);
   const id = parsePetId(raw.id, at(field, 'id'));
   const species = parseSpecies(raw.species, at(field, 'species'));
@@ -123,6 +128,7 @@ const parsePet = (value: unknown, field: string): IndexPet => {
     added: parseIsoDate(raw.added, at(field, 'added')),
     sheet: parseSheet(raw.sheet, at(field, 'sheet')),
     files,
+    poses: parsePoses(raw.poses, at(field, 'poses')),
   };
 };
 

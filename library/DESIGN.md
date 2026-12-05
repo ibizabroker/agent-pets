@@ -43,7 +43,7 @@ The build writes nothing into `pet.json`.
 
 ## index.json
 
-The build writes `index.json` next to `pets/`. It lists every pet newest first: `added` descending, then species, then id number. Each entry has the pet's id, species, display name, emoji, version and `added`, the sheet's pixel size, and each file's path, byte size and sha256. A pet's files total at most 2 MB.
+The build writes `index.json` next to `pets/`. It lists every pet newest first: `added` descending, then species, then id number. Each entry has the pet's id, species, display name, emoji, version and `added`, the sheet's pixel size, its `poses` (frame count and fps, copied from `pet.json`), and each file's path, byte size and sha256. A pet's files total at most 2 MB.
 
 ## The drawing function
 
