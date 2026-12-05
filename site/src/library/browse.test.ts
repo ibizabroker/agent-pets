@@ -227,10 +227,16 @@ describe('grouped by kind', () => {
   test('shows a section per kind with its total and at most four pets', () => {
     const { grid, count } = grouped();
     expect(sections(grid)).toEqual([
-      { kind: 'Cat', total: '6', cards: 4, all: 'See all 6' },
-      { kind: 'Fox', total: '2', cards: 2, all: null },
+      { kind: 'Cat', total: ', 6 pets', cards: 4, all: 'See all 6' },
+      { kind: 'Fox', total: ', 2 pets', cards: 2, all: null },
     ]);
     expect(count()).toBe('8 pets');
+  });
+
+  test('a heading reads with a gap between the kind and its count', () => {
+    const { grid } = grouped();
+    const headings = [...grid.querySelectorAll('.lib-group h3')].map((h) => h.textContent);
+    expect(headings).toEqual(['Cat, 6 pets', 'Fox, 2 pets']);
   });
 
   test('See all names the kind for a screen reader', () => {
