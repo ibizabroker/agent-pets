@@ -21,6 +21,8 @@ const KIND_ALIASES: Readonly<Record<string, readonly string[]>> = {
   frog: ['froggy', 'toad'],
 };
 
+const MAX_EDITS = 2;
+const MIN_TYPO_LENGTH = 3;
 export const GROUP_PREVIEW = 4;
 
 const normalize = (text: string): string =>
@@ -150,4 +152,62 @@ export const queryToParams = (query: Query): URLSearchParams => {
     params.set('pet', query.pet);
   }
   return params;
+};
+
+export const vocabulary = (pets: readonly LibraryPet[]): ReadonlySet<string> => {
+  const known = new Set<string>();
+  for (const pet of pets) {
+    wordsOf(pet).forEach((word) => known.add(word));
+  }
+  return known;
+};
+
+export const editDistance = (a: string, b: string): number => {
+  const rows: number[][] = Array.from({ length: a.length + 1 }, (_, i) => {
+    const row = new Array<number>(b.length + 1).fill(0);
+    row[0] = i;
+    return row;
+  });
+  for (let j = 1; j <= b.length; j++) {
+    rows[0]![j] = j;
+  }
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let best = Math.min(rows[i - 1]![j]! + 1, rows[i]![j - 1]! + 1, rows[i - 1]![j - 1]! + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        best = Math.min(best, rows[i - 2]![j - 2]! + 1);
+      }
+      rows[i]![j] = best;
+    }
+  }
+  return rows[a.length]![b.length]!;
+};
+
+const nearestWord = (word: string, known: ReadonlySet<string>): string | null => {
+  let best: string | null = null;
+  let bestDistance = MAX_EDITS + 1;
+  for (const candidate of known) {
+    if (candidate.startsWith(word)) {
+      return word;
+    }
+    const distance = editDistance(word, candidate);
+    if (distance < bestDistance || (distance === bestDistance && candidate < (best ?? ''))) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
+};
+
+export const suggestQuery = (q: string, known: ReadonlySet<string>): string | null => {
+  const typed = words(q);
+  const fixed = typed.map((word) =>
+    word.length < MIN_TYPO_LENGTH ? word : nearestWord(word, known),
+  );
+  if (typed.length === 0 || fixed.includes(null)) {
+    return null;
+  }
+  const suggestion = fixed.join(' ');
+  return suggestion === typed.join(' ') ? null : suggestion;
 };
