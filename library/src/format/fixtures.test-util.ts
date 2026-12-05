@@ -56,6 +56,7 @@ export const indexPet = (id: string, added: string) => ({
     blocks: file(id, 'blocks.json', 2_048),
     thumb: file(id, 'thumb.png', 3_100),
   },
+  poses: petJson().poses,
 });
 
 export const indexJson = () => ({

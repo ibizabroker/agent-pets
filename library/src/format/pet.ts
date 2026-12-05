@@ -76,10 +76,10 @@ export const parseBox = (value: unknown, field: string): Box => {
   return BOX;
 };
 
-const parsePoses = (value: unknown): Readonly<Record<Pose, PoseFrames>> => {
-  const raw = readObject(value, 'poses', POSES);
+export const parsePoses = (value: unknown, base = 'poses'): Readonly<Record<Pose, PoseFrames>> => {
+  const raw = readObject(value, base, POSES);
   const pose = (name: Pose): PoseFrames => {
-    const field = at('poses', name);
+    const field = at(base, name);
     const frames = readObject(raw[name], field, ['count', 'fps']);
     return {
       count: readInt(frames.count, at(field, 'count'), 1),

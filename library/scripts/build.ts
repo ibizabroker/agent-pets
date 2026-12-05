@@ -104,6 +104,7 @@ const buildPet = async (dir: string, outDir: string): Promise<BuiltPet> => {
     version: pet.version,
     added: pet.added,
     sheet: sheetSize(pet),
+    poses: pet.poses,
     files: { pet: file('pet'), sheet: file('sheet'), blocks: file('blocks'), thumb: file('thumb') },
   };
   const [index] = parsed(dir, () => parseIndexJson({ format: FORMAT, pets: [entry] }).pets);
