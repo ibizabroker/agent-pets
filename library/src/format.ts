@@ -34,3 +34,13 @@ export {
   type BlocksJson,
   type Palette,
 } from './format/blocks';
+export {
+  PET_FILES,
+  newestFirst,
+  parseIndexJson,
+  petFilePath,
+  type FileEntry,
+  type IndexJson,
+  type IndexPet,
+  type PetFile,
+} from './format/index-json';
