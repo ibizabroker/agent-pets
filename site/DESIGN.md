@@ -280,6 +280,44 @@ Pets sit on the 10 by 21 px cell grid: a picture is the shipped 100 by 84 PNG dr
 
 One card per kind in an auto-fit grid (min 10rem): oat-cream-raised with a 1px oat-line border and 22px corners. Inside, a terminal-roast well (14px corners) shows the picture and the blocks side by side with "picture" and "blocks" captions in terminal dim, then the kind name in Fredoka, the pose word in soft ink and the `/pet add <kind>` command. The whole card is one button that types the command. The well and its figures (`.pet-stage` in `src/shared/pet-well.css`) are shared with the library card, and both cards cycle walking, sitting, sleeping and playing for 3.2 seconds each.
 
+### Library search
+
+The search box sticks to the top of the viewport, on the page ground with 12px above and below it. A 1px oat-line hairline shows under it only while it is stuck, fading in over 160ms. The field is 56px tall (52px on phones), oat-cream-raised with a 1px oat-line border that turns soft ink on hover and focus, 14px corners, and 1.125rem text (1rem on phones). A magnifier sits on the left. On the right, a `/` key hint shows while the field is empty and a clear button while it has text; phones never show the hint. The placeholder is "Search by name or kind". A search matches the start of any word in a pet's name or kind, ignores case and accents, and knows a few kind nicknames such as kitty, puppy and bunny.
+
+### Kind chips
+
+One outline pill per kind, with its count after the name: 36px tall (40px on phones), a 1px oat-line border, soft ink at 0.9375rem and weight 500, and the count in 0.8125rem tabular figures. A pressed chip fills with dark roast and oat-cream text, like a selected Install tab. Chips run from the kind with the most pets to the fewest, then by name. Counts follow the search text, and a chip with no match is dimmed and disabled unless it is pressed. Pressing several kinds shows the pets of any of them. Above 640px the row wraps and shows the first 8 kinds plus any pressed ones, then a dashed "N more kinds" chip that shows the rest and becomes "Fewer kinds". At 640px and below, every chip sits in one row that scrolls sideways from edge to edge, with no scrollbar and no more chip. When the page loads or the visitor goes back or forward, the row scrolls the first pressed chip into view.
+
+### Results bar
+
+The count is the bar's heading (Fredoka, 1.5rem; 1.25rem on phones): "500 pets" when nothing is filtered, "37 of 500 pets" when something is. A Clear filters text button follows it while a search or a kind is active, and empties both. The sort menu sits on the right, a 40px pill-shaped native select with a chevron: Newest first (the default and the library's own order), Name A to Z, and Grouped by kind.
+
+### Library cards
+
+The library card has the home card's shell: oat-cream-raised, a 1px oat-line border, 22px corners, and 12px padding with 16px at the bottom (8px and 12px at 720px and below). The shared well shows the picture and the blocks side by side with their captions. Under the well sit the pet's name (Fredoka 600, 1.375rem, cut with an ellipsis when long) and, under the name, the pose word in soft ink. The last row has the kind in soft ink on the left and Adopt on the right. At 720px and below, Adopt goes full width under the kind and grows to 44px. The name links to the pet's `?pet=` address, and a plain click opens the spotlight in place.
+
+Adopt is a dark-roast pill with oat-cream text, at least 40px tall and weight 600. It turns soft ink on hover and nudges down 1px when pressed. Its accessible name is "Adopt <name> the <kind>". Pressing it copies `/pet adopt <id>`. The button reads "Copied" for 2.4 seconds, and a toast says "Copied. Paste it into your agent." for 4 seconds. The toast is a small piece of terminal: terminal roast, a 1px terminal-line border, 14px corners and the window shadow, centred 24px above the bottom of the viewport and at most 28rem wide. It fades in and rises 8px over 160ms. If the browser blocks the copy, the toast says "Your browser blocked the copy. Copy this command and paste it into your agent." over a read-only mono field that holds the command, focused and selected, and a Dismiss pill. That toast stays until Dismiss or Esc, and focus then goes back to the Adopt button. Outside the copied command, a pet's id shows only in the address bar and that field.
+
+### Grid paging and lazy art
+
+A flat list shows its first 24 pets. Under them sit "Showing 24 of N" in soft ink and a "Show 48 more" pill (oat-cream-raised, a 1px dark-roast border, 44px tall). The pill adds the next 48, or the rest when fewer remain, and moves focus to the first new card's Adopt. The row is hidden when the list fits in the first 24, and the pill is hidden once every pet shows.
+
+Each card starts with its still `thumb.png`. Once a card has stayed within 120px of the viewport for 200 ms, it joins a queue that fetches its `sheet.png` and `blocks.json`, with at most 4 cards loading at once. A card that leaves before its turn drops out of the queue, and each new view of the grid cancels the loads in flight. Until its blocks arrive, a card's blocks side and pose word stay empty at their full size. One requestAnimationFrame clock drives every card. It draws only the cards on screen and stops when none are on screen or the tab is hidden, and since every card reads the same clock, the pets on screen change pose together.
+
+### Library states
+
+While the pet list loads, placeholders hold the real layout so nothing moves when the pets arrive: a search-box outline, seven chip outlines, a bar, and eight skeleton cards with real wells and oat-line bars where the name and kind go. If the list fails to load, the controls go away and a notice says "The library didn’t load." and "Check your connection and try again. The starter pets work without it." with a Try again button. A query with no results shows "No pets match “<search>”." (or "No pets match those filters." without a search) and "Try a shorter name or a different kind.", with Clear filters and, when a known word is within two edits of the search, "Search for “<word>” instead". Both notices are centred in a 1px dashed oat-line box with 22px corners and 48px of padding above and below.
+
+A `?pet=<id>` address opens on one pet. A section above the results holds that pet's card, up to 17rem wide, beside a note: "Meet <name>." in Fredoka at 1.5rem, "This link opens on one pet. Tap Adopt to take it home." in soft ink, and a "Back to the library" text button. A 1px oat-line rule, with 32px of space on each side, separates it from the grid, which leaves that pet out so it shows only once. At 640px and below, the note sits above the card. Back to the library, or typing a search, closes the spotlight.
+
+Grouped by kind splits the results into one section per kind when they hold more than one kind, the biggest kind first and then by name. Each section has the kind as a Fredoka heading at 1.375rem with its total in small soft ink, the kind's 4 newest pets, and, when the kind has more than 4, a "See all N" text button that filters to that kind. With one kind the results stay a flat grid. The bar's count still counts every matching pet.
+
+### Library keyboard and screen readers
+
+`/` focuses the search from anywhere outside a text field, without Ctrl, Cmd or Alt; the field carries `aria-keyshortcuts="/"`. Esc in a search with text clears it. Every search, kind, sort and spotlight change writes the address (`q`, `kind`, `sort`, `pet`, defaults left out), so Back and Forward step through them. Typing replaces the current history entry instead of adding one, except when the typing closes a spotlight.
+
+A hidden status reads "Fetching the pets" while the list loads, and the failure's title and text if it fails. The bar's count is a hidden status too: it is read at load, then again only once a new count has held for 500 ms, so typing does not read out every keystroke. The chips are a group named "Kind" with `aria-pressed`, and the more chip carries `aria-expanded`. When a new render removes the focused chip, focus moves to the more chip, or to the search box if there is none. Group totals read as ", 12 pets" after the kind name. The well and the pose word are hidden from screen readers, and the toast is a status. Focus follows each action: opening a spotlight focuses its "Meet" heading; Back to the library and See all focus the first card's name; Clear filters and the search suggestion focus the search box; Try again focuses the search box once the list loads, or the Try again button if it fails again.
+
 ### Install tabs
 
 Pill tabs (44px tall) with a 1px oat-line border and soft ink; the selected tab fills with dark roast and oat-cream text. The panel below is oat-cream-raised with a 1px border and 22px corners, max 68ch.
