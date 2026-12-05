@@ -52,24 +52,29 @@
   color: var(--ink-soft);
 }
 
-.library-controls {
+.library-search {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
   padding-block: var(--space-3);
   background: var(--ground);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+
+.library-search[data-stuck] {
+  border-bottom-color: var(--line);
+}
+
+.library-sentinel {
+  height: 1px;
+  margin-bottom: calc(-1 * (var(--space-5) + 1px));
+  pointer-events: none;
 }
 
 .library-search:empty,
 .library-chips:empty,
 .library-results:empty,
 .library-grid:empty {
-  display: none;
-}
-
-.library-controls:not(:has(> :not(:empty))) {
   display: none;
 }
