@@ -371,3 +371,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.lib-group + .lib-group {
+  margin-top: var(--space-6);
+}
+
+.lib-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+}
+
+.lib-group-head h3 {
+  font-size: 1.375rem;
+}
+
+.lib-group-total {
+  margin-left: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseCatalog } from './catalog';
+import { parseCatalog, type Catalog } from './catalog';
 import { mountBrowse } from './browse';
 import { rawPet } from './fixtures';
 import { mountGrid } from './grid';
@@ -16,7 +16,7 @@ const catalog = parseCatalog({
   ],
 });
 
-const mount = (initial: Query = EMPTY_QUERY) => {
+const mount = (initial: Query = EMPTY_QUERY, shelf: Catalog = catalog) => {
   const kit = setup();
   Object.assign(kit.window, {
     IntersectionObserver: class {
@@ -34,7 +34,7 @@ const mount = (initial: Query = EMPTY_QUERY) => {
   const phone = { matches: false, addEventListener: () => {} };
   mountBrowse(
     regions,
-    catalog,
+    shelf,
     initial,
     mountGrid(grid, {
       size: { width: 10, height: 21 },
@@ -180,5 +180,67 @@ describe('a link to one pet', () => {
     const { input, type, spot } = fox();
     type(input, 'ember');
     expect(spot()).toBeNull();
+  });
+});
+
+describe('grouped by kind', () => {
+  const shelf = parseCatalog({
+    format: 1,
+    pets: [
+      ...[1, 2, 3, 4, 5, 6].map((n) => rawPet('cat', n, `Cat ${n}`)),
+      rawPet('fox', 1, 'Rusty'),
+      rawPet('fox', 2, 'Ember'),
+    ],
+  });
+  const grouped = () => mount({ ...EMPTY_QUERY, sort: 'kind' }, shelf);
+  const sections = (grid: Element) =>
+    [...grid.querySelectorAll('.lib-group')].map((group) => ({
+      kind: group.querySelector('h3')?.firstChild?.textContent,
+      total: group.querySelector('.lib-group-total')?.textContent,
+      cards: group.querySelectorAll('.lib-card').length,
+      all: group.querySelector('.lib-group-head button')?.textContent ?? null,
+    }));
+
+  test('shows a section per kind with its total and at most four pets', () => {
+    const { grid, count } = grouped();
+    expect(sections(grid)).toEqual([
+      { kind: 'Cat', total: '6', cards: 4, all: 'See all 6' },
+      { kind: 'Fox', total: '2', cards: 2, all: null },
+    ]);
+    expect(count()).toBe('8 pets');
+  });
+
+  test('See all names the kind for a screen reader', () => {
+    const { grid } = grouped();
+    expect(grid.querySelector('.lib-group-head button')?.getAttribute('aria-label')).toBe(
+      'See all 6 cat pets',
+    );
+  });
+
+  test('See all selects the kind chip, adds a history entry and lists every pet of it', () => {
+    const { grid, click, regions, window, names, count } = grouped();
+    const before = window.history.length;
+    click(grid.querySelector('.lib-group-head button')!);
+    expect(regions.chips.querySelector('[data-kind="cat"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(window.location.search).toBe('?kind=cat&sort=kind');
+    expect(window.history.length).toBe(before + 1);
+    expect(grid.querySelector('.lib-group')).toBeNull();
+    expect(names()).toHaveLength(6);
+    expect(count()).toBe('6 of 8 pets');
+  });
+
+  test('a search that leaves one kind lists it without a heading', () => {
+    const { grid, input, type, names } = grouped();
+    type(input, 'rusty');
+    expect(grid.querySelector('.lib-group')).toBeNull();
+    expect(names()).toEqual(['Rusty']);
+  });
+
+  test('a search with no match still shows the notice', () => {
+    const { input, type, notice } = grouped();
+    type(input, 'zzzzzz');
+    expect(notice()).not.toBeNull();
   });
 });
