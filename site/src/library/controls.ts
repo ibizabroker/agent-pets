@@ -40,13 +40,18 @@ const shown = (results: Results): number =>
     ? results.pets.length
     : results.groups.reduce((sum, group) => sum + group.total, 0);
 
+export type Controls = {
+  readonly go: (change: (query: Query) => Query, how: 'push' | 'replace') => void;
+  readonly clear: () => void;
+};
+
 export const mountControls = (
   regions: ControlRegions,
   catalog: Catalog,
   initial: Query,
-  onChange: (query: Query, results: Results) => void,
+  onChange: (query: Query, results: Results, controls: Controls) => void,
   phone?: Phone,
-): void => {
+): Controls => {
   const win = regions.search.ownerDocument.defaultView!;
   const narrow = phone ?? win.matchMedia(PHONE_QUERY);
   let query = initial;
@@ -67,12 +72,16 @@ export const mountControls = (
   const bar = mountBar(
     regions.results,
     (sort) => update({ ...query, sort }, 'push'),
-    () => {
-      update({ ...query, q: '', kinds: new Set() }, 'push');
-      search.focus();
-    },
+    () => clear(),
   );
   const search = mountSearch(regions.search, initial.q, (q) => update({ ...query, q }, 'replace'));
+
+  const clear = () => {
+    update({ ...query, q: '', kinds: new Set() }, 'push');
+    search.focus();
+  };
+
+  const controls: Controls = { go: (change, how) => update(change(query), how), clear };
 
   const toggle = (kind: Kind) => {
     const kinds = new Set(query.kinds);
@@ -106,7 +115,7 @@ export const mountControls = (
       sort: query.sort,
       filtered: query.q.trim() !== '' || query.kinds.size > 0,
     });
-    onChange(query, results);
+    onChange(query, results, controls);
   };
 
   const update = (next: Query, how: Navigation) => {
@@ -132,4 +141,5 @@ export const mountControls = (
 
   render();
   revealSelected(regions.chips);
+  return controls;
 };
