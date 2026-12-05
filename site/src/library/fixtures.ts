@@ -2,7 +2,7 @@ import type { Kind, LibraryPet, PetId } from './catalog';
 
 const frames = { count: 6, fps: 8 };
 
-export const rawPet = (kind: string, n: number, name: string, added = '2026-12-01') => {
+export const rawPet = (kind: string, n: number, name: string) => {
   const id = `${kind}-${n}`;
   const file = (leaf: string) => ({ path: `pets/${id}/${leaf}`, bytes: 1, sha256: '0' });
   return {
@@ -11,7 +11,7 @@ export const rawPet = (kind: string, n: number, name: string, added = '2026-12-0
     name,
     emoji: '🐾',
     version: 1,
-    added,
+    added: '2026-12-01',
     sheet: { width: 600, height: 336 },
     files: {
       pet: file('pet.json'),
@@ -23,14 +23,12 @@ export const rawPet = (kind: string, n: number, name: string, added = '2026-12-0
   };
 };
 
-export const pet = (kind: string, n: number, name: string, added?: string): LibraryPet => {
-  const raw = rawPet(kind, n, name, added);
+export const pet = (kind: string, n: number, name: string): LibraryPet => {
+  const raw = rawPet(kind, n, name);
   return {
     id: raw.id as PetId,
     kind: kind as Kind,
     name,
-    added: raw.added,
-    sheet: raw.sheet,
     files: {
       sheet: raw.files.sheet.path,
       blocks: raw.files.blocks.path,

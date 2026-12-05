@@ -12,12 +12,12 @@ import {
 } from './query';
 
 const pets = [
-  pet('cat', 3, 'Mochi', '2026-12-04'),
-  pet('rabbit', 1, 'Clover', '2026-12-03'),
-  pet('red-panda', 1, 'Ember', '2026-12-02'),
-  pet('cat', 2, 'Éclair', '2026-12-01'),
-  pet('fox', 1, 'Rusty', '2026-11-30'),
-  pet('cat', 1, 'Biscuit', '2026-11-29'),
+  pet('cat', 3, 'Mochi'),
+  pet('rabbit', 1, 'Clover'),
+  pet('red-panda', 1, 'Ember'),
+  pet('cat', 2, 'Éclair'),
+  pet('fox', 1, 'Rusty'),
+  pet('cat', 1, 'Biscuit'),
 ];
 
 const ask = (patch: Partial<Query>): Query => ({ ...EMPTY_QUERY, ...patch });
