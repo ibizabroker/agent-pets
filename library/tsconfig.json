@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "types": ["bun"], "lib": ["ESNext", "DOM"] },
-  "include": ["src", "scripts", "pets", "test"]
+  "include": ["src", "scripts", "pets", "test", "../.claude/skills/verify-library/scripts"]
 }
