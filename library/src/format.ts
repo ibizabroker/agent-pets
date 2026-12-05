@@ -44,3 +44,4 @@ export {
   type IndexPet,
   type PetFile,
 } from './format/index-json';
+export { parseRetiredJson, type RetiredJson } from './format/retired';
