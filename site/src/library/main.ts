@@ -2,9 +2,9 @@ import '../styles/index.css';
 import '../shared/pet-well.css';
 import './library.css';
 import './cards.css';
-import { mountControls } from './controls';
+import { mountBrowse } from './browse';
 import { mountGrid } from './grid';
-import { arrange, queryFromParams } from './query';
+import { queryFromParams } from './query';
 import { problemNote, readCatalog } from './source';
 import { watchStuck } from './stuck';
 
@@ -32,12 +32,10 @@ if (catalog === null) {
   slot.replaceChildren(problemNote(document));
 } else {
   const initial = queryFromParams(new URLSearchParams(location.search), catalog);
-  const results = arrange(catalog.pets, initial);
-  grid.render(results.layout === 'flat' ? results.pets : []);
-  mountControls(
+  mountBrowse(
     { search: at('search'), chips: at('chips'), results: at('results') },
     catalog,
     initial,
-    () => {},
+    grid,
   );
 }
