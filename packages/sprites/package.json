@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./ctx": "./src/ctx.ts",
+    "./draw": "./src/draw.ts"
   },
   "dependencies": {
     "@agent-pets/core": "workspace:*"

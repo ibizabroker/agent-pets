@@ -1,0 +1,12 @@
+{
+  "name": "@agent-pets/library",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@agent-pets/sprites": "workspace:*"
+  }
+}

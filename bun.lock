@@ -57,6 +57,12 @@
         "@earendil-works/pi-tui": "*",
       },
     },
+    "library": {
+      "name": "@agent-pets/library",
+      "dependencies": {
+        "@agent-pets/sprites": "workspace:*",
+      },
+    },
     "packages/core": {
       "name": "@agent-pets/core",
       "version": "0.1.1",
@@ -96,6 +102,8 @@
     "@agent-pets/core": ["@agent-pets/core@workspace:packages/core"],
 
     "@agent-pets/kilo": ["@agent-pets/kilo@workspace:harnesses/kilo"],
+
+    "@agent-pets/library": ["@agent-pets/library@workspace:library"],
 
     "@agent-pets/opencode": ["@agent-pets/opencode@workspace:harnesses/opencode"],
 
