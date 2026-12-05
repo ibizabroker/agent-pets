@@ -1,0 +1,119 @@
+import type { Catalog, Kind } from './catalog';
+import { mountBar } from './bar';
+import { renderChips } from './chips';
+import {
+  arrange,
+  countLabel,
+  kindFacets,
+  queryFromParams,
+  queryToParams,
+  type Query,
+  type Results,
+} from './query';
+import { mountSearch } from './search';
+
+export type ControlRegions = {
+  readonly search: HTMLElement;
+  readonly chips: HTMLElement;
+  readonly results: HTMLElement;
+};
+
+type Navigation = 'push' | 'replace' | 'none';
+
+const isTyping = (target: EventTarget | null): boolean => {
+  const node = target as HTMLElement | null;
+  return (
+    node !== null &&
+    (node.isContentEditable === true || ['INPUT', 'TEXTAREA', 'SELECT'].includes(node.tagName))
+  );
+};
+
+const shown = (results: Results): number =>
+  results.layout === 'flat'
+    ? results.pets.length
+    : results.groups.reduce((sum, group) => sum + group.total, 0);
+
+export const mountControls = (
+  regions: ControlRegions,
+  catalog: Catalog,
+  initial: Query,
+  onChange: (query: Query, results: Results) => void,
+): void => {
+  const win = regions.search.ownerDocument.defaultView!;
+  let query = initial;
+  let expanded = false;
+
+  const navigate = (how: Navigation) => {
+    if (how === 'none') {
+      return;
+    }
+    const params = queryToParams(query).toString();
+    const { pathname, search, hash } = win.location;
+    const url = `${pathname}${params === '' ? '' : `?${params}`}${hash}`;
+    if (url !== `${pathname}${search}${hash}`) {
+      win.history[how === 'push' ? 'pushState' : 'replaceState'](null, '', url);
+    }
+  };
+
+  const bar = mountBar(
+    regions.results,
+    (sort) => update({ ...query, sort }, 'push'),
+    () => {
+      update({ ...query, q: '', kinds: new Set() }, 'push');
+      search.focus();
+    },
+  );
+  const search = mountSearch(regions.search, initial.q, (q) => update({ ...query, q }, 'replace'));
+
+  const toggle = (kind: Kind) => {
+    const kinds = new Set(query.kinds);
+    if (!kinds.delete(kind)) {
+      kinds.add(kind);
+    }
+    update({ ...query, kinds }, 'push');
+  };
+
+  const render = () => {
+    const results = arrange(catalog.pets, query);
+    renderChips(
+      regions.chips,
+      {
+        facets: kindFacets(catalog.pets, query),
+        selected: query.kinds,
+        expanded,
+      },
+      toggle,
+      () => {
+        expanded = !expanded;
+        render();
+      },
+    );
+    bar.render({
+      label: countLabel(shown(results), catalog.pets.length),
+      sort: query.sort,
+      filtered: query.q.trim() !== '' || query.kinds.size > 0,
+    });
+    onChange(query, results);
+  };
+
+  const update = (next: Query, how: Navigation) => {
+    query = next;
+    navigate(how);
+    search.set(query.q);
+    render();
+  };
+
+  win.addEventListener('popstate', () =>
+    update(queryFromParams(new URLSearchParams(win.location.search), catalog), 'none'),
+  );
+  win.document.addEventListener('keydown', (event) => {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (!isTyping(event.target)) {
+        event.preventDefault();
+        search.focus();
+      }
+    }
+  });
+
+  render();
+};
