@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "artifact": "bun scripts/artifact.ts",
     "build": "bun scripts/build.ts",
     "new": "bun scripts/new.ts",
     "test": "bun test",
