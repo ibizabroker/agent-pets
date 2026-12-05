@@ -89,3 +89,8 @@
     transform: none;
   }
 }
+
+.pets-more {
+  margin-top: var(--space-5);
+  font-weight: 600;
+}
