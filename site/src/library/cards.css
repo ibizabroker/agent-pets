@@ -319,3 +319,55 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
 }
+
+.lib-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lib-name a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+.lib-name a:focus-visible {
+  outline-offset: -2px;
+}
+
+.lib-spot {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 7rem;
+}
+
+.lib-spot .lib-cards {
+  display: block;
+}
+
+.lib-spot-note {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.lib-spot-note h3 {
+  font-size: 1.5rem;
+  scroll-margin-top: 7rem;
+}
+
+.lib-spot-note p {
+  max-width: 40ch;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .lib-spot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
