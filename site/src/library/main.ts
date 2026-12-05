@@ -5,20 +5,13 @@ import './cards.css';
 import { mountBrowse } from './browse';
 import { mountGrid } from './grid';
 import { queryFromParams } from './query';
+import { region } from './regions';
 import { problemNote, readCatalog } from './source';
 import { watchStuck } from './stuck';
 
-const at = (name: string): HTMLElement => {
-  const element = document.querySelector<HTMLElement>(`[data-region="${name}"]`);
-  if (element === null) {
-    throw new Error(`the library page has no data-region="${name}"`);
-  }
-  return element;
-};
+watchStuck(region('search'));
 
-watchStuck(at('search'));
-
-const slot = at('grid');
+const slot = region('grid');
 const style = getComputedStyle(slot);
 const grid = mountGrid(slot, {
   size: {
@@ -33,7 +26,7 @@ if (catalog === null) {
 } else {
   const initial = queryFromParams(new URLSearchParams(location.search), catalog);
   mountBrowse(
-    { search: at('search'), chips: at('chips'), results: at('results') },
+    { search: region('search'), chips: region('chips'), results: region('results') },
     catalog,
     initial,
     grid,
