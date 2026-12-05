@@ -70,6 +70,22 @@ const mount = (url = 'https://example.test/agent-pets/library/', compact = false
   };
 };
 
+describe('typing from a single pet view', () => {
+  test('adds one history entry, so Back returns to the pet', async () => {
+    const { input, type, search, back, window } = mount(
+      'https://example.test/agent-pets/library/?pet=cat-2',
+    );
+    const before = window.history.length;
+    type(input, 'r');
+    type(input, 'ru');
+    expect(search()).toBe('?q=ru');
+    expect(window.history.length).toBe(before + 1);
+    await back();
+    expect(search()).toBe('?pet=cat-2');
+    expect(input.value).toBe('');
+  });
+});
+
 describe('library controls', () => {
   test('start by counting every pet', () => {
     const { count, clear } = mount();

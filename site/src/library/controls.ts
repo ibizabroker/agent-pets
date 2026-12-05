@@ -75,7 +75,7 @@ export const mountControls = (
     () => clear(),
   );
   const search = mountSearch(regions.search, initial.q, (q) =>
-    update({ ...query, q, pet: null }, 'replace'),
+    update({ ...query, q, pet: null }, query.pet === null ? 'replace' : 'push'),
   );
 
   const clear = () => {

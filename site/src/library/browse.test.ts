@@ -102,6 +102,15 @@ describe('the library when nothing matches', () => {
     expect(count()).toBe('2 of 4 pets');
   });
 
+  test('Search for the suggestion moves focus to the search box', () => {
+    const { input, type, click, grid, document } = mount();
+    type(input, 'catt');
+    const suggestion = grid.querySelector('.lib-notice button')!;
+    (suggestion as HTMLElement).focus();
+    click(suggestion);
+    expect(document.activeElement).toBe(input);
+  });
+
   test('offers only Clear filters when no word is close, and it brings every pet back', () => {
     const { input, type, click, grid, buttons, names } = mount();
     type(input, 'zzzzzz');

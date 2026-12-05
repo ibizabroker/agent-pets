@@ -20,6 +20,9 @@ export const startLibrary = async (
   if (catalog !== null) {
     const params = new URLSearchParams(doc.defaultView!.location.search);
     mountBrowse(regions, catalog, queryFromParams(params, catalog), grid);
+    if (retried) {
+      regions.search.querySelector('input')?.focus();
+    }
     return;
   }
   regions.search.replaceChildren();
