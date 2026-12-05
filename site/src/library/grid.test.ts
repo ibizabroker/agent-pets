@@ -41,7 +41,7 @@ const open = (clipboard: string[] = []) => {
 describe('the library grid', () => {
   test('shows the first 24 pets in the order given', () => {
     const { grid, names } = open();
-    grid.render(pets(500));
+    grid.render({ layout: 'flat', pets: pets(500) });
     expect(names()).toHaveLength(24);
     expect(names()[0]).toBe('Cat 1');
     expect(names()[23]).toBe('Cat 24');
@@ -49,14 +49,14 @@ describe('the library grid', () => {
 
   test('says how many it shows and offers 48 more', () => {
     const { grid, count, more } = open();
-    grid.render(pets(500));
+    grid.render({ layout: 'flat', pets: pets(500) });
     expect(count()).toBe('Showing 24 of 500');
     expect(more().textContent).toBe('Show 48 more');
   });
 
   test('adds 48 pets at a time and focuses the first new Adopt button', () => {
     const { grid, names, count, more, document } = open();
-    grid.render(pets(500));
+    grid.render({ layout: 'flat', pets: pets(500) });
     more().click();
     expect(names()).toHaveLength(72);
     expect(count()).toBe('Showing 72 of 500');
@@ -65,7 +65,7 @@ describe('the library grid', () => {
 
   test('offers only what is left and then removes the button', () => {
     const { grid, names, more, count } = open();
-    grid.render(pets(30));
+    grid.render({ layout: 'flat', pets: pets(30) });
     expect(more().textContent).toBe('Show 6 more');
     more().click();
     expect(names()).toHaveLength(30);
@@ -75,23 +75,23 @@ describe('the library grid', () => {
 
   test('has no footer for a grid that fits on one screen', () => {
     const { grid, slot } = open();
-    grid.render(pets(24));
+    grid.render({ layout: 'flat', pets: pets(24) });
     expect(slot.querySelector<HTMLElement>('.lib-footer')!.hidden).toBe(true);
   });
 
   test('replaces the grid on a new render and empties it for no pets', () => {
     const { grid, names, slot } = open();
-    grid.render(pets(30));
-    grid.render(pets(3).slice(1));
+    grid.render({ layout: 'flat', pets: pets(30) });
+    grid.render({ layout: 'flat', pets: pets(3).slice(1) });
     expect(names()).toEqual(['Cat 2', 'Cat 3']);
-    grid.render([]);
+    grid.render({ layout: 'flat', pets: [] });
     expect(slot.children).toHaveLength(0);
   });
 
   test('Adopt on a card copies that pet`s command', async () => {
     const clipboard: string[] = [];
     const { grid, slot } = open(clipboard);
-    grid.render(pets(3));
+    grid.render({ layout: 'flat', pets: pets(3) });
     slot.querySelectorAll<HTMLButtonElement>('.lib-adopt')[2]!.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(clipboard).toEqual(['/pet adopt cat-3']);

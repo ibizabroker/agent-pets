@@ -8,7 +8,11 @@ import { createShowcase } from './showcase';
 export const FIRST_BATCH = 24;
 export const MORE_BATCH = 48;
 
-export type Grid = { render(pets: readonly LibraryPet[]): void };
+export type GridBody =
+  | { readonly layout: 'flat'; readonly pets: readonly LibraryPet[] }
+  | { readonly layout: 'notice'; readonly notice: HTMLElement };
+
+export type Grid = { render(body: GridBody): void };
 
 export const mountGrid = (
   slot: HTMLElement,
@@ -18,8 +22,13 @@ export const mountGrid = (
   const showcase = createShowcase(doc, { size, load, adopt: createAdopt(doc) });
 
   return {
-    render: (pets) => {
+    render: (body) => {
       showcase.clear();
+      if (body.layout === 'notice') {
+        slot.replaceChildren(body.notice);
+        return;
+      }
+      const { pets } = body;
       if (pets.length === 0) {
         slot.replaceChildren();
         return;
