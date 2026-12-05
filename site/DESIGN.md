@@ -161,7 +161,7 @@ The mood is warm, cozy and a little playful, never marketing. Warmth comes from 
 - Oat-cream (or night ground) and ink, with ember as the one accent: one word in each page's headline, links, caret, focus.
 - A dark, warm terminal window in both schemes, at most 960px wide, casting a soft natural shadow.
 - One tab per harness in the window's title bar.
-- Fredoka headings, Figtree reading text, JetBrains Mono only for terminals and commands.
+- Fredoka headings, Figtree reading text, JetBrains Mono only for terminals, commands and the library's `/` key hint.
 - Shipped pet art at its shipped size, always animating, inside the terminal and on the page.
 
 ## Colors
@@ -223,13 +223,13 @@ At 760px and below, the hero copy stacks (headline, lead, link). At 640px and be
 
 ### Library page
 
-The library uses the same 960px column and gutter. A slim top row holds the "agent-pets" wordmark (Fredoka 600, 1.375rem, ink, linking home) on the left and a "Get agent-pets" link to the home page's Install on the right. 48px below it, the intro holds the "Adopt a pet." heading and a one-sentence lead, at most 36rem wide. Then come the search box, the kind chips, the results bar and the grid, 24px apart, and a soft-ink line under the grid that names the four starter pets and links to them on the home page. The home page's footer closes the page.
+The library uses the same 960px column and gutter. A slim top row holds the "agent-pets" wordmark (Fredoka 600, 1.375rem, ink, linking home) on the left and a "Get agent-pets" link to the home page's Install on the right. 48px below it, the intro holds the "Adopt a pet." heading and a three-sentence lead, at most 36rem wide. Then come the search box, the kind chips, the results bar and the grid, 24px apart, and a soft-ink line under the grid that names the four starter pets and links to them on the home page. The home page's footer closes the page.
 
 The grid has 4 columns, 3 at 960px and below, 2 at 720px and below, and 1 at 340px and below. At 640px and below, the chips become one sideways-scrolling row, the results bar stacks the count over Clear filters, and the spotlight stacks its note above its card.
 
 ## Elevation & Depth
 
-Flat page, one lifted object. The ground and sections are flat; the terminal window casts the only large shadow, layered like a native window: a 1px edge ring, a tight contact shadow and two long soft drops in warm brown. Dark mode swaps the brown for black at higher opacity and the edge ring for a faint light one, so the window's edge still reads on the night ground. A 1px inner highlight runs along the window's top edge.
+Flat page, one lifted object. The ground and sections are flat; the terminal window casts the only large shadow (the library's Adopt toast borrows it as a small piece of terminal), layered like a native window: a 1px edge ring, a tight contact shadow and two long soft drops in warm brown. Dark mode swaps the brown for black at higher opacity and the edge ring for a faint light one, so the window's edge still reads on the night ground. A 1px inner highlight runs along the window's top edge.
 
 ### Shadow Vocabulary
 
@@ -308,7 +308,7 @@ Each card starts with its still `thumb.png`. Once a card has stayed within 120px
 
 While the pet list loads, placeholders hold the real layout so nothing moves when the pets arrive: a search-box outline, seven chip outlines, a bar, and eight skeleton cards with real wells and oat-line bars where the name and kind go. If the list fails to load, the controls go away and a notice says "The library didn’t load." and "Check your connection and try again. The starter pets work without it." with a Try again button. A query with no results shows "No pets match “<search>”." (or "No pets match those filters." without a search) and "Try a shorter name or a different kind.", with Clear filters and, when a known word is within two edits of the search, "Search for “<word>” instead". Both notices are centred in a 1px dashed oat-line box with 22px corners and 48px of padding above and below.
 
-A `?pet=<id>` address opens on one pet. A section above the results holds that pet's card, up to 17rem wide, beside a note: "Meet <name>." in Fredoka at 1.5rem, "This link opens on one pet. Tap Adopt to take it home." in soft ink, and a "Back to the library" text button. A 1px oat-line rule, with 32px of space on each side, separates it from the grid, which leaves that pet out so it shows only once. At 640px and below, the note sits above the card. Back to the library, or typing a search, closes the spotlight.
+A `?pet=<id>` address opens on one pet. A section above the results holds that pet's card, up to 17rem wide, beside a note: "Meet <name>." in Fredoka at 1.5rem, "This link opens on one pet. Tap Adopt to take it home." in soft ink, and a "Back to the library" text button. A 1px oat-line rule, with 32px of space on each side, separates it from the grid, which leaves that pet out so it shows only once; in the grouped view, that pet's kind heading and "See all N" count the others. At 640px and below, the note sits above the card. Back to the library, or typing a search, closes the spotlight.
 
 Grouped by kind splits the results into one section per kind when they hold more than one kind, the biggest kind first and then by name. Each section has the kind as a Fredoka heading at 1.375rem with its total in small soft ink, the kind's 4 newest pets, and, when the kind has more than 4, a "See all N" text button that filters to that kind. With one kind the results stay a flat grid. The bar's count still counts every matching pet.
 
@@ -345,5 +345,5 @@ Ember ink, 1.5px underline offset 0.2em, thickening to 2.5px on hover. The libra
 - **Don't** invent numbers: no user counts, stars, install counts or testimonials.
 - **Don't** add a hero-plus-screenshot or a feature grid; the live terminal is the hero.
 - **Don't** put a colored field, cushion or frame around the terminal; it sits on the page like a window.
-- **Don't** use JetBrains Mono outside terminals and commands.
+- **Don't** use JetBrains Mono outside terminals, commands and the library's `/` key hint.
 - **Don't** add hard offset shadows, kickers or eyebrow labels above headings.
