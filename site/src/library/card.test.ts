@@ -96,13 +96,6 @@ describe('a library card once its art loads', () => {
     expect(cells()[0]).toBe('b');
   });
 
-  test('holds a still sit frame on request', async () => {
-    const { card, sheet } = open(async () => art);
-    await card.load();
-    card.still();
-    expect(sheet.style.backgroundPosition).toBe('0px -42px');
-  });
-
   test('loads once however often it is asked', async () => {
     const { card, loads } = open(async () => art);
     await Promise.all([card.load(), card.load()]);

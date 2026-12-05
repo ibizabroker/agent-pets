@@ -31,7 +31,6 @@ const createClock = (win: Window, tick: (elapsedMs: number) => void) => {
 
 export const createShowcase = (doc: Document, env: CardEnv): Showcase => {
   const win = doc.defaultView!;
-  const reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cards = new Map<Element, Card>();
   const onScreen = new Set<Card>();
   let elapsed = 0;
@@ -43,7 +42,7 @@ export const createShowcase = (doc: Document, env: CardEnv): Showcase => {
     }
   });
   const sync = () => {
-    if (onScreen.size > 0 && !doc.hidden && !reduced) {
+    if (onScreen.size > 0 && !doc.hidden) {
       clock.run();
     } else {
       clock.halt();
@@ -60,11 +59,7 @@ export const createShowcase = (doc: Document, env: CardEnv): Showcase => {
         near.unobserve(target);
         void card.load().then(() => {
           if (card.ready) {
-            if (reduced) {
-              card.still();
-            } else {
-              card.draw(elapsed);
-            }
+            card.draw(elapsed);
           }
         });
       }

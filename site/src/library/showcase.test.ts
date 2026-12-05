@@ -150,12 +150,14 @@ describe('the shared clock', () => {
 });
 
 describe('reduced motion', () => {
-  test('shows one still sit frame and never starts the clock', async () => {
-    const { near, seen, cards, scheduled, position, settle } = open({ reduced: true });
+  test('keeps animating, as the home gallery does', async () => {
+    const { near, seen, cards, scheduled, step, position, settle } = open({ reduced: true });
     near.report(cards[0]!, true);
     await settle();
     seen.report(cards[0]!, true);
+    expect(scheduled.size).toBe(1);
+    step(1000);
+    step(1000 + 3300);
     expect(position(cards[0]!)).toBe('0px -42px');
-    expect(scheduled.size).toBe(0);
   });
 });
