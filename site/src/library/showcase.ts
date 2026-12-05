@@ -58,6 +58,7 @@ export const createShowcase = (doc: Document, env: Omit<CardEnv, 'elapsed'>): Sh
   const pump = () => {
     while (inFlight < MAX_LOADS && queue.length > 0) {
       const card = queue.shift()!;
+      near.unobserve(card.element);
       inFlight++;
       void card.load(abort.signal).then(() => {
         inFlight--;
@@ -82,7 +83,6 @@ export const createShowcase = (doc: Document, env: Omit<CardEnv, 'elapsed'>): Sh
             card,
             setTimeout(() => {
               dwelling.delete(card);
-              near.unobserve(target);
               queue.push(card);
               pump();
             }, DWELL_MS),
