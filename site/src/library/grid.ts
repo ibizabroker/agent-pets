@@ -91,19 +91,10 @@ const spotlightOf = (
   return spot;
 };
 
-const without = (body: GridBody, spotlight: LibraryPet | null): GridBody => {
-  if (spotlight === null || body.layout === 'notice') {
-    return body;
-  }
-  const others = (pets: readonly LibraryPet[]) => pets.filter((pet) => pet.id !== spotlight.id);
-  if (body.layout === 'flat') {
-    return { ...body, pets: others(body.pets) };
-  }
-  const groups = body.groups
-    .map((group) => ({ ...group, newest: others(group.newest) }))
-    .filter((group) => group.newest.length > 0);
-  return { ...body, groups };
-};
+const without = (body: GridBody, spotlight: LibraryPet | null): GridBody =>
+  spotlight === null || body.layout !== 'flat'
+    ? body
+    : { ...body, pets: body.pets.filter((pet) => pet.id !== spotlight.id) };
 
 export const mountGrid = (
   slot: HTMLElement,

@@ -119,8 +119,9 @@ export const arrange = (pets: readonly LibraryPet[], query: Query): Results => {
     case 'name':
       return { layout: 'flat', pets: matching.toSorted(byName) };
     case 'kind': {
-      const groups = groupByKind(matching);
-      return groups.length > 1 ? { layout: 'grouped', groups } : { layout: 'flat', pets: matching };
+      const groups = groupByKind(matching.filter((pet) => pet.id !== query.pet));
+      const kinds = new Set(matching.map((pet) => pet.kind));
+      return kinds.size > 1 ? { layout: 'grouped', groups } : { layout: 'flat', pets: matching };
     }
   }
 };
