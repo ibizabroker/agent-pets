@@ -28,7 +28,9 @@ const open = (clipboard: string[] = []) => {
   document.body.append(slot);
   const grid = mountGrid(slot, {
     size: { width: 10, height: 21 },
-    load: () => Promise.reject(new Error('not needed')),
+    load: () => {
+      throw new Error('not needed');
+    },
   });
   const names = () => [...slot.querySelectorAll('.lib-name')].map((n) => n.textContent);
   const more = () => slot.querySelector<HTMLButtonElement>('.lib-more')!;

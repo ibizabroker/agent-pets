@@ -14,22 +14,25 @@ const cellFrame = (ch: string): CellFrame => [
   Array.from({ length: 5 }, () => ({ ch, fg: null, bg: null })),
 ];
 
-const art: CardArt = {
-  sheetUrl: 'pets/cat-1/sheet.png',
-  blocks: Object.fromEntries(
-    POSES.map((pose) => [pose, [cellFrame('a'), cellFrame('b')]]),
-  ) as unknown as PoseBlocks,
-};
+const blocks = Object.fromEntries(
+  POSES.map((pose) => [pose, [cellFrame('a'), cellFrame('b')]]),
+) as unknown as PoseBlocks;
+const art = (): CardArt => ({
+  blocks: Promise.resolve(blocks),
+  sheetUrl: Promise.resolve('pets/cat-1/sheet.png'),
+});
+const signal = new AbortController().signal;
 
-const open = (load: () => Promise<CardArt>, adopt: Adopt = async () => true) => {
+const open = (load: () => CardArt, adopt: Adopt = async () => true) => {
   const loads: string[] = [];
   const card = createCard(document, pet('cat', 1, 'Loaf'), {
-    load: async (each) => {
+    load: (each) => {
       loads.push(each.id);
       return load();
     },
     adopt,
     size,
+    elapsed: () => 0,
   });
   const sheet = card.element.querySelector<HTMLElement>('.lib-sheet')!;
   const thumb = card.element.querySelector<HTMLImageElement>('.lib-thumb')!;
@@ -40,7 +43,7 @@ const open = (load: () => Promise<CardArt>, adopt: Adopt = async () => true) => 
 
 describe('a library card before its art loads', () => {
   test('shows the name, the kind and the thumbnail, and never the id', () => {
-    const { card, thumb, sheet } = open(async () => art);
+    const { card, thumb, sheet } = open(art);
     expect(card.element.querySelector('.lib-name')!.textContent).toBe('Loaf');
     expect(card.element.querySelector('.lib-kind')!.textContent).toBe('Cat');
     expect(thumb.getAttribute('src')).toBe('pets/cat-1/thumb.png');
@@ -50,14 +53,14 @@ describe('a library card before its art loads', () => {
   });
 
   test('keeps the picture and blocks in a well hidden from screen readers', () => {
-    const { card } = open(async () => art);
+    const { card } = open(art);
     const stage = card.element.querySelector('.pet-stage')!;
     expect(stage.getAttribute('aria-hidden')).toBe('true');
     expect(stage.textContent).toBe('pictureblocks');
   });
 
   test('draws nothing while there is no art', () => {
-    const { card, cells } = open(async () => art);
+    const { card, cells } = open(art);
     card.draw(0);
     expect(cells()).toEqual([]);
   });
@@ -65,8 +68,8 @@ describe('a library card before its art loads', () => {
 
 describe('a library card once its art loads', () => {
   test('swaps the thumbnail for the sheet and the first walk frame', async () => {
-    const { card, sheet, thumb, cells } = open(async () => art);
-    await card.load();
+    const { card, sheet, thumb, cells } = open(art);
+    await card.load(signal);
     card.draw(0);
     expect(card.ready).toBe(true);
     expect(thumb.hidden).toBe(true);
@@ -77,8 +80,8 @@ describe('a library card once its art loads', () => {
   });
 
   test('moves through the poses 3.2 seconds apart, a row of the sheet each', async () => {
-    const { card, sheet } = open(async () => art);
-    await card.load();
+    const { card, sheet } = open(art);
+    await card.load(signal);
     card.draw(3200 + 250);
     expect(sheet.style.backgroundPosition).toBe('-100px -42px');
     card.draw(6400);
@@ -88,8 +91,8 @@ describe('a library card once its art loads', () => {
   });
 
   test('picks the block frame by the spread rule', async () => {
-    const { card, cells } = open(async () => art);
-    await card.load();
+    const { card, cells } = open(art);
+    await card.load(signal);
     card.draw(0);
     expect(cells()[0]).toBe('a');
     card.draw(700);
@@ -97,17 +100,20 @@ describe('a library card once its art loads', () => {
   });
 
   test('loads once however often it is asked', async () => {
-    const { card, loads } = open(async () => art);
-    await Promise.all([card.load(), card.load()]);
-    await card.load();
+    const { card, loads } = open(art);
+    await Promise.all([card.load(signal), card.load(signal)]);
+    await card.load(signal);
     expect(loads).toEqual(['cat-1']);
   });
 });
 
 describe('a library card whose art fails', () => {
   test('keeps the thumbnail and never draws', async () => {
-    const { card, thumb, sheet, cells } = open(() => Promise.reject(new Error('404')));
-    await card.load();
+    const { card, thumb, sheet, cells } = open(() => ({
+      blocks: Promise.reject(new Error('404')),
+      sheetUrl: Promise.reject(new Error('404')),
+    }));
+    await card.load(signal);
     card.draw(0);
     expect(card.ready).toBe(false);
     expect(thumb.hidden).toBe(false);
@@ -119,13 +125,10 @@ describe('a library card whose art fails', () => {
 describe('the Adopt button on a card', () => {
   test('names the pet it adopts and asks for that pet when pressed', async () => {
     const asked: string[] = [];
-    const { button } = open(
-      async () => art,
-      async (each) => {
-        asked.push(each.id);
-        return true;
-      },
-    );
+    const { button } = open(art, async (each) => {
+      asked.push(each.id);
+      return true;
+    });
     expect(button.textContent).toBe('Adopt');
     expect(button.getAttribute('aria-label')).toBe('Adopt Loaf the cat');
     button.click();
@@ -133,17 +136,14 @@ describe('the Adopt button on a card', () => {
   });
 
   test('says Copied for a moment after a copy', async () => {
-    const { button } = open(async () => art);
+    const { button } = open(art);
     button.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(button.textContent).toBe('Copied');
   });
 
   test('keeps saying Adopt when the copy was blocked', async () => {
-    const { button } = open(
-      async () => art,
-      async () => false,
-    );
+    const { button } = open(art, async () => false);
     button.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(button.textContent).toBe('Adopt');

@@ -1,10 +1,12 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import { POSES, type CellFrame } from '@agent-pets/core';
 import type { PoseBlocks } from './blocks';
-import type { CardArt } from './card';
 import { pet } from './fixtures';
-import { createShowcase } from './showcase';
+import { createShowcase, DWELL_MS } from './showcase';
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => jest.useRealTimers());
 
 type Entry = { target: Element; isIntersecting: boolean };
 
@@ -35,10 +37,7 @@ const frame: CellFrame = [
   Array.from({ length: 5 }, () => ({ ch: 'a', fg: null, bg: null })),
   Array.from({ length: 5 }, () => ({ ch: 'a', fg: null, bg: null })),
 ];
-const art: CardArt = {
-  sheetUrl: 'sheet.png',
-  blocks: Object.fromEntries(POSES.map((pose) => [pose, [frame]])) as unknown as PoseBlocks,
-};
+const blocks = Object.fromEntries(POSES.map((pose) => [pose, [frame]])) as unknown as PoseBlocks;
 
 const open = ({ reduced = false, fail = false } = {}) => {
   FakeObserver.all = [];
@@ -59,12 +58,15 @@ const open = ({ reduced = false, fail = false } = {}) => {
   const showcase = createShowcase(document, {
     size: { width: 10, height: 21 },
     adopt: async () => true,
-    load: async (each) => {
+    load: (each) => {
       loads.push(each.id);
       if (fail) {
-        throw new Error('404');
+        return {
+          blocks: Promise.reject(new Error('404')),
+          sheetUrl: Promise.reject(new Error('404')),
+        };
       }
-      return art;
+      return { blocks: Promise.resolve(blocks), sheetUrl: Promise.resolve('sheet.png') };
     },
   });
   const [near, seen] = FakeObserver.all as [FakeObserver, FakeObserver];
@@ -80,7 +82,12 @@ const open = ({ reduced = false, fail = false } = {}) => {
     Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
     document.dispatchEvent(new window.Event('visibilitychange') as unknown as Event);
   };
-  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  const settle = async () => {
+    jest.advanceTimersByTime(DWELL_MS);
+    for (let i = 0; i < 8; i++) {
+      await Promise.resolve();
+    }
+  };
   return { showcase, near, seen, cards, loads, scheduled, step, position, hide, settle };
 };
 
