@@ -11,3 +11,6 @@ dist/
 **/.impeccable/
 **/impeccable/
 **/impeccable-*
+
+# library/test/blocks.test.ts scratch pets, left behind only if a test crashes
+library/test/.blocks-test-*/
