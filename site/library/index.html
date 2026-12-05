@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Browse the agent-pets library. Find a pet you like, tap Adopt, and paste the command into your coding agent."
+    />
+    <meta name="theme-color" content="#f6eee1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1411" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Adopt a pet | agent-pets" />
+    <meta
+      property="og:description"
+      content="Browse the agent-pets library and adopt a pet for your coding agent's terminal."
+    />
+    <meta property="og:image" content="https://ibizabroker.github.io/agent-pets/link-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Adopt a pet | agent-pets</title>
+  </head>
+  <body>
+    <header class="library-top">
+      <a class="library-wordmark" href="../">agent-pets</a>
+      <a class="library-get" href="../#install">Get agent-pets</a>
+    </header>
+
+    <main class="library">
+      <header class="library-intro">
+        <h1 id="library-title">Adopt a <span class="library-accent">pet.</span></h1>
+        <p class="lead">
+          Find one you like and tap Adopt. That copies its command. Paste it into your agent and the
+          pet moves in.
+        </p>
+      </header>
+
+      <div class="library-search" data-region="search"></div>
+      <div class="library-chips" data-region="chips"></div>
+      <div class="library-results" data-region="results"></div>
+      <div class="library-grid" data-region="grid"></div>
+      <p class="library-starters" data-region="starters">
+        The cat, duck, crab and dog come built in.
+        <a href="../#pets">Meet the starter pets</a>.
+      </p>
+    </main>
+
+    <footer class="footer" data-region="footer">
+      <p>
+        agent-pets is open source.
+        <a href="https://github.com/ibizabroker/agent-pets">See it on GitHub</a>.
+      </p>
+    </footer>
+
+    <script type="module" src="/src/library/main.ts"></script>
+  </body>
+</html>
