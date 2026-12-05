@@ -27,11 +27,14 @@ const MAX_TYPO_LENGTH = 32;
 const MAX_TYPO_WORDS = 8;
 export const GROUP_PREVIEW = 4;
 
+const FOLDED: Readonly<Record<string, string>> = { ø: 'o', æ: 'ae', ß: 'ss', đ: 'd', ł: 'l' };
+
 const normalize = (text: string): string =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
+    .replace(/[øæßđł]/g, (letter) => FOLDED[letter] ?? letter)
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
@@ -67,13 +70,16 @@ export type KindFacet = { readonly kind: Kind; readonly count: number };
 
 export const kindFacets = (pets: readonly LibraryPet[], query: Query): KindFacet[] => {
   const wanted = words(query.q);
-  const counts = new Map<Kind, number>();
+  const totals = new Map<Kind, { total: number; count: number }>();
   for (const pet of pets) {
-    counts.set(pet.kind, (counts.get(pet.kind) ?? 0) + (matchesWords(pet, wanted) ? 1 : 0));
+    const tally = totals.get(pet.kind) ?? { total: 0, count: 0 };
+    tally.total += 1;
+    tally.count += matchesWords(pet, wanted) ? 1 : 0;
+    totals.set(pet.kind, tally);
   }
-  return [...counts]
-    .map(([kind, count]) => ({ kind, count }))
-    .sort((a, b) => b.count - a.count || a.kind.localeCompare(b.kind));
+  return [...totals]
+    .toSorted(([a, x], [b, y]) => y.total - x.total || a.localeCompare(b))
+    .map(([kind, { count }]) => ({ kind, count }));
 };
 
 export type KindGroup = {
@@ -125,15 +131,13 @@ export const countLabel = (shown: number, total: number): string => {
 export const queryFromParams = (params: URLSearchParams, catalog: Catalog): Query => {
   const q = params.get('q') ?? '';
   const sort = params.get('sort');
-  const pet = params.get('pet') as PetId | null;
-  const kinds = (params.get('kind') ?? '')
-    .split(',')
-    .filter((kind): kind is Kind => catalog.kinds.has(kind as Kind));
+  const pet = params.get('pet');
+  const wantedKinds = (params.get('kind') ?? '').split(',');
   return {
     q: q.trim() === '' ? '' : q,
-    kinds: new Set(kinds),
+    kinds: new Set([...catalog.kinds].filter((kind) => wantedKinds.includes(kind))),
     sort: SORTS.find((known) => known === sort) ?? 'new',
-    pet: pet !== null && catalog.byId.has(pet) ? pet : null,
+    pet: catalog.pets.find((known) => known.id === pet)?.id ?? null,
   };
 };
 

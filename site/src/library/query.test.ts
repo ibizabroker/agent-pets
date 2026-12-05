@@ -48,6 +48,15 @@ describe('filterPets', () => {
     expect(names(filterPets(pets, ask({ q: 'kitty' })))).toEqual(['Mochi', 'Éclair', 'Biscuit']);
   });
 
+  test('folds letters that have no accent form', () => {
+    const folded = [pet('fox', 1, 'Søren'), pet('fox', 2, 'Æsop'), pet('fox', 3, 'Strauß')];
+    const find = (q: string) => names(filterPets(folded, ask({ q })));
+    expect(find('soren')).toEqual(['Søren']);
+    expect(find('SØREN')).toEqual(['Søren']);
+    expect(find('aesop')).toEqual(['Æsop']);
+    expect(find('strauss')).toEqual(['Strauß']);
+  });
+
   test('ignores case and accents in both directions', () => {
     expect(names(filterPets(pets, ask({ q: 'ECLAIR' })))).toEqual(['Éclair']);
     expect(names(filterPets(pets, ask({ q: 'éclair' })))).toEqual(['Éclair']);
@@ -70,7 +79,11 @@ describe('filterPets', () => {
 });
 
 describe('kindFacets', () => {
-  test('orders kinds by count, then name', () => {
+  test('keeps the order of the whole library while the search narrows the counts', () => {
+    expect(facets(ask({ q: 'r' }))).toEqual(['cat 0', 'fox 1', 'rabbit 1', 'red-panda 1']);
+  });
+
+  test('orders kinds by pets in the library, then name', () => {
     expect(facets(EMPTY_QUERY)).toEqual(['cat 3', 'fox 1', 'rabbit 1', 'red-panda 1']);
   });
 
