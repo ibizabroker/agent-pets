@@ -4,17 +4,20 @@
   "workspaces": [
     "packages/*",
     "harnesses/*",
+    "library",
     "site"
   ],
   "type": "module",
   "scripts": {
-    "test": "bun test",
+    "test": "bun test --path-ignore-patterns='library/**'",
+    "test:library": "bun run --cwd library test",
     "typecheck": "bun run typecheck:packages && tsc -p harnesses/claude-code",
     "build:opencode": "bun run --cwd harnesses/opencode build",
     "build:kilo": "bun run --cwd harnesses/kilo build",
     "build:pi": "bun run --cwd harnesses/pi build",
     "dev:site": "bun run --cwd site dev",
     "build:site": "bun run --cwd site build",
+    "typecheck:library": "tsc -p library",
     "build:brand": "bun run packages/sprites/scripts/brand.ts",
     "preview:site": "bun run --cwd site preview",
     "typecheck:packages": "tsc -p packages/core && tsc -p packages/sprites && tsc -p packages/opentui && tsc -p harnesses/opencode && tsc -p harnesses/kilo && tsc -p harnesses/pi && tsc -p scripts && tsc -p site",
