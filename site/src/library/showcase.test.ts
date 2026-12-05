@@ -39,13 +39,15 @@ const frame: CellFrame = [
 ];
 const blocks = Object.fromEntries(POSES.map((pose) => [pose, [frame]])) as unknown as PoseBlocks;
 
-const open = ({ reduced = false, fail = false } = {}) => {
+const open = ({ reduced = false, fail = false, hold = false, count = 3 } = {}) => {
   FakeObserver.all = [];
   const window = new Window();
   const document = window.document as unknown as Document;
   const scheduled = new Map<number, (now: number) => void>();
   let next = 0;
   const loads: string[] = [];
+  const signals: AbortSignal[] = [];
+  const releases: (() => void)[] = [];
   Object.assign(window, {
     IntersectionObserver: FakeObserver,
     matchMedia: () => ({ matches: reduced }),
@@ -58,8 +60,16 @@ const open = ({ reduced = false, fail = false } = {}) => {
   const showcase = createShowcase(document, {
     size: { width: 10, height: 21 },
     adopt: async () => true,
-    load: (each) => {
+    load: (each, signal) => {
       loads.push(each.id);
+      signals.push(signal);
+      if (hold) {
+        const gate = new Promise<void>((resolve, reject) => {
+          releases.push(resolve);
+          signal.addEventListener('abort', () => reject(new Error('aborted')));
+        });
+        return { blocks: gate.then(() => blocks), sheetUrl: gate.then(() => 'sheet.png') };
+      }
       if (fail) {
         return {
           blocks: Promise.reject(new Error('404')),
@@ -70,7 +80,9 @@ const open = ({ reduced = false, fail = false } = {}) => {
     },
   });
   const [near, seen] = FakeObserver.all as [FakeObserver, FakeObserver];
-  const cards = [1, 2, 3].map((n) => showcase.card(pet('cat', n, `Cat ${n}`)));
+  const cards = Array.from({ length: count }, (_, i) => i + 1).map((n) =>
+    showcase.card(pet('cat', n, `Cat ${n}`)),
+  );
   const step = (now: number) => {
     const callbacks = [...scheduled.values()];
     scheduled.clear();
@@ -88,7 +100,20 @@ const open = ({ reduced = false, fail = false } = {}) => {
       await Promise.resolve();
     }
   };
-  return { showcase, near, seen, cards, loads, scheduled, step, position, hide, settle };
+  return {
+    showcase,
+    near,
+    seen,
+    cards,
+    loads,
+    signals,
+    releases,
+    scheduled,
+    step,
+    position,
+    hide,
+    settle,
+  };
 };
 
 describe('lazy loading', () => {
@@ -115,6 +140,65 @@ describe('lazy loading', () => {
     await settle();
     expect(cards[0]!.querySelector<HTMLElement>('.lib-thumb')!.hidden).toBe(false);
     expect(cards[0]!.querySelector<HTMLElement>('.lib-sheet')!.hidden).toBe(true);
+  });
+});
+
+describe('when art loads', () => {
+  const flush = async () => {
+    for (let i = 0; i < 8; i++) {
+      await Promise.resolve();
+    }
+  };
+
+  test('waits until a card has stayed near for 200 ms', async () => {
+    const { near, cards, loads } = open();
+    near.report(cards[0]!, true);
+    jest.advanceTimersByTime(DWELL_MS - 1);
+    await flush();
+    expect(loads).toEqual([]);
+    jest.advanceTimersByTime(1);
+    await flush();
+    expect(loads).toEqual(['cat-1']);
+  });
+
+  test('drops a card that scrolls away before the 200 ms are up', async () => {
+    const { near, cards, loads, settle } = open();
+    near.report(cards[0]!, true);
+    jest.advanceTimersByTime(100);
+    near.report(cards[0]!, false);
+    await settle();
+    expect(loads).toEqual([]);
+  });
+
+  test('keeps at most four loads in flight and drops queued cards that leave', async () => {
+    const { near, cards, loads, releases, settle } = open({ hold: true, count: 7 });
+    cards.forEach((card) => near.report(card, true));
+    await settle();
+    expect(loads).toEqual(['cat-1', 'cat-2', 'cat-3', 'cat-4']);
+    near.report(cards[4]!, false);
+    releases[0]!();
+    await settle();
+    expect(loads).toEqual(['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-6']);
+  });
+
+  test('aborts loads in flight and draws nothing into a cleared card', async () => {
+    const { showcase, near, cards, signals, releases, settle } = open({ hold: true });
+    near.report(cards[0]!, true);
+    await settle();
+    showcase.clear();
+    expect(signals[0]!.aborted).toBe(true);
+    releases[0]!();
+    await settle();
+    expect(cards[0]!.querySelector('.pet-cell')).toBeNull();
+    expect(cards[0]!.querySelector<HTMLElement>('.lib-sheet')!.hidden).toBe(true);
+  });
+
+  test('drops cards still waiting out their dwell when cleared', async () => {
+    const { showcase, near, cards, loads, settle } = open();
+    near.report(cards[0]!, true);
+    showcase.clear();
+    await settle();
+    expect(loads).toEqual([]);
   });
 });
 
