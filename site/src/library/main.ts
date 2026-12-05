@@ -3,6 +3,7 @@ import './library.css';
 import { parseCatalog } from './catalog';
 import { mountControls } from './controls';
 import { queryFromParams } from './query';
+import { watchStuck } from './stuck';
 
 const at = (name: string): HTMLElement => {
   const element = document.querySelector<HTMLElement>(`[data-region="${name}"]`);
@@ -11,6 +12,8 @@ const at = (name: string): HTMLElement => {
   }
   return element;
 };
+
+watchStuck(at('search'));
 
 const catalog = parseCatalog(await (await fetch('./index.json')).json());
 mountControls(
