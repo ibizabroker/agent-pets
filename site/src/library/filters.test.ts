@@ -1,0 +1,110 @@
+import { describe, expect, test } from 'bun:test';
+import { mountBar } from './bar';
+import type { Kind } from './catalog';
+import { renderChips, VISIBLE_KINDS } from './chips';
+import type { KindFacet } from './query';
+import { setup } from './testkit';
+
+const facet = (kind: string, count: number): KindFacet => ({ kind: kind as Kind, count });
+const many = (n: number): KindFacet[] =>
+  Array.from({ length: n }, (_, i) => facet(`kind-${'a'.repeat(i + 1)}`, 5));
+
+const chips = (facets: KindFacet[], selected: string[] = [], expanded = false) => {
+  const kit = setup();
+  const container = kit.slot('chips');
+  const toggled: string[] = [];
+  let expands = 0;
+  renderChips(
+    container,
+    { facets, selected: new Set(selected as Kind[]), expanded },
+    (kind) => toggled.push(kind),
+    () => (expands += 1),
+  );
+  const buttons = () => [...container.querySelectorAll<HTMLButtonElement>('button')];
+  const names = () => buttons().map((b) => b.textContent);
+  return { ...kit, container, toggled, expands: () => expands, buttons, names };
+};
+
+describe('kind chips', () => {
+  test('show each kind with its count as a toggle button', () => {
+    const { names, buttons } = chips([facet('cat', 52), facet('red-panda', 3)], ['cat']);
+    expect(names()).toEqual(['Cat52', 'Red panda3']);
+    expect(buttons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+  });
+
+  test('show the first few and offer the rest behind a count', () => {
+    const { names } = chips(many(VISIBLE_KINDS + 3));
+    expect(names().length).toBe(VISIBLE_KINDS + 1);
+    expect(names().at(-1)).toBe('3 more kinds');
+  });
+
+  test('keep a selected kind visible even when it is past the first few', () => {
+    const facets = many(VISIBLE_KINDS + 3);
+    const { names } = chips(facets, [facets.at(-1)!.kind]);
+    expect(names().length).toBe(VISIBLE_KINDS + 2);
+    expect(names().at(-1)).toBe('2 more kinds');
+  });
+
+  test('expanded shows every kind and offers fewer', () => {
+    const { names } = chips(many(VISIBLE_KINDS + 3), [], true);
+    expect(names().length).toBe(VISIBLE_KINDS + 4);
+    expect(names().at(-1)).toBe('Fewer kinds');
+  });
+
+  test('show a kind with no matches disabled, unless it is selected', () => {
+    const { buttons } = chips([facet('cat', 0), facet('fox', 0)], ['fox']);
+    expect(buttons().map((b) => b.disabled)).toEqual([true, false]);
+  });
+
+  test('clicking reports the kind or the expand request', () => {
+    const { buttons, click, toggled, expands } = chips(many(VISIBLE_KINDS + 1));
+    click(buttons()[0]!);
+    click(buttons().at(-1)!);
+    expect(toggled).toEqual(['kind-a']);
+    expect(expands()).toBe(1);
+  });
+});
+
+describe('results bar', () => {
+  const mount = () => {
+    const kit = setup();
+    const container = kit.slot('results');
+    const calls: string[] = [];
+    const bar = mountBar(
+      container,
+      (sort) => calls.push(`sort:${sort}`),
+      () => calls.push('clear'),
+    );
+    const select = container.querySelector<HTMLSelectElement>('select')!;
+    const clear = container.querySelector<HTMLButtonElement>('.text-button')!;
+    return { ...kit, container, bar, select, clear, calls };
+  };
+
+  test('shows the count, and Clear filters only while a filter is on', () => {
+    const { bar, container, clear } = mount();
+    bar.render({ label: '37 of 500 pets', sort: 'new', filtered: true });
+    expect(container.querySelector('h2')!.textContent).toBe('37 of 500 pets');
+    expect(clear.hidden).toBe(false);
+    bar.render({ label: '500 pets', sort: 'new', filtered: false });
+    expect(clear.hidden).toBe(true);
+  });
+
+  test('offers the three sorts, newest first by default', () => {
+    const { select, bar } = mount();
+    bar.render({ label: '1 pet', sort: 'new', filtered: false });
+    expect([...select.options].map((o) => o.textContent)).toEqual([
+      'Newest first',
+      'Name A to Z',
+      'Grouped by kind',
+    ]);
+    expect(select.value).toBe('new');
+  });
+
+  test('picking a sort and pressing Clear filters tell the page', () => {
+    const { select, clear, click, calls, window } = mount();
+    select.value = 'name';
+    select.dispatchEvent(new window.Event('change', { bubbles: true }) as unknown as Event);
+    click(clear);
+    expect(calls).toEqual(['sort:name', 'clear']);
+  });
+});
