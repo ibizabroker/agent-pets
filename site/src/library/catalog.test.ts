@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { CatalogError, kindName, parseCatalog, type PetId } from './catalog';
+import { CatalogError, kindName, parseCatalog } from './catalog';
 import { rawPet } from './fixtures';
 
 const index = (...pets: unknown[]) => ({ format: 1, pets });
@@ -27,7 +27,6 @@ describe('parseCatalog', () => {
     );
     expect(catalog.pets.map((pet) => String(pet.id))).toEqual(['fox-2', 'cat-1', 'fox-1']);
     expect([...catalog.kinds].map(String).sort()).toEqual(['cat', 'fox']);
-    expect(catalog.byId.get('cat-1' as PetId)?.name).toBe('A');
   });
 
   test('drops a malformed pet and keeps the rest', () => {

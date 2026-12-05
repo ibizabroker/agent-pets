@@ -208,7 +208,10 @@ const nearestWord = (word: string, known: ReadonlySet<string>): string | null =>
 };
 
 export const suggestQuery = (q: string, known: ReadonlySet<string>): string | null => {
-  const typed = words(q).slice(0, MAX_TYPO_WORDS);
+  const typed = words(q);
+  if (typed.length > MAX_TYPO_WORDS) {
+    return null;
+  }
   const fixed = typed.map((word) =>
     word.length < MIN_TYPO_LENGTH
       ? word

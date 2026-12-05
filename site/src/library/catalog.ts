@@ -17,7 +17,6 @@ export type LibraryPet = {
 export type Catalog = {
   readonly pets: readonly LibraryPet[];
   readonly kinds: ReadonlySet<Kind>;
-  readonly byId: ReadonlyMap<PetId, LibraryPet>;
 };
 
 export class CatalogError extends Error {}
@@ -105,5 +104,5 @@ export const parseCatalog = (json: unknown): Catalog => {
     throw new CatalogError('the library index has no pet this page can read');
   }
   const pets = [...byId.values()];
-  return { pets, kinds: new Set(pets.map((pet) => pet.kind)), byId };
+  return { pets, kinds: new Set(pets.map((pet) => pet.kind)) };
 };

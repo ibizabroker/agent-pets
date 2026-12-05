@@ -73,4 +73,9 @@ describe('suggestQuery', () => {
   test('leaves very short words alone', () => {
     expect(suggestQuery('xq', known)).toBeNull();
   });
+  test('leaves a search of more than 8 words alone rather than dropping any', () => {
+    const eight = 'catt mochi clover ember rusty mochi clover ember';
+    expect(suggestQuery(eight, known)).toBe('cat mochi clover ember rusty mochi clover ember');
+    expect(suggestQuery(`${eight} rusty`, known)).toBeNull();
+  });
 });
