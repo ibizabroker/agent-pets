@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { pet } from './fixtures';
-import { editDistance, suggestQuery, vocabulary } from './query';
+import { suggestQuery, vocabulary } from './query';
 
 const known = vocabulary([
   pet('cat', 1, 'Mochi'),
@@ -9,14 +9,35 @@ const known = vocabulary([
   pet('fox', 1, 'Rusty'),
 ]);
 
-describe('editDistance', () => {
-  test('counts insertions, deletions, substitutions and a swap as one edit each', () => {
-    expect(editDistance('cat', 'cat')).toBe(0);
-    expect(editDistance('cat', 'cart')).toBe(1);
-    expect(editDistance('cat', 'ct')).toBe(1);
-    expect(editDistance('cat', 'cut')).toBe(1);
-    expect(editDistance('cat', 'cta')).toBe(1);
-    expect(editDistance('kitten', 'sitting')).toBe(3);
+describe('suggestQuery edit distance', () => {
+  test('counts an insertion, a deletion, a substitution and a swap as one edit each', () => {
+    for (const typo of ['cart', 'caat', 'cut', 'cta']) {
+      expect(suggestQuery(typo, known)).toBe('cat');
+    }
+  });
+
+  test('reaches two edits and no further', () => {
+    expect(suggestQuery('cqqat', known)).toBe('cat');
+    expect(suggestQuery('cqqqat', known)).toBeNull();
+  });
+});
+
+describe('suggestQuery on absurd input', () => {
+  const time = (q: string) => {
+    const start = performance.now();
+    const result = suggestQuery(q, known);
+    return { result, ms: performance.now() - start };
+  };
+
+  test('answers a 10,000 character word in under 5 ms', () => {
+    const { result, ms } = time('x'.repeat(10_000));
+    expect(result).toBeNull();
+    expect(ms).toBeLessThan(5);
+  });
+
+  test('answers 10,000 characters of short words in under 5 ms', () => {
+    const { ms } = time('catt '.repeat(2_000));
+    expect(ms).toBeLessThan(5);
   });
 });
 
