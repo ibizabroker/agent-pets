@@ -24,7 +24,7 @@ export class CatalogError extends Error {}
 const KIND = /^[a-z]+(-[a-z]+)*$/;
 const PET_ID = /^[a-z]+(-[a-z]+)*-[1-9][0-9]*$/;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isCount = (value: unknown): value is number =>
