@@ -2,7 +2,7 @@ import type { Catalog } from './catalog';
 import { mountControls, type Controls, type ControlRegions, type Phone } from './controls';
 import type { Grid, GridBody } from './grid';
 import { notice } from './notice';
-import { filterPets, suggestQuery, vocabulary, type Query, type Results } from './query';
+import { suggestQuery, vocabulary, type Query, type Results } from './query';
 
 const emptyNotice = (
   doc: Document,
@@ -36,7 +36,7 @@ export const mountBrowse = (
   const known = vocabulary(catalog.pets);
   const byId = new Map(catalog.pets.map((pet) => [pet.id, pet]));
   const bodyFor = (query: Query, results: Results, controls: Controls): GridBody => {
-    if (results.layout === 'grouped' && results.groups.length > 1) {
+    if (results.layout === 'grouped') {
       return {
         layout: 'grouped',
         groups: results.groups,
@@ -46,9 +46,8 @@ export const mountBrowse = (
         },
       };
     }
-    const pets = results.layout === 'flat' ? results.pets : filterPets(catalog.pets, query);
-    return pets.length > 0
-      ? { layout: 'flat', pets }
+    return results.pets.length > 0
+      ? { layout: 'flat', pets: results.pets }
       : {
           layout: 'notice',
           notice: emptyNotice(doc, query, suggestQuery(query.q, known), controls),
