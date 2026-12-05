@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, jest, test } from 'bun:test';
 import { ANNOUNCE_DELAY_MS, mountBar } from './bar';
 import type { Kind } from './catalog';
-import { renderChips, VISIBLE_KINDS } from './chips';
+import { renderChips, revealSelected, VISIBLE_KINDS } from './chips';
 import type { KindFacet } from './query';
 import { setup } from './testkit';
 
@@ -162,5 +162,22 @@ describe('results bar', () => {
     select.dispatchEvent(new window.Event('change', { bubbles: true }) as unknown as Event);
     click(clear);
     expect(calls).toEqual(['sort:name', 'clear']);
+  });
+});
+
+describe('revealing the selected chip', () => {
+  const box = (left: number, right: number) => ({ left, right }) as DOMRect;
+
+  test('scrolls only the chip row, never the page', () => {
+    const { container } = chips(many(15), ['kind-aaaaaaaaaaaaaa'], false, true);
+    const row = container.querySelector<HTMLElement>('.chips')!;
+    const chip = container.querySelector<HTMLElement>('.chip[aria-pressed="true"]')!;
+    row.getBoundingClientRect = () => box(0, 390);
+    chip.getBoundingClientRect = () => box(900, 980);
+    chip.scrollIntoView = () => {
+      throw new Error('scrollIntoView moves the page');
+    };
+    revealSelected(container);
+    expect(row.scrollLeft).toBe(590);
   });
 });

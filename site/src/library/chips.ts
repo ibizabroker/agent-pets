@@ -67,8 +67,16 @@ export const renderChips = (
 };
 
 export const revealSelected = (container: HTMLElement): void => {
-  container.querySelector<HTMLElement>('.chip[aria-pressed="true"]')?.scrollIntoView({
-    block: 'nearest',
-    inline: 'nearest',
-  });
+  const chip = container.querySelector<HTMLElement>('.chip[aria-pressed="true"]');
+  const row = chip?.parentElement;
+  if (chip === null || chip === undefined || row === null || row === undefined) {
+    return;
+  }
+  const rowBox = row.getBoundingClientRect();
+  const chipBox = chip.getBoundingClientRect();
+  if (chipBox.left < rowBox.left) {
+    row.scrollLeft += chipBox.left - rowBox.left;
+  } else if (chipBox.right > rowBox.right) {
+    row.scrollLeft += chipBox.right - rowBox.right;
+  }
 };
