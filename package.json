@@ -16,7 +16,7 @@
     "build:kilo": "bun run --cwd harnesses/kilo build",
     "build:pi": "bun run --cwd harnesses/pi build",
     "dev:site": "bun run --cwd site dev",
-    "build:site": "bun run --cwd site build",
+    "build:site": "bun run --cwd site build && bun run --cwd library build --out ../site/dist/library",
     "typecheck:library": "tsc -p library",
     "build:brand": "bun run packages/sprites/scripts/brand.ts",
     "preview:site": "bun run --cwd site preview",

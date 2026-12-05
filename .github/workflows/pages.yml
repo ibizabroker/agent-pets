@@ -6,6 +6,8 @@ on:
     paths:
       - site/**
       - packages/core/**
+      - packages/sprites/**
+      - library/**
       - harnesses/claude-code/art/**
       - package.json
       - bun.lock
