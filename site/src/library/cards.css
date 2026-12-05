@@ -115,3 +115,111 @@
 .lib-more:focus-visible {
   border-radius: var(--radius-pill);
 }
+
+.lib-toast {
+  position: fixed;
+  inset-inline: var(--gutter);
+  bottom: var(--space-5);
+  z-index: 10;
+  display: grid;
+  gap: var(--space-2);
+  width: fit-content;
+  max-width: min(28rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+  color: var(--term-fg);
+  background: var(--term-bg);
+  border: 1px solid var(--term-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-window);
+  transition:
+    opacity var(--dur-quick) var(--ease-out),
+    transform var(--dur-quick) var(--ease-out);
+}
+
+.lib-toast[data-open='false'] {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.lib-fallback {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: var(--text-term) / var(--term-row) var(--font-mono);
+  color: var(--term-fg);
+  background: var(--term-bar);
+  border: 1px solid var(--term-line);
+  border-radius: var(--radius-sm);
+  --focus: var(--term-accent);
+}
+
+.lib-toast-close {
+  justify-self: end;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  color: var(--term-fg);
+  background: none;
+  border: 1px solid var(--term-line);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  --focus: var(--term-accent);
+}
+
+.lib-name {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.lib-kind {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 960px) {
+  .lib-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .lib-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .lib-card {
+    padding: var(--space-2) var(--space-2) var(--space-3);
+  }
+
+  .lib-caption {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding-inline: var(--space-1);
+  }
+
+  .lib-adopt {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 340px) {
+  .lib-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-adopt,
+  .lib-toast {
+    transition: none;
+  }
+
+  .lib-adopt:active {
+    transform: none;
+  }
+}
