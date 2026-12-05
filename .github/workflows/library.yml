@@ -1,0 +1,49 @@
+name: Library
+
+on:
+  pull_request:
+    paths:
+      - library/**
+      - packages/sprites/**
+      - package.json
+      - bun.lock
+      - .github/workflows/library.yml
+  push:
+    branches: [main]
+    paths:
+      - library/**
+      - packages/sprites/**
+      - package.json
+      - bun.lock
+      - .github/workflows/library.yml
+
+concurrency:
+  group: library-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+
+      - run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bunx oxlint library
+
+      - name: Format
+        run: bunx oxfmt --check library
+
+      - name: Typecheck
+        run: bun run typecheck:library
+
+      - name: Test
+        run: bun run test:library
