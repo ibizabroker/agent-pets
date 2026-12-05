@@ -1,8 +1,9 @@
 import './gallery.css';
 import '../shared/pet-well.css';
-import { cellFrameOf, POSES, type PetKind, type Pose } from '@agent-pets/core';
+import { cellFrameOf, POSES, type PetKind } from '@agent-pets/core';
 import { ART, frameUrl } from '../shared/art';
 import { paintBlocks } from '../shared/paint-blocks';
+import { POSE_WORDS } from '../shared/pose-words';
 import type { Site } from '../shared/site';
 import type { CellSize } from '../terminal/layout';
 import { showingAt, type Showing } from './cycle';
@@ -14,13 +15,6 @@ const KIND_NAMES: Readonly<Record<PetKind, string>> = {
   dog: 'Dog',
   duck: 'Duck',
   crab: 'Crab',
-};
-
-const POSE_WORDS: Readonly<Record<Pose, string>> = {
-  walk: 'walking',
-  sit: 'sitting',
-  sleep: 'sleeping',
-  play: 'playing',
 };
 
 const FACING = 'right';

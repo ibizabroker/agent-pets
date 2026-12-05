@@ -1,5 +1,6 @@
 import { showingAt, type Showing } from '../gallery/cycle';
 import { paintBlocks } from '../shared/paint-blocks';
+import { POSE_WORDS } from '../shared/pose-words';
 import type { CellSize } from '../terminal/layout';
 import type { Adopt } from './adopt';
 import type { PoseBlocks } from './blocks';
@@ -64,12 +65,15 @@ export const createCard = (
   const name = doc.createElement('p');
   name.className = 'lib-name';
   name.textContent = pet.name;
+  name.title = pet.name;
+  const poseWord = span(doc, 'lib-pose');
+  poseWord.setAttribute('aria-hidden', 'true');
+  const label = doc.createElement('div');
+  label.className = 'lib-label';
+  label.append(name, poseWord);
   const kind = doc.createElement('p');
   kind.className = 'lib-kind';
   kind.textContent = kindName(pet.kind);
-  const label = doc.createElement('div');
-  label.className = 'lib-label';
-  label.append(name, kind);
 
   const button = doc.createElement('button');
   button.type = 'button';
@@ -89,11 +93,11 @@ export const createCard = (
 
   const caption = doc.createElement('div');
   caption.className = 'lib-caption';
-  caption.append(label, button);
+  caption.append(kind, button);
 
   const element = doc.createElement('li');
   element.className = 'lib-card';
-  element.append(stage, caption);
+  element.append(stage, label, caption);
 
   let poseBlocks: PoseBlocks | null = null;
   let sheetUrl: string | null = null;
@@ -116,6 +120,7 @@ export const createCard = (
     const frames = poseBlocks[pose];
     const index = blockFrameIndex(frame, pet.poses[pose].count, frames.length);
     paintBlocks(blocks, frames[index]!, size);
+    poseWord.textContent = POSE_WORDS[pose];
   };
 
   const release = () => {
