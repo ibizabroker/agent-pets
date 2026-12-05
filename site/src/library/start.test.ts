@@ -82,6 +82,15 @@ describe('the library when its index does not load', () => {
     expect(regions.results.children).toHaveLength(0);
   });
 
+  test('announces the failure through the status region that was already on the page', async () => {
+    const { regions, settle, started } = open();
+    const status = regions.grid.querySelector('[role="status"]');
+    await settle(null);
+    await started;
+    expect(regions.grid.querySelector('[role="status"]')).toBe(status);
+    expect(status?.textContent).toContain('The library didn’t load.');
+  });
+
   test('Try again shows the placeholder, then the pets when the retry works', async () => {
     const { regions, settle, started, click, names } = open();
     await settle(null);

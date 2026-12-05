@@ -28,12 +28,18 @@ export const startLibrary = async (
   regions.search.replaceChildren();
   regions.chips.replaceChildren();
   regions.results.replaceChildren();
+  const status = regions.grid.querySelector('[role="status"]');
+  const title = 'The library didn’t load.';
+  const body = 'Check your connection and try again. The starter pets work without it.';
   const failure = notice(doc, {
-    title: 'The library didn’t load.',
-    body: 'Check your connection and try again. The starter pets work without it.',
+    title,
+    body,
     actions: [{ label: 'Try again', run: () => void startLibrary(regions, grid, read, true) }],
   });
-  regions.grid.replaceChildren(failure);
+  regions.grid.replaceChildren(...(status === null ? [] : [status]), failure);
+  if (status !== null) {
+    status.textContent = `${title} ${body}`;
+  }
   if (retried) {
     failure.querySelector('button')?.focus();
   }

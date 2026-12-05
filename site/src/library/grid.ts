@@ -48,7 +48,13 @@ const groupOf = (
   seeAll: (kind: Kind) => void,
 ): HTMLElement => {
   const title = el(doc, 'h3', undefined, kindName(kind));
-  title.append(el(doc, 'span', 'lib-group-total', String(total)));
+  const count = el(doc, 'span', 'lib-group-total');
+  count.append(
+    el(doc, 'span', 'visually-hidden', ', '),
+    String(total),
+    el(doc, 'span', 'visually-hidden', total === 1 ? ' pet' : ' pets'),
+  );
+  title.append(count);
   const head = el(doc, 'div', 'lib-group-head');
   head.append(title);
   if (total > newest.length) {
