@@ -17,7 +17,7 @@ export const renderChips = (
   view: ChipsView,
   onToggle: (kind: Kind) => void,
   onExpand: () => void,
-): void => {
+): boolean => {
   const focused = container.ownerDocument.activeElement as HTMLElement | null;
   const refocus = focused !== null && container.contains(focused) ? focused : null;
   const group = el(container, 'div', 'chips');
@@ -53,13 +53,17 @@ export const renderChips = (
     group.append(more);
   }
   container.replaceChildren(group);
-  if (refocus !== null) {
-    const same =
-      refocus.dataset.kind !== undefined
-        ? group.querySelector<HTMLElement>(`[data-kind="${refocus.dataset.kind}"]`)
-        : group.querySelector<HTMLElement>('[data-more]');
-    same?.focus();
+  if (refocus === null) {
+    return true;
   }
+  const same =
+    refocus.dataset.kind !== undefined
+      ? group.querySelector<HTMLButtonElement>(`[data-kind="${refocus.dataset.kind}"]`)
+      : null;
+  const target =
+    same !== null && !same.disabled ? same : group.querySelector<HTMLElement>('[data-more]');
+  target?.focus();
+  return target !== null;
 };
 
 export const revealSelected = (container: HTMLElement): void => {
