@@ -74,9 +74,8 @@
 }
 
 .lib-adopt:hover {
-  background: var(--accent-ink);
-  border-color: var(--accent-ink);
-  color: var(--ground-raised);
+  background: var(--ink-soft);
+  border-color: var(--ink-soft);
 }
 
 .lib-adopt:active {
