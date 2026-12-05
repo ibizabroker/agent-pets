@@ -11,10 +11,3 @@ export const readCatalog = async (
     return null;
   }
 };
-
-export const problemNote = (doc: Document): HTMLElement => {
-  const note = doc.createElement('p');
-  note.className = 'lib-problem';
-  note.textContent = 'The pets did not load. Reload the page to try again.';
-  return note;
-};
