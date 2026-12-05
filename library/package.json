@@ -6,6 +6,7 @@
     "artifact": "bun scripts/artifact.ts",
     "blocks": "bun scripts/blocks.ts",
     "build": "bun scripts/build.ts",
+    "check": "bun scripts/check.ts",
     "new": "bun scripts/new.ts",
     "test": "bun test",
     "typecheck": "tsc -p ."
