@@ -25,6 +25,7 @@ To work on the demo site, run `bun run dev:site`.
 | `harnesses/opencode`    | The OpenCode plugin, published as `@agent-pets/opencode`.                                   |
 | `harnesses/kilo`        | The Kilo plugin, published as `@agent-pets/kilo`.                                           |
 | `harnesses/pi`          | The Pi and omp extension, published as `@agent-pets/pi`.                                    |
+| `library`               | The pets people adopt, and the scripts that build and check them. See `library/AGENTS.md`.  |
 | `site`                  | The demo site at https://ibizabroker.github.io/agent-pets/.                                 |
 
 ## Checks
@@ -87,6 +88,6 @@ fix(opencode): keep the strip in place when the prompt grows
 
 Types: `feat`, `fix`, `style`, `refactor`, `docs`, `test`, `chore`.
 
-Scopes: `core`, `sprites`, `claude-code`, `opencode`, `kilo`, `pi`, `site`, `release`.
+Scopes: `core`, `sprites`, `claude-code`, `opencode`, `kilo`, `pi`, `library`, `site`, `release`.
 
 Releases are covered in [RELEASING.md](RELEASING.md).
