@@ -198,7 +198,7 @@ A roasted-coffee-and-oats palette with one ember accent; every neutral leans war
 **Body Font:** Figtree (with system-ui)
 **Mono Font:** JetBrains Mono (with ui-monospace, SF Mono, Menlo)
 
-**Character:** A round, friendly display face over a clean, warm sans; the mono belongs to the terminal and nowhere else. All three are self-hosted.
+**Character:** A round, friendly display face over a clean, warm sans; the mono belongs to the terminal, commands and the library's `/` key hint. All three are self-hosted.
 
 ### Hierarchy
 
