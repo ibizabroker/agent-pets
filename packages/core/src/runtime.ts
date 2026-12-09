@@ -9,7 +9,8 @@ import {
 } from './roster';
 import type { PetCommand, RosterId, Rng, Roster, WorldEvent } from './types';
 import { planDrawing } from './drawing';
-import { addChoices, resolveAdd, STARTER_SHELF } from './shelf';
+import type { LibraryIO } from './library';
+import { addChoices, resolveAdd, shelfOf, STARTER_SHELF } from './shelf';
 import { createWorld, step } from './world';
 
 export const TICK_MS = 125;
@@ -30,12 +31,13 @@ export type RuntimeIO = {
   rng: Rng;
   newId(): RosterId;
   rosterPath: string;
+  library?: LibraryIO;
 };
 
 export type PetRuntime = ReturnType<typeof createPetRuntime>;
 
 export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
-  const shelf = STARTER_SHELF;
+  let shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let known: Roster = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
@@ -79,8 +81,17 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     dispatch({ type: 'roster', roster: await readRoster(), shelf, nowMs: io.now() });
   };
 
+  const loadShelf = async () => {
+    if (io.library) {
+      shelf = shelfOf(await io.library.installed().catch(() => []));
+    }
+  };
+
   return {
-    start: syncRoster,
+    start: async () => {
+      await loadShelf();
+      await syncRoster();
+    },
     tick: async () => {
       dispatch({ type: 'tick', nowMs: io.now() });
       if (++ticks % ROSTER_POLL_TICKS === 0) {

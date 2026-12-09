@@ -1,11 +1,31 @@
+import type { InstalledPack } from './library';
 import type { Pack, PackId } from './pack';
+import { parsePack, type PackProblem } from './parsePack';
 import { STARTER_PACKS } from './starters';
 import { PET_KINDS } from './types';
 
-export type Shelf = { readonly packs: ReadonlyMap<PackId, Pack> };
+export type Shelf = {
+  readonly packs: ReadonlyMap<PackId, Pack>;
+  readonly skipped: readonly PackProblem[];
+};
 
 export const STARTER_SHELF: Shelf = {
   packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack])),
+  skipped: [],
+};
+
+export const shelfOf = (installed: readonly InstalledPack[]): Shelf => {
+  const packs = new Map(STARTER_SHELF.packs);
+  const skipped: PackProblem[] = [];
+  for (const files of installed) {
+    const pack = parsePack(files.pet, files.blocks, files.sheet);
+    if ('reason' in pack) {
+      skipped.push(pack);
+    } else {
+      packs.set(pack.id, pack);
+    }
+  }
+  return { packs, skipped };
 };
 
 export type PackChoice = readonly [PackId, ...PackId[]];

@@ -300,7 +300,7 @@ describe('roster and visibility', () => {
     const r = roster(['a', 'cat', 'Mo']);
     const w = worldWith(r, rng);
     const reinstalled = { ...starterOf('cat') };
-    const shelf = { packs: new Map([['cat' as PackId, reinstalled]]) };
+    const shelf = { packs: new Map([['cat' as PackId, reinstalled]]), skipped: [] };
     const next = step(w, { type: 'roster', roster: r, shelf, nowMs: w.nowMs }, rng);
     expect(next.pets[0]?.pack).toBe(reinstalled);
     expect(next.pets[0]?.pack).not.toBe(w.pets[0]?.pack);
