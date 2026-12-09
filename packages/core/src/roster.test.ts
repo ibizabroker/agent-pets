@@ -10,7 +10,7 @@ import {
   randomName,
   serializeRoster,
 } from './roster';
-import { MAX_NAME_LENGTH, SITE_SURFACE, type CommandSurface } from './commands';
+import { MAX_NAME_LENGTH, SITE_SURFACE, SURFACE, type CommandSurface } from './commands';
 import type { LibraryId, PackId } from './pack';
 import { MAX_PETS, PET_KINDS, type RosterId, type PetKind, type Roster } from './types';
 import { STARTER_SHELF } from './shelf';
@@ -59,6 +59,7 @@ describe('applyCommand', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     );
     expect(named.roster.pets[0]).toMatchObject({ pack: 'duck', name: 'Quackers' });
     let r: Roster = EMPTY_ROSTER;
@@ -69,6 +70,7 @@ describe('applyCommand', () => {
         STARTER_SHELF,
         newId,
         rng,
+        SURFACE,
       ).roster;
     }
     expect(new Set(r.pets.map((p) => p.name.toLowerCase())).size).toBe(MAX_PETS);
@@ -83,6 +85,7 @@ describe('applyCommand', () => {
         STARTER_SHELF,
         newId,
         seeded(seed),
+        SURFACE,
       );
       expect(roster.pets.length).toBe(1);
       kinds.add(roster.pets[0]!.pack);
@@ -99,6 +102,7 @@ describe('applyCommand', () => {
         STARTER_SHELF,
         newId,
         rng,
+        SURFACE,
       ).roster;
     }
     for (const p of r.pets) {
@@ -118,6 +122,7 @@ describe('applyCommand', () => {
         STARTER_SHELF,
         newId,
         seeded(seed),
+        SURFACE,
       ).roster.pets[2]!;
       expect(taken.has(added.name.toLowerCase())).toBe(false);
       expect(PET_NAMES).toContain(added.name);
@@ -137,6 +142,7 @@ describe('applyCommand', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     );
     expect(full.roster).toBe(r);
     r = roster(['a', 'cat', 'Mo']);
@@ -146,6 +152,7 @@ describe('applyCommand', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     );
     expect(dup.roster.pets.length).toBe(1);
     expect(dup.reply.lines.join()).toContain('already');
@@ -159,17 +166,29 @@ describe('applyCommand', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     );
     expect(renamed.roster.pets.map((p) => p.name)).toEqual(['Moo', 'Cheri']);
     expect(renamed.roster.pets[0]?.id).toBe('a' as RosterId);
     expect(
-      applyCommand(r, { type: 'rename', name: 'Mo', newName: 'cheri' }, STARTER_SHELF, newId, rng)
-        .roster,
+      applyCommand(
+        r,
+        { type: 'rename', name: 'Mo', newName: 'cheri' },
+        STARTER_SHELF,
+        newId,
+        rng,
+        SURFACE,
+      ).roster,
     ).toBe(r);
     expect(
-      applyCommand(r, { type: 'remove', name: 'cheri' }, STARTER_SHELF, newId, rng).roster.pets.map(
-        (p) => p.name,
-      ),
+      applyCommand(
+        r,
+        { type: 'remove', name: 'cheri' },
+        STARTER_SHELF,
+        newId,
+        rng,
+        SURFACE,
+      ).roster.pets.map((p) => p.name),
     ).toEqual(['Mo']);
     const missing = applyCommand(
       r,
@@ -177,6 +196,7 @@ describe('applyCommand', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     ).reply;
     expect(missing.kind).toBe('log');
     expect(missing.lines).toEqual(['No pet named nobody.', 'Your pets: Mo, Cheri.']);
@@ -184,12 +204,12 @@ describe('applyCommand', () => {
 
   test('hide, show and list', () => {
     const r = roster(['a', 'cat', 'Mo']);
-    const hidden = applyCommand(r, { type: 'hide' }, STARTER_SHELF, newId, rng).roster;
+    const hidden = applyCommand(r, { type: 'hide' }, STARTER_SHELF, newId, rng, SURFACE).roster;
     expect(hidden.hidden).toBe(true);
-    expect(applyCommand(hidden, { type: 'show' }, STARTER_SHELF, newId, rng).roster.hidden).toBe(
-      false,
-    );
-    expect(applyCommand(r, { type: 'list' }, STARTER_SHELF, newId, rng).reply).toEqual({
+    expect(
+      applyCommand(hidden, { type: 'show' }, STARTER_SHELF, newId, rng, SURFACE).roster.hidden,
+    ).toBe(false);
+    expect(applyCommand(r, { type: 'list' }, STARTER_SHELF, newId, rng, SURFACE).reply).toEqual({
       kind: 'log',
       lines: ['Your pets (1 of 3):', '🐈 Mo · cat'],
     });
@@ -227,6 +247,7 @@ describe('library pets in the roster', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     );
     const renamed = applyCommand(
       added.roster,
@@ -234,6 +255,7 @@ describe('library pets in the roster', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     );
     const removed = applyCommand(
       renamed.roster,
@@ -241,6 +263,7 @@ describe('library pets in the roster', () => {
       STARTER_SHELF,
       newId,
       rng,
+      SURFACE,
     );
     expect(JSON.parse(serializeRoster(removed.roster)).pets).toEqual([
       frog,
@@ -250,7 +273,7 @@ describe('library pets in the roster', () => {
 
   test('list marks a pet whose pack is not installed and keeps starter rows as they were', () => {
     const start = parseRoster({ pets: [frog, { id: 'c1', kind: 'cat', name: 'Mo' }] });
-    const list = (surface?: CommandSurface) =>
+    const list = (surface: CommandSurface = SURFACE) =>
       applyCommand(start, { type: 'list' }, STARTER_SHELF, newId, seeded(1), surface).reply.lines;
     expect(list()).toEqual([
       'Your pets (2 of 3):',

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { LibraryId, Pack, Species } from './pack';
+import { SURFACE } from './commands';
 import { applyCommand, EMPTY_ROSTER } from './roster';
 import {
   addChoices,
@@ -75,6 +76,7 @@ describe('adding from the shelf', () => {
       SHELF,
       () => 'id1' as RosterId,
       draws.rng,
+      SURFACE,
     ).roster.pets[0]?.pack as string;
 
   test('one candidate draws nothing from rng', () => {

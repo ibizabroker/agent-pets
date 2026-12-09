@@ -307,6 +307,19 @@ describe('adopted pets in the other commands', () => {
     await say(runtime, 'adopt cat-2');
     expect(runtime.choices('adopt')).toEqual(['cat-1', 'cat-2', 'cat-3']);
   });
+
+  test('a typed id is cut short when a reply echoes it', async () => {
+    const { runtime } = await open();
+    const long = 'x'.repeat(100);
+    expect(await say(runtime, `adopt ${long}`)).toEqual([
+      'log',
+      `No pet ${'x'.repeat(40)}... in the library.`,
+    ]);
+    expect(await say(runtime, `unadopt ${long}`)).toEqual([
+      'log',
+      `${'x'.repeat(40)}... is not installed.`,
+    ]);
+  });
 });
 
 describe('where adopt is offered', () => {

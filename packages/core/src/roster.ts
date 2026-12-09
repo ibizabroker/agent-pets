@@ -1,4 +1,4 @@
-import { MAX_NAME_LENGTH, SURFACE, type CommandSurface } from './commands';
+import { MAX_NAME_LENGTH, type CommandSurface } from './commands';
 import { FALLBACK_EMOJI, parseLibraryId, type LibraryId, type PackId } from './pack';
 import type { PackProblem } from './parsePack';
 import type { PackChoice, Shelf } from './shelf';
@@ -152,6 +152,11 @@ export const firstRunRoster = (newId: () => RosterId, rng: Rng): Roster => ({
 const findByName = (roster: Roster, name: string): RosterPet | undefined =>
   roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
 
+const MAX_ECHO = 40;
+
+const echoed = (typed: string): string =>
+  typed.length > MAX_ECHO ? `${typed.slice(0, MAX_ECHO)}...` : typed;
+
 export type Reply = { readonly kind: 'toast' | 'log'; readonly lines: readonly string[] };
 
 const toast = (message: string): Reply => ({ kind: 'toast', lines: [message] });
@@ -179,7 +184,7 @@ export const applyCommand = (
   shelf: Shelf,
   newId: () => RosterId,
   rng: Rng,
-  surface: CommandSurface = SURFACE,
+  surface: CommandSurface,
 ): { roster: Roster; reply: Reply } => {
   const fail = (message: string) => ({ roster, reply: log(message) });
   const noPet = (name: string) => ({
@@ -290,7 +295,7 @@ export const applyAdoption = (
     case 'starter':
       return say(log(`${adoption.what} is already yours.`));
     case 'missing':
-      return say(log(`No pet ${adoption.what} in the library.`));
+      return say(log(`No pet ${echoed(adoption.what)} in the library.`));
     case 'unreachable':
       return say(log("Couldn't reach the library. Try again in a moment."));
     case 'unreadable':
@@ -337,7 +342,7 @@ export const applyUnadoption = (
     return { roster, reply: log(`${unadoption.what} is a starter, not a library pet.`) };
   }
   if (unadoption.outcome === 'unknown') {
-    return { roster, reply: log(`${unadoption.what} is not installed.`) };
+    return { roster, reply: log(`${echoed(unadoption.what)} is not installed.`) };
   }
   const { id, installed } = unadoption;
   const left = namesFrom(roster, id);
