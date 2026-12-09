@@ -4,7 +4,6 @@ import {
   CELL_ART,
   CELL_COLUMNS,
   CELL_ROWS,
-  cellFrameOf,
   composeCells,
   FLIP,
   mirrorFrame,
@@ -79,26 +78,6 @@ describe('cell art', () => {
   });
 });
 
-describe('cellFrameOf', () => {
-  test('a pose with one cell frame always shows it', () => {
-    for (let i = 0; i < 6; i++) {
-      expect(cellFrameOf('cat', 'sleep', i, 6, 'right')).toBe(CELL_ART.cat.sleep[0] as CellFrame);
-    }
-  });
-
-  test('picture frames spread evenly over the cell frames', () => {
-    const [a, b] = CELL_ART.cat.walk as [CellFrame, CellFrame];
-    const picked = [0, 1, 2, 3, 4, 5].map((i) => cellFrameOf('cat', 'walk', i, 6, 'right'));
-    expect(picked).toEqual([a, a, a, b, b, b]);
-  });
-
-  test('facing left is the mirror', () => {
-    expect(cellFrameOf('crab', 'walk', 0, 4, 'left')).toEqual(
-      mirrorFrame(CELL_ART.crab.walk[0] as CellFrame),
-    );
-  });
-});
-
 describe('composeCells and rasterWords', () => {
   const body = { ch: '█', fg: '#ff0000', bg: null };
   const clear = { ch: ' ', fg: null, bg: null };
@@ -131,15 +110,3 @@ describe('composeCells and rasterWords', () => {
     ]);
   });
 });
-
-test.each(PET_KINDS)(
-  'the block %s swaps between its two play cells twice per celebration',
-  (kind) => {
-    const shown = Array.from({ length: 8 }, (_, i) =>
-      JSON.stringify(cellFrameOf(kind, 'play', i, 8, 'right')),
-    );
-    const beats = shown.filter((frame, i) => i === 0 || frame !== shown[i - 1]);
-    expect(beats).toHaveLength(4);
-    expect(new Set(beats).size).toBe(2);
-  },
-);

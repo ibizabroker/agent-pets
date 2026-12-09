@@ -1,6 +1,6 @@
 import './gallery.css';
 import '../shared/pet-well.css';
-import { cellFrameOf, POSES, type PetKind } from '@agent-pets/core';
+import { cellsOf, POSES, STARTER_PACKS, type PetKind } from '@agent-pets/core';
 import { ART, frameUrl } from '../shared/art';
 import { paintBlocks } from '../shared/paint-blocks';
 import { POSE_WORDS } from '../shared/pose-words';
@@ -32,11 +32,10 @@ const drawBlocks = (
   { pose, frame }: Showing,
   size: CellSize,
 ) => {
-  paintBlocks(
-    target,
-    cellFrameOf(kind, pose, frame, ART.pets[kind].poses[pose].count, FACING),
-    size,
-  );
+  const pack = STARTER_PACKS.find((p) => p.id === kind);
+  if (pack) {
+    paintBlocks(target, cellsOf(pack, pose, FACING, frame), size);
+  }
 };
 
 const preload = (kind: PetKind) => {
