@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -19,6 +19,7 @@ const devLibrary = (): Plugin => ({
       cwd: resolve(import.meta.dirname, '../library'),
       stdio: 'ignore',
     });
+    process.once('exit', () => rmSync(out, { recursive: true, force: true }));
     const prefix = `${BASE}library/`;
     server.middlewares.use((req, res, next) => {
       const path = (req.url ?? '').split('?')[0] ?? '';
