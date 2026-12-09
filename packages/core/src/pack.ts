@@ -1,5 +1,5 @@
 import type { CellFrame } from './cells';
-import type { PetKind, Pose, PoseFrames } from './types';
+import type { Facing, PetKind, Pose, PoseFrames } from './types';
 
 export type Species = string & { readonly __brand: 'Species' };
 export type LibraryId = string & { readonly __brand: 'LibraryId' };
@@ -38,4 +38,12 @@ export type Pack = {
   readonly cells: { readonly right: PoseCells; readonly left: PoseCells };
   readonly pictures: Pictures;
   readonly behavior: Behavior;
+};
+
+export type Picture = { readonly from: 'file'; readonly path: string };
+
+export const cellsOf = (pack: Pack, pose: Pose, facing: Facing, index: number): CellFrame => {
+  const frames = pack.cells[facing][pose];
+  const slot = Math.floor((index * frames.length) / Math.max(1, pack.poses[pose].count));
+  return frames[Math.min(frames.length - 1, slot)] as CellFrame;
 };
