@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { createPetRuntime, subcommandsOf, SURFACE } from '@agent-pets/core';
+import { createPetRuntime, SITE_SURFACE, subcommandsOf } from '@agent-pets/core';
 import { seeded } from '../../../packages/core/src/testkit';
 import { memoryIO } from './memoryIO';
 import { BUSY_MS, createSession, JOKES, pickJoke, routeLine, type Later } from './session';
 
-const VERBS = subcommandsOf(SURFACE).map((sub) => sub.name);
+const VERBS = subcommandsOf(SITE_SURFACE).map((sub) => sub.name);
 
 const setup = async () => {
-  const runtime = createPetRuntime(memoryIO(), SURFACE);
+  const runtime = createPetRuntime(memoryIO(), SITE_SURFACE);
   await runtime.start();
   const working: boolean[] = [];
   const timers: { ms: number; run: () => void }[] = [];
@@ -96,5 +96,55 @@ describe('session', () => {
     const { session, working } = await setup();
     expect(await session.submit('   ')).toEqual([]);
     expect(working).toEqual([]);
+  });
+});
+
+describe('commands in flight', () => {
+  const slow = async () => {
+    const runtime = createPetRuntime(memoryIO(), SITE_SURFACE);
+    await runtime.start();
+    const started: string[] = [];
+    let release = () => {};
+    const gate = new Promise<void>((open) => {
+      release = open;
+    });
+    const command: typeof runtime.command = async (cmd) => {
+      started.push(cmd.type);
+      await gate;
+      return runtime.command(cmd);
+    };
+    return { session: createSession({ ...runtime, command }, seeded(1)), started, release };
+  };
+
+  test('run one after another, so a second never reads the roster the first is changing', async () => {
+    const { session, started, release } = await slow();
+    const first = session.submit('/pet ball');
+    const second = session.submit('/pet hide');
+    await new Promise((tick) => setTimeout(tick, 5));
+    expect(started).toEqual(['ball']);
+    release();
+    await Promise.all([first, second]);
+    expect(started).toEqual(['ball', 'hide']);
+  });
+
+  test('a command that throws gets a short reply and the next command still runs', async () => {
+    const runtime = createPetRuntime(memoryIO(), SITE_SURFACE);
+    await runtime.start();
+    let broken = true;
+    const command: typeof runtime.command = async (cmd) => {
+      if (broken) {
+        broken = false;
+        throw new Error('boom');
+      }
+      return runtime.command(cmd);
+    };
+    const session = createSession({ ...runtime, command }, seeded(1));
+    const [, reply] = await session.submit('/pet adopt cat-2');
+    expect(reply).toEqual({
+      kind: 'reply',
+      reply: { kind: 'log', lines: ["That didn't work. Try again."] },
+    });
+    const [, next] = await session.submit('/pet list');
+    expect(next?.kind === 'reply' && next.reply.lines[0]).toBe('Your pets (3 of 3):');
   });
 });

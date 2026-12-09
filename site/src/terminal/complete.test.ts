@@ -1,10 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { completionsFor } from './complete';
+import { completionsFor, usageFor } from './complete';
 
 const PETS = (verb: string): string[] => {
   switch (verb) {
     case 'add':
       return ['cat', 'duck', 'crab', 'dog'];
+    case 'adopt':
+      return ['cat-1', 'cat-2', 'cat-3'];
+    case 'unadopt':
+      return ['cat-2'];
     case 'rename':
     case 'remove':
       return ['Mochi', 'Noodle', 'Squeaky'];
@@ -26,6 +30,8 @@ describe('completionsFor', () => {
     const offered = completionsFor('/pet ', PETS);
     expect(offered.map((c) => c.label)).toEqual([
       'add [cat|duck|crab|dog] [name]',
+      'adopt <id>',
+      'unadopt <id>',
       'rename <name> <new name>',
       'remove <name>',
       'list',
@@ -51,6 +57,28 @@ describe('completionsFor', () => {
     ]);
     expect(values('/pet remove n')).toEqual(['/pet remove Noodle']);
     expect(values('/pet rename S')).toEqual(['/pet rename Squeaky ']);
+  });
+
+  test('adopt completes with library ids and unadopt with installed ones', () => {
+    expect(values('/pet a')).toEqual(['/pet add ', '/pet adopt ']);
+    expect(values('/pet adopt ')).toEqual([
+      '/pet adopt cat-1',
+      '/pet adopt cat-2',
+      '/pet adopt cat-3',
+    ]);
+    expect(values('/pet adopt cat-2')).toEqual([]);
+    expect(values('/pet un')).toEqual(['/pet unadopt ']);
+    expect(values('/pet unadopt c')).toEqual(['/pet unadopt cat-2']);
+  });
+
+  test('the usage hint names adopt', () => {
+    expect(usageFor('/pet adopt ')).toBe('/pet adopt <id>');
+    expect(usageFor('/pet unadopt ')).toBe('/pet unadopt <id>');
+    expect(usageFor('/pet list ')).toBeUndefined();
+  });
+
+  test('/pet describes itself with the commands the site offers', () => {
+    expect(completionsFor('/pe', PETS)[0]?.about).toContain('adopt|unadopt');
   });
 
   test('nothing is offered once the word is complete or past the first argument', () => {

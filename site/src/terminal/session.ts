@@ -1,4 +1,4 @@
-import { runPet, type PetRuntime, type Rng } from '@agent-pets/core';
+import { runPet, type PetRuntime, type Reply, type Rng } from '@agent-pets/core';
 import type { TranscriptEntry } from '../harness/chrome';
 
 export const JOKES: readonly string[] = [
@@ -54,20 +54,31 @@ export const createSession = (
     stopBusy = later(ms, () => runtime.working(false));
   };
 
+  const answer = async (text: string): Promise<readonly TranscriptEntry[]> => {
+    const line = routeLine(text);
+    if (line === null) {
+      return [];
+    }
+    runtime.activity();
+    const command: TranscriptEntry = { kind: 'command', text: text.trim() };
+    if (line.type === 'pet') {
+      const reply = await runPet(runtime, line.args).catch((): Reply => ({
+        kind: 'log',
+        lines: ["That didn't work. Try again."],
+      }));
+      return [command, { kind: 'reply', reply }];
+    }
+    lastJoke = pickJoke(rng, lastJoke);
+    lookBusy();
+    return [command, { kind: 'reply', reply: { kind: 'log', lines: [JOKES[lastJoke] ?? ''] } }];
+  };
+
+  let queue: Promise<unknown> = Promise.resolve();
   return {
-    submit: async (text: string): Promise<readonly TranscriptEntry[]> => {
-      const line = routeLine(text);
-      if (line === null) {
-        return [];
-      }
-      runtime.activity();
-      const command: TranscriptEntry = { kind: 'command', text: text.trim() };
-      if (line.type === 'pet') {
-        return [command, { kind: 'reply', reply: await runPet(runtime, line.args) }];
-      }
-      lastJoke = pickJoke(rng, lastJoke);
-      lookBusy();
-      return [command, { kind: 'reply', reply: { kind: 'log', lines: [JOKES[lastJoke] ?? ''] } }];
+    submit: (text: string): Promise<readonly TranscriptEntry[]> => {
+      const result = queue.then(() => answer(text));
+      queue = result.catch(() => {});
+      return result;
     },
   };
 };

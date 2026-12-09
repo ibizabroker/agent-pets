@@ -1,5 +1,5 @@
 import './terminal.css';
-import { createPetRuntime, SURFACE, TICK_MS } from '@agent-pets/core';
+import { createPetRuntime, SITE_SURFACE, TICK_MS } from '@agent-pets/core';
 import {
   chromeFor,
   type ChromeRegions,
@@ -9,6 +9,7 @@ import {
 } from '../harness/chrome';
 import type { HarnessId, Site } from '../shared/site';
 import { mountChips, mountDrawModeToggle } from './controls';
+import { siteLibraryIO } from './libraryIO';
 import { memoryIO } from './memoryIO';
 import { createPrompt } from './prompt';
 import { createSession } from './session';
@@ -37,9 +38,10 @@ const cellSize = (element: HTMLElement): CellSize => {
 };
 
 export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
-  const runtime = createPetRuntime(memoryIO(), SURFACE);
+  const library = siteLibraryIO({ base: import.meta.env.BASE_URL });
+  const runtime = createPetRuntime(memoryIO({ library }), SITE_SURFACE);
   const session = createSession(runtime);
-  const strip = createStrip(cellSize(regions.screen));
+  const strip = createStrip(cellSize(regions.screen), library.sheetSize);
   const tabs = new Map<HarnessId, Tab>();
   let chrome: HarnessChrome;
   let mounted: ChromeRegions;
@@ -97,6 +99,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
   };
 
   mount(site.state().harness);
+  runtime.choices('adopt');
   mountDrawModeToggle(regions.drawModeToggle, site);
   mountChips(regions.chips, site);
   regions.blocksNote.hidden = site.state().drawMode !== 'blocks';
