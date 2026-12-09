@@ -10,7 +10,7 @@ import {
 import { fakeIO } from '../../../packages/core/src/testkit';
 import { FooterComponent } from '@earendil-works/pi-coding-agent';
 import { visibleWidth, type Component } from '@earendil-works/pi-tui';
-import { ART, ART_DIR } from './art';
+import { ART_DIR } from './art';
 import { pictureBank } from './pictures';
 import { ansiRow, mountStrip, WIDGET_KEY } from './strip';
 
@@ -84,7 +84,7 @@ const mounted = (runtime: PetRuntime, pictures = false, footer = false, setFoote
       }
     },
   };
-  const stop = mountStrip(ui as never, runtime, ART, pictures ? pictureBank(ART_DIR) : undefined);
+  const stop = mountStrip(ui as never, runtime, pictures ? pictureBank(ART_DIR) : undefined);
   return { calls, screen, widget: widget!, stop };
 };
 

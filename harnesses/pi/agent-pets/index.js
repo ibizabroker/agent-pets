@@ -1483,115 +1483,6 @@ var watchActivity = (pi, current) => {
 
 // src/art.ts
 import { fileURLToPath } from "node:url";
-// art/art.json
-var art_default = {
-  version: 1,
-  pets: {
-    cat: {
-      kind: "cat",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 6,
-          fps: 10.2
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 8,
-          fps: 10
-        }
-      }
-    },
-    duck: {
-      kind: "duck",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 6,
-          fps: 8.4
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 8,
-          fps: 10
-        }
-      }
-    },
-    crab: {
-      kind: "crab",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 4,
-          fps: 8.8
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 8,
-          fps: 10
-        }
-      }
-    },
-    dog: {
-      kind: "dog",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 6,
-          fps: 12
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 16,
-          fps: 20
-        }
-      }
-    }
-  }
-};
-
-// src/art.ts
-var ART = art_default;
 var ART_DIR = fileURLToPath(new URL("../art", import.meta.url));
 
 // src/pet.ts
@@ -1741,7 +1632,7 @@ var builtinFooter = (node) => {
   }
   return;
 };
-var mountStrip = (ui, runtime, art, pictures) => {
+var mountStrip = (ui, runtime, pictures) => {
   let tui;
   let drawn = 0;
   const keepPictures = (count) => {
@@ -1826,7 +1717,7 @@ function src_default(pi) {
     await pets.start();
     runtime = pets;
     const pictures = getCapabilities().images === "kitty" && process.env.AGENT_PETS_DRAW !== "block" ? pictureBank(ART_DIR) : undefined;
-    stop = mountStrip(ctx.ui, pets, ART, pictures);
+    stop = mountStrip(ctx.ui, pets, pictures);
   });
   pi.on("session_shutdown", () => {
     stop?.();
