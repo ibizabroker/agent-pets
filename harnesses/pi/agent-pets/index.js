@@ -1334,7 +1334,7 @@ var composeGroup = (group, rows, bitmapOf) => {
   if (!first) {
     throw new Error("compose: empty group");
   }
-  const firstBitmap = bitmapOf(first.file);
+  const firstBitmap = bitmapOf(first);
   const pxPerColumn = firstBitmap.width / first.columns;
   const pxPerRow = firstBitmap.height / first.rows;
   const out = {
@@ -1344,7 +1344,7 @@ var composeGroup = (group, rows, bitmapOf) => {
   };
   const groupTop = Math.min(...group.items.map((item) => item.top));
   for (const item of group.items) {
-    const bmp = bitmapOf(item.file);
+    const bmp = bitmapOf(item);
     over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round((item.top - groupTop) * pxPerRow));
   }
   return out;
@@ -2079,7 +2079,7 @@ var stripTall = (bitmap, { top, rows }) => {
 };
 var bitmapOfGroup = (group, bitmapOf) => {
   const only = group.items[0];
-  return isSingle(group) && only.rows < STRIP_ROWS ? stripTall(bitmapOf(only.file), only) : composeGroup(group, STRIP_ROWS, bitmapOf);
+  return isSingle(group) && only.rows < STRIP_ROWS ? stripTall(bitmapOf(only.file), only) : composeGroup(group, STRIP_ROWS, (item) => bitmapOf(item.file));
 };
 var pictureBank = (artDir) => {
   const bitmaps = new Map;

@@ -197,7 +197,7 @@ describe('ball', () => {
     const showsBall = (w: World) =>
       groupOverlaps(placeScene(scene(w))).some((g) => {
         const rows = g.items.length === 1 ? (g.items[0]?.rows ?? STRIP_ROWS) : STRIP_ROWS;
-        const { rgba } = composeGroup(g, rows, bitmapOf);
+        const { rgba } = composeGroup(g, rows, (item) => bitmapOf(item.file));
         return rgba.some((v, i) => i % 4 === 1 && v === 255);
       });
     const entered = new Set<number>();

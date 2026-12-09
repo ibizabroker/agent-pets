@@ -1338,7 +1338,7 @@ var composeGroup = (group, rows, bitmapOf) => {
   if (!first) {
     throw new Error("compose: empty group");
   }
-  const firstBitmap = bitmapOf(first.file);
+  const firstBitmap = bitmapOf(first);
   const pxPerColumn = firstBitmap.width / first.columns;
   const pxPerRow = firstBitmap.height / first.rows;
   const out = {
@@ -1348,7 +1348,7 @@ var composeGroup = (group, rows, bitmapOf) => {
   };
   const groupTop = Math.min(...group.items.map((item) => item.top));
   for (const item of group.items) {
-    const bmp = bitmapOf(item.file);
+    const bmp = bitmapOf(item);
     over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round((item.top - groupTop) * pxPerRow));
   }
   return out;
@@ -2043,7 +2043,7 @@ var imageBank = (artDir) => {
       const key = `${frameKey(group)}#${background?.join(",") ?? ""}#${dimmed}`;
       let image = images.get(key);
       if (!image) {
-        const composed = composeGroup(group, rowsOf(group), bitmapOf);
+        const composed = composeGroup(group, rowsOf(group), (item) => bitmapOf(item.file));
         const flat = background ? flatten(composed, background) : composed;
         const { rgba, width, height } = dimmed ? underDialogBackdrop(flat) : flat;
         image = NativeImage.fromRgba(rgba, width, height);
