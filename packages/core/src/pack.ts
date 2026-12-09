@@ -11,6 +11,11 @@ const LIBRARY_ID = /^[a-z]+(-[a-z]+)*-[1-9][0-9]*$/;
 export const parseLibraryId = (word: string): LibraryId | null =>
   LIBRARY_ID.test(word) ? (word as LibraryId) : null;
 
+const SPECIES = /^[a-z]+(-[a-z]+)*$/;
+
+export const parseSpecies = (word: string): Species | null =>
+  SPECIES.test(word) ? (word as Species) : null;
+
 export const FALLBACK_EMOJI = '🐾';
 
 export type PoseCells = Readonly<Record<Pose, readonly CellFrame[]>>;

@@ -102,6 +102,24 @@ describe('parsePack', () => {
     expect(problem(pet(), blocks({ right: side([glyphs[0], glyphs[1]]) })).reason).toBe('unusable');
   });
 
+  test('a blank glyph row is a valid row of spaces', () => {
+    const read = pack(pet(), blocks({ right: side(['     ', 'zZ▙▟ ']) }));
+    expect(read.cells.right.walk[0]?.[0]?.map((cell) => cell.ch)).toEqual([
+      ' ',
+      ' ',
+      ' ',
+      ' ',
+      ' ',
+    ]);
+  });
+
+  test('blank fg and bg rows are valid when space is a palette key', () => {
+    const spaced = { ...frame(['▚▖▗▌▐', 'zZ▙▟ ']), fg: ['     ', 'aaaaa'], bg: ['     ', '.....'] };
+    const right = { ...side(), walk: [spaced] };
+    const read = pack(pet(), blocks({ palette: { '.': null, a: '#112233', ' ': null }, right }));
+    expect(read.cells.right.walk[0]?.[0]?.[0]).toEqual({ ch: '▚', fg: null, bg: null });
+  });
+
   test('a colour outside the palette is unusable', () => {
     const bad = { ...side(), walk: [{ ...frame(['▚▖▗▌▐', 'zZ▙▟ ']), fg: ['qqqqq', 'aaaaa'] }] };
     expect(problem(pet(), blocks({ right: bad })).reason).toBe('unusable');
