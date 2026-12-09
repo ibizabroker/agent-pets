@@ -98,18 +98,15 @@ var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
     }
     case "add": {
       if (rest.length === 0) {
-        return { type: "add", kind: null, name: null };
+        return { type: "add", what: null, name: null };
       }
-      const kind = PET_KINDS.find((k) => k === (rest[0] ?? "").toLowerCase());
-      if (!kind) {
-        return { error: `Pick a kind: ${PET_KINDS.join(", ")}.` };
-      }
+      const what = (rest[0] ?? "").toLowerCase();
       const nameText = rest.slice(1).join(" ");
       if (nameText === "") {
-        return { type: "add", kind, name: null };
+        return { type: "add", what, name: null };
       }
       const name = validName(nameText);
-      return typeof name === "string" ? { type: "add", kind, name } : name;
+      return typeof name === "string" ? { type: "add", what, name } : name;
     }
     case "rename": {
       const [name, ...newParts] = rest;
@@ -281,7 +278,11 @@ var applyCommand = (roster, cmd, shelf, newId, rng) => {
       if (takenNames(roster).has(name.toLowerCase())) {
         return fail(`You already have a pet named ${name}.`);
       }
-      const pet = { id: newId(), pack: cmd.kind ?? pick(PET_KINDS, rng), name };
+      const pet = {
+        id: newId(),
+        pack: cmd.from.length > 1 ? pick(cmd.from, rng) : cmd.from[0],
+        name
+      };
       return {
         roster: { ...roster, pets: [...roster.pets, pet] },
         reply: toast(`${name} joined the strip.`)
@@ -1354,6 +1355,24 @@ var STARTER_PACKS = PET_KINDS.map(starterOf);
 var STARTER_SHELF = {
   packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
 };
+var isStarter = (id) => PET_KINDS.some((kind) => kind === id);
+var resolveAdd = (shelf, what) => {
+  const packs = [...shelf.packs.values()];
+  if (what === null) {
+    return packs.map((pack) => pack.id);
+  }
+  const named = packs.find((pack) => pack.id === what);
+  if (named && !isStarter(named.id)) {
+    return [named.id];
+  }
+  const ids = packs.filter((pack) => pack.species === what).map((pack) => pack.id);
+  return ids.length === 0 ? null : ids;
+};
+var addChoices = (shelf) => {
+  const packs = [...shelf.packs.values()];
+  const species = [...new Set(packs.map((pack) => pack.species))];
+  return [...species, ...packs.filter((pack) => !isStarter(pack.id)).map((pack) => pack.id)];
+};
 
 // ../../packages/core/src/runtime.ts
 var TICK_MS = 125;
@@ -1409,7 +1428,15 @@ var createPetRuntime = (io, surface) => {
         return { kind: "log", lines: helpOf(surface) };
       }
       const current = await readRoster();
-      const { roster, reply } = applyCommand(current, cmd, shelf, io.newId, io.rng);
+      const from = cmd.type === "add" ? resolveAdd(shelf, cmd.what) : [];
+      if (from === null) {
+        return {
+          kind: "log",
+          lines: [`Pick a kind: ${addChoices(shelf).join(", ")}.`, ...usageOf(surface).split(`
+`)]
+        };
+      }
+      const { roster, reply } = applyCommand(current, cmd.type === "add" ? { type: "add", from, name: cmd.name } : cmd, shelf, io.newId, io.rng);
       if (roster !== current) {
         await writeRoster(roster);
       }

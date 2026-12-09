@@ -161,9 +161,15 @@ const namesOf = (roster: Roster): string =>
     ? 'You have no pets.'
     : `Your pets: ${roster.pets.map((p) => p.name).join(', ')}.`;
 
+export type AddPick = {
+  readonly type: 'add';
+  readonly from: readonly PackId[];
+  readonly name: string | null;
+};
+
 export const applyCommand = (
   roster: Roster,
-  cmd: Exclude<PetCommand, { type: 'help' }>,
+  cmd: Exclude<PetCommand, { type: 'help' | 'add' }> | AddPick,
   shelf: Shelf,
   newId: () => RosterId,
   rng: Rng,
@@ -182,7 +188,11 @@ export const applyCommand = (
       if (takenNames(roster).has(name.toLowerCase())) {
         return fail(`You already have a pet named ${name}.`);
       }
-      const pet: RosterPet = { id: newId(), pack: cmd.kind ?? pick(PET_KINDS, rng), name };
+      const pet: RosterPet = {
+        id: newId(),
+        pack: cmd.from.length > 1 ? pick(cmd.from, rng) : cmd.from[0]!,
+        name,
+      };
       return {
         roster: { ...roster, pets: [...roster.pets, pet] },
         reply: toast(`${name} joined the strip.`),

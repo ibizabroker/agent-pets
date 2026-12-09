@@ -43,7 +43,7 @@ describe('roster sync', () => {
     const runtime = createPetRuntime(io, SURFACE);
     await runtime.start();
     expect(shownIds(runtime)).toEqual([]);
-    await runtime.command({ type: 'add', kind: 'cat', name: 'Mo' });
+    await runtime.command({ type: 'add', what: 'cat', name: 'Mo' });
     await runtime.command({ type: 'rename', name: 'Mo', newName: 'Moo' });
     await runtime.command({ type: 'remove', name: 'Moo' });
     expect(JSON.parse(contents.get(ROSTER) ?? 'null').pets).toEqual([frog]);
@@ -134,11 +134,22 @@ describe('commands', () => {
 
   test('add saves the pet, shows it and replies with a toast', async () => {
     const { runtime, contents } = await started();
-    const reply = await runtime.command({ type: 'add', kind: 'duck', name: 'Quackers' });
+    const reply = await runtime.command({ type: 'add', what: 'duck', name: 'Quackers' });
     expect(reply).toEqual({ kind: 'toast', lines: ['Quackers joined the strip.'] });
     expect(saved(contents).pets.map((p) => p.name)).toEqual(['Mo', 'Quackers']);
     expect(shownIds(runtime)).toHaveLength(2);
     expect(runtime.names()).toEqual(['Mo', 'Quackers']);
+  });
+
+  test('add of a word the shelf lacks replies with the kinds and the usage and writes nothing', async () => {
+    const { runtime, contents } = await started();
+    const reply = await runtime.command({ type: 'add', what: 'fox', name: null });
+    expect(reply.kind).toBe('log');
+    expect(reply.lines.slice(0, 2)).toEqual([
+      'Pick a kind: cat, duck, crab, dog.',
+      '/pet add [cat|duck|crab|dog] [name]',
+    ]);
+    expect(contents.get(ROSTER)).toBe(mo);
   });
 
   test('list replies with a log and writes nothing', async () => {

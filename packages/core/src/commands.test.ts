@@ -7,35 +7,31 @@ describe('parsePetCommand', () => {
     expect(parsePetCommand('  help ')).toEqual({ type: 'help' });
   });
 
-  test('add takes cat, duck, crab or dog in any case and nothing else', () => {
-    for (const [word, kind] of [
+  test('add carries the lower-cased word and leaves the shelf to resolve it', () => {
+    for (const [word, what] of [
       ['cat', 'cat'],
-      ['duck', 'duck'],
-      ['crab', 'crab'],
-      ['dog', 'dog'],
       ['CAT', 'cat'],
+      ['fox', 'fox'],
+      ['Cat-2', 'cat-2'],
     ] as const) {
-      expect(parsePetCommand(`add ${word}`)).toEqual({ type: 'add', kind, name: null });
-    }
-    for (const word of ['fox', 'kitten', 'bird']) {
-      expect('error' in (parsePetCommand(`add ${word}`) as object)).toBe(true);
+      expect(parsePetCommand(`add ${word}`)).toEqual({ type: 'add', what, name: null });
     }
   });
 
   test('bare add asks for a random kind', () => {
-    expect(parsePetCommand('add')).toEqual({ type: 'add', kind: null, name: null });
-    expect(parsePetCommand('add  ')).toEqual({ type: 'add', kind: null, name: null });
+    expect(parsePetCommand('add')).toEqual({ type: 'add', what: null, name: null });
+    expect(parsePetCommand('add  ')).toEqual({ type: 'add', what: null, name: null });
   });
 
   test('add takes an optional name, spaces allowed', () => {
     expect(parsePetCommand('add duck Quackers')).toEqual({
       type: 'add',
-      kind: 'duck',
+      what: 'duck',
       name: 'Quackers',
     });
     expect(parsePetCommand('add duck Sir  Quacks')).toEqual({
       type: 'add',
-      kind: 'duck',
+      what: 'duck',
       name: 'Sir Quacks',
     });
   });
@@ -56,7 +52,6 @@ describe('parsePetCommand', () => {
   });
 
   test('bad input returns an error', () => {
-    expect('error' in (parsePetCommand('add fox') as object)).toBe(true);
     expect('error' in (parsePetCommand('rename Mo') as object)).toBe(true);
     expect('error' in (parsePetCommand('remove') as object)).toBe(true);
     expect('error' in (parsePetCommand('dance') as object)).toBe(true);
