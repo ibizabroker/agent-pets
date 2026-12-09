@@ -1,5 +1,4 @@
-import { usageHint } from '@agent-pets/core';
-import { completionsFor, type Completion } from './complete';
+import { completionsFor, usageFor, type Completion } from './complete';
 
 type PromptOptions = {
   readonly choices: (verb: string) => readonly string[];
@@ -85,7 +84,7 @@ export const createPrompt = ({ choices, submit, bounds }: PromptOptions) => {
     } else {
       input.removeAttribute('aria-activedescendant');
     }
-    const usage = usageHint(input.value);
+    const usage = usageFor(input.value);
     hint.textContent = usage ?? '';
     hint.hidden = usage === undefined || options.length > 0;
     place(menu);

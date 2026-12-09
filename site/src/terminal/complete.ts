@@ -1,4 +1,4 @@
-import { PET_DESCRIPTION, subcommandsOf, SURFACE } from '@agent-pets/core';
+import { subcommandsOf, SITE_SURFACE } from '@agent-pets/core';
 
 export type Completion = {
   readonly value: string;
@@ -6,8 +6,9 @@ export type Completion = {
   readonly about: string;
 };
 
-const SUBCOMMANDS = subcommandsOf(SURFACE);
+const SUBCOMMANDS = subcommandsOf(SITE_SURFACE);
 const PET = '/pet';
+const PET_DESCRIPTION = `Your pets [${SUBCOMMANDS.map((sub) => sub.name).join('|')}]`;
 
 const takesMore = (verb: string) =>
   (SUBCOMMANDS.find((sub) => sub.name === verb)?.args.split(' ').length ?? 0) > 1;
@@ -62,4 +63,10 @@ export const completionsFor = (
       about: '',
     }),
   );
+};
+
+export const usageFor = (editorText: string): string | undefined => {
+  const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
+  const sub = SUBCOMMANDS.find((s) => s.name === verb && s.args !== '');
+  return sub && `/pet ${sub.name} ${sub.args}`;
 };
