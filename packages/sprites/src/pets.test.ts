@@ -3,6 +3,7 @@ import { createCanvas } from '@napi-rs/canvas';
 import {
   PET_KINDS,
   PLAY_MS,
+  STARTER_POSES,
   TICK_MS,
   createWorld,
   scene,
@@ -17,6 +18,10 @@ import { FRAME_H, FRAME_W, drawFrame, petArt } from './pets';
 test.each(PET_KINDS)('the %s plays its whole celebration before it ends', (kind) => {
   const { count, fps } = petArt(kind).poses.play;
   expect((count / fps) * 1000).toBeLessThanOrEqual(PLAY_MS + 1);
+});
+
+test.each(PET_KINDS)('the %s timing agrees with STARTER_POSES', (kind) => {
+  expect(petArt(kind).poses).toEqual(STARTER_POSES[kind]);
 });
 
 const manifest: ArtManifest = {
