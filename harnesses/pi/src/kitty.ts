@@ -7,7 +7,7 @@ const apc = (controls: string, data = '') => `\x1b_G${controls};${data}\x1b\\`;
 
 export type Picture = { readonly width: number; readonly height: number; readonly data: string };
 
-export const pictureOf = ({ width, height, rgba }: Bitmap): Picture => ({
+export const encodePicture = ({ width, height, rgba }: Bitmap): Picture => ({
   width,
   height,
   data: deflateSync(rgba).toString('base64'),

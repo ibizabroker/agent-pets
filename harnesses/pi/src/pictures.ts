@@ -9,11 +9,11 @@ import {
   type Group,
   type Placed,
 } from '@agent-pets/core';
-import { pictureOf, type Picture } from './kitty';
+import { encodePicture, type Picture } from './kitty';
 
 const CACHE_MAX = 300;
 
-const pictureKey = (group: Group) =>
+const groupKey = (group: Group) =>
   group.items.map((item) => `${item.file}@${item.column - group.column}@${item.top}`).join('|');
 
 const stripTall = (bitmap: Bitmap, { top, rows }: Placed): Bitmap => {
@@ -45,10 +45,10 @@ export const pictureBank = (artDir: string) => {
 
   return {
     of: (group: Group): Picture => {
-      const key = pictureKey(group);
+      const key = groupKey(group);
       let picture = pictures.get(key);
       if (!picture) {
-        picture = pictureOf(bitmapOfGroup(group, bitmapOf));
+        picture = encodePicture(bitmapOfGroup(group, bitmapOf));
         pictures.set(key, picture);
         if (pictures.size > CACHE_MAX) {
           pictures.delete(pictures.keys().next().value as string);

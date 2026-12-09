@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { inflateSync } from 'node:zlib';
 import { visibleWidth } from '@earendil-works/pi-tui';
-import { deletePicture, drawPicture, pictureOf } from './kitty';
+import { deletePicture, drawPicture, encodePicture } from './kitty';
 
 const noise = (width: number, height: number) => {
   const rgba = new Uint8Array(width * height * 4);
@@ -24,20 +24,22 @@ const sequences = (line: string) =>
 
 describe('drawPicture', () => {
   test('sizes the picture in cells, not pixels, and leaves the cursor where it was', () => {
-    const [first] = sequences(drawPicture(pictureOf(noise(4, 2)), { id: 9, columns: 5, rows: 2 }));
+    const [first] = sequences(
+      drawPicture(encodePicture(noise(4, 2)), { id: 9, columns: 5, rows: 2 }),
+    );
     expect(first?.controls).toBe('a=T,f=32,o=z,s=4,v=2,C=1,c=5,r=2,i=9,q=2,m=0');
   });
 
   test('the pixels survive the trip as zlib-compressed RGBA', () => {
     const bitmap = noise(4, 2);
-    const [only] = sequences(drawPicture(pictureOf(bitmap), { id: 1, columns: 1, rows: 1 }));
+    const [only] = sequences(drawPicture(encodePicture(bitmap), { id: 1, columns: 1, rows: 1 }));
     expect(new Uint8Array(inflateSync(Buffer.from(only?.data ?? '', 'base64')))).toEqual(
       bitmap.rgba,
     );
   });
 
   test('a large picture is split into chunks of at most 4096 bytes, only the last marked final', () => {
-    const picture = pictureOf(noise(100, 84));
+    const picture = encodePicture(noise(100, 84));
     const parts = sequences(drawPicture(picture, { id: 1, columns: 5, rows: 2 }));
     expect(parts.length).toBeGreaterThan(2);
     expect(parts.map((part) => part.data).join('')).toBe(picture.data);
@@ -50,7 +52,7 @@ describe('drawPicture', () => {
   });
 
   test('takes up no columns, so the strip pads it with spaces itself', () => {
-    const line = drawPicture(pictureOf(noise(100, 84)), { id: 1, columns: 5, rows: 2 });
+    const line = drawPicture(encodePicture(noise(100, 84)), { id: 1, columns: 5, rows: 2 });
     expect(visibleWidth(line)).toBe(0);
   });
 });

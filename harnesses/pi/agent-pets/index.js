@@ -1632,7 +1632,7 @@ import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 var CHUNK = 4096;
 var apc = (controls, data = "") => `\x1B_G${controls};${data}\x1B\\`;
-var pictureOf2 = ({ width, height, rgba }) => ({
+var encodePicture = ({ width, height, rgba }) => ({
   width,
   height,
   data: deflateSync(rgba).toString("base64")
@@ -1650,7 +1650,7 @@ var deletePicture = (id) => apc(`a=d,d=I,i=${id},q=2`);
 
 // src/pictures.ts
 var CACHE_MAX = 300;
-var pictureKey2 = (group) => group.items.map((item) => `${item.file}@${item.column - group.column}@${item.top}`).join("|");
+var groupKey2 = (group) => group.items.map((item) => `${item.file}@${item.column - group.column}@${item.top}`).join("|");
 var stripTall = (bitmap, { top, rows }) => {
   const rowBytes = bitmap.rgba.length / rows | 0;
   const rgba = new Uint8Array(rowBytes * STRIP_ROWS);
@@ -1674,10 +1674,10 @@ var pictureBank = (artDir) => {
   };
   return {
     of: (group) => {
-      const key = pictureKey2(group);
+      const key = groupKey2(group);
       let picture = pictures.get(key);
       if (!picture) {
-        picture = pictureOf2(bitmapOfGroup(group, bitmapOf));
+        picture = encodePicture(bitmapOfGroup(group, bitmapOf));
         pictures.set(key, picture);
         if (pictures.size > CACHE_MAX) {
           pictures.delete(pictures.keys().next().value);
