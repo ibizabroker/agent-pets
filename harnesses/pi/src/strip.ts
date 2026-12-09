@@ -3,7 +3,6 @@ import {
   stripCells,
   STRIP_ROWS,
   TICK_MS,
-  type ArtManifest,
   type Cell,
   type Group,
   type PetRuntime,
@@ -71,7 +70,6 @@ const builtinFooter = (node: unknown): FooterComponent | undefined => {
 export const mountStrip = (
   ui: Pick<ExtensionContext['ui'], 'setWidget' | 'setFooter'>,
   runtime: PetRuntime,
-  art: ArtManifest,
   pictures?: PictureBank,
 ): (() => void) => {
   let tui: Host | undefined;
