@@ -1,5 +1,5 @@
 import { MAX_NAME_LENGTH, SURFACE, type CommandSurface } from './commands';
-import { FALLBACK_EMOJI, parseLibraryId, type PackId } from './pack';
+import { FALLBACK_EMOJI, parseLibraryId, type LibraryId, type PackId } from './pack';
 import type { PackProblem } from './parsePack';
 import type { PackChoice, Shelf } from './shelf';
 import {
@@ -258,4 +258,97 @@ export const applyCommand = (
         reply: log('force-image edits Claude Code settings, so only the harness handles it.'),
       };
   }
+};
+
+const listOf = (names: readonly string[]): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+
+const namesFrom = (roster: Roster, pack: PackId): string[] =>
+  roster.pets.filter((p) => p.pack === pack).map((p) => p.name);
+
+export type Adoption =
+  | { readonly outcome: 'starter'; readonly what: string }
+  | { readonly outcome: 'missing'; readonly what: string }
+  | { readonly outcome: 'unreachable' }
+  | { readonly outcome: 'unreadable' }
+  | { readonly outcome: 'problem'; readonly problem: PackProblem }
+  | {
+      readonly outcome: 'installed';
+      readonly id: LibraryId;
+      readonly was: number | null;
+      readonly now: number;
+    };
+
+export const applyAdoption = (
+  roster: Roster,
+  adoption: Adoption,
+  newId: () => RosterId,
+  rng: Rng,
+): { roster: Roster; reply: Reply } => {
+  const say = (reply: Reply) => ({ roster, reply });
+  switch (adoption.outcome) {
+    case 'starter':
+      return say(log(`${adoption.what} is already yours.`));
+    case 'missing':
+      return say(log(`No pet ${adoption.what} in the library.`));
+    case 'unreachable':
+      return say(log("Couldn't reach the library. Try again in a moment."));
+    case 'unreadable':
+      return say(log("Couldn't read the library's list. It may need a newer agent-pets."));
+    case 'problem':
+      return say(log(problemLine(adoption.problem)));
+    case 'installed': {
+      const { id, was, now } = adoption;
+      const here = namesFrom(roster, id);
+      if (here.length > 0 && was === null) {
+        return say(toast(`${id} is installed. ${listOf(here)} came back to the strip.`));
+      }
+      if (here.length > 0) {
+        return say(
+          toast(was === now ? `${id} is up to date.` : `${id} updated to version ${now}.`),
+        );
+      }
+      if (roster.pets.length >= MAX_PETS) {
+        return say(
+          log(
+            `${id} is installed. Your roster is full: /pet remove <name> to make room, then /pet add ${id}.`,
+          ),
+        );
+      }
+      const name = randomName(roster, rng);
+      return {
+        roster: { ...roster, pets: [...roster.pets, { id: newId(), pack: id, name }] },
+        reply: toast(`${id} is installed. ${name} joined the strip.`),
+      };
+    }
+  }
+};
+
+export type Unadoption =
+  | { readonly outcome: 'starter'; readonly what: string }
+  | { readonly outcome: 'unknown'; readonly what: string }
+  | { readonly outcome: 'returned'; readonly id: LibraryId; readonly installed: boolean };
+
+export const applyUnadoption = (
+  roster: Roster,
+  unadoption: Unadoption,
+): { roster: Roster; reply: Reply } => {
+  if (unadoption.outcome === 'starter') {
+    return { roster, reply: log(`${unadoption.what} is a starter, not a library pet.`) };
+  }
+  if (unadoption.outcome === 'unknown') {
+    return { roster, reply: log(`${unadoption.what} is not installed.`) };
+  }
+  const { id, installed } = unadoption;
+  const left = namesFrom(roster, id);
+  if (left.length === 0) {
+    const reply = installed
+      ? toast(`${id} went back to the library.`)
+      : log(`${id} is not installed.`);
+    return { roster, reply };
+  }
+  return {
+    roster: { ...roster, pets: roster.pets.filter((p) => p.pack !== id) },
+    reply: toast(`${id} went back to the library. ${listOf(left)} left the strip.`),
+  };
 };
