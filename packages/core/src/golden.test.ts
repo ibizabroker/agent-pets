@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { parsePetCommand } from './commands';
+import { CLAUDE_CODE_SURFACE, parsePetCommand, usageOf } from './commands';
 import { playGolden, type GoldenAdapter, type GoldenRecord } from './golden';
 import { createPetRuntime } from './runtime';
 import { PET_KINDS, POSES, type ArtManifest } from './types';
@@ -14,7 +14,12 @@ const adapter = async (): Promise<GoldenAdapter> => ({
   create: (io, surface) => createPetRuntime(io, surface),
   run: async (runtime, text) => {
     const cmd = parsePetCommand(text);
-    return 'error' in cmd ? { kind: 'log', lines: [cmd.error] } : runtime.command(cmd);
+    if ('error' in cmd) {
+      return { kind: 'log', lines: [cmd.error] };
+    }
+    const reply = await runtime.command(cmd);
+    const usage = new Set(usageOf(CLAUDE_CODE_SURFACE).split('\n'));
+    return { ...reply, lines: reply.lines.filter((line) => !usage.has(line)) };
   },
 });
 

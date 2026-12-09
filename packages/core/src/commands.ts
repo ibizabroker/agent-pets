@@ -130,18 +130,15 @@ export const parsePetCommand = (
     }
     case 'add': {
       if (rest.length === 0) {
-        return { type: 'add', kind: null, name: null };
+        return { type: 'add', what: null, name: null };
       }
-      const kind = PET_KINDS.find((k) => k === (rest[0] ?? '').toLowerCase());
-      if (!kind) {
-        return { error: `Pick a kind: ${PET_KINDS.join(', ')}.` };
-      }
+      const what = (rest[0] ?? '').toLowerCase();
       const nameText = rest.slice(1).join(' ');
       if (nameText === '') {
-        return { type: 'add', kind, name: null };
+        return { type: 'add', what, name: null };
       }
       const name = validName(nameText);
-      return typeof name === 'string' ? { type: 'add', kind, name } : name;
+      return typeof name === 'string' ? { type: 'add', what, name } : name;
     }
     case 'rename': {
       const [name, ...newParts] = rest;

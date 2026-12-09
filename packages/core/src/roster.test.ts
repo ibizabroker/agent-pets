@@ -53,7 +53,7 @@ describe('applyCommand', () => {
   test('add adds a pet with the given or a random unique name', () => {
     const named = applyCommand(
       EMPTY_ROSTER,
-      { type: 'add', kind: 'duck', name: 'Quackers' },
+      { type: 'add', from: ['duck'], name: 'Quackers' },
       STARTER_SHELF,
       newId,
       rng,
@@ -63,7 +63,7 @@ describe('applyCommand', () => {
     for (let i = 0; i < MAX_PETS; i++) {
       r = applyCommand(
         r,
-        { type: 'add', kind: 'cat', name: null },
+        { type: 'add', from: ['cat'], name: null },
         STARTER_SHELF,
         newId,
         rng,
@@ -77,7 +77,7 @@ describe('applyCommand', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const { roster } = applyCommand(
         EMPTY_ROSTER,
-        { type: 'add', kind: null, name: null },
+        { type: 'add', from: PET_KINDS, name: null },
         STARTER_SHELF,
         newId,
         seeded(seed),
@@ -93,7 +93,7 @@ describe('applyCommand', () => {
     for (let i = 0; i < MAX_PETS; i++) {
       r = applyCommand(
         r,
-        { type: 'add', kind: 'cat', name: null },
+        { type: 'add', from: ['cat'], name: null },
         STARTER_SHELF,
         newId,
         rng,
@@ -112,7 +112,7 @@ describe('applyCommand', () => {
     for (let seed = 0; seed < 20; seed++) {
       const added = applyCommand(
         almost,
-        { type: 'add', kind: 'duck', name: null },
+        { type: 'add', from: ['duck'], name: null },
         STARTER_SHELF,
         newId,
         seeded(seed),
@@ -131,7 +131,7 @@ describe('applyCommand', () => {
     let r = roster(['a', 'cat', 'Mo'], ['b', 'crab', 'Cheri'], ['c', 'duck', 'Duck']);
     const full = applyCommand(
       r,
-      { type: 'add', kind: 'cat', name: null },
+      { type: 'add', from: ['cat'], name: null },
       STARTER_SHELF,
       newId,
       rng,
@@ -140,7 +140,7 @@ describe('applyCommand', () => {
     r = roster(['a', 'cat', 'Mo']);
     const dup = applyCommand(
       r,
-      { type: 'add', kind: 'crab', name: 'mo' },
+      { type: 'add', from: ['crab'], name: 'mo' },
       STARTER_SHELF,
       newId,
       rng,
@@ -221,7 +221,7 @@ describe('library pets in the roster', () => {
     const rng = seeded(1);
     const added = applyCommand(
       start,
-      { type: 'add', kind: 'duck', name: 'Qua' },
+      { type: 'add', from: ['duck'], name: 'Qua' },
       STARTER_SHELF,
       newId,
       rng,

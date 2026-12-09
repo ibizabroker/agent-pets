@@ -1,4 +1,4 @@
-import { helpOf, type CommandSurface } from './commands';
+import { helpOf, usageOf, type CommandSurface } from './commands';
 import {
   applyCommand,
   EMPTY_ROSTER,
@@ -9,7 +9,7 @@ import {
 } from './roster';
 import type { PetCommand, RosterId, Rng, Roster, WorldEvent } from './types';
 import { planDrawing } from './drawing';
-import { STARTER_SHELF } from './shelf';
+import { addChoices, resolveAdd, STARTER_SHELF } from './shelf';
 import { createWorld, step } from './world';
 
 export const TICK_MS = 125;
@@ -88,7 +88,20 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         return { kind: 'log', lines: helpOf(surface) };
       }
       const current = await readRoster();
-      const { roster, reply } = applyCommand(current, cmd, shelf, io.newId, io.rng);
+      const from = cmd.type === 'add' ? resolveAdd(shelf, cmd.what) : [];
+      if (from === null) {
+        return {
+          kind: 'log',
+          lines: [`Pick a kind: ${addChoices(shelf).join(', ')}.`, ...usageOf(surface).split('\n')],
+        };
+      }
+      const { roster, reply } = applyCommand(
+        current,
+        cmd.type === 'add' ? { type: 'add', from, name: cmd.name } : cmd,
+        shelf,
+        io.newId,
+        io.rng,
+      );
       if (roster !== current) {
         await writeRoster(roster);
       }
