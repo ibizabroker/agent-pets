@@ -305,11 +305,13 @@ var firstRunRoster = (newId, rng) => ({
   pets: [{ id: newId(), pack: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }]
 });
 var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
+var MAX_ECHO = 40;
+var echoed = (typed) => typed.length > MAX_ECHO ? `${typed.slice(0, MAX_ECHO)}...` : typed;
 var toast = (message) => ({ kind: "toast", lines: [message] });
 var log = (...lines) => ({ kind: "log", lines });
 var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
 var problemLine = (problem) => problem.reason === "too-new" ? `${problem.id} needs a newer agent-pets.` : `${problem.id} is damaged: ${problem.detail}.`;
-var applyCommand = (roster, cmd, shelf, newId, rng, surface = SURFACE) => {
+var applyCommand = (roster, cmd, shelf, newId, rng, surface) => {
   const fail = (message) => ({ roster, reply: log(message) });
   const noPet = (name) => ({
     roster,
@@ -396,7 +398,7 @@ var applyAdoption = (roster, adoption, newId, rng) => {
     case "starter":
       return say(log(`${adoption.what} is already yours.`));
     case "missing":
-      return say(log(`No pet ${adoption.what} in the library.`));
+      return say(log(`No pet ${echoed(adoption.what)} in the library.`));
     case "unreachable":
       return say(log("Couldn't reach the library. Try again in a moment."));
     case "unreadable":
@@ -428,7 +430,7 @@ var applyUnadoption = (roster, unadoption) => {
     return { roster, reply: log(`${unadoption.what} is a starter, not a library pet.`) };
   }
   if (unadoption.outcome === "unknown") {
-    return { roster, reply: log(`${unadoption.what} is not installed.`) };
+    return { roster, reply: log(`${echoed(unadoption.what)} is not installed.`) };
   }
   const { id, installed } = unadoption;
   const left = namesFrom(roster, id);
