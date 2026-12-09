@@ -10,16 +10,12 @@ import {
   rasterWords,
   type CellFrame,
 } from './cells';
+import { isWidthOne } from './parsePack';
 import { PET_KINDS, POSES } from './types';
 
 const allFrames = PET_KINDS.flatMap((kind) =>
   POSES.flatMap((pose) => CELL_ART[kind][pose].map((frame) => ({ kind, pose, frame }))),
 );
-
-const isWidthOne = (ch: string) =>
-  [...ch].length === 1 &&
-  (ch.codePointAt(0) as number) <= 0xffff &&
-  !/\p{Emoji_Presentation}/u.test(ch);
 
 describe('cell art', () => {
   test('every pet has frames for every pose', () => {
