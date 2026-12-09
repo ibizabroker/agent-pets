@@ -1,3 +1,5 @@
+import type { PackId } from './pack';
+
 export const PET_KINDS = ['cat', 'duck', 'crab', 'dog'] as const;
 export type PetKind = (typeof PET_KINDS)[number];
 
@@ -15,7 +17,7 @@ export type Facing = 'left' | 'right';
 
 export type PoseFrames = { readonly fps: number; readonly count: number };
 
-export const framePath = (kind: PetKind, pose: Pose, facing: Facing, index: number): string =>
+export const framePath = (kind: PackId, pose: Pose, facing: Facing, index: number): string =>
   `${kind}/${pose}-${facing}-${index}.png`;
 
 export const BALL_PATH = 'ball.png';

@@ -16,7 +16,7 @@ export const MIN_COLUMNS_FOR_STRIP = 40;
 export const PET_COLUMNS = 5;
 
 const ROOMIER_SIDE_ODDS = 0.65;
-const WALK_SPEED = 4;
+export const WALK_SPEED = 4;
 const CHASE_SPEED = 11;
 const MAX_STEP_MS = 500;
 const BALL_COLUMNS = 1;
