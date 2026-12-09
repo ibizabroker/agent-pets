@@ -1,8 +1,10 @@
-import { POSES, stripCells, type Cell, type Drawing } from '@agent-pets/core';
+import { POSES, stripCells, type Cell, type Drawing, type SheetHandle } from '@agent-pets/core';
 import { ART, artUrl, ballUrl, frameUrl } from '../shared/art';
 import type { DrawMode } from '../shared/site';
 import { paintCell } from './blocks';
 import { groupLeft, stripColumns, type CellSize } from './layout';
+import type { SheetSize } from './libraryIO';
+import { paintSheet } from './sheetPaint';
 
 const preloadPictures = () => {
   for (const pet of Object.values(ART.pets)) {
@@ -31,11 +33,15 @@ const cellElement = (cell: Cell, left: number, top: number, size: CellSize): HTM
   return span;
 };
 
-export const createStrip = (size: CellSize) => {
+export const createStrip = (
+  size: CellSize,
+  sheetSize: (sheet: SheetHandle) => SheetSize | null = () => null,
+) => {
   const element = document.createElement('div');
   element.className = 'strip';
   element.setAttribute('role', 'img');
-  const pictures = new Map<string, HTMLImageElement>();
+  const pictures = new Map<string, HTMLElement>();
+  const preloadedSheets = new Set<string>();
   let preloaded = false;
   let drawn = '';
 
@@ -58,24 +64,42 @@ export const createStrip = (size: CellSize) => {
       }
     }
     items.forEach(({ item, left }, layer) => {
-      let img = pictures.get(item.id);
-      if (!img) {
-        img = document.createElement('img');
-        img.className = 'strip-picture';
-        img.alt = '';
-        img.draggable = false;
-        pictures.set(item.id, img);
-        element.append(img);
+      const picture = item.picture;
+      const tag = picture.from === 'file' ? 'IMG' : 'DIV';
+      let node = pictures.get(item.id);
+      if (node && node.tagName !== tag) {
+        node.remove();
+        node = undefined;
       }
-      img.style.zIndex = String(layer);
-      if (item.picture.from !== 'file') {
-        return;
+      if (!node) {
+        node = document.createElement(tag);
+        node.className = 'strip-picture';
+        if (node instanceof HTMLImageElement) {
+          node.alt = '';
+          node.draggable = false;
+        }
+        pictures.set(item.id, node);
+        element.append(node);
       }
-      const src = artUrl(item.picture.path);
-      if (img.getAttribute('src') !== src) {
-        img.src = src;
+      node.style.zIndex = String(layer);
+      const width = item.columns * size.width;
+      const height = item.rows * size.height;
+      if (picture.from === 'file') {
+        const src = artUrl(picture.path);
+        if (node.getAttribute('src') !== src) {
+          node.setAttribute('src', src);
+        }
+      } else {
+        if (!preloadedSheets.has(picture.sheet)) {
+          preloadedSheets.add(picture.sheet);
+          new Image().src = picture.sheet;
+        }
+        const sheet = sheetSize(picture.sheet);
+        if (sheet) {
+          paintSheet(node, picture, { width, height }, sheet);
+        }
       }
-      place(img, left, item.top * size.height, item.columns * size.width, item.rows * size.height);
+      place(node, left, item.top * size.height, width, height);
     });
   };
 

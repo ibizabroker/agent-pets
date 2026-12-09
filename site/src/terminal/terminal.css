@@ -12,6 +12,10 @@
   position: absolute;
 }
 
+.strip-picture {
+  background-repeat: no-repeat;
+}
+
 .strip-cell {
   text-align: center;
   line-height: var(--term-row);
