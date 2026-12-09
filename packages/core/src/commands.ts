@@ -5,7 +5,7 @@ export const MAX_NAME_LENGTH = 16;
 type CommandInfo = {
   readonly usage: string;
   readonly about: string;
-  readonly forceImage?: true;
+  readonly needs?: keyof CommandSurface;
 };
 
 const COMMANDS: readonly CommandInfo[] = [
@@ -21,14 +21,18 @@ const COMMANDS: readonly CommandInfo[] = [
   {
     usage: '/pet force-image [on|off]',
     about: 'Show pets as pictures in terminals like Rex.',
-    forceImage: true,
+    needs: 'forceImage',
   },
 ];
 
-export type CommandSurface = { readonly forceImage: boolean };
+export type CommandSurface = { readonly forceImage: boolean; readonly adopt: boolean };
 
-const offered = ({ forceImage }: CommandSurface) =>
-  COMMANDS.filter((c) => forceImage || !c.forceImage);
+export const SURFACE: CommandSurface = { forceImage: false, adopt: false };
+export const CLAUDE_CODE_SURFACE: CommandSurface = { forceImage: true, adopt: false };
+export const SITE_SURFACE: CommandSurface = { forceImage: false, adopt: true };
+
+const offered = (surface: CommandSurface) =>
+  COMMANDS.filter((c) => c.needs === undefined || surface[c.needs]);
 
 export const usageOf = (surface: CommandSurface): string =>
   offered(surface)
@@ -78,8 +82,6 @@ const validName = (raw: string): string | { error: string } => {
   }
   return name;
 };
-
-export const CLAUDE_CODE_SURFACE: CommandSurface = { forceImage: true };
 
 export const parsePetCommand = (
   args: string,

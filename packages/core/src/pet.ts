@@ -1,8 +1,6 @@
-import { parsePetCommand, subcommandsOf, usageOf, type CommandSurface } from './commands';
+import { parsePetCommand, subcommandsOf, SURFACE, usageOf } from './commands';
 import type { PetRuntime } from './runtime';
 import type { Reply } from './roster';
-
-export const SURFACE: CommandSurface = { forceImage: false };
 
 export const runPet = async (runtime: PetRuntime, input: string | undefined): Promise<Reply> => {
   const cmd = parsePetCommand(input ?? '', SURFACE);

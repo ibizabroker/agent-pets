@@ -3,13 +3,14 @@ import {
   subcommandsOf,
   usageOf,
   CLAUDE_CODE_SURFACE,
+  SURFACE,
   type CommandSurface,
 } from './commands';
 import { blockCells, frameKey, stripCells } from './drawing';
 import { composeCells, rasterWords, type Cell } from './cells';
 import { cellsOf } from './pack';
 import type { Reply } from './roster';
-import { PET_DESCRIPTION, runPet, SURFACE, usageHint } from './pet';
+import { PET_DESCRIPTION, runPet, usageHint } from './pet';
 import { TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
 import { starterOf } from './starters';
 import { fakeIO, seeded } from './testkit';

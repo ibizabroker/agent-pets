@@ -1,4 +1,4 @@
-import { MAX_NAME_LENGTH } from './commands';
+import { MAX_NAME_LENGTH, SURFACE, type CommandSurface } from './commands';
 import { FALLBACK_EMOJI, parseLibraryId, type PackId } from './pack';
 import type { PackChoice, Shelf } from './shelf';
 import {
@@ -173,6 +173,7 @@ export const applyCommand = (
   shelf: Shelf,
   newId: () => RosterId,
   rng: Rng,
+  surface: CommandSurface = SURFACE,
 ): { roster: Roster; reply: Reply } => {
   const fail = (message: string) => ({ roster, reply: log(message) });
   const noPet = (name: string) => ({
@@ -227,9 +228,11 @@ export const applyCommand = (
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? ' [hidden]' : ''}:`;
       const rows = roster.pets.map((p) => {
         const pack = shelf.packs.get(p.pack);
-        return pack
-          ? `${pack.emoji} ${p.name} · ${p.pack}`
-          : `${FALLBACK_EMOJI} ${p.name} · ${p.pack} (not installed: /pet adopt ${p.pack})`;
+        if (pack) {
+          return `${pack.emoji} ${p.name} · ${p.pack}`;
+        }
+        const hint = surface.adopt ? `: /pet adopt ${p.pack}` : '';
+        return `${FALLBACK_EMOJI} ${p.name} · ${p.pack} (not installed${hint})`;
       });
       return { roster, reply: log(header, ...rows) };
     }

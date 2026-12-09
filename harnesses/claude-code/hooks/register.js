@@ -26,10 +26,12 @@ var COMMANDS = [
   {
     usage: "/pet force-image [on|off]",
     about: "Show pets as pictures in terminals like Rex.",
-    forceImage: true
+    needs: "forceImage"
   }
 ];
-var offered = ({ forceImage }) => COMMANDS.filter((c) => forceImage || !c.forceImage);
+var SURFACE = { forceImage: false, adopt: false };
+var CLAUDE_CODE_SURFACE = { forceImage: true, adopt: false };
+var offered = (surface) => COMMANDS.filter((c) => c.needs === undefined || surface[c.needs]);
 var usageOf = (surface) => offered(surface).map((c) => c.usage).join(`
 `);
 var subcommandsOf = (surface) => [
@@ -61,7 +63,6 @@ var validName = (raw) => {
   }
   return name;
 };
-var CLAUDE_CODE_SURFACE = { forceImage: true };
 var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
   const text = args.trim();
   if (text === "") {
@@ -282,7 +283,7 @@ var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() 
 var toast = (message) => ({ kind: "toast", lines: [message] });
 var log = (...lines) => ({ kind: "log", lines });
 var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
-var applyCommand = (roster, cmd, shelf, newId, rng) => {
+var applyCommand = (roster, cmd, shelf, newId, rng, surface = SURFACE) => {
   const fail = (message) => ({ roster, reply: log(message) });
   const noPet = (name) => ({
     roster,
@@ -336,7 +337,11 @@ var applyCommand = (roster, cmd, shelf, newId, rng) => {
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
       const rows = roster.pets.map((p) => {
         const pack = shelf.packs.get(p.pack);
-        return pack ? `${pack.emoji} ${p.name} · ${p.pack}` : `${FALLBACK_EMOJI} ${p.name} · ${p.pack} (not installed: /pet adopt ${p.pack})`;
+        if (pack) {
+          return `${pack.emoji} ${p.name} · ${p.pack}`;
+        }
+        const hint = surface.adopt ? `: /pet adopt ${p.pack}` : "";
+        return `${FALLBACK_EMOJI} ${p.name} · ${p.pack} (not installed${hint})`;
       });
       return { roster, reply: log(header, ...rows) };
     }
@@ -1506,7 +1511,7 @@ var createPetRuntime = (io, surface) => {
         applied = cmd;
       }
       const current = await readRoster();
-      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng);
+      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng, surface);
       if (roster !== current) {
         await writeRoster(roster);
       }
@@ -1543,11 +1548,10 @@ var createPetRuntime = (io, surface) => {
   };
 };
 // packages/core/src/pet.ts
-var SURFACE = { forceImage: false };
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-var SURFACE2 = { forceImage: true };
+var SURFACE2 = CLAUDE_CODE_SURFACE;
 var runtime2;
 var started;
 var settingsPath = "";
