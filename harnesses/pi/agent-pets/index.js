@@ -132,6 +132,16 @@ var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
       return { error: `Unknown command "${verb}".` };
   }
 };
+// ../../packages/core/src/pack.ts
+var LIBRARY_ID = /^[a-z]+(-[a-z]+)*-[1-9][0-9]*$/;
+var parseLibraryId = (word) => LIBRARY_ID.test(word) ? word : null;
+var FALLBACK_EMOJI = "\uD83D\uDC3E";
+var cellsOf = (pack, pose, facing, index) => {
+  const frames = pack.cells[facing][pose];
+  const slot = Math.floor(index * frames.length / Math.max(1, pack.poses[pose].count));
+  return frames[Math.min(frames.length - 1, slot)];
+};
+
 // ../../packages/core/src/roster.ts
 var EMPTY_ROSTER = { version: 1, hidden: false, pets: [] };
 var PET_NAMES = [
@@ -186,12 +196,17 @@ var PET_NAMES = [
   "Pippin",
   "Wobble"
 ];
-var LEGACY_KINDS = {
-  mochi: "cat",
-  squeaky: "duck",
-  cherry: "crab"
+var LEGACY_KINDS = new Map([
+  ["mochi", "cat"],
+  ["squeaky", "duck"],
+  ["cherry", "crab"]
+]);
+var parsePackId = (v) => {
+  if (typeof v !== "string") {
+    return;
+  }
+  return PET_KINDS.find((k) => k === v) ?? LEGACY_KINDS.get(v) ?? parseLibraryId(v) ?? undefined;
 };
-var parseKind = (v) => PET_KINDS.find((k) => k === v) ?? (typeof v === "string" ? LEGACY_KINDS[v] : undefined);
 var parseRoster = (json) => {
   if (typeof json !== "object" || json === null) {
     return EMPTY_ROSTER;
@@ -209,8 +224,8 @@ var parseRoster = (json) => {
         continue;
       }
       const { id, kind: rawKind, name } = p;
-      const kind = parseKind(rawKind);
-      if (typeof id !== "string" || id === "" || !kind) {
+      const pack = parsePackId(rawKind);
+      if (typeof id !== "string" || id === "" || !pack) {
         continue;
       }
       if (typeof name !== "string" || name.trim() === "" || name.length > MAX_NAME_LENGTH) {
@@ -221,13 +236,20 @@ var parseRoster = (json) => {
       }
       seenIds.add(id);
       seenNames.add(name.toLowerCase());
-      pets.push({ id, kind, name });
+      pets.push({ id, pack, name });
     }
   }
   return { version: 1, hidden: raw.hidden === true, pets };
 };
-var serializeRoster = (roster) => JSON.stringify(roster, null, 2) + `
+var serializeRoster = (roster) => {
+  const file = {
+    version: roster.version,
+    hidden: roster.hidden,
+    pets: roster.pets.map((p) => ({ id: p.id, kind: p.pack, name: p.name }))
+  };
+  return JSON.stringify(file, null, 2) + `
 `;
+};
 var pick = (items, rng) => items[Math.floor(rng() * items.length)];
 var takenNames = (roster) => new Set(roster.pets.map((p) => p.name.toLowerCase()));
 var randomName = (roster, rng) => {
@@ -245,13 +267,13 @@ var randomName = (roster, rng) => {
 };
 var firstRunRoster = (newId, rng) => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }]
+  pets: [{ id: newId(), pack: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }]
 });
 var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() === name.toLowerCase());
 var toast = (message) => ({ kind: "toast", lines: [message] });
 var log = (...lines) => ({ kind: "log", lines });
 var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
-var applyCommand = (roster, cmd, newId, rng) => {
+var applyCommand = (roster, cmd, shelf, newId, rng) => {
   const fail = (message) => ({ roster, reply: log(message) });
   const noPet = (name) => ({
     roster,
@@ -266,7 +288,7 @@ var applyCommand = (roster, cmd, newId, rng) => {
       if (takenNames(roster).has(name.toLowerCase())) {
         return fail(`You already have a pet named ${name}.`);
       }
-      const pet = { id: newId(), kind: cmd.kind ?? pick(PET_KINDS, rng), name };
+      const pet = { id: newId(), pack: cmd.kind ?? pick(PET_KINDS, rng), name };
       return {
         roster: { ...roster, pets: [...roster.pets, pet] },
         reply: toast(`${name} joined the strip.`)
@@ -299,7 +321,10 @@ var applyCommand = (roster, cmd, newId, rng) => {
         return { roster, reply: log("No pets yet. Try /pet add cat") };
       }
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
-      const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} · ${p.kind}`);
+      const rows = roster.pets.map((p) => {
+        const pack = shelf.packs.get(p.pack);
+        return pack ? `${pack.emoji} ${p.name} · ${p.pack}` : `${FALLBACK_EMOJI} ${p.name} · ${p.pack} (not installed: /pet adopt ${p.pack})`;
+      });
       return { roster, reply: log(header, ...rows) };
     }
     case "ball":
@@ -488,7 +513,7 @@ var tick = (world, nowMs, rng) => {
 var wake = (pet, nowMs) => isAsleep(pet.activity) ? start(pet, { kind: "sit", untilMs: nowMs + 2000 }, nowMs) : pet;
 var reconcile = (world, roster, shelf, nowMs, rng) => {
   const pets = roster.pets.flatMap((rp) => {
-    const pack = shelf.packs.get(rp.kind);
+    const pack = shelf.packs.get(rp.pack);
     if (!pack) {
       return [];
     }
@@ -1156,13 +1181,6 @@ var composeCells = (columns, rows, origin, layers) => {
   return grid;
 };
 
-// ../../packages/core/src/pack.ts
-var cellsOf = (pack, pose, facing, index) => {
-  const frames = pack.cells[facing][pose];
-  const slot = Math.floor(index * frames.length / Math.max(1, pack.poses[pose].count));
-  return frames[Math.min(frames.length - 1, slot)];
-};
-
 // ../../packages/core/src/compose.ts
 var groupOverlaps = (placed) => {
   const byLeft = [...placed].sort((a, b) => a.column - b.column);
@@ -1385,7 +1403,7 @@ var createPetRuntime = (io, surface) => {
         return { kind: "log", lines: helpOf(surface) };
       }
       const current = await readRoster();
-      const { roster, reply } = applyCommand(current, cmd, io.newId, io.rng);
+      const { roster, reply } = applyCommand(current, cmd, shelf, io.newId, io.rng);
       if (roster !== current) {
         await writeRoster(roster);
       }

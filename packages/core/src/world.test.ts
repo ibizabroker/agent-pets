@@ -3,9 +3,9 @@ import { composeGroup, groupOverlaps, placeScene } from './compose';
 import { STRIP_ROWS } from './drawing';
 import type { Bitmap } from './png';
 import { BALL_PATH, IDLE_MS, type RosterId, type World } from './types';
-import { createWorld, scene, step } from './world';
-import { STARTER_SHELF } from './shelf';
+import { scene, step } from './world';
 import type { PackId } from './pack';
+import { STARTER_SHELF } from './shelf';
 import { STARTER_POSES, starterOf } from './starters';
 import { roster, run, seeded, worldWith } from './testkit';
 
@@ -290,9 +290,7 @@ describe('roster and visibility', () => {
 
   test('a roster pet whose pack is not on the shelf never joins the world', () => {
     const rng = seeded(4);
-    const r = roster(['a', 'cat', 'Mo'], ['b', 'duck', 'Duck']);
-    const shelf = { packs: new Map([['cat' as PackId, starterOf('cat')]]) };
-    const w = step(createWorld(0, 80), { type: 'roster', roster: r, shelf, nowMs: 0 }, rng);
+    const w = worldWith(roster(['a', 'cat', 'Mo'], ['b', 'frog-1' as PackId, 'Pip']), rng);
     expect(w.pets.map((p) => p.id)).toEqual(['a' as RosterId]);
     expect(scene(w).pets.map((p) => p.id)).toEqual(['a' as RosterId]);
   });

@@ -1,6 +1,7 @@
 import { MAX_NAME_LENGTH } from './commands';
+import { FALLBACK_EMOJI, parseLibraryId, type PackId } from './pack';
+import type { Shelf } from './shelf';
 import {
-  KIND_EMOJI,
   MAX_PETS,
   PET_KINDS,
   type PetCommand,
@@ -66,14 +67,18 @@ export const PET_NAMES: readonly string[] = [
   'Wobble',
 ];
 
-const LEGACY_KINDS: Readonly<Record<string, PetKind>> = {
-  mochi: 'cat',
-  squeaky: 'duck',
-  cherry: 'crab',
-};
+const LEGACY_KINDS: ReadonlyMap<string, PetKind> = new Map([
+  ['mochi', 'cat'],
+  ['squeaky', 'duck'],
+  ['cherry', 'crab'],
+]);
 
-const parseKind = (v: unknown): PetKind | undefined =>
-  PET_KINDS.find((k) => k === v) ?? (typeof v === 'string' ? LEGACY_KINDS[v] : undefined);
+const parsePackId = (v: unknown): PackId | undefined => {
+  if (typeof v !== 'string') {
+    return undefined;
+  }
+  return PET_KINDS.find((k) => k === v) ?? LEGACY_KINDS.get(v) ?? parseLibraryId(v) ?? undefined;
+};
 
 export const parseRoster = (json: unknown): Roster => {
   if (typeof json !== 'object' || json === null) {
@@ -92,8 +97,8 @@ export const parseRoster = (json: unknown): Roster => {
         continue;
       }
       const { id, kind: rawKind, name } = p as Record<string, unknown>;
-      const kind = parseKind(rawKind);
-      if (typeof id !== 'string' || id === '' || !kind) {
+      const pack = parsePackId(rawKind);
+      if (typeof id !== 'string' || id === '' || !pack) {
         continue;
       }
       if (typeof name !== 'string' || name.trim() === '' || name.length > MAX_NAME_LENGTH) {
@@ -104,13 +109,20 @@ export const parseRoster = (json: unknown): Roster => {
       }
       seenIds.add(id);
       seenNames.add(name.toLowerCase());
-      pets.push({ id: id as RosterId, kind, name });
+      pets.push({ id: id as RosterId, pack, name });
     }
   }
   return { version: 1, hidden: raw.hidden === true, pets };
 };
 
-export const serializeRoster = (roster: Roster): string => JSON.stringify(roster, null, 2) + '\n';
+export const serializeRoster = (roster: Roster): string => {
+  const file = {
+    version: roster.version,
+    hidden: roster.hidden,
+    pets: roster.pets.map((p) => ({ id: p.id, kind: p.pack, name: p.name })),
+  };
+  return JSON.stringify(file, null, 2) + '\n';
+};
 
 const pick = <T>(items: readonly T[], rng: Rng): T => items[Math.floor(rng() * items.length)] as T;
 
@@ -133,7 +145,7 @@ export const randomName = (roster: Roster, rng: Rng): string => {
 
 export const firstRunRoster = (newId: () => RosterId, rng: Rng): Roster => ({
   ...EMPTY_ROSTER,
-  pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }],
+  pets: [{ id: newId(), pack: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }],
 });
 
 const findByName = (roster: Roster, name: string): RosterPet | undefined =>
@@ -152,6 +164,7 @@ const namesOf = (roster: Roster): string =>
 export const applyCommand = (
   roster: Roster,
   cmd: Exclude<PetCommand, { type: 'help' }>,
+  shelf: Shelf,
   newId: () => RosterId,
   rng: Rng,
 ): { roster: Roster; reply: Reply } => {
@@ -169,7 +182,7 @@ export const applyCommand = (
       if (takenNames(roster).has(name.toLowerCase())) {
         return fail(`You already have a pet named ${name}.`);
       }
-      const pet: RosterPet = { id: newId(), kind: cmd.kind ?? pick(PET_KINDS, rng), name };
+      const pet: RosterPet = { id: newId(), pack: cmd.kind ?? pick(PET_KINDS, rng), name };
       return {
         roster: { ...roster, pets: [...roster.pets, pet] },
         reply: toast(`${name} joined the strip.`),
@@ -202,7 +215,12 @@ export const applyCommand = (
         return { roster, reply: log('No pets yet. Try /pet add cat') };
       }
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? ' [hidden]' : ''}:`;
-      const rows = roster.pets.map((p) => `${KIND_EMOJI[p.kind]} ${p.name} · ${p.kind}`);
+      const rows = roster.pets.map((p) => {
+        const pack = shelf.packs.get(p.pack);
+        return pack
+          ? `${pack.emoji} ${p.name} · ${p.pack}`
+          : `${FALLBACK_EMOJI} ${p.name} · ${p.pack} (not installed: /pet adopt ${p.pack})`;
+      });
       return { roster, reply: log(header, ...rows) };
     }
     case 'ball':
