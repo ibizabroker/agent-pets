@@ -127,6 +127,8 @@ var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
 // ../../packages/core/src/pack.ts
 var LIBRARY_ID = /^[a-z]+(-[a-z]+)*-[1-9][0-9]*$/;
 var parseLibraryId = (word) => LIBRARY_ID.test(word) ? word : null;
+var SPECIES = /^[a-z]+(-[a-z]+)*$/;
+var parseSpecies = (word) => SPECIES.test(word) ? word : null;
 var FALLBACK_EMOJI = "\uD83D\uDC3E";
 var FRAME = { width: 100, height: 84 };
 var pictureOf = (pack, pose, facing, index) => {
@@ -287,6 +289,7 @@ var findByName = (roster, name) => roster.pets.find((p) => p.name.toLowerCase() 
 var toast = (message) => ({ kind: "toast", lines: [message] });
 var log = (...lines) => ({ kind: "log", lines });
 var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
+var problemLine = (problem) => problem.reason === "too-new" ? `${problem.id} needs a newer agent-pets.` : `${problem.id} is damaged: ${problem.detail}.`;
 var applyCommand = (roster, cmd, shelf, newId, rng, surface = SURFACE) => {
   const fail = (message) => ({ roster, reply: log(message) });
   const noPet = (name) => ({
@@ -335,8 +338,9 @@ var applyCommand = (roster, cmd, shelf, newId, rng, surface = SURFACE) => {
       };
     }
     case "list": {
+      const skipped = shelf.skipped.map(problemLine);
       if (roster.pets.length === 0) {
-        return { roster, reply: log("No pets yet. Try /pet add cat") };
+        return { roster, reply: log("No pets yet. Try /pet add cat", ...skipped) };
       }
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? " [hidden]" : ""}:`;
       const rows = roster.pets.map((p) => {
@@ -347,7 +351,7 @@ var applyCommand = (roster, cmd, shelf, newId, rng, surface = SURFACE) => {
         const hint = surface.adopt ? `: /pet adopt ${p.pack}` : "";
         return `${FALLBACK_EMOJI} ${p.name} \xB7 ${p.pack} (not installed${hint})`;
       });
-      return { roster, reply: log(header, ...rows) };
+      return { roster, reply: log(header, ...rows, ...skipped) };
     }
     case "ball":
       return { roster, reply: toast("Threw a ball.") };
@@ -1378,9 +1382,173 @@ var STARTERS = {
 var starterOf = (kind) => STARTERS[kind];
 var STARTER_PACKS = PET_KINDS.map(starterOf);
 
+// ../../packages/core/src/parsePack.ts
+var PACK_FORMAT = 1;
+var COLOR = /^#[0-9a-f]{6}$/;
+var isWidthOne = (ch) => [...ch].length === 1 && ch.codePointAt(0) <= 65535 && !/\p{Emoji_Presentation}/u.test(ch);
+
+class Problem extends Error {
+  reason;
+  constructor(reason, detail) {
+    super(detail);
+    this.reason = reason;
+  }
+}
+var bad = (detail) => {
+  throw new Problem("unusable", detail);
+};
+var objectOf = (value, field) => typeof value === "object" && value !== null && !Array.isArray(value) ? value : bad(`${field} is not an object`);
+var arrayOf = (value, field) => Array.isArray(value) ? value : bad(`${field} is not an array`);
+var textOf = (value, field) => typeof value === "string" && value.trim() !== "" ? value : bad(`${field} is not a text`);
+var intOf = (value, field) => typeof value === "number" && Number.isSafeInteger(value) && value >= 1 ? value : bad(`${field} is not a positive integer`);
+var positiveOf = (value, field) => typeof value === "number" && Number.isFinite(value) && value > 0 ? value : bad(`${field} is not a positive number`);
+var playOf = (value) => typeof value === "boolean" ? value : bad("behavior.play is not true or false");
+var checkFormat = (value, field) => {
+  const format = intOf(value, field);
+  if (format > PACK_FORMAT) {
+    throw new Problem("too-new", `${field} ${format} is newer than ${PACK_FORMAT}`);
+  }
+};
+var readPoses = (value) => {
+  const raw = objectOf(value, "poses");
+  return mapPoses({ walk: raw.walk, sit: raw.sit, sleep: raw.sleep, play: raw.play }, (pose, name) => {
+    const frames = objectOf(pose, `poses.${name}`);
+    return {
+      count: intOf(frames.count, `poses.${name}.count`),
+      fps: positiveOf(frames.fps, `poses.${name}.fps`)
+    };
+  });
+};
+var readRows = (value, field) => {
+  const rows = arrayOf(value, field);
+  if (rows.length !== 2) {
+    bad(`${field} needs 2 rows`);
+  }
+  return rows.map((row, r) => {
+    const chars = [...typeof row === "string" ? row : bad(`${field}[${r}] is not a text`)];
+    return chars.length === 5 ? chars : bad(`${field}[${r}] needs 5 characters`);
+  });
+};
+var readSide = (value, side, poses, palette) => {
+  const raw = objectOf(value, side);
+  const color = (key, field) => {
+    const found = key === undefined || !Object.hasOwn(palette, key) ? undefined : palette[key];
+    return found === undefined ? bad(`${field} uses ${JSON.stringify(key)} outside the palette`) : found;
+  };
+  return mapPoses(poses, ({ count }, pose) => {
+    const frames = arrayOf(raw[pose], `${side}.${pose}`);
+    if (frames.length < 1 || frames.length > count) {
+      bad(`${side}.${pose} needs 1 to ${count} frames`);
+    }
+    return frames.map((entry, i) => {
+      const field = `${side}.${pose}[${i}]`;
+      const frame = objectOf(entry, field);
+      const glyphs = readRows(frame.glyphs, `${field}.glyphs`);
+      const fg = readRows(frame.fg, `${field}.fg`);
+      const bg = readRows(frame.bg, `${field}.bg`);
+      return glyphs.map((row, r) => row.map((ch, c) => {
+        if (!isWidthOne(ch)) {
+          bad(`${field}.glyphs has ${JSON.stringify(ch)}, which is not one narrow character`);
+        }
+        return {
+          ch,
+          fg: color(fg[r]?.[c], `${field}.fg`),
+          bg: color(bg[r]?.[c], `${field}.bg`)
+        };
+      }));
+    });
+  });
+};
+var readPalette = (value) => {
+  const palette = {};
+  for (const [key, color] of Object.entries(objectOf(value, "palette"))) {
+    if ([...key].length !== 1) {
+      bad(`palette.${key} is not a colour`);
+    }
+    palette[key] = color === null || typeof color === "string" && COLOR.test(color) ? color : bad(`palette.${key} is not a colour`);
+  }
+  return palette;
+};
+var keepSleepUnmirrored = (right) => mapPoses(right, (frames, pose) => pose === "sleep" ? frames : frames.map(mirrorFrame));
+var read = (petJson, blocksJson, sheet) => {
+  const pet = objectOf(petJson, "pet.json");
+  const blocks = objectOf(blocksJson, "blocks.json");
+  checkFormat(pet.format, "format");
+  checkFormat(blocks.format, "blocks format");
+  const species = parseSpecies(textOf(pet.species, "species"));
+  const id = parseLibraryId(textOf(pet.id, "id"));
+  if (id === null) {
+    return bad("id does not match the library grammar");
+  }
+  if (species === null || id.slice(0, id.lastIndexOf("-")) !== species) {
+    return bad("id does not start with its species");
+  }
+  const box = objectOf(pet.box, "box");
+  if (box.columns !== 5 || box.rows !== 2) {
+    bad("box is not 5 by 2");
+  }
+  const facing = pet.facing ?? "right";
+  if (facing !== "right" && facing !== "both") {
+    return bad("facing is neither right nor both");
+  }
+  const poses = readPoses(pet.poses);
+  const behavior = objectOf(pet.behavior ?? {}, "behavior");
+  const palette = readPalette(blocks.palette);
+  const right = readSide(blocks.right, "right", poses, palette);
+  const emoji = typeof pet.emoji === "string" && pet.emoji.trim() !== "" ? pet.emoji : FALLBACK_EMOJI;
+  return {
+    id,
+    species,
+    name: textOf(pet.name, "name"),
+    emoji,
+    version: intOf(pet.version, "version"),
+    poses,
+    cells: {
+      right,
+      left: facing === "both" ? readSide(blocks.left, "left", poses, palette) : keepSleepUnmirrored(right)
+    },
+    pictures: {
+      from: "sheet",
+      sheet,
+      facing,
+      width: Math.max(...POSES.map((pose) => poses[pose].count)) * FRAME.width,
+      height: POSES.length * (facing === "both" ? 2 : 1) * FRAME.height
+    },
+    behavior: {
+      walkSpeed: behavior.walkSpeed === undefined ? WALK_SPEED : positiveOf(behavior.walkSpeed, "behavior.walkSpeed"),
+      play: behavior.play === undefined ? true : playOf(behavior.play)
+    }
+  };
+};
+var parsePack = (petJson, blocksJson, sheet) => {
+  try {
+    return read(petJson, blocksJson, sheet);
+  } catch (error) {
+    if (!(error instanceof Problem)) {
+      throw error;
+    }
+    const id = typeof petJson === "object" && petJson !== null && "id" in petJson ? petJson.id : "";
+    return { id: typeof id === "string" ? id : "", reason: error.reason, detail: error.message };
+  }
+};
+
 // ../../packages/core/src/shelf.ts
 var STARTER_SHELF = {
-  packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
+  packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack])),
+  skipped: []
+};
+var shelfOf = (installed) => {
+  const packs = new Map(STARTER_SHELF.packs);
+  const skipped = [];
+  for (const files of installed) {
+    const pack = parsePack(files.pet, files.blocks, files.sheet);
+    if ("reason" in pack) {
+      skipped.push(pack);
+    } else {
+      packs.set(pack.id, pack);
+    }
+  }
+  return { packs, skipped };
 };
 var isStarter = (id) => PET_KINDS.some((kind) => kind === id);
 var choiceOf = (ids) => {
@@ -1410,7 +1578,7 @@ var ROSTER_POLL_TICKS = 16;
 var DEFAULT_COLUMNS = 80;
 var rosterPathFor = (home, harness) => `${home}/.agent-pets/${harness}/pets.json`;
 var createPetRuntime = (io, surface) => {
-  const shelf = STARTER_SHELF;
+  let shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let known = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
@@ -1449,8 +1617,16 @@ var createPetRuntime = (io, surface) => {
     rosterMtimeMs = mtime;
     dispatch({ type: "roster", roster: await readRoster(), shelf, nowMs: io.now() });
   };
+  const loadShelf = async () => {
+    if (io.library) {
+      shelf = shelfOf(await io.library.installed().catch(() => []));
+    }
+  };
   return {
-    start: syncRoster,
+    start: async () => {
+      await loadShelf();
+      await syncRoster();
+    },
     tick: async () => {
       dispatch({ type: "tick", nowMs: io.now() });
       if (++ticks % ROSTER_POLL_TICKS === 0) {

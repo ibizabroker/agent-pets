@@ -1,8 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import type { LibraryId, Pack, Species } from './pack';
 import { applyCommand, EMPTY_ROSTER } from './roster';
-import { addChoices, resolveAdd, STARTER_SHELF, type PackChoice, type Shelf } from './shelf';
+import {
+  addChoices,
+  resolveAdd,
+  shelfOf,
+  STARTER_SHELF,
+  type PackChoice,
+  type Shelf,
+} from './shelf';
 import { starterOf } from './starters';
+import { fakeLibrary, libraryPet } from './libraryKit';
 import { seeded } from './testkit';
 import { PET_KINDS, type RosterId } from './types';
 
@@ -21,6 +29,7 @@ const SHELF: Shelf = {
       (pack) => [pack.id, pack],
     ),
   ),
+  skipped: [],
 };
 
 const counting = () => {
@@ -78,5 +87,41 @@ describe('adding from the shelf', () => {
     const draws = counting();
     expect(['cat', 'cat-2']).toContain(add(['cat', lib('cat-2')], draws));
     expect(draws.draws()).toBe(1);
+  });
+});
+
+describe('shelfOf', () => {
+  const installedWith = async (...ids: string[]) => {
+    const library = fakeLibrary();
+    for (const id of ids) {
+      await library.io.install(lib(id), libraryPet(id).files);
+    }
+    return library;
+  };
+
+  test('nothing installed is the starters, the same pack objects', () => {
+    expect([...shelfOf([]).packs.values()]).toEqual([...STARTER_SHELF.packs.values()]);
+    expect(shelfOf([]).packs.get('cat')).toBe(STARTER_SHELF.packs.get('cat') as Pack);
+  });
+
+  test('installed library pets follow the starters, with their sheet as the picture', async () => {
+    const library = await installedWith('cat-2', 'cat-1');
+    const shelf = shelfOf(await library.io.installed());
+    expect([...shelf.packs.keys()]).toEqual([...PET_KINDS, lib('cat-2'), lib('cat-1')]);
+    expect(shelf.packs.get(lib('cat-2'))).toMatchObject({
+      name: 'Socks',
+      species: 'cat',
+      pictures: { from: 'sheet', sheet: 'store/cat-2/sheet.png' },
+    });
+    expect(shelf.skipped).toEqual([]);
+  });
+
+  test('a pack in a newer format is skipped and named, and the rest still load', async () => {
+    const library = await installedWith('cat-1');
+    const newer = libraryPet('cat-2', (pet) => ({ ...pet, format: 2 })).files;
+    await library.io.install(lib('cat-2'), newer);
+    const shelf = shelfOf(await library.io.installed());
+    expect([...shelf.packs.keys()]).toEqual([...PET_KINDS, lib('cat-1')]);
+    expect(shelf.skipped).toMatchObject([{ id: 'cat-2', reason: 'too-new' }]);
   });
 });

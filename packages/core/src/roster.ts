@@ -1,5 +1,6 @@
 import { MAX_NAME_LENGTH, SURFACE, type CommandSurface } from './commands';
 import { FALLBACK_EMOJI, parseLibraryId, type PackId } from './pack';
+import type { PackProblem } from './parsePack';
 import type { PackChoice, Shelf } from './shelf';
 import {
   MAX_PETS,
@@ -161,6 +162,11 @@ const namesOf = (roster: Roster): string =>
     ? 'You have no pets.'
     : `Your pets: ${roster.pets.map((p) => p.name).join(', ')}.`;
 
+export const problemLine = (problem: PackProblem): string =>
+  problem.reason === 'too-new'
+    ? `${problem.id} needs a newer agent-pets.`
+    : `${problem.id} is damaged: ${problem.detail}.`;
+
 export type AddPick = {
   readonly type: 'add';
   readonly from: PackChoice;
@@ -222,8 +228,9 @@ export const applyCommand = (
       };
     }
     case 'list': {
+      const skipped = shelf.skipped.map(problemLine);
       if (roster.pets.length === 0) {
-        return { roster, reply: log('No pets yet. Try /pet add cat') };
+        return { roster, reply: log('No pets yet. Try /pet add cat', ...skipped) };
       }
       const header = `Your pets (${roster.pets.length} of ${MAX_PETS})${roster.hidden ? ' [hidden]' : ''}:`;
       const rows = roster.pets.map((p) => {
@@ -234,7 +241,7 @@ export const applyCommand = (
         const hint = surface.adopt ? `: /pet adopt ${p.pack}` : '';
         return `${FALLBACK_EMOJI} ${p.name} · ${p.pack} (not installed${hint})`;
       });
-      return { roster, reply: log(header, ...rows) };
+      return { roster, reply: log(header, ...rows, ...skipped) };
     }
     case 'ball':
       return { roster, reply: toast('Threw a ball.') };
