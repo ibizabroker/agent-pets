@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { readFileSync, rmSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 const BASE = '/agent-pets/';
@@ -14,12 +13,12 @@ const devLibrary = (): Plugin => ({
   name: 'agent-pets-dev-library',
   apply: 'serve',
   configureServer(server) {
-    const out = mkdtempSync(join(tmpdir(), 'agent-pets-library-'));
+    const out = resolve(import.meta.dirname, 'node_modules/.cache/agent-pets-library');
+    rmSync(out, { recursive: true, force: true });
     execFileSync('bun', ['scripts/build.ts', '--out', out], {
       cwd: resolve(import.meta.dirname, '../library'),
       stdio: 'ignore',
     });
-    process.once('exit', () => rmSync(out, { recursive: true, force: true }));
     const prefix = `${BASE}library/`;
     server.middlewares.use((req, res, next) => {
       const path = (req.url ?? '').split('?')[0] ?? '';
