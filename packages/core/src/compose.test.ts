@@ -66,7 +66,7 @@ describe('composeGroup', () => {
 
   test('later items win the overlap and both are visible outside it', () => {
     const [group] = groupOverlaps([item('a', 0), item('b', 3)]);
-    const out = composeGroup(group!, 2, (f) => art[f]!);
+    const out = composeGroup(group!, 2, (item) => art[item.file]!);
     expect([out.width, out.height]).toEqual([160, 84]);
     expect(px(out, 10, 10)).toEqual([255, 0, 0, 255]);
     expect(px(out, 70, 10)).toEqual([0, 0, 255, 255]);
@@ -75,13 +75,13 @@ describe('composeGroup', () => {
 
   test('a transparent top item shows the one under it', () => {
     const [group] = groupOverlaps([item('a', 0), item('clear', 2)]);
-    const out = composeGroup(group!, 2, (f) => art[f]!);
+    const out = composeGroup(group!, 2, (item) => art[item.file]!);
     expect(px(out, 50, 10)).toEqual([255, 0, 0, 255]);
   });
 
   test('half-transparent pixels blend over what is below', () => {
     const [group] = groupOverlaps([item('a', 0), item('half', 0)]);
-    const out = composeGroup(group!, 2, (f) => art[f]!);
+    const out = composeGroup(group!, 2, (item) => art[item.file]!);
     const [r, g, b, a] = px(out, 10, 10);
     expect(a).toBe(255);
     expect(r).toBeGreaterThan(120);
@@ -92,7 +92,7 @@ describe('composeGroup', () => {
 
   test('the ball lands in its own cell and row, on top', () => {
     const [group] = groupOverlaps([item('a', 0), item('ball', 2, 1, 1, 1)]);
-    const out = composeGroup(group!, 2, (f) => art[f]!);
+    const out = composeGroup(group!, 2, (item) => art[item.file]!);
     expect(px(out, 50, 60)).toEqual([0, 255, 0, 255]);
     expect(px(out, 50, 20)).toEqual([255, 0, 0, 255]);
     expect(px(out, 70, 60)).toEqual([255, 0, 0, 255]);

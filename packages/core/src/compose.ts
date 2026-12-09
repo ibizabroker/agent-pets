@@ -79,13 +79,13 @@ const over = (dst: Bitmap, src: Bitmap, x0: number, y0: number) => {
 export const composeGroup = (
   group: Group,
   rows: number,
-  bitmapOf: (file: string) => Bitmap,
+  bitmapOf: (item: Placed) => Bitmap,
 ): Bitmap => {
   const first = group.items[0];
   if (!first) {
     throw new Error('compose: empty group');
   }
-  const firstBitmap = bitmapOf(first.file);
+  const firstBitmap = bitmapOf(first);
   const pxPerColumn = firstBitmap.width / first.columns;
   const pxPerRow = firstBitmap.height / first.rows;
   const out: Bitmap = {
@@ -95,7 +95,7 @@ export const composeGroup = (
   };
   const groupTop = Math.min(...group.items.map((item) => item.top));
   for (const item of group.items) {
-    const bmp = bitmapOf(item.file);
+    const bmp = bitmapOf(item);
     over(
       out,
       bmp,

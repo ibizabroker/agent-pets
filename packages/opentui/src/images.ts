@@ -59,7 +59,7 @@ export const imageBank = (artDir: string) => {
       const key = `${frameKey(group)}#${background?.join(',') ?? ''}#${dimmed}`;
       let image = images.get(key);
       if (!image) {
-        const composed = composeGroup(group, rowsOf(group), bitmapOf);
+        const composed = composeGroup(group, rowsOf(group), (item) => bitmapOf(item.file));
         const flat = background ? flatten(composed, background) : composed;
         const { rgba, width, height } = dimmed ? underDialogBackdrop(flat) : flat;
         image = NativeImage.fromRgba(rgba, width, height);

@@ -1337,7 +1337,7 @@ var composeGroup = (group, rows, bitmapOf) => {
   if (!first) {
     throw new Error("compose: empty group");
   }
-  const firstBitmap = bitmapOf(first.file);
+  const firstBitmap = bitmapOf(first);
   const pxPerColumn = firstBitmap.width / first.columns;
   const pxPerRow = firstBitmap.height / first.rows;
   const out = {
@@ -1347,7 +1347,7 @@ var composeGroup = (group, rows, bitmapOf) => {
   };
   const groupTop = Math.min(...group.items.map((item) => item.top));
   for (const item of group.items) {
-    const bmp = bitmapOf(item.file);
+    const bmp = bitmapOf(item);
     over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round((item.top - groupTop) * pxPerRow));
   }
   return out;
@@ -2104,7 +2104,7 @@ function sourceOf(a, group) {
     if (composed.size >= COMPOSED_CACHE_MAX) {
       composed.clear();
     }
-    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (file) => bitmapOf(a, file));
+    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (item) => bitmapOf(a, item.file));
     source = { rgba: base64Of(rgba), width, height };
     composed.set(key, source);
   }

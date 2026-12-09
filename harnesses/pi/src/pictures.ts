@@ -27,7 +27,7 @@ const bitmapOfGroup = (group: Group, bitmapOf: (file: string) => Bitmap): Bitmap
   const only = group.items[0] as Placed;
   return isSingle(group) && only.rows < STRIP_ROWS
     ? stripTall(bitmapOf(only.file), only)
-    : composeGroup(group, STRIP_ROWS, bitmapOf);
+    : composeGroup(group, STRIP_ROWS, (item) => bitmapOf(item.file));
 };
 
 export const pictureBank = (artDir: string) => {

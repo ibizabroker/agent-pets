@@ -218,8 +218,8 @@ function sourceOf(
     if (composed.size >= COMPOSED_CACHE_MAX) {
       composed.clear();
     }
-    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (file) =>
-      bitmapOf(a, file),
+    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (item) =>
+      bitmapOf(a, item.file),
     );
     source = { rgba: base64Of(rgba), width, height };
     composed.set(key, source);
