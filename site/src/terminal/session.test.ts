@@ -64,9 +64,9 @@ describe('routeLine', () => {
 describe('session', () => {
   test('a /pet line shows the command and the real reply, and nobody gets busy', async () => {
     const { session, working } = await setup();
-    expect(await session.submit('/pet remove Squeaky')).toEqual([
-      { kind: 'command', text: '/pet remove Squeaky' },
-      { kind: 'reply', reply: { kind: 'toast', lines: ['Squeaky wandered off.'] } },
+    expect(await session.submit('/pet remove Noodle')).toEqual([
+      { kind: 'command', text: '/pet remove Noodle' },
+      { kind: 'reply', reply: { kind: 'toast', lines: ['Noodle wandered off.'] } },
     ]);
     expect(working).toEqual([]);
   });
@@ -145,6 +145,6 @@ describe('commands in flight', () => {
       reply: { kind: 'log', lines: ["That didn't work. Try again."] },
     });
     const [, next] = await session.submit('/pet list');
-    expect(next?.kind === 'reply' && next.reply.lines[0]).toBe('Your pets (3 of 3):');
+    expect(next?.kind === 'reply' && next.reply.lines[0]).toBe('Your pets (2 of 3):');
   });
 });

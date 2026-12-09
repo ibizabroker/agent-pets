@@ -15,7 +15,6 @@ export const STARTER_ROSTER: Roster = {
   pets: [
     { id: 'mochi' as RosterId, pack: 'cat', name: 'Mochi' },
     { id: 'noodle' as RosterId, pack: 'dog', name: 'Noodle' },
-    { id: 'squeaky' as RosterId, pack: 'duck', name: 'Squeaky' },
   ],
 };
 

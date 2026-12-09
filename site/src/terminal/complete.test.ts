@@ -11,7 +11,7 @@ const PETS = (verb: string): string[] => {
       return ['cat-2'];
     case 'rename':
     case 'remove':
-      return ['Mochi', 'Noodle', 'Squeaky'];
+      return ['Mochi', 'Noodle', 'Pinch'];
     default:
       return [];
   }
@@ -56,7 +56,7 @@ describe('completionsFor', () => {
       '/pet add dog ',
     ]);
     expect(values('/pet remove n')).toEqual(['/pet remove Noodle']);
-    expect(values('/pet rename S')).toEqual(['/pet rename Squeaky ']);
+    expect(values('/pet rename P')).toEqual(['/pet rename Pinch ']);
   });
 
   test('adopt completes with library ids and unadopt with installed ones', () => {
