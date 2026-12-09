@@ -1,4 +1,5 @@
-import { CELL_COLUMNS, CELL_ROWS } from './cells';
+import { BALL_CELL, CELL_COLUMNS, CELL_ROWS, type CellFrame } from './cells';
+import { cellsOf, type Pack, type Picture } from './pack';
 import type { Bitmap } from './png';
 import type { Shelf } from './shelf';
 import { BALL_PATH, framePath, type Scene } from './types';
@@ -10,6 +11,9 @@ export type Placed = {
   readonly top: number;
   readonly rows: number;
   readonly file: string;
+  readonly picture: Picture;
+  readonly cells: CellFrame;
+  readonly pack: Pack | null;
 };
 
 export type Group = {
@@ -121,6 +125,7 @@ export const placeScene = (scene: Scene, shelf: Shelf): Placed[] => {
     if (!pack) {
       return [];
     }
+    const file = framePath(pack.id, p.pose, p.facing, p.frame);
     return [
       {
         id: p.id,
@@ -128,7 +133,10 @@ export const placeScene = (scene: Scene, shelf: Shelf): Placed[] => {
         columns: CELL_COLUMNS,
         top: 0,
         rows: CELL_ROWS,
-        file: framePath(pack.id, p.pose, p.facing, p.frame),
+        file,
+        picture: { from: 'file', path: file },
+        cells: cellsOf(pack, p.pose, p.facing, p.frame),
+        pack,
       },
     ];
   });
@@ -141,6 +149,9 @@ export const placeScene = (scene: Scene, shelf: Shelf): Placed[] => {
           top: scene.ball.row === 1 ? 0 : 1,
           rows: 1,
           file: BALL_PATH,
+          picture: { from: 'file', path: BALL_PATH },
+          cells: [[BALL_CELL]],
+          pack: null,
         },
       ]
     : [];

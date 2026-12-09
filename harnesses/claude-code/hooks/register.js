@@ -1149,6 +1149,13 @@ var TERMINAL_DEFAULT = 16777216;
 var colorOf = (hex) => hex === null ? TERMINAL_DEFAULT : parseInt(hex.slice(1), 16);
 var rasterWords = (grid) => Uint32Array.from(grid.flatMap((row) => row.flatMap((c) => [c.ch.codePointAt(0), colorOf(c.fg), colorOf(c.bg)])));
 
+// packages/core/src/pack.ts
+var cellsOf = (pack, pose, facing, index) => {
+  const frames = pack.cells[facing][pose];
+  const slot = Math.floor(index * frames.length / Math.max(1, pack.poses[pose].count));
+  return frames[Math.min(frames.length - 1, slot)];
+};
+
 // packages/core/src/compose.ts
 var groupOverlaps = (placed) => {
   const byLeft = [...placed].sort((a, b) => a.column - b.column);
@@ -1226,6 +1233,7 @@ var placeScene = (scene, shelf) => {
     if (!pack) {
       return [];
     }
+    const file = framePath(pack.id, p.pose, p.facing, p.frame);
     return [
       {
         id: p.id,
@@ -1233,7 +1241,10 @@ var placeScene = (scene, shelf) => {
         columns: CELL_COLUMNS,
         top: 0,
         rows: CELL_ROWS,
-        file: framePath(pack.id, p.pose, p.facing, p.frame)
+        file,
+        picture: { from: "file", path: file },
+        cells: cellsOf(pack, p.pose, p.facing, p.frame),
+        pack
       }
     ];
   });
@@ -1244,7 +1255,10 @@ var placeScene = (scene, shelf) => {
       columns: 1,
       top: scene.ball.row === 1 ? 0 : 1,
       rows: 1,
-      file: BALL_PATH
+      file: BALL_PATH,
+      picture: { from: "file", path: BALL_PATH },
+      cells: [[BALL_CELL]],
+      pack: null
     }
   ] : [];
   return [...pets, ...ball];

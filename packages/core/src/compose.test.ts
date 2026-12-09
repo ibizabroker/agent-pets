@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { BALL_CELL, CELL_ART, mirrorFrame, type CellFrame } from './cells';
 import { composeGroup, flatten, groupOverlaps, placeScene, type Placed } from './compose';
 import type { Bitmap } from './png';
 import { STARTER_SHELF } from './shelf';
 import { STARTER_PACKS } from './starters';
 import {
+  BALL_PATH,
   framePath,
   POSES,
   type Facing,
@@ -20,6 +22,9 @@ const item = (id: string, column: number, columns = 5, top = 0, rows = 2): Place
   top,
   rows,
   file: id,
+  picture: { from: 'file', path: id },
+  cells: [],
+  pack: null,
 });
 
 const solid = (width: number, height: number, [r, g, b, a]: number[]): Bitmap => ({
@@ -123,7 +128,7 @@ describe('placeScene', () => {
     ]);
   });
 
-  test('every starter frame is keyed by its frame path', () => {
+  test('every starter frame is keyed and pictured by its frame path', () => {
     for (const pack of STARTER_PACKS) {
       for (const pose of POSES) {
         for (const facing of ['left', 'right'] as const) {
@@ -135,10 +140,26 @@ describe('placeScene', () => {
             );
             const path = framePath(kind, pose, facing, frame);
             expect(placed?.file).toBe(path);
+            expect(placed?.picture).toEqual({ from: 'file', path });
           }
         }
       }
     }
+  });
+
+  test('a pet carries its pack and the cells it shows, already facing its way', () => {
+    const [placed] = placeScene(
+      { pets: [placement('crab', 'walk', 'left', 0)], ball: null },
+      STARTER_SHELF,
+    );
+    expect(placed?.pack?.emoji).toBe('🦀');
+    expect(placed?.cells).toEqual(mirrorFrame(CELL_ART.crab.walk[0] as CellFrame));
+  });
+
+  test('the ball is one cell with no pack', () => {
+    const [ball] = placeScene({ pets: [], ball: { column: 4, row: 0 } }, STARTER_SHELF);
+    expect(ball).toMatchObject({ top: 1, cells: [[BALL_CELL]], pack: null });
+    expect(ball?.picture).toEqual({ from: 'file', path: BALL_PATH });
   });
 
   test('a pet whose pack is not on the shelf is not placed', () => {
