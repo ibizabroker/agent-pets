@@ -20,6 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Golden fixture is unchanged
+        if: github.event_name == 'pull_request'
+        run: |
+          fixture=packages/core/src/golden.fixture.txt
+          if git cat-file -e "origin/${{ github.base_ref }}:$fixture" 2>/dev/null; then
+            git diff --exit-code "origin/${{ github.base_ref }}" -- "$fixture"
+          fi
 
       - uses: oven-sh/setup-bun@v2
         with:
