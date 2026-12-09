@@ -1421,6 +1421,10 @@ var starterPack = (kind) => ({
   behavior: { walkSpeed: WALK_SPEED, play: true }
 });
 var STARTER_PACKS = PET_KINDS.map(starterPack);
+// ../../packages/core/src/shelf.ts
+var STARTER_SHELF = {
+  packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
+};
 // ../../packages/core/src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";

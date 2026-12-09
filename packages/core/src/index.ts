@@ -12,3 +12,4 @@ export * from './runs';
 export * from './pet';
 export * from './pack';
 export * from './starters';
+export * from './shelf';

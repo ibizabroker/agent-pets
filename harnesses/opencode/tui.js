@@ -1422,6 +1422,10 @@ var starterPack = (kind) => ({
   behavior: { walkSpeed: WALK_SPEED, play: true }
 });
 var STARTER_PACKS = PET_KINDS.map(starterPack);
+// ../../packages/core/src/shelf.ts
+var STARTER_SHELF = {
+  packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
+};
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join2 } from "path";

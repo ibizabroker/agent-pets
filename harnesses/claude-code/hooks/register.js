@@ -1428,6 +1428,10 @@ var starterPack = (kind) => ({
   behavior: { walkSpeed: WALK_SPEED, play: true }
 });
 var STARTER_PACKS = PET_KINDS.map(starterPack);
+// packages/core/src/shelf.ts
+var STARTER_SHELF = {
+  packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
+};
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var SURFACE2 = { forceImage: true };
