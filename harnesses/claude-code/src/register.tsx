@@ -2,6 +2,7 @@ import type { EngineInterface, On } from 'claude-code';
 import {
   blockCells,
   BALL_PATH,
+  CLAUDE_CODE_SURFACE,
   composeGroup,
   createPetRuntime,
   decodePng,
@@ -19,7 +20,6 @@ import {
   TICK_MS,
   usageOf,
   type Bitmap,
-  type CommandSurface,
   type Group,
   type RosterId,
   type PetRuntime,
@@ -30,7 +30,7 @@ import {
 const newId = () =>
   `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as RosterId;
 
-const SURFACE: CommandSurface = { forceImage: true };
+const SURFACE = CLAUDE_CODE_SURFACE;
 
 let runtime: PetRuntime | undefined;
 let started: Promise<PetRuntime> | undefined;

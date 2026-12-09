@@ -8,7 +8,7 @@ import {
   randomName,
   serializeRoster,
 } from './roster';
-import { MAX_NAME_LENGTH } from './commands';
+import { MAX_NAME_LENGTH, SITE_SURFACE, type CommandSurface } from './commands';
 import type { PackId } from './pack';
 import { MAX_PETS, PET_KINDS, type RosterId, type PetKind, type Roster } from './types';
 import { STARTER_SHELF } from './shelf';
@@ -248,12 +248,14 @@ describe('library pets in the roster', () => {
 
   test('list marks a pet whose pack is not installed and keeps starter rows as they were', () => {
     const start = parseRoster({ pets: [frog, { id: 'c1', kind: 'cat', name: 'Mo' }] });
-    const { reply } = applyCommand(start, { type: 'list' }, STARTER_SHELF, newId, seeded(1));
-    expect(reply.lines).toEqual([
+    const list = (surface?: CommandSurface) =>
+      applyCommand(start, { type: 'list' }, STARTER_SHELF, newId, seeded(1), surface).reply.lines;
+    expect(list()).toEqual([
       'Your pets (2 of 3):',
-      '🐾 Pip · frog-1 (not installed: /pet adopt frog-1)',
+      '🐾 Pip · frog-1 (not installed)',
       '🐈 Mo · cat',
     ]);
+    expect(list(SITE_SURFACE)[1]).toBe('🐾 Pip · frog-1 (not installed: /pet adopt frog-1)');
   });
 });
 

@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { usageOf } from './commands';
+import { CLAUDE_CODE_SURFACE as SURFACE, SITE_SURFACE, usageOf } from './commands';
 import { parseRoster, serializeRoster } from './roster';
 import { createPetRuntime, TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
 import { IDLE_MS } from './types';
 import { fakeIO, roster } from './testkit';
 
 const ROSTER = '/home/.agent-pets/pets.json';
-const SURFACE = { forceImage: true };
 const mo = serializeRoster(roster(['a', 'cat', 'Mo']));
 
 const tickTimes = async (runtime: PetRuntime, n: number) => {
@@ -50,7 +49,12 @@ describe('roster sync', () => {
     expect(JSON.parse(contents.get(ROSTER) ?? 'null').pets).toEqual([frog]);
     expect(shownIds(runtime)).toEqual([]);
     const listed = await runtime.command({ type: 'list' });
-    expect(listed.lines[1]).toBe('🐾 Pip · frog-1 (not installed: /pet adopt frog-1)');
+    expect(listed.lines[1]).toBe('🐾 Pip · frog-1 (not installed)');
+    const site = createPetRuntime(io, SITE_SURFACE);
+    await site.start();
+    expect((await site.command({ type: 'list' })).lines[1]).toBe(
+      '🐾 Pip · frog-1 (not installed: /pet adopt frog-1)',
+    );
   });
 
   test('a corrupt roster shows no pets and is not overwritten', async () => {
@@ -188,7 +192,7 @@ describe('commands', () => {
 
   test('help lists force-image only for a harness that offers it', async () => {
     for (const forceImage of [true, false]) {
-      const runtime = createPetRuntime(fakeIO({ [ROSTER]: mo }).io, { forceImage });
+      const runtime = createPetRuntime(fakeIO({ [ROSTER]: mo }).io, { forceImage, adopt: false });
       const reply = await runtime.command({ type: 'help' });
       expect(reply.kind).toBe('log');
       expect(reply.lines.join('\n').includes('force-image')).toBe(forceImage);

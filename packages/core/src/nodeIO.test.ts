@@ -6,7 +6,7 @@ import { nodeIO } from './nodeIO';
 import { runPet } from './pet';
 import { createPetRuntime } from './runtime';
 
-const SURFACE = { forceImage: false };
+const SURFACE = { forceImage: false, adopt: false };
 const homes: string[] = [];
 
 const freshHome = () => {

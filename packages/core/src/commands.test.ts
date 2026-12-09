@@ -44,7 +44,7 @@ describe('parsePetCommand', () => {
   });
 
   test('force-image is unknown on a surface that does not offer it', () => {
-    const surface = { forceImage: false };
+    const surface = { forceImage: false, adopt: false };
     for (const args of ['force-image', 'force-image on']) {
       expect(parsePetCommand(args, surface)).toEqual({ error: 'Unknown command "force-image".' });
     }
@@ -71,7 +71,10 @@ describe('parsePetCommand', () => {
   });
 });
 
-describe.each([{ forceImage: true }, { forceImage: false }])('help with %o', (surface) => {
+describe.each([
+  { forceImage: true, adopt: false },
+  { forceImage: false, adopt: false },
+])('help with %o', (surface) => {
   const usages = usageOf(surface).split('\n');
   const [header, ...rows] = helpOf(surface);
   test('lists every usage line with a description, aligned', () => {
@@ -92,7 +95,7 @@ describe.each([{ forceImage: true }, { forceImage: false }])('help with %o', (su
 
 describe('subcommandsOf', () => {
   test('names every verb once, each with its help text, and offers help last', () => {
-    const subs = subcommandsOf({ forceImage: false });
+    const subs = subcommandsOf({ forceImage: false, adopt: false });
     expect(subs.map((s) => s.name)).toEqual([
       'add',
       'rename',
@@ -109,7 +112,7 @@ describe('subcommandsOf', () => {
 
   test("carries each verb's arguments from its usage line", () => {
     const args = Object.fromEntries(
-      subcommandsOf({ forceImage: true }).map((s) => [s.name, s.args]),
+      subcommandsOf({ forceImage: true, adopt: false }).map((s) => [s.name, s.args]),
     );
     expect(args).toMatchObject({
       add: '[cat|duck|crab|dog] [name]',
@@ -124,7 +127,11 @@ describe('subcommandsOf', () => {
   });
 
   test('force-image appears only where the surface offers it', () => {
-    expect(subcommandsOf({ forceImage: true }).map((s) => s.name)).toContain('force-image');
-    expect(subcommandsOf({ forceImage: false }).map((s) => s.name)).not.toContain('force-image');
+    expect(subcommandsOf({ forceImage: true, adopt: false }).map((s) => s.name)).toContain(
+      'force-image',
+    );
+    expect(subcommandsOf({ forceImage: false, adopt: false }).map((s) => s.name)).not.toContain(
+      'force-image',
+    );
   });
 });

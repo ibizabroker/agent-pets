@@ -108,7 +108,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         applied = cmd;
       }
       const current = await readRoster();
-      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng);
+      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng, surface);
       if (roster !== current) {
         await writeRoster(roster);
       }
