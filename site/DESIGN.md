@@ -258,7 +258,7 @@ The tabs follow the ARIA tabs pattern: a `tablist` named "Harness", each tab a `
 
 ### Pets on the page
 
-The shipped pictures at their shipped size (100 by 84 PNG drawn at 50 by 42 CSS px), never redrawn or resized, always animating at the manifest's frame rates. A cat sleeps on top of the headline's "Pets". A crab walks along the window's top edge at 26px a second, stops to sit for two to five seconds, and walks off again, facing where it goes. It is a button: hovering or focusing it makes it sit still, and clicking types `/pet add crab` into the prompt, where the real runtime answers "You already have 3 pets". Under reduced motion the crab stays sitting in one place; both pets keep animating.
+The shipped pictures at their shipped size (100 by 84 PNG drawn at 50 by 42 CSS px), never redrawn or resized, always animating at the manifest's frame rates. A cat sleeps on top of the headline's "Pets". A crab walks along the window's top edge at 26px a second, stops to sit for two to five seconds, and walks off again, facing where it goes. It is a button: hovering or focusing it makes it sit still, and clicking types `/pet add crab` into the prompt, where the real runtime adds the crab as the third pet, because the demo starts with two. Under reduced motion the crab stays sitting in one place; both pets keep animating.
 
 ### Fabric-tag chips
 
