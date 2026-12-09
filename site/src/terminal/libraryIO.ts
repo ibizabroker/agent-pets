@@ -7,6 +7,10 @@ import {
   type SheetHandle,
 } from '@agent-pets/core';
 
+export type SiteLibrary = LibraryIO & {
+  onIndexed(listener: () => void): void;
+};
+
 export type SiteLibraryOptions = {
   readonly base: string;
   readonly get?: (url: string) => Promise<Response>;
@@ -40,7 +44,8 @@ export const siteLibraryIO = ({
   digest = (bytes) => crypto.subtle.digest('SHA-256', bytes as BufferSource),
   makeUrl = (blob) => URL.createObjectURL(blob),
   revokeUrl = (url) => URL.revokeObjectURL(url),
-}: SiteLibraryOptions): LibraryIO => {
+}: SiteLibraryOptions): SiteLibrary => {
+  const listeners: (() => void)[] = [];
   const stored = new Map<LibraryId, Stored>();
 
   const read = async (path: string): Promise<Response> => {
@@ -63,7 +68,14 @@ export const siteLibraryIO = ({
     new Uint8Array(await (await read(`pets/${id}/${FILES[file]}`)).arrayBuffer());
 
   return {
-    index: async () => (await read('index.json')).json(),
+    index: async () => {
+      const entries: unknown = await (await read('index.json')).json();
+      setTimeout(() => listeners.forEach((listener) => listener()));
+      return entries;
+    },
+    onIndexed: (listener) => {
+      listeners.push(listener);
+    },
     fetch: async (id) => {
       const [pet, blocks, sheet] = await Promise.all([
         bytesOf(id, 'pet'),
