@@ -279,6 +279,14 @@ const unfilter = (raw: Uint8Array, width: number, height: number, bpp: number): 
   return out;
 };
 
+export const pngSize = (bytes: Uint8Array): { width: number; height: number } | null => {
+  const isPng = bytes.length >= 24 && SIGNATURE.every((v, i) => bytes[i] === v);
+  if (!isPng || String.fromCharCode(...bytes.subarray(12, 16)) !== 'IHDR') {
+    return null;
+  }
+  return { width: u32(bytes, 16), height: u32(bytes, 20) };
+};
+
 export const decodePng = (bytes: Uint8Array): Bitmap => {
   if (bytes.length < 8 || SIGNATURE.some((v, i) => bytes[i] !== v)) {
     throw new Error('png: bad signature');

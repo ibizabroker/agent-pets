@@ -1528,6 +1528,8 @@ var usageHint = (editorText) => {
   const sub = subcommandsOf(SURFACE).find((s) => s.name === verb && s.args !== "");
   return sub && `/pet ${sub.name} ${sub.args}`;
 };
+// ../../packages/core/src/library.ts
+var MAX_PACK_BYTES = 2 * 1024 * 1024;
 // ../../packages/core/src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
