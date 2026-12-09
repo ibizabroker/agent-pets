@@ -1,6 +1,5 @@
 import { composeCells, rasterWords, type Cell } from './cells';
 import { groupOverlaps, placeScene, type Group, type Placed } from './compose';
-import type { Shelf } from './shelf';
 import type { Placement, World } from './types';
 import { scene } from './world';
 
@@ -19,9 +18,9 @@ export const groupKey = (group: Group) =>
 
 export const frameKey = (group: Group) => group.items.map((i) => `${i.file}@${i.column}`).join('|');
 
-export const planDrawing = (world: World, shelf: Shelf): Drawing => {
-  const view = scene(world, shelf);
-  const groups = groupOverlaps(placeScene(view, shelf));
+export const planDrawing = (world: World): Drawing => {
+  const view = scene(world);
+  const groups = groupOverlaps(placeScene(view));
   const layoutSig = JSON.stringify([
     world.columns,
     groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])]),

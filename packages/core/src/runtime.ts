@@ -64,7 +64,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       if (rosterMtimeMs === 0) {
         const roster = firstRunRoster(io.newId, io.rng);
         await writeRoster(roster);
-        dispatch({ type: 'roster', roster, nowMs: io.now() });
+        dispatch({ type: 'roster', roster, shelf, nowMs: io.now() });
       }
       return;
     }
@@ -72,7 +72,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       return;
     }
     rosterMtimeMs = mtime;
-    dispatch({ type: 'roster', roster: await readRoster(), nowMs: io.now() });
+    dispatch({ type: 'roster', roster: await readRoster(), shelf, nowMs: io.now() });
   };
 
   return {
@@ -92,7 +92,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       if (roster !== current) {
         await writeRoster(roster);
       }
-      dispatch({ type: 'roster', roster, nowMs: io.now() });
+      dispatch({ type: 'roster', roster, shelf, nowMs: io.now() });
       if (cmd.type === 'ball') {
         dispatch({ type: 'throw-ball', nowMs: io.now() });
       }
@@ -109,7 +109,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         dispatch({ type: 'resize', columns });
       }
     },
-    plan: () => planDrawing(world, shelf),
+    plan: () => planDrawing(world),
     names: (): readonly string[] => world.pets.map((p) => p.name),
   };
 };

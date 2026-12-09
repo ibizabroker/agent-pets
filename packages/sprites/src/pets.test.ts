@@ -4,10 +4,10 @@ import {
   PET_KINDS,
   PLAY_MS,
   STARTER_POSES,
-  STARTER_SHELF,
   TICK_MS,
   createWorld,
   scene,
+  starterOf,
   type RosterId,
   type PetKind,
   type Pose,
@@ -77,7 +77,7 @@ const shownFrames = (kind: PetKind, tickPhaseMs: number): number[] => {
     pets: [
       {
         id: 'p' as RosterId,
-        kind,
+        pack: starterOf(kind),
         name: kind,
         x: 0,
         facing: 'right' as const,
@@ -88,7 +88,7 @@ const shownFrames = (kind: PetKind, tickPhaseMs: number): number[] => {
   };
   const frames: number[] = [];
   for (let t = tickPhaseMs; t < PLAY_MS; t += TICK_MS) {
-    frames.push(scene({ ...world, nowMs: t }, STARTER_SHELF).pets[0]!.frame);
+    frames.push(scene({ ...world, nowMs: t }).pets[0]!.frame);
   }
   return frames;
 };

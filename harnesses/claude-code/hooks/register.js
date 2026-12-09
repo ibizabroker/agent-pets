@@ -476,21 +476,29 @@ var tick = (world, nowMs, rng) => {
   return { ...world, nowMs, ball, pets };
 };
 var wake = (pet, nowMs) => isAsleep(pet.activity) ? start(pet, { kind: "sit", untilMs: nowMs + 2000 }, nowMs) : pet;
-var reconcile = (world, roster, nowMs, rng) => {
-  const pets = roster.pets.map((rp) => {
+var reconcile = (world, roster, shelf, nowMs, rng) => {
+  const pets = roster.pets.flatMap((rp) => {
+    const pack = shelf.packs.get(rp.kind);
+    if (!pack) {
+      return [];
+    }
     const existing = world.pets.find((p) => p.id === rp.id);
     if (existing) {
-      return existing.name === rp.name ? existing : { ...existing, name: rp.name };
+      return [
+        existing.name === rp.name && existing.pack === pack ? existing : { ...existing, name: rp.name, pack }
+      ];
     }
-    return {
-      id: rp.id,
-      kind: rp.kind,
-      name: rp.name,
-      x: rng() * maxX(world.columns),
-      facing: rng() < 0.5 ? "left" : "right",
-      activity: { kind: "sit", untilMs: nowMs + between(rng, 1000, 3000) },
-      activitySinceMs: nowMs
-    };
+    return [
+      {
+        id: rp.id,
+        pack,
+        name: rp.name,
+        x: rng() * maxX(world.columns),
+        facing: rng() < 0.5 ? "left" : "right",
+        activity: { kind: "sit", untilMs: nowMs + between(rng, 1000, 3000) },
+        activitySinceMs: nowMs
+      }
+    ];
   });
   return { ...world, hidden: roster.hidden, pets };
 };
@@ -508,7 +516,7 @@ var step = (world, event, rng) => {
       };
     }
     case "roster":
-      return reconcile(world, event.roster, event.nowMs, rng);
+      return reconcile(world, event.roster, event.shelf, event.nowMs, rng);
     case "session-active":
       return {
         ...world,
@@ -547,22 +555,18 @@ var POSE_OF = {
   play: "play"
 };
 var isStripVisible = (world) => !world.hidden && world.columns >= MIN_COLUMNS_FOR_STRIP;
-var scene = (world, shelf) => {
+var scene = (world) => {
   if (!isStripVisible(world)) {
     return { pets: [], ball: null };
   }
   return {
-    pets: world.pets.flatMap((p) => {
-      const pack = shelf.packs.get(p.kind);
-      if (!pack) {
-        return [];
-      }
+    pets: world.pets.map((p) => {
       const pose = POSE_OF[p.activity.kind];
-      const { fps, count } = pack.poses[pose];
+      const { fps, count } = p.pack.poses[pose];
       const elapsedS = Math.max(0, world.nowMs - p.activitySinceMs) / 1000;
       return {
         id: p.id,
-        kind: p.kind,
+        pack: p.pack,
         column: clamp(Math.round(p.x), 0, maxX(world.columns)),
         pose,
         frame: Math.floor(elapsedS * fps) % Math.max(1, count),
@@ -1223,26 +1227,20 @@ var composeGroup = (group, rows, bitmapOf) => {
   }
   return out;
 };
-var placeScene = (scene, shelf) => {
-  const pets = scene.pets.flatMap((p) => {
-    const pack = shelf.packs.get(p.kind);
-    if (!pack) {
-      return [];
-    }
-    const file = framePath(pack.id, p.pose, p.facing, p.frame);
-    return [
-      {
-        id: p.id,
-        column: p.column,
-        columns: CELL_COLUMNS,
-        top: 0,
-        rows: CELL_ROWS,
-        file,
-        picture: { from: "file", path: file },
-        cells: cellsOf(pack, p.pose, p.facing, p.frame),
-        pack
-      }
-    ];
+var placeScene = (scene) => {
+  const pets = scene.pets.map((p) => {
+    const file = framePath(p.pack.id, p.pose, p.facing, p.frame);
+    return {
+      id: p.id,
+      column: p.column,
+      columns: CELL_COLUMNS,
+      top: 0,
+      rows: CELL_ROWS,
+      file,
+      picture: { from: "file", path: file },
+      cells: cellsOf(p.pack, p.pose, p.facing, p.frame),
+      pack: p.pack
+    };
   });
   const ball = scene.ball ? [
     {
@@ -1310,9 +1308,9 @@ var STRIP_ROWS = 2;
 var isSingle = (group) => group.items.length === 1;
 var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
 var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
-var planDrawing = (world, shelf) => {
-  const view = scene(world, shelf);
-  const groups = groupOverlaps(placeScene(view, shelf));
+var planDrawing = (world) => {
+  const view = scene(world);
+  const groups = groupOverlaps(placeScene(view));
   const layoutSig = JSON.stringify([
     world.columns,
     groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])])
@@ -1403,7 +1401,7 @@ var createPetRuntime = (io, surface) => {
       if (rosterMtimeMs === 0) {
         const roster = firstRunRoster(io.newId, io.rng);
         await writeRoster(roster);
-        dispatch({ type: "roster", roster, nowMs: io.now() });
+        dispatch({ type: "roster", roster, shelf, nowMs: io.now() });
       }
       return;
     }
@@ -1411,7 +1409,7 @@ var createPetRuntime = (io, surface) => {
       return;
     }
     rosterMtimeMs = mtime;
-    dispatch({ type: "roster", roster: await readRoster(), nowMs: io.now() });
+    dispatch({ type: "roster", roster: await readRoster(), shelf, nowMs: io.now() });
   };
   return {
     start: syncRoster,
@@ -1430,7 +1428,7 @@ var createPetRuntime = (io, surface) => {
       if (roster !== current) {
         await writeRoster(roster);
       }
-      dispatch({ type: "roster", roster, nowMs: io.now() });
+      dispatch({ type: "roster", roster, shelf, nowMs: io.now() });
       if (cmd.type === "ball") {
         dispatch({ type: "throw-ball", nowMs: io.now() });
       }
@@ -1447,7 +1445,7 @@ var createPetRuntime = (io, surface) => {
         dispatch({ type: "resize", columns });
       }
     },
-    plan: () => planDrawing(world, shelf),
+    plan: () => planDrawing(world),
     names: () => world.pets.map((p) => p.name)
   };
 };

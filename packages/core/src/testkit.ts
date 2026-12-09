@@ -1,5 +1,6 @@
 import type { RosterId, PetKind, Rng, Roster, World, WorldEvent } from './types';
 import type { RuntimeIO } from './runtime';
+import { STARTER_SHELF } from './shelf';
 import { createWorld, step } from './world';
 
 export const seeded = (seed: number): Rng => {
@@ -30,7 +31,11 @@ export const run = (world: World, ms: number, rng: Rng, onTick?: (w: World) => v
 };
 
 export const worldWith = (r: Roster, rng: Rng, columns = 80, nowMs = 0): World =>
-  step(createWorld(nowMs, columns), { type: 'roster', roster: r, nowMs } satisfies WorldEvent, rng);
+  step(
+    createWorld(nowMs, columns),
+    { type: 'roster', roster: r, shelf: STARTER_SHELF, nowMs } satisfies WorldEvent,
+    rng,
+  );
 
 export const fakeIO = (files: Record<string, string> = {}, rng: Rng = seeded(1)) => {
   const contents = new Map(Object.entries(files));

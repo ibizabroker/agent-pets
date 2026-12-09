@@ -188,7 +188,7 @@ const openSession = (adapter: GoldenAdapter, seed: number, surface: CommandSurfa
       next = fold(next, new Uint32Array(blockCells(group).buffer));
       for (const item of group.items) {
         const pet = drawing.placements.get(item.id);
-        seen.add(pet ? `${pet.kind}-${pet.pose}-${pet.facing}` : 'ball');
+        seen.add(pet ? `${pet.pack.id}-${pet.pose}-${pet.facing}` : 'ball');
       }
     }
     return fold(next, codes(textOf(stripCells(drawing, state.columns))));
