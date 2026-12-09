@@ -1,5 +1,6 @@
 import type { Picture } from '@agent-pets/core';
-import type { SheetSize } from './libraryIO';
+
+export type SheetSize = { readonly width: number; readonly height: number };
 
 export type SheetPicture = Extract<Picture, { from: 'sheet' }>;
 
