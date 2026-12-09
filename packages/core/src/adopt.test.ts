@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { SITE_SURFACE } from './commands';
+import { helpOf, parsePetCommand, SITE_SURFACE, SURFACE, usageOf } from './commands';
+import type { PackBytes } from './library';
 import { fakeLibrary, lib, libraryPet } from './libraryKit';
 import { runPet } from './pet';
-import { parseRoster, serializeRoster } from './roster';
+import { parseRoster, PET_NAMES, serializeRoster } from './roster';
 import { createPetRuntime, type PetRuntime } from './runtime';
 import { fakeIO, roster, seeded } from './testkit';
 import { PET_KINDS } from './types';
@@ -27,6 +28,14 @@ const drawn = (runtime: PetRuntime) =>
     .plan()
     .groups.flatMap((g) => g.items.flatMap((i): string[] => (i.pack ? [i.pack.id] : [])))
     .sort();
+
+const libraryFiles = (library: ReturnType<typeof fakeLibrary>, id: string): PackBytes => {
+  const files = library.served(id);
+  if (!files) {
+    throw new Error(`${id} is not published`);
+  }
+  return files;
+};
 
 const say = async (runtime: PetRuntime, text: string) => {
   const reply = await runPet(runtime, text);
@@ -64,5 +73,271 @@ describe('the shelf a runtime starts with', () => {
       'cat-2 needs a newer agent-pets.',
     ]);
     expect(runtime.choices('add')).toEqual(PET_KINDS);
+  });
+});
+
+const joined = (lines: readonly string[]) =>
+  /^cat-2 is installed\. (.+) joined the strip\.$/.exec(lines[1] ?? '')?.[1];
+
+describe('/pet adopt', () => {
+  test('installs the pet, adds it under a random name and draws it', async () => {
+    const { runtime, library, pets } = await open();
+    const reply = await say(runtime, 'adopt cat-2');
+    const name = joined(reply) as string;
+    expect(reply).toEqual(['toast', `cat-2 is installed. ${name} joined the strip.`]);
+    expect(PET_NAMES).toContain(name);
+    expect([...library.store.keys()]).toEqual(['cat-2']);
+    expect(library.store.get('cat-2')).toBe(libraryFiles(library, 'cat-2'));
+    expect(pets()).toEqual([
+      ['Mo', 'cat'],
+      [name, 'cat-2'],
+    ]);
+    expect(drawn(runtime)).toEqual(['cat', 'cat-2']);
+  });
+
+  test('a second adopt changes nothing and adds no second copy', async () => {
+    const { runtime, pets } = await open();
+    await say(runtime, 'adopt cat-2');
+    const before = pets();
+    expect(await say(runtime, 'ADOPT Cat-2')).toEqual(['toast', 'cat-2 is up to date.']);
+    expect(pets()).toEqual(before);
+  });
+
+  test('a new version replaces the pack the pet is drawn from', async () => {
+    const { runtime, library, pets } = await open();
+    await say(runtime, 'adopt cat-2');
+    const before = pets();
+    library.publish(
+      'cat-2',
+      libraryPet('cat-2', (pet) => ({ ...pet, version: 2, emoji: '😺' })),
+    );
+    expect(await say(runtime, 'adopt cat-2')).toEqual(['toast', 'cat-2 updated to version 2.']);
+    expect(pets()).toEqual(before);
+    const item = runtime
+      .plan()
+      .groups.flatMap((g) => g.items.filter((i) => i.pack?.id === 'cat-2'));
+    expect(item[0]?.pack).toMatchObject({ version: 2, emoji: '😺' });
+    expect(item[0]?.file).toMatch(/@2$/);
+  });
+
+  test('a full roster still installs, and add by id works once there is room', async () => {
+    const full = roster(['a', 'cat', 'Mo'], ['b', 'dog', 'Rex'], ['c', 'duck', 'Dot']);
+    const { runtime, library, pets } = await open(full);
+    expect(await say(runtime, 'adopt cat-2')).toEqual([
+      'log',
+      'cat-2 is installed. Your roster is full: /pet remove <name> to make room, then /pet add cat-2.',
+    ]);
+    expect(library.store.has('cat-2')).toBe(true);
+    await say(runtime, 'remove Dot');
+    expect(await say(runtime, 'add cat-2 Socks')).toEqual(['toast', 'Socks joined the strip.']);
+    expect(pets().at(-1)).toEqual(['Socks', 'cat-2']);
+  });
+
+  test('a starter kind, an unknown id and a word that is no id install nothing', async () => {
+    const { runtime, library, pets } = await open();
+    expect(await say(runtime, 'adopt cat')).toEqual(['log', 'cat is already yours.']);
+    expect(await say(runtime, 'adopt cat-9')).toEqual(['log', 'No pet cat-9 in the library.']);
+    expect(await say(runtime, 'adopt ../etc')).toEqual(['log', 'No pet ../etc in the library.']);
+    expect(library.store.size).toBe(0);
+    expect(library.state.fetches).toBe(0);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+  });
+
+  test('an unreachable library is reported, and the same command works once it is back', async () => {
+    const { runtime, library, pets } = await open();
+    library.state.online = false;
+    expect(await say(runtime, 'adopt cat-2')).toEqual([
+      'log',
+      "Couldn't reach the library. Try again in a moment.",
+    ]);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+    library.state.online = true;
+    expect((await say(runtime, 'adopt cat-2'))[0]).toBe('toast');
+  });
+
+  test('an index in a newer format is reported as unreadable', async () => {
+    const { runtime, library } = await open();
+    library.state.format = 2;
+    expect(await say(runtime, 'adopt cat-2')).toEqual([
+      'log',
+      "Couldn't read the library's list. It may need a newer agent-pets.",
+    ]);
+  });
+
+  test('a tampered sheet is rejected and nothing is installed or added', async () => {
+    const { runtime, library, pets } = await open();
+    const files = libraryFiles(library, 'cat-2');
+    const sheet = files.sheet.slice();
+    sheet[sheet.length - 20] = (sheet[sheet.length - 20] ?? 0) ^ 1;
+    library.serve('cat-2', { ...files, sheet });
+    expect(await say(runtime, 'adopt cat-2')).toEqual([
+      'log',
+      'cat-2 is damaged: sheet.png does not match the library index.',
+    ]);
+    expect(library.store.size).toBe(0);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+    expect(drawn(runtime)).toEqual(['cat']);
+  });
+
+  test('a pet in a newer format is reported as too new and not installed', async () => {
+    const { runtime, library, pets } = await open();
+    library.publish(
+      'cat-2',
+      libraryPet('cat-2', (pet) => ({ ...pet, format: 2 })),
+    );
+    expect(await say(runtime, 'adopt cat-2')).toEqual(['log', 'cat-2 needs a newer agent-pets.']);
+    expect(library.store.size).toBe(0);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+  });
+
+  test('a crash between the install and the roster write is finished by running it again', async () => {
+    const { reopen, library, pets } = await open();
+    await library.io.install(lib('cat-2'), libraryFiles(library, 'cat-2'));
+    const runtime = await reopen();
+    expect(pets()).toEqual([['Mo', 'cat']]);
+    const name = joined(await say(runtime, 'adopt cat-2'));
+    expect(pets()).toEqual([
+      ['Mo', 'cat'],
+      [name as string, 'cat-2'],
+    ]);
+    expect(await say(runtime, 'adopt cat-2')).toEqual(['toast', 'cat-2 is up to date.']);
+    expect(pets()).toHaveLength(2);
+  });
+
+  test('a pet whose pack went missing comes back when it is adopted again', async () => {
+    const { runtime, pets } = await open(roster(['a', 'cat', 'Mo'], ['b', lib('cat-2'), 'Socks']));
+    expect(drawn(runtime)).toEqual(['cat']);
+    expect(await say(runtime, 'adopt cat-2')).toEqual([
+      'toast',
+      'cat-2 is installed. Socks came back to the strip.',
+    ]);
+    expect(pets()).toHaveLength(2);
+    expect(drawn(runtime)).toEqual(['cat', 'cat-2']);
+  });
+});
+
+describe('/pet unadopt', () => {
+  test('removes the pack and every pet of it, and a second run says it is not installed', async () => {
+    const { runtime, library, pets } = await open();
+    const name = joined(await say(runtime, 'adopt cat-2'));
+    await say(runtime, 'add cat-2 Mittens');
+    expect(await say(runtime, 'unadopt cat-2')).toEqual([
+      'toast',
+      `cat-2 went back to the library. ${name} and Mittens left the strip.`,
+    ]);
+    expect(library.store.size).toBe(0);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+    expect(drawn(runtime)).toEqual(['cat']);
+    expect(await say(runtime, 'unadopt cat-2')).toEqual(['log', 'cat-2 is not installed.']);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+  });
+
+  test('a crash between the uninstall and the roster write is finished by running it again', async () => {
+    const { runtime, reopen, library, pets } = await open();
+    await say(runtime, 'adopt cat-2');
+    await library.io.uninstall(lib('cat-2'));
+    const again = await reopen();
+    expect(pets()).toHaveLength(2);
+    expect((await say(again, 'unadopt cat-2'))[1]).toMatch(
+      /^cat-2 went back to the library\. .+ left the strip\.$/,
+    );
+    expect(pets()).toEqual([['Mo', 'cat']]);
+  });
+
+  test('a starter and a word that is no id are answered and change nothing', async () => {
+    const { runtime, pets } = await open();
+    expect(await say(runtime, 'unadopt cat')).toEqual([
+      'log',
+      'cat is a starter, not a library pet.',
+    ]);
+    expect(await say(runtime, 'unadopt nope')).toEqual(['log', 'nope is not installed.']);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+  });
+});
+
+describe('adopted pets in the other commands', () => {
+  test('add takes the species or the id, and a bare add draws from the whole shelf', async () => {
+    const { runtime, pets } = await open(roster());
+    await say(runtime, 'adopt cat-3');
+    const packsFrom = async (command: string, times: number) => {
+      const packs = new Set<string>();
+      for (let i = 0; i < times; i++) {
+        await say(runtime, `remove ${pets()[0]?.[0]}`);
+        await say(runtime, command);
+        packs.add(pets()[0]?.[1] as string);
+      }
+      return [...packs].sort();
+    };
+    expect(await packsFrom('add', 80)).toEqual([...PET_KINDS, 'cat-3'].sort());
+    expect(await packsFrom('add cat', 30)).toEqual(['cat', 'cat-3']);
+    expect(await packsFrom('add cat-3', 5)).toEqual(['cat-3']);
+    expect((await say(runtime, 'add cat-2'))[1]).toBe('Pick a kind: cat, duck, crab, dog, cat-3.');
+  });
+
+  test('list shows an adopted pet with its own emoji and its id', async () => {
+    const { runtime } = await open(roster(['a', 'cat', 'Mo'], ['f', lib('frog-1'), 'Pip']));
+    const name = joined(await say(runtime, 'adopt cat-2'));
+    expect(await say(runtime, 'list')).toEqual([
+      'log',
+      'Your pets (3 of 3):',
+      '🐈 Mo · cat',
+      '🐾 Pip · frog-1 (not installed: /pet adopt frog-1)',
+      `🐱 ${name} · cat-2`,
+    ]);
+  });
+
+  test('choices offer library ids to adopt, and installed ids to unadopt and add', async () => {
+    const { runtime } = await open();
+    expect(runtime.choices('adopt')).toEqual([]);
+    await runtime.tick();
+    expect(runtime.choices('adopt')).toEqual(['cat-1', 'cat-2', 'cat-3']);
+    expect(runtime.choices('unadopt')).toEqual([]);
+    await say(runtime, 'adopt cat-2');
+    expect(runtime.choices('unadopt')).toEqual(['cat-2']);
+    expect(runtime.choices('add')).toEqual([...PET_KINDS, 'cat-2']);
+  });
+
+  test('adopt choices stay empty while the library is unreachable and fill in after an adopt', async () => {
+    const { runtime, library } = await open();
+    library.state.online = false;
+    expect(runtime.choices('adopt')).toEqual([]);
+    await runtime.tick();
+    expect(runtime.choices('adopt')).toEqual([]);
+    library.state.online = true;
+    await say(runtime, 'adopt cat-2');
+    expect(runtime.choices('adopt')).toEqual(['cat-1', 'cat-2', 'cat-3']);
+  });
+});
+
+describe('where adopt is offered', () => {
+  test('the site surface lists adopt and unadopt in help and usage, and asks for one id', () => {
+    expect(helpOf(SITE_SURFACE).join('\n')).toContain('/pet adopt <id>');
+    expect(usageOf(SITE_SURFACE)).toContain('/pet unadopt <id>');
+    expect(parsePetCommand('adopt', SITE_SURFACE)).toEqual({ error: 'Usage: /pet adopt <id>' });
+    expect(parsePetCommand('unadopt a b', SITE_SURFACE)).toEqual({
+      error: 'Usage: /pet unadopt <id>',
+    });
+    expect(parsePetCommand('unadopt Cat-2', SITE_SURFACE)).toEqual({
+      type: 'unadopt',
+      what: 'cat-2',
+    });
+  });
+
+  test('a harness neither parses nor lists them, and offers no choices', async () => {
+    for (const verb of ['adopt', 'unadopt']) {
+      expect(parsePetCommand(`${verb} cat-2`)).toEqual({ error: `Unknown command "${verb}".` });
+      expect(parsePetCommand(`${verb} cat-2`, SURFACE)).toEqual({
+        error: `Unknown command "${verb}".`,
+      });
+    }
+    expect(usageOf(SURFACE)).not.toContain('adopt');
+    const { io } = fakeIO({ [ROSTER]: serializeRoster(mo) });
+    const harness = createPetRuntime(io, SURFACE);
+    await harness.start();
+    const reply = await say(harness, 'adopt cat-2');
+    expect(reply.slice(0, 2)).toEqual(['log', 'Unknown command "adopt".']);
+    expect(reply.join('\n')).not.toContain('/pet adopt');
+    expect(harness.choices('adopt')).toEqual([]);
+    expect(harness.choices('unadopt')).toEqual([]);
   });
 });

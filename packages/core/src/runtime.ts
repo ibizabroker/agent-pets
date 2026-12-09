@@ -1,16 +1,28 @@
 import { helpOf, usageOf, type CommandSurface } from './commands';
 import {
+  applyAdoption,
   applyCommand,
+  applyUnadoption,
   EMPTY_ROSTER,
   firstRunRoster,
   parseRoster,
   serializeRoster,
+  type Adoption,
   type Reply,
+  type Unadoption,
 } from './roster';
-import type { PetCommand, RosterId, Rng, Roster, WorldEvent } from './types';
+import {
+  PET_KINDS,
+  type PetCommand,
+  type RosterId,
+  type Rng,
+  type Roster,
+  type WorldEvent,
+} from './types';
 import { planDrawing } from './drawing';
-import type { LibraryIO } from './library';
-import { addChoices, resolveAdd, shelfOf, STARTER_SHELF } from './shelf';
+import { checkDownload, parseLibraryIndex, type LibraryIO } from './library';
+import { parseLibraryId } from './pack';
+import { addChoices, adoptedIds, resolveAdd, shelfOf, STARTER_SHELF } from './shelf';
 import { createWorld, step } from './world';
 
 export const TICK_MS = 125;
@@ -42,6 +54,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
   let known: Roster = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
   let ticks = 0;
+  let libraryIds: readonly string[] | null = null;
 
   const dispatch = (event: WorldEvent) => {
     if (event.type === 'roster') {
@@ -87,7 +100,104 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     }
   };
 
+  const readIndex = async (library: LibraryIO) => {
+    const entries = parseLibraryIndex(await library.index());
+    libraryIds = entries?.map((entry) => entry.id) ?? libraryIds;
+    return entries;
+  };
+
+  const download = async (library: LibraryIO, what: string) => {
+    const id = parseLibraryId(what);
+    if (!id) {
+      return 'missing';
+    }
+    const entries = await readIndex(library);
+    const entry = entries?.find((e) => e.id === id);
+    if (!entries || !entry) {
+      return entries ? 'missing' : 'unreadable';
+    }
+    const files = await library.fetch(id);
+    const hashes = {
+      pet: await library.sha256(files.pet),
+      blocks: await library.sha256(files.blocks),
+      sheet: await library.sha256(files.sheet),
+    };
+    return { id, files, problem: checkDownload(entry, files, hashes) };
+  };
+
+  const adopt = async (what: string): Promise<Adoption> => {
+    if (PET_KINDS.some((kind) => kind === what)) {
+      return { outcome: 'starter', what };
+    }
+    const library = io.library;
+    const got = library ? await download(library, what).catch(() => null) : null;
+    if (!library || got === null) {
+      return { outcome: 'unreachable' };
+    }
+    if (got === 'missing' || got === 'unreadable') {
+      return { outcome: got, what };
+    }
+    if (got.problem) {
+      return { outcome: 'problem', problem: got.problem };
+    }
+    const { id } = got;
+    const was = shelf.packs.get(id)?.version ?? null;
+    await library.install(id, got.files);
+    await loadShelf();
+    const now = shelf.packs.get(id)?.version;
+    return now === undefined
+      ? { outcome: 'problem', problem: { id, reason: 'unusable', detail: 'it did not install' } }
+      : { outcome: 'installed', id, was, now };
+  };
+
+  const unadopt = async (what: string): Promise<Unadoption> => {
+    if (PET_KINDS.some((kind) => kind === what)) {
+      return { outcome: 'starter', what };
+    }
+    const id = parseLibraryId(what);
+    if (!id || !io.library) {
+      return { outcome: 'unknown', what };
+    }
+    const installed = adoptedIds(shelf).includes(id);
+    await io.library.uninstall(id);
+    await loadShelf();
+    return { outcome: 'returned', id, installed };
+  };
+
+  type Step = (current: Roster) => { roster: Roster; reply: Reply };
+
+  const stepOf = async (cmd: Exclude<PetCommand, { type: 'help' }>): Promise<Step | Reply> => {
+    const run = (applied: Parameters<typeof applyCommand>[1]): Step => {
+      return (current) => applyCommand(current, applied, shelf, io.newId, io.rng, surface);
+    };
+    switch (cmd.type) {
+      case 'add': {
+        const from = resolveAdd(shelf, cmd.what);
+        return from
+          ? run({ type: 'add', from, name: cmd.name })
+          : {
+              kind: 'log',
+              lines: [
+                `Pick a kind: ${addChoices(shelf).join(', ')}.`,
+                ...usageOf(surface).split('\n'),
+              ],
+            };
+      }
+      case 'adopt': {
+        const adoption = await adopt(cmd.what);
+        return (current) => applyAdoption(current, adoption, io.newId, io.rng);
+      }
+      case 'unadopt': {
+        const unadoption = await unadopt(cmd.what);
+        return (current) => applyUnadoption(current, unadoption);
+      }
+      default:
+        return run(cmd);
+    }
+  };
+
   return {
+    surface,
     start: async () => {
       await loadShelf();
       await syncRoster();
@@ -102,24 +212,12 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       if (cmd.type === 'help') {
         return { kind: 'log', lines: helpOf(surface) };
       }
-      let applied: Parameters<typeof applyCommand>[1];
-      if (cmd.type === 'add') {
-        const from = resolveAdd(shelf, cmd.what);
-        if (from === null) {
-          return {
-            kind: 'log',
-            lines: [
-              `Pick a kind: ${addChoices(shelf).join(', ')}.`,
-              ...usageOf(surface).split('\n'),
-            ],
-          };
-        }
-        applied = { type: 'add', from, name: cmd.name };
-      } else {
-        applied = cmd;
+      const step = await stepOf(cmd);
+      if (typeof step !== 'function') {
+        return step;
       }
       const current = await readRoster();
-      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng, surface);
+      const { roster, reply } = step(current);
       if (roster !== current) {
         await writeRoster(roster);
       }
@@ -146,6 +244,14 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       switch (verb.toLowerCase()) {
         case 'add':
           return addChoices(shelf);
+        case 'adopt':
+          if (libraryIds === null && io.library && surface.adopt) {
+            libraryIds = [];
+            void readIndex(io.library).catch(() => null);
+          }
+          return libraryIds ?? [];
+        case 'unadopt':
+          return surface.adopt ? adoptedIds(shelf) : [];
         case 'rename':
         case 'remove':
           return known.pets.map((p) => p.name);

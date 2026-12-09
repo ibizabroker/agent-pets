@@ -54,3 +54,8 @@ export const addChoices = (shelf: Shelf): readonly string[] => {
   const species = [...new Set(packs.map((pack) => pack.species))];
   return [...species, ...packs.filter((pack) => !isStarter(pack.id)).map((pack) => pack.id)];
 };
+
+export const adoptedIds = (shelf: Shelf): readonly string[] => [
+  ...[...shelf.packs.keys()].filter((id) => !isStarter(id)),
+  ...shelf.skipped.map((problem) => problem.id).filter((id) => id !== ''),
+];
