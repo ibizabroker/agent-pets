@@ -1,15 +1,6 @@
 import { CELL_ART, mirrorFrame } from './cells';
-import type { FrameKeys, Pack, PoseCells, Species } from './pack';
-import {
-  KIND_EMOJI,
-  PET_KINDS,
-  POSES,
-  framePath,
-  type Facing,
-  type PetKind,
-  type Pose,
-  type PoseFrames,
-} from './types';
+import type { Pack, PoseCells, Species } from './pack';
+import { KIND_EMOJI, PET_KINDS, type PetKind, type Pose, type PoseFrames } from './types';
 import { WALK_SPEED } from './world';
 
 const SIT = { count: 12, fps: 4 };
@@ -22,23 +13,18 @@ export const STARTER_POSES: Readonly<Record<PetKind, Readonly<Record<Pose, PoseF
   dog: { walk: { count: 6, fps: 12 }, sit: SIT, sleep: SLEEP, play: { count: 16, fps: 20 } },
 };
 
-const mirroredPoses = (right: PoseCells): PoseCells =>
-  Object.fromEntries(
-    POSES.map((pose) => [pose, right[pose].map(mirrorFrame)]),
-  ) as unknown as PoseCells;
+export const mapPoses = <A, B>(
+  source: Readonly<Record<Pose, A>>,
+  convert: (value: A, pose: Pose) => B,
+): Record<Pose, B> => ({
+  walk: convert(source.walk, 'walk'),
+  sit: convert(source.sit, 'sit'),
+  sleep: convert(source.sleep, 'sleep'),
+  play: convert(source.play, 'play'),
+});
 
-const keysOf = (kind: PetKind): FrameKeys => {
-  const side = (facing: Facing) =>
-    Object.fromEntries(
-      POSES.map((pose) => [
-        pose,
-        Array.from({ length: STARTER_POSES[kind][pose].count }, (_, i) =>
-          framePath(kind, pose, facing, i),
-        ),
-      ]),
-    ) as Record<Pose, string[]>;
-  return { left: side('left'), right: side('right') };
-};
+const mirroredPoses = (right: PoseCells): PoseCells =>
+  mapPoses(right, (frames) => frames.map(mirrorFrame));
 
 const starterPack = (kind: PetKind): Pack => ({
   id: kind,
@@ -48,7 +34,7 @@ const starterPack = (kind: PetKind): Pack => ({
   version: 1,
   poses: STARTER_POSES[kind],
   cells: { right: CELL_ART[kind], left: mirroredPoses(CELL_ART[kind]) },
-  pictures: { from: 'files', keys: keysOf(kind) },
+  pictures: { from: 'files' },
   behavior: { walkSpeed: WALK_SPEED, play: true },
 });
 

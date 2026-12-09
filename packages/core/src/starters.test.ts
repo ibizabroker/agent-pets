@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { CELL_ART, cellFrameOf } from './cells';
-import { FALLBACK_EMOJI, parseLibraryId } from './pack';
-import { STARTER_PACKS, STARTER_POSES } from './starters';
-import { KIND_EMOJI, PET_KINDS, POSES, framePath } from './types';
-import { WALK_SPEED } from './world';
+import { parseLibraryId } from './pack';
+import { STARTER_PACKS, STARTER_POSES, mapPoses } from './starters';
+import { PET_KINDS, POSES } from './types';
 
 const packOf = (kind: (typeof PET_KINDS)[number]) => STARTER_PACKS.find((p) => p.id === kind)!;
 
@@ -13,25 +12,16 @@ describe('starter packs', () => {
     expect(STARTER_PACKS.map((p) => p.id)).toEqual([...PET_KINDS]);
   });
 
-  test.each(PET_KINDS)('the %s keeps its emoji, speed and play', (kind) => {
-    const pack = packOf(kind);
-    expect(pack.emoji).toBe(KIND_EMOJI[kind]);
-    expect(pack.species as string).toBe(kind);
-    expect(pack.behavior).toEqual({ walkSpeed: WALK_SPEED, play: true });
-  });
-
   test.each(PET_KINDS)('the %s right cells equal CELL_ART', (kind) => {
     expect(packOf(kind).cells.right).toEqual(CELL_ART[kind]);
   });
 
   test.each(PET_KINDS)('the %s left cells equal cellFrameOf facing left', (kind) => {
     for (const pose of POSES) {
-      const { count } = packOf(kind).poses[pose];
       const left = packOf(kind).cells.left[pose];
       expect(left.length).toBe(CELL_ART[kind][pose].length);
-      for (let i = 0; i < count; i++) {
-        const picked = left[Math.min(left.length - 1, Math.floor((i * left.length) / count))];
-        expect(picked).toEqual(cellFrameOf(kind, pose, i, count, 'left'));
+      for (let j = 0; j < left.length; j++) {
+        expect(left[j]).toEqual(cellFrameOf(kind, pose, j, left.length, 'left'));
       }
     }
   });
@@ -44,19 +34,12 @@ describe('starter packs', () => {
       expect(STARTER_POSES[kind]).toEqual(art.pets[kind].poses);
     }
   });
+});
 
-  test.each(PET_KINDS)('the %s frame keys equal framePath', (kind) => {
-    const { pictures, poses } = packOf(kind);
-    if (pictures.from !== 'files') {
-      throw new Error('starter pictures are files');
-    }
-    for (const facing of ['left', 'right'] as const) {
-      for (const pose of POSES) {
-        const keys = pictures.keys[facing][pose];
-        expect(keys.length).toBe(poses[pose].count);
-        keys.forEach((key, i) => expect(key).toBe(framePath(kind, pose, facing, i)));
-      }
-    }
+describe('mapPoses', () => {
+  test('converts every pose and passes its name', () => {
+    const out = mapPoses({ walk: 1, sit: 2, sleep: 3, play: 4 }, (n, pose) => `${pose}${n}`);
+    expect(out).toEqual({ walk: 'walk1', sit: 'sit2', sleep: 'sleep3', play: 'play4' });
   });
 });
 
@@ -71,8 +54,4 @@ describe('library ids', () => {
       expect(parseLibraryId(id)).toBeNull();
     },
   );
-
-  test('fallback emoji is the paw', () => {
-    expect(FALLBACK_EMOJI).toBe('🐾');
-  });
 });

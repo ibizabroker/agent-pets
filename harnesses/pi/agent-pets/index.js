@@ -6,7 +6,6 @@ var KIND_EMOJI = {
   crab: "\uD83E\uDD80",
   dog: "\uD83D\uDC15"
 };
-var POSES = ["walk", "sit", "sleep", "play"];
 var framePath = (kind, pose, facing, index) => `${kind}/${pose}-${facing}-${index}.png`;
 var BALL_PATH = "ball.png";
 var MAX_PETS = 3;
@@ -1403,14 +1402,13 @@ var STARTER_POSES = {
   crab: { walk: { count: 4, fps: 8.8 }, sit: SIT, sleep: SLEEP, play: { count: 8, fps: 10 } },
   dog: { walk: { count: 6, fps: 12 }, sit: SIT, sleep: SLEEP, play: { count: 16, fps: 20 } }
 };
-var mirroredPoses = (right) => Object.fromEntries(POSES.map((pose) => [pose, right[pose].map(mirrorFrame)]));
-var keysOf = (kind) => {
-  const side = (facing) => Object.fromEntries(POSES.map((pose) => [
-    pose,
-    Array.from({ length: STARTER_POSES[kind][pose].count }, (_, i) => framePath(kind, pose, facing, i))
-  ]));
-  return { left: side("left"), right: side("right") };
-};
+var mapPoses = (source, convert) => ({
+  walk: convert(source.walk, "walk"),
+  sit: convert(source.sit, "sit"),
+  sleep: convert(source.sleep, "sleep"),
+  play: convert(source.play, "play")
+});
+var mirroredPoses = (right) => mapPoses(right, (frames) => frames.map(mirrorFrame));
 var starterPack = (kind) => ({
   id: kind,
   species: kind,
@@ -1419,7 +1417,7 @@ var starterPack = (kind) => ({
   version: 1,
   poses: STARTER_POSES[kind],
   cells: { right: CELL_ART[kind], left: mirroredPoses(CELL_ART[kind]) },
-  pictures: { from: "files", keys: keysOf(kind) },
+  pictures: { from: "files" },
   behavior: { walkSpeed: WALK_SPEED, play: true }
 });
 var STARTER_PACKS = PET_KINDS.map(starterPack);
