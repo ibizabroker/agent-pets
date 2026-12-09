@@ -1,4 +1,5 @@
-import type { PackId } from './pack';
+import type { Pack, PackId } from './pack';
+import type { Shelf } from './shelf';
 
 export const PET_KINDS = ['cat', 'duck', 'crab', 'dog'] as const;
 export type PetKind = (typeof PET_KINDS)[number];
@@ -52,7 +53,7 @@ export type Activity =
 
 export type PetState = {
   readonly id: RosterId;
-  readonly kind: PetKind;
+  readonly pack: Pack;
   readonly name: string;
   readonly x: number;
   readonly facing: Facing;
@@ -85,7 +86,12 @@ export const IDLE_MS = 3 * 60_000;
 export type WorldEvent =
   | { readonly type: 'tick'; readonly nowMs: number }
   | { readonly type: 'resize'; readonly columns: number }
-  | { readonly type: 'roster'; readonly roster: Roster; readonly nowMs: number }
+  | {
+      readonly type: 'roster';
+      readonly roster: Roster;
+      readonly shelf: Shelf;
+      readonly nowMs: number;
+    }
   | { readonly type: 'session-active'; readonly nowMs: number }
   | { readonly type: 'working'; readonly working: boolean; readonly nowMs: number }
   | { readonly type: 'throw-ball'; readonly nowMs: number };
@@ -94,7 +100,7 @@ export type Rng = () => number;
 
 export type Placement = {
   readonly id: RosterId;
-  readonly kind: PetKind;
+  readonly pack: Pack;
   readonly column: number;
   readonly pose: Pose;
   readonly frame: number;

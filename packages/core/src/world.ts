@@ -213,21 +213,31 @@ const tick = (world: World, nowMs: number, rng: Rng): World => {
 const wake = (pet: PetState, nowMs: number): PetState =>
   isAsleep(pet.activity) ? start(pet, { kind: 'sit', untilMs: nowMs + 2000 }, nowMs) : pet;
 
-const reconcile = (world: World, roster: Roster, nowMs: number, rng: Rng): World => {
-  const pets = roster.pets.map((rp): PetState => {
+const reconcile = (world: World, roster: Roster, shelf: Shelf, nowMs: number, rng: Rng): World => {
+  const pets = roster.pets.flatMap((rp): PetState[] => {
+    const pack = shelf.packs.get(rp.kind);
+    if (!pack) {
+      return [];
+    }
     const existing = world.pets.find((p) => p.id === rp.id);
     if (existing) {
-      return existing.name === rp.name ? existing : { ...existing, name: rp.name };
+      return [
+        existing.name === rp.name && existing.pack === pack
+          ? existing
+          : { ...existing, name: rp.name, pack },
+      ];
     }
-    return {
-      id: rp.id,
-      kind: rp.kind,
-      name: rp.name,
-      x: rng() * maxX(world.columns),
-      facing: rng() < 0.5 ? 'left' : 'right',
-      activity: { kind: 'sit', untilMs: nowMs + between(rng, 1000, 3000) },
-      activitySinceMs: nowMs,
-    };
+    return [
+      {
+        id: rp.id,
+        pack,
+        name: rp.name,
+        x: rng() * maxX(world.columns),
+        facing: rng() < 0.5 ? 'left' : 'right',
+        activity: { kind: 'sit', untilMs: nowMs + between(rng, 1000, 3000) },
+        activitySinceMs: nowMs,
+      },
+    ];
   });
   return { ...world, hidden: roster.hidden, pets };
 };
@@ -246,7 +256,7 @@ export const step = (world: World, event: WorldEvent, rng: Rng): World => {
       };
     }
     case 'roster':
-      return reconcile(world, event.roster, event.nowMs, rng);
+      return reconcile(world, event.roster, event.shelf, event.nowMs, rng);
     case 'session-active':
       return {
         ...world,
@@ -289,22 +299,18 @@ const POSE_OF: Readonly<Record<Activity['kind'], Pose>> = {
 export const isStripVisible = (world: World): boolean =>
   !world.hidden && world.columns >= MIN_COLUMNS_FOR_STRIP;
 
-export const scene = (world: World, shelf: Shelf): Scene => {
+export const scene = (world: World): Scene => {
   if (!isStripVisible(world)) {
     return { pets: [], ball: null };
   }
   return {
-    pets: world.pets.flatMap((p) => {
-      const pack = shelf.packs.get(p.kind);
-      if (!pack) {
-        return [];
-      }
+    pets: world.pets.map((p) => {
       const pose = POSE_OF[p.activity.kind];
-      const { fps, count } = pack.poses[pose];
+      const { fps, count } = p.pack.poses[pose];
       const elapsedS = Math.max(0, world.nowMs - p.activitySinceMs) / 1000;
       return {
         id: p.id,
-        kind: p.kind,
+        pack: p.pack,
         column: clamp(Math.round(p.x), 0, maxX(world.columns)),
         pose,
         frame: Math.floor(elapsedS * fps) % Math.max(1, count),

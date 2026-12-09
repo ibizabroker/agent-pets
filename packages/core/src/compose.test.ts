@@ -2,8 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { BALL_CELL, CELL_ART, mirrorFrame, type CellFrame } from './cells';
 import { composeGroup, flatten, groupOverlaps, placeScene, type Placed } from './compose';
 import type { Bitmap } from './png';
-import { STARTER_SHELF } from './shelf';
-import { STARTER_PACKS } from './starters';
+import { STARTER_PACKS, starterOf } from './starters';
 import {
   BALL_PATH,
   framePath,
@@ -107,20 +106,17 @@ const placement = (
   frame: number,
   id = 'a',
   column = 0,
-): Placement => ({ id: id as RosterId, kind, column, pose, frame, facing });
+): Placement => ({ id: id as RosterId, pack: starterOf(kind), column, pose, frame, facing });
 
 describe('placeScene', () => {
   test('pets keep their order and the ball comes last, in the top row when high', () => {
-    const placed = placeScene(
-      {
-        pets: [
-          placement('cat', 'walk', 'left', 1, 'a', 3),
-          placement('crab', 'sit', 'right', 0, 'b', 9),
-        ],
-        ball: { column: 4, row: 1 },
-      },
-      STARTER_SHELF,
-    );
+    const placed = placeScene({
+      pets: [
+        placement('cat', 'walk', 'left', 1, 'a', 3),
+        placement('crab', 'sit', 'right', 0, 'b', 9),
+      ],
+      ball: { column: 4, row: 1 },
+    });
     expect(placed.map((p) => [p.id, p.column, p.top, p.file])).toEqual([
       ['a', 3, 0, 'cat/walk-left-1.png'],
       ['b', 9, 0, 'crab/sit-right-0.png'],
@@ -134,10 +130,10 @@ describe('placeScene', () => {
         for (const facing of ['left', 'right'] as const) {
           for (let frame = 0; frame < pack.poses[pose].count; frame++) {
             const kind = pack.id as PetKind;
-            const [placed] = placeScene(
-              { pets: [placement(kind, pose, facing, frame)], ball: null },
-              STARTER_SHELF,
-            );
+            const [placed] = placeScene({
+              pets: [placement(kind, pose, facing, frame)],
+              ball: null,
+            });
             const path = framePath(kind, pose, facing, frame);
             expect(placed?.file).toBe(path);
             expect(placed?.picture).toEqual({ from: 'file', path });
@@ -148,23 +144,15 @@ describe('placeScene', () => {
   });
 
   test('a pet carries its pack and the cells it shows, already facing its way', () => {
-    const [placed] = placeScene(
-      { pets: [placement('crab', 'walk', 'left', 0)], ball: null },
-      STARTER_SHELF,
-    );
+    const [placed] = placeScene({ pets: [placement('crab', 'walk', 'left', 0)], ball: null });
     expect(placed?.pack?.emoji).toBe('🦀');
     expect(placed?.cells).toEqual(mirrorFrame(CELL_ART.crab.walk[0] as CellFrame));
   });
 
   test('the ball is one cell with no pack', () => {
-    const [ball] = placeScene({ pets: [], ball: { column: 4, row: 0 } }, STARTER_SHELF);
+    const [ball] = placeScene({ pets: [], ball: { column: 4, row: 0 } });
     expect(ball).toMatchObject({ top: 1, cells: [[BALL_CELL]], pack: null });
     expect(ball?.picture).toEqual({ from: 'file', path: BALL_PATH });
-  });
-
-  test('a pet whose pack is not on the shelf is not placed', () => {
-    const scene = { pets: [placement('cat', 'sit', 'right', 0)], ball: null };
-    expect(placeScene(scene, { packs: new Map() })).toEqual([]);
   });
 });
 

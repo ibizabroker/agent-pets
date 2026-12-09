@@ -1,10 +1,9 @@
 import { BALL_CELL, CELL_COLUMNS, CELL_ROWS, type CellFrame } from './cells';
 import { cellsOf, type Pack, type Picture } from './pack';
 import type { Bitmap } from './png';
-import type { Shelf } from './shelf';
 import { BALL_PATH, framePath, type Scene } from './types';
 
-export type Placed = {
+type PlacedItem = {
   readonly id: string;
   readonly column: number;
   readonly columns: number;
@@ -13,8 +12,11 @@ export type Placed = {
   readonly file: string;
   readonly picture: Picture;
   readonly cells: CellFrame;
-  readonly pack: Pack | null;
 };
+
+export type PlacedPet = PlacedItem & { readonly pack: Pack };
+export type PlacedBall = PlacedItem & { readonly pack: null };
+export type Placed = PlacedPet | PlacedBall;
 
 export type Group = {
   readonly column: number;
@@ -119,28 +121,22 @@ export const flatten = (bitmap: Bitmap, background: Rgb): Bitmap => {
   return { width: bitmap.width, height: bitmap.height, rgba };
 };
 
-export const placeScene = (scene: Scene, shelf: Shelf): Placed[] => {
-  const pets = scene.pets.flatMap((p): Placed[] => {
-    const pack = shelf.packs.get(p.kind);
-    if (!pack) {
-      return [];
-    }
-    const file = framePath(pack.id, p.pose, p.facing, p.frame);
-    return [
-      {
-        id: p.id,
-        column: p.column,
-        columns: CELL_COLUMNS,
-        top: 0,
-        rows: CELL_ROWS,
-        file,
-        picture: { from: 'file', path: file },
-        cells: cellsOf(pack, p.pose, p.facing, p.frame),
-        pack,
-      },
-    ];
+export const placeScene = (scene: Scene): Placed[] => {
+  const pets = scene.pets.map((p): PlacedPet => {
+    const file = framePath(p.pack.id, p.pose, p.facing, p.frame);
+    return {
+      id: p.id,
+      column: p.column,
+      columns: CELL_COLUMNS,
+      top: 0,
+      rows: CELL_ROWS,
+      file,
+      picture: { from: 'file', path: file },
+      cells: cellsOf(p.pack, p.pose, p.facing, p.frame),
+      pack: p.pack,
+    };
   });
-  const ball: Placed[] = scene.ball
+  const ball: PlacedBall[] = scene.ball
     ? [
         {
           id: 'ball',
