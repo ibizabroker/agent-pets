@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createPetRuntime, runPet, SITE_SURFACE, type SheetHandle } from '@agent-pets/core';
+import { createPetRuntime, runPet, SITE_SURFACE } from '@agent-pets/core';
 import { blankPng, fakeLibrary, sha256 } from '../../../packages/core/src/libraryKit';
 import { seeded } from '../../../packages/core/src/testkit';
 import { siteLibraryIO } from './libraryIO';
@@ -66,8 +66,8 @@ describe('siteLibraryIO', () => {
     expect(runtime.choices('adopt')).toEqual(['cat-1', 'cat-2', 'cat-3']);
   });
 
-  test('draws the adopted pet from the kept bytes and knows the sheet size', async () => {
-    const { runtime, library, say } = setup();
+  test('draws the adopted pet from the kept sheet', async () => {
+    const { runtime, say } = setup();
     await runtime.start();
     await runPet(runtime, 'remove Mochi');
     await say('adopt cat-2');
@@ -79,7 +79,6 @@ describe('siteLibraryIO', () => {
       width: 100,
       height: 84,
     });
-    expect(library.sheetSize('blob:1' as SheetHandle)).toEqual({ width: 1200, height: 336 });
   });
 
   test('a damaged download installs nothing', async () => {

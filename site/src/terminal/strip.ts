@@ -1,10 +1,9 @@
-import { POSES, stripCells, type Cell, type Drawing, type SheetHandle } from '@agent-pets/core';
+import { POSES, stripCells, type Cell, type Drawing } from '@agent-pets/core';
 import { ART, artUrl, ballUrl, frameUrl } from '../shared/art';
 import type { DrawMode } from '../shared/site';
 import { paintCell } from './blocks';
 import { groupLeft, stripColumns, type CellSize } from './layout';
-import type { SheetSize } from './libraryIO';
-import { paintSheet } from './sheetPaint';
+import { paintSheet, type SheetSize } from './sheetPaint';
 
 const preloadPictures = () => {
   for (const pet of Object.values(ART.pets)) {
@@ -33,15 +32,12 @@ const cellElement = (cell: Cell, left: number, top: number, size: CellSize): HTM
   return span;
 };
 
-export const createStrip = (
-  size: CellSize,
-  sheetSize: (sheet: SheetHandle) => SheetSize | null = () => null,
-) => {
+export const createStrip = (size: CellSize) => {
   const element = document.createElement('div');
   element.className = 'strip';
   element.setAttribute('role', 'img');
   const pictures = new Map<string, HTMLElement>();
-  const preloadedSheets = new Set<string>();
+  const sheets = new Map<string, SheetSize | null>();
   let preloaded = false;
   let drawn = '';
 
@@ -90,11 +86,18 @@ export const createStrip = (
           node.setAttribute('src', src);
         }
       } else {
-        if (!preloadedSheets.has(picture.sheet)) {
-          preloadedSheets.add(picture.sheet);
-          new Image().src = picture.sheet;
+        if (!sheets.has(picture.sheet)) {
+          sheets.set(picture.sheet, null);
+          const image = new Image();
+          image.onload = () => {
+            sheets.set(picture.sheet, { width: image.naturalWidth, height: image.naturalHeight });
+            if (last) {
+              strip.draw(last.drawing, last.drawMode);
+            }
+          };
+          image.src = picture.sheet;
         }
-        const sheet = sheetSize(picture.sheet);
+        const sheet = sheets.get(picture.sheet);
         if (sheet) {
           paintSheet(node, picture, { width, height }, sheet);
         }
@@ -129,10 +132,12 @@ export const createStrip = (
   };
 
   let mode: DrawMode | null = null;
-  return {
+  let last: { readonly drawing: Drawing; readonly drawMode: DrawMode } | null = null;
+  const strip = {
     element,
     columns: () => stripColumns(element.clientWidth, size),
     draw: (drawing: Drawing, drawMode: DrawMode) => {
+      last = { drawing, drawMode };
       if (drawMode !== mode) {
         mode = drawMode;
         drawn = '';
@@ -148,4 +153,5 @@ export const createStrip = (
       }
     },
   };
+  return strip;
 };

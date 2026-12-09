@@ -1,5 +1,4 @@
 import {
-  pngSize,
   type InstalledPack,
   type LibraryId,
   type LibraryIO,
@@ -7,12 +6,6 @@ import {
   type PackFile,
   type SheetHandle,
 } from '@agent-pets/core';
-
-export type SheetSize = { readonly width: number; readonly height: number };
-
-export type SiteLibrary = LibraryIO & {
-  sheetSize(sheet: SheetHandle): SheetSize | null;
-};
 
 export type SiteLibraryOptions = {
   readonly base: string;
@@ -47,9 +40,8 @@ export const siteLibraryIO = ({
   digest = (bytes) => crypto.subtle.digest('SHA-256', bytes as BufferSource),
   makeUrl = (blob) => URL.createObjectURL(blob),
   revokeUrl = (url) => URL.revokeObjectURL(url),
-}: SiteLibraryOptions): SiteLibrary => {
+}: SiteLibraryOptions): LibraryIO => {
   const stored = new Map<LibraryId, Stored>();
-  const sizes = new Map<SheetHandle, SheetSize>();
 
   const read = async (path: string): Promise<Response> => {
     const response = await get(`${base}library/${path}`);
@@ -62,7 +54,6 @@ export const siteLibraryIO = ({
   const forget = (id: LibraryId) => {
     const old = stored.get(id);
     if (old) {
-      sizes.delete(old.sheet);
       revokeUrl(old.sheet);
       stored.delete(id);
     }
@@ -88,15 +79,10 @@ export const siteLibraryIO = ({
       forget(id);
       const blob = new Blob([files.sheet as BlobPart], { type: 'image/png' });
       const sheet = makeUrl(blob) as SheetHandle;
-      const size = pngSize(files.sheet);
-      if (size) {
-        sizes.set(sheet, size);
-      }
       stored.set(id, { pet: jsonOf(files.pet), blocks: jsonOf(files.blocks), sheet });
     },
     uninstall: async (id) => {
       forget(id);
     },
-    sheetSize: (sheet) => sizes.get(sheet) ?? null,
   };
 };

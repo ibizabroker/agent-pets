@@ -41,7 +41,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
   const library = siteLibraryIO({ base: import.meta.env.BASE_URL });
   const runtime = createPetRuntime(memoryIO({ library }), SITE_SURFACE);
   const session = createSession(runtime);
-  const strip = createStrip(cellSize(regions.screen), library.sheetSize);
+  const strip = createStrip(cellSize(regions.screen));
   const tabs = new Map<HarnessId, Tab>();
   let chrome: HarnessChrome;
   let mounted: ChromeRegions;
