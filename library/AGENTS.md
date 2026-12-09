@@ -27,7 +27,7 @@ bun run check
 ```
 
 - `bun run check` builds every pet and compares it with `origin/main` and the live `index.json`. Pass `--base <ref>` when there is no `origin` remote.
-- The `Library` workflow runs these on every PR that touches `library/` or `packages/sprites`. The main CI skips library-only PRs, so don't run the harness suite or rebuild harness bundles for library work.
+- The `Library` workflow runs these on every PR that touches `library/`, `packages/sprites` or `packages/core`. The main CI skips library-only PRs, so don't run the harness suite or rebuild harness bundles for library work.
 - Prove each change to library code with the `verify-library` skill.
 - A change to `packages/sprites/src/draw.ts` or `ctx.ts` can change library sheets. Run `bun run check` for it too.
 

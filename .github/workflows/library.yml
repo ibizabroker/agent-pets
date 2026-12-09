@@ -5,6 +5,7 @@ on:
     paths:
       - library/**
       - packages/sprites/**
+      - packages/core/**
       - package.json
       - bun.lock
       - .github/workflows/library.yml
@@ -13,6 +14,7 @@ on:
     paths:
       - library/**
       - packages/sprites/**
+      - packages/core/**
       - package.json
       - bun.lock
       - .github/workflows/library.yml
