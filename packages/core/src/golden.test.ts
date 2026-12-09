@@ -18,8 +18,12 @@ const adapter = async (): Promise<GoldenAdapter> => ({
       return { kind: 'log', lines: [cmd.error] };
     }
     const reply = await runtime.command(cmd);
-    const usage = new Set(usageOf(CLAUDE_CODE_SURFACE).split('\n'));
-    return { ...reply, lines: reply.lines.filter((line) => !usage.has(line)) };
+    if (cmd.type !== 'add' || reply.kind !== 'log' || !reply.lines[0]?.startsWith('Pick a kind')) {
+      return reply;
+    }
+    const usage = usageOf(CLAUDE_CODE_SURFACE).split('\n');
+    expect(reply.lines.slice(1)).toEqual(usage);
+    return { kind: 'log', lines: [reply.lines[0]] };
   },
 });
 

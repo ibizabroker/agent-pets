@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import type { LibraryId, Pack, PackId, Species } from './pack';
+import type { LibraryId, Pack, Species } from './pack';
 import { applyCommand, EMPTY_ROSTER } from './roster';
-import { addChoices, resolveAdd, STARTER_SHELF, type Shelf } from './shelf';
+import { addChoices, resolveAdd, STARTER_SHELF, type PackChoice, type Shelf } from './shelf';
 import { starterOf } from './starters';
 import { seeded } from './testkit';
 import { PET_KINDS, type RosterId } from './types';
@@ -59,7 +59,7 @@ describe('addChoices', () => {
 });
 
 describe('adding from the shelf', () => {
-  const add = (from: readonly PackId[], draws: ReturnType<typeof counting>) =>
+  const add = (from: PackChoice, draws: ReturnType<typeof counting>) =>
     applyCommand(
       EMPTY_ROSTER,
       { type: 'add', from, name: 'Mo' },

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { usageOf } from './commands';
 import { parseRoster, serializeRoster } from './roster';
 import { createPetRuntime, TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
 import { IDLE_MS } from './types';
@@ -145,9 +146,9 @@ describe('commands', () => {
     const { runtime, contents } = await started();
     const reply = await runtime.command({ type: 'add', what: 'fox', name: null });
     expect(reply.kind).toBe('log');
-    expect(reply.lines.slice(0, 2)).toEqual([
+    expect(reply.lines).toEqual([
       'Pick a kind: cat, duck, crab, dog.',
-      '/pet add [cat|duck|crab|dog] [name]',
+      ...usageOf(SURFACE).split('\n'),
     ]);
     expect(contents.get(ROSTER)).toBe(mo);
   });
