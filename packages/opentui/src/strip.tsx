@@ -1,15 +1,10 @@
-import {
-  stripCells,
-  type ArtManifest,
-  type PetRuntime,
-} from '@agent-pets/core';
+import { stripCells, type PetRuntime } from '@agent-pets/core';
 import { useTerminalDimensions } from '@opentui/solid';
 import { createComputed, createMemo, Index, type Accessor } from 'solid-js';
 import { spansOf } from './spans';
 
 export const Strip = (props: {
   runtime: PetRuntime;
-  art: ArtManifest;
   frame: Accessor<number>;
 }) => {
   const dims = useTerminalDimensions();
