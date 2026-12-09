@@ -1726,6 +1726,7 @@ var createPetRuntime = (io, surface) => {
   let rosterMtimeMs = 0;
   let ticks = 0;
   let libraryIds = null;
+  let indexing = false;
   const dispatch = (event) => {
     if (event.type === "roster") {
       known = event.roster;
@@ -1900,9 +1901,11 @@ var createPetRuntime = (io, surface) => {
         case "add":
           return addChoices(shelf);
         case "adopt":
-          if (libraryIds === null && io.library && surface.adopt) {
-            libraryIds = [];
-            readIndex(io.library).catch(() => null);
+          if (libraryIds === null && io.library && surface.adopt && !indexing) {
+            indexing = true;
+            readIndex(io.library).catch(() => null).finally(() => {
+              indexing = false;
+            });
           }
           return libraryIds ?? [];
         case "unadopt":
