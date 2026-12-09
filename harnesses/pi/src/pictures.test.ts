@@ -23,6 +23,9 @@ const pet = (id: string, file: string, column: number): Placed => ({
   top: 0,
   rows: 2,
   file,
+  picture: { from: 'file', path: file },
+  cells: [],
+  pack: null,
 });
 const ball = (column: number, top: number): Placed => ({
   id: 'ball',
@@ -31,6 +34,9 @@ const ball = (column: number, top: number): Placed => ({
   top,
   rows: 1,
   file: BALL_PATH,
+  picture: { from: 'file', path: BALL_PATH },
+  cells: [],
+  pack: null,
 });
 const groupOf = (...items: Placed[]): Group => {
   const column = Math.min(...items.map((item) => item.column));
