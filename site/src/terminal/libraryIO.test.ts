@@ -110,6 +110,6 @@ describe('siteLibraryIO', () => {
     expect(runtime.choices('unadopt')).toEqual([]);
     const again = setup();
     await again.runtime.start();
-    expect(again.runtime.names()).toEqual(['Mochi', 'Noodle', 'Squeaky']);
+    expect(again.runtime.names()).toEqual(['Mochi', 'Noodle']);
   });
 });

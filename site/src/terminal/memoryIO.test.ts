@@ -9,19 +9,19 @@ const started = async () => {
 };
 
 describe('memoryIO', () => {
-  test('every visit starts with Mochi the cat, Noodle the dog and Squeaky the duck', async () => {
+  test('every visit starts with Mochi the cat and Noodle the dog', async () => {
     const runtime = await started();
-    expect(runtime.names()).toEqual(['Mochi', 'Noodle', 'Squeaky']);
+    expect(runtime.names()).toEqual(['Mochi', 'Noodle']);
     expect((await runPet(runtime, 'list')).lines).toEqual([
-      'Your pets (3 of 3):',
+      'Your pets (2 of 3):',
       '🐈 Mochi · cat',
       '🐕 Noodle · dog',
-      '🦆 Squeaky · duck',
     ]);
   });
 
   test('a full strip turns away a fourth pet', async () => {
     const runtime = await started();
+    await runPet(runtime, 'add duck');
     expect((await runPet(runtime, 'add crab')).lines).toEqual([
       'You already have 3 pets. Remove one first.',
     ]);
@@ -29,9 +29,9 @@ describe('memoryIO', () => {
 
   test('changes stay for the visit and a new visit starts fresh', async () => {
     const runtime = await started();
-    await runPet(runtime, 'remove Squeaky');
+    await runPet(runtime, 'remove Noodle');
     await runPet(runtime, 'add crab Pinch');
-    expect(runtime.names()).toEqual(['Mochi', 'Noodle', 'Pinch']);
-    expect((await started()).names()).toEqual(['Mochi', 'Noodle', 'Squeaky']);
+    expect(runtime.names()).toEqual(['Mochi', 'Pinch']);
+    expect((await started()).names()).toEqual(['Mochi', 'Noodle']);
   });
 });
