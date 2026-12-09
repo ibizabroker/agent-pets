@@ -21,7 +21,7 @@ import {
   type Bitmap,
   type CommandSurface,
   type Group,
-  type PetId,
+  type RosterId,
   type PetRuntime,
   type Placement,
   type Placed,
@@ -29,7 +29,7 @@ import {
 } from '@agent-pets/core';
 
 const newId = () =>
-  `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as PetId;
+  `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as RosterId;
 
 const SURFACE: CommandSurface = { forceImage: true };
 

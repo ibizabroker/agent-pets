@@ -9,11 +9,11 @@ import {
   serializeRoster,
 } from './roster';
 import { MAX_NAME_LENGTH } from './commands';
-import { MAX_PETS, PET_KINDS, type PetId, type PetKind, type Roster } from './types';
+import { MAX_PETS, PET_KINDS, type RosterId, type PetKind, type Roster } from './types';
 import { roster, seeded } from './testkit';
 
 let n = 0;
-const newId = () => `id${++n}` as PetId;
+const newId = () => `id${++n}` as RosterId;
 
 describe('parseRoster', () => {
   test('round-trips through serialize', () => {
@@ -105,7 +105,7 @@ describe('applyCommand', () => {
     }
     const everyName: Roster = {
       ...EMPTY_ROSTER,
-      pets: PET_NAMES.map((name, i) => ({ id: `n${i}` as PetId, kind: 'cat', name })),
+      pets: PET_NAMES.map((name, i) => ({ id: `n${i}` as RosterId, kind: 'cat', name })),
     };
     expect(randomName(everyName, rng)).toMatch(/^\S+ 2$/);
   });
@@ -124,7 +124,7 @@ describe('applyCommand', () => {
     const r = roster(['a', 'cat', 'Mo'], ['b', 'crab', 'Cheri']);
     const renamed = applyCommand(r, { type: 'rename', name: 'MO', newName: 'Moo' }, newId, rng);
     expect(renamed.roster.pets.map((p) => p.name)).toEqual(['Moo', 'Cheri']);
-    expect(renamed.roster.pets[0]?.id).toBe('a' as PetId);
+    expect(renamed.roster.pets[0]?.id).toBe('a' as RosterId);
     expect(
       applyCommand(r, { type: 'rename', name: 'Mo', newName: 'cheri' }, newId, rng).roster,
     ).toBe(r);

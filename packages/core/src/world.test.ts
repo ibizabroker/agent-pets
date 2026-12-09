@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { composeGroup, groupOverlaps, placeScene } from './compose';
 import { STRIP_ROWS } from './drawing';
 import type { Bitmap } from './png';
-import { BALL_PATH, IDLE_MS, type PetId, type World } from './types';
+import { BALL_PATH, IDLE_MS, type RosterId, type World } from './types';
 import { scene, step } from './world';
 import { roster, run, seeded, testArt, worldWith } from './testkit';
 
@@ -253,7 +253,7 @@ describe('roster and visibility', () => {
     const x = w.pets[0]?.x;
     w = step(w, { type: 'roster', roster: roster(['a', 'cat', 'Momo']), nowMs: w.nowMs }, rng);
     expect(w.pets.length).toBe(1);
-    expect(w.pets[0]?.id).toBe('a' as PetId);
+    expect(w.pets[0]?.id).toBe('a' as RosterId);
     expect(w.pets[0]?.name).toBe('Momo');
     expect(w.pets[0]?.x).toBe(x);
   });
@@ -267,7 +267,7 @@ describe('roster and visibility', () => {
       { type: 'roster', roster: roster(['a', 'cat', 'Mo'], ['c', 'duck', 'Duck']), nowMs: 0 },
       rng,
     );
-    expect(w.pets.map((p) => p.id)).toEqual(['a', 'c'] as PetId[]);
+    expect(w.pets.map((p) => p.id)).toEqual(['a', 'c'] as RosterId[]);
     expect(w.pets[0]?.x).toBe(keptX);
   });
 

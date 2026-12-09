@@ -28,9 +28,9 @@ export type PetArt = {
 
 export type ArtManifest = { readonly version: 1; readonly pets: Readonly<Record<PetKind, PetArt>> };
 
-export type PetId = string & { readonly __brand: 'PetId' };
+export type RosterId = string & { readonly __brand: 'RosterId' };
 
-export type RosterPet = { readonly id: PetId; readonly kind: PetKind; readonly name: string };
+export type RosterPet = { readonly id: RosterId; readonly kind: PetKind; readonly name: string };
 
 export const MAX_PETS = 3;
 
@@ -49,7 +49,7 @@ export type Activity =
   | { readonly kind: 'play'; readonly untilMs: number };
 
 export type PetState = {
-  readonly id: PetId;
+  readonly id: RosterId;
   readonly kind: PetKind;
   readonly name: string;
   readonly x: number;
@@ -91,7 +91,7 @@ export type WorldEvent =
 export type Rng = () => number;
 
 export type Placement = {
-  readonly id: PetId;
+  readonly id: RosterId;
   readonly kind: PetKind;
   readonly column: number;
   readonly pose: Pose;
