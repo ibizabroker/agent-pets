@@ -1,7 +1,6 @@
 import {
   isSingle,
   STRIP_ROWS,
-  type ArtManifest,
   type PetRuntime,
   type Rgb,
   type Placed,
@@ -23,7 +22,6 @@ const aboveDialogBackdrop = (layer: {}) => {
 
 export const PictureStrip = (props: {
   runtime: PetRuntime;
-  art: ArtManifest;
   frame: Accessor<number>;
   images: ImageBank;
   background: Accessor<Rgb | null>;

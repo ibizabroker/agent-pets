@@ -1728,115 +1728,6 @@ var watchActivity = (events, pets) => {
   ];
   return () => offs.forEach((off) => off());
 };
-// art/art.json
-var art_default = {
-  version: 1,
-  pets: {
-    cat: {
-      kind: "cat",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 6,
-          fps: 10.2
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 8,
-          fps: 10
-        }
-      }
-    },
-    duck: {
-      kind: "duck",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 6,
-          fps: 8.4
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 8,
-          fps: 10
-        }
-      }
-    },
-    crab: {
-      kind: "crab",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 4,
-          fps: 8.8
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 8,
-          fps: 10
-        }
-      }
-    },
-    dog: {
-      kind: "dog",
-      box: {
-        columns: 5,
-        rows: 2
-      },
-      poses: {
-        walk: {
-          count: 6,
-          fps: 12
-        },
-        sit: {
-          count: 12,
-          fps: 4
-        },
-        sleep: {
-          count: 6,
-          fps: 1.9
-        },
-        play: {
-          count: 16,
-          fps: 20
-        }
-      }
-    }
-  }
-};
-
-// src/art.ts
-var ART = art_default;
 
 // src/background.ts
 var rendererBackground = (renderer) => terminalBackground((text) => renderer.isDestroyed ? process.stdout.write(text) : renderer.writeOut(text));
@@ -1953,14 +1844,12 @@ var tui = async (api) => {
         get fallback() {
           return _$createComponent4(Strip, {
             runtime,
-            art: ART,
             frame
           });
         },
         get children() {
           return _$createComponent4(PictureStrip, {
             runtime,
-            art: ART,
             frame,
             images,
             background,

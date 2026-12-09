@@ -10,7 +10,6 @@ import { Plugin } from '@opencode/plugin/tui';
 import { join } from 'node:path';
 import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
-import { ART } from './art';
 import { nodeIO } from '@agent-pets/core/node';
 import { imageBank, PictureStrip, Strip } from '@agent-pets/opentui';
 import { rendererBackground } from './background';
@@ -46,11 +45,10 @@ export default Plugin.define({
       render: () => (
         <Show
           when={kitty()}
-          fallback={<Strip runtime={runtime} art={ART} frame={frame} />}
+          fallback={<Strip runtime={runtime} frame={frame} />}
         >
           <PictureStrip
             runtime={runtime}
-            art={ART}
             frame={frame}
             images={images}
             background={background}

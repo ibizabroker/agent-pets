@@ -13,7 +13,6 @@ import type { TuiPluginApi, TuiPluginModule } from '@kilocode/plugin/tui';
 import { join } from 'node:path';
 import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
-import { ART } from './art';
 import { rendererBackground } from './background';
 import { openPetMenu } from './menu';
 import { typedPetInput } from './typed';
@@ -58,11 +57,10 @@ const tui = async (api: TuiPluginApi) => {
       app: () => (
         <Show
           when={kitty()}
-          fallback={<Strip runtime={runtime} art={ART} frame={frame} />}
+          fallback={<Strip runtime={runtime} frame={frame} />}
         >
           <PictureStrip
             runtime={runtime}
-            art={ART}
             frame={frame}
             images={images}
             background={background}
