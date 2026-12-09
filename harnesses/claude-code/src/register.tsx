@@ -23,7 +23,6 @@ import {
   type Group,
   type RosterId,
   type PetRuntime,
-  type Placement,
   type Placed,
   type RuntimeIO,
 } from '@agent-pets/core';
@@ -100,7 +99,7 @@ function onTick($: EngineInterface, runtime: PetRuntime) {
           : {
               requestId: renderId,
               key,
-              cells: rasterOf(assets, group, drawing.placements),
+              cells: rasterOf(group),
             },
       )
       .then((result) => {
@@ -231,18 +230,14 @@ function sourceOf(
   return source;
 }
 
-function rasterOf(
-  a: Assets,
-  group: Group,
-  placements: ReadonlyMap<string, Placement>,
-): string {
+function rasterOf(group: Group): string {
   const key = frameKey(group);
   let cells = rasters.get(key);
   if (!cells) {
     if (rasters.size >= COMPOSED_CACHE_MAX) {
       rasters.clear();
     }
-    cells = base64Of(blockCells(a.art, group, placements));
+    cells = base64Of(blockCells(group));
     rasters.set(key, cells);
   }
   return cells;
@@ -407,7 +402,7 @@ export function register(on: On) {
               key={groupKey(group)}
               columns={group.columns}
               rows={rows}
-              cells={rasterOf(a, group, drawing.placements)}
+              cells={rasterOf(group)}
             />
           )}
         </Box>

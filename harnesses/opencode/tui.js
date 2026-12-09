@@ -1125,11 +1125,6 @@ var CELL_ART = {
   crab: crab(),
   dog: dog()
 };
-var cellFrameOf = (kind, pose, index, count, facing) => {
-  const frames = CELL_ART[kind][pose];
-  const picked = frames[Math.min(frames.length - 1, Math.floor(index * frames.length / Math.max(1, count)))];
-  return facing === "left" ? mirrorFrame(picked) : picked;
-};
 var blankCells = (columns, rows) => Array.from({ length: rows }, () => Array.from({ length: columns }, () => BLANK));
 var isClear = (c) => c.ch === " " && c.bg === null;
 var overlay = (base, top, column, row) => {
@@ -1302,19 +1297,7 @@ var planDrawing = (world, shelf) => {
     layoutSig
   };
 };
-var layerOf = (art, item, top, placements) => {
-  const pet = placements.get(item.id);
-  if (!pet) {
-    return { column: item.column, top, frame: [[BALL_CELL]] };
-  }
-  const { count } = art.pets[pet.kind].poses[pet.pose];
-  return {
-    column: item.column,
-    top,
-    frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
-  };
-};
-var stripCells = (art, drawing, columns) => composeCells(columns, STRIP_ROWS, 0, drawing.groups.flatMap((group) => group.items.map((item) => layerOf(art, item, item.top, drawing.placements))));
+var stripCells = (drawing, columns) => composeCells(columns, STRIP_ROWS, 0, drawing.groups.flatMap((group) => group.items.map((item) => ({ column: item.column, top: item.top, frame: item.cells }))));
 // ../../packages/core/src/starters.ts
 var SIT = { count: 12, fps: 4 };
 var SLEEP = { count: 6, fps: 1.9 };
@@ -1782,7 +1765,7 @@ var Strip = (props) => {
   const rows = createMemo2(() => {
     props.frame();
     const drawing = props.runtime.plan();
-    return drawing.groups.length === 0 ? [] : stripCells(props.art, drawing, dims().width);
+    return drawing.groups.length === 0 ? [] : stripCells(drawing, dims().width);
   });
   return (() => {
     var _el$ = _$createElement2("box");

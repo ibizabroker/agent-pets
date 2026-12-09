@@ -79,7 +79,7 @@ export const createStrip = (size: CellSize) => {
   const drawBlocks = (drawing: Drawing, columns: number) => {
     const blocks = drawing.groups.map((group) => ({
       left: groupLeft(group, columns, element.clientWidth, size),
-      rows: stripCells(ART, { ...drawing, groups: [group] }, columns).map((row) =>
+      rows: stripCells({ ...drawing, groups: [group] }, columns).map((row) =>
         row.slice(group.column, group.column + group.columns),
       ),
     }));

@@ -95,7 +95,7 @@ export const mountStrip = (
         const { groups } = drawing;
         if (!pictures || groups.length === 0 || host.hasOverlay()) {
           keepPictures(0);
-          return groups.length === 0 ? [] : stripCells(art, drawing, width).map(ansiRow);
+          return groups.length === 0 ? [] : stripCells(drawing, width).map(ansiRow);
         }
         keepPictures(groups.length);
         return [pictureLine(groups, pictures), ''];

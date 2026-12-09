@@ -9,7 +9,7 @@ import {
   stripCells,
 } from './drawing';
 import { STARTER_SHELF } from './shelf';
-import { roster, seeded, testArt, worldWith } from './testkit';
+import { roster, seeded, worldWith } from './testkit';
 import { step } from './world';
 
 const three = roster(['a', 'cat', 'Mo'], ['b', 'duck', 'Duck'], ['c', 'crab', 'Cheri']);
@@ -48,12 +48,12 @@ describe('planDrawing', () => {
 describe('blockCells', () => {
   test('a single pet is a 5 by 2 raster of character, foreground and background words', () => {
     const world = worldWith(roster(['a', 'cat', 'Mo']), seeded(1), 80);
-    const { groups, placements } = planDrawing(world, STARTER_SHELF);
+    const { groups } = planDrawing(world, STARTER_SHELF);
     const group = groups[0]!;
     expect(isSingle(group)).toBe(true);
     expect(groupKey(group)).toBe('i:a');
     expect(frameKey(group)).toMatch(/^cat\/.*\.png@\d+$/);
-    expect(blockCells(testArt, group, placements).length).toBe(5 * STRIP_ROWS * 3 * 4);
+    expect(blockCells(group).length).toBe(5 * STRIP_ROWS * 3 * 4);
   });
 });
 
@@ -61,7 +61,7 @@ describe('stripCells', () => {
   test('is a strip as wide as the terminal with every pet drawn on it', () => {
     const rng = seeded(7);
     const world = worldWith(three, rng, 60);
-    const grid = stripCells(testArt, planDrawing(world, STARTER_SHELF), 60);
+    const grid = stripCells(planDrawing(world, STARTER_SHELF), 60);
     expect(grid).toHaveLength(STRIP_ROWS);
     for (const row of grid) {
       expect(row).toHaveLength(60);
@@ -72,7 +72,7 @@ describe('stripCells', () => {
 
   test('an empty roster leaves the strip clear', () => {
     const world = worldWith(roster(), seeded(1), 40);
-    const grid = stripCells(testArt, planDrawing(world, STARTER_SHELF), 40);
+    const grid = stripCells(planDrawing(world, STARTER_SHELF), 40);
     expect(grid.flat().every((cell) => cell.ch === ' ' && cell.bg === null)).toBe(true);
   });
 });

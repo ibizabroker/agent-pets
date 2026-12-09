@@ -173,10 +173,8 @@ const openSession = (adapter: GoldenAdapter, seed: number, surface: CommandSurfa
       at: at(),
       layoutSig: drawing.layoutSig,
       frameKeys: drawing.groups.map(frameKey),
-      blocks: drawing.groups.map((g) =>
-        fnv(new Uint32Array(blockCells(adapter.art, g, drawing.placements).buffer)),
-      ),
-      strip: textOf(stripCells(adapter.art, drawing, state.columns)).split('/'),
+      blocks: drawing.groups.map((g) => fnv(new Uint32Array(blockCells(g).buffer))),
+      strip: textOf(stripCells(drawing, state.columns)).split('/'),
     });
   };
 
@@ -185,13 +183,13 @@ const openSession = (adapter: GoldenAdapter, seed: number, surface: CommandSurfa
     let next = fold(hash, codes(drawing.layoutSig));
     for (const group of drawing.groups) {
       next = fold(next, codes(frameKey(group)));
-      next = fold(next, new Uint32Array(blockCells(adapter.art, group, drawing.placements).buffer));
+      next = fold(next, new Uint32Array(blockCells(group).buffer));
       for (const item of group.items) {
         const pet = drawing.placements.get(item.id);
         seen.add(pet ? `${pet.kind}-${pet.pose}-${pet.facing}` : 'ball');
       }
     }
-    return fold(next, codes(textOf(stripCells(adapter.art, drawing, state.columns))));
+    return fold(next, codes(textOf(stripCells(drawing, state.columns))));
   };
 
   const wait = async (ms: number) => {
