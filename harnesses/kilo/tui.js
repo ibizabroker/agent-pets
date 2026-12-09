@@ -565,20 +565,23 @@ var POSE_OF = {
   play: "play"
 };
 var isStripVisible = (world) => !world.hidden && world.columns >= MIN_COLUMNS_FOR_STRIP;
-var scene = (world, art) => {
+var scene = (world, shelf) => {
   if (!isStripVisible(world)) {
     return { pets: [], ball: null };
   }
   return {
-    pets: world.pets.map((p) => {
-      const petArt = art.pets[p.kind];
+    pets: world.pets.flatMap((p) => {
+      const pack = shelf.packs.get(p.kind);
+      if (!pack) {
+        return [];
+      }
       const pose = POSE_OF[p.activity.kind];
-      const { fps, count } = petArt.poses[pose];
+      const { fps, count } = pack.poses[pose];
       const elapsedS = Math.max(0, world.nowMs - p.activitySinceMs) / 1000;
       return {
         id: p.id,
         kind: p.kind,
-        column: clamp(Math.round(p.x), 0, Math.max(0, world.columns - petArt.box.columns)),
+        column: clamp(Math.round(p.x), 0, maxX(world.columns)),
         pose,
         frame: Math.floor(elapsedS * fps) % Math.max(1, count),
         facing: p.facing
@@ -1013,122 +1016,9 @@ var decodePng = (bytes) => {
   }
   return { width, height, rgba };
 };
-// ../../packages/core/src/compose.ts
-var groupOverlaps = (placed) => {
-  const byLeft = [...placed].sort((a, b) => a.column - b.column);
-  const clusters = [];
-  for (const item of byLeft) {
-    const last = clusters.at(-1);
-    if (last && item.column < last.end) {
-      last.end = Math.max(last.end, item.column + item.columns);
-      last.ids.add(item.id);
-    } else {
-      clusters.push({
-        column: item.column,
-        end: item.column + item.columns,
-        ids: new Set([item.id])
-      });
-    }
-  }
-  return clusters.map((c) => ({
-    column: c.column,
-    columns: c.end - c.column,
-    items: placed.filter((p) => c.ids.has(p.id))
-  }));
-};
-var over = (dst, src, x0, y0) => {
-  for (let sy = 0;sy < src.height; sy++) {
-    const dy = y0 + sy;
-    if (dy < 0 || dy >= dst.height) {
-      continue;
-    }
-    for (let sx = 0;sx < src.width; sx++) {
-      const dx = x0 + sx;
-      if (dx < 0 || dx >= dst.width) {
-        continue;
-      }
-      const s = (sy * src.width + sx) * 4;
-      const sa = src.rgba[s + 3] / 255;
-      if (sa === 0) {
-        continue;
-      }
-      const d = (dy * dst.width + dx) * 4;
-      const da = dst.rgba[d + 3] / 255;
-      const outA = sa + da * (1 - sa);
-      for (let c = 0;c < 3; c++) {
-        const sc = src.rgba[s + c];
-        const dc = dst.rgba[d + c];
-        dst.rgba[d + c] = Math.round((sc * sa + dc * da * (1 - sa)) / outA);
-      }
-      dst.rgba[d + 3] = Math.round(outA * 255);
-    }
-  }
-};
-var composeGroup = (group, rows, bitmapOf) => {
-  const first = group.items[0];
-  if (!first) {
-    throw new Error("compose: empty group");
-  }
-  const firstBitmap = bitmapOf(first.file);
-  const pxPerColumn = firstBitmap.width / first.columns;
-  const pxPerRow = firstBitmap.height / first.rows;
-  const out = {
-    width: Math.round(group.columns * pxPerColumn),
-    height: Math.round(rows * pxPerRow),
-    rgba: new Uint8Array(Math.round(group.columns * pxPerColumn) * Math.round(rows * pxPerRow) * 4)
-  };
-  const groupTop = Math.min(...group.items.map((item) => item.top));
-  for (const item of group.items) {
-    const bmp = bitmapOf(item.file);
-    over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round((item.top - groupTop) * pxPerRow));
-  }
-  return out;
-};
-var flatten = (bitmap, background) => {
-  const rgba = new Uint8Array(bitmap.rgba.length);
-  for (let i = 0;i < rgba.length; i += 4) {
-    const alpha = bitmap.rgba[i + 3] / 255;
-    for (let c = 0;c < 3; c++) {
-      const color = bitmap.rgba[i + c];
-      rgba[i + c] = Math.round(color * alpha + background[c] * (1 - alpha));
-    }
-    rgba[i + 3] = 255;
-  }
-  return { width: bitmap.width, height: bitmap.height, rgba };
-};
-var placeScene = (scene, art) => {
-  const pets = scene.pets.map((p) => {
-    const { box } = art.pets[p.kind];
-    return {
-      id: p.id,
-      column: p.column,
-      columns: box.columns,
-      top: 0,
-      rows: box.rows,
-      file: framePath(p.kind, p.pose, p.facing, p.frame)
-    };
-  });
-  const ball = scene.ball ? [
-    {
-      id: "ball",
-      column: scene.ball.column,
-      columns: 1,
-      top: scene.ball.row === 1 ? 0 : 1,
-      rows: 1,
-      file: BALL_PATH
-    }
-  ] : [];
-  return [...pets, ...ball];
-};
-// ../../packages/core/src/forceImage.ts
-var KITTY_GRAPHICS_TERM_PROGRAMS = new Set([
-  "rex",
-  "ghostty",
-  "kitty",
-  "WezTerm",
-  "iTerm.app"
-]);
 // ../../packages/core/src/cells.ts
+var CELL_COLUMNS = 5;
+var CELL_ROWS = 2;
 var FLIP = {
   "\u258C": "\u2590",
   "\u2590": "\u258C",
@@ -1274,14 +1164,135 @@ var composeCells = (columns, rows, origin, layers) => {
   }
   return grid;
 };
+
+// ../../packages/core/src/compose.ts
+var groupOverlaps = (placed) => {
+  const byLeft = [...placed].sort((a, b) => a.column - b.column);
+  const clusters = [];
+  for (const item of byLeft) {
+    const last = clusters.at(-1);
+    if (last && item.column < last.end) {
+      last.end = Math.max(last.end, item.column + item.columns);
+      last.ids.add(item.id);
+    } else {
+      clusters.push({
+        column: item.column,
+        end: item.column + item.columns,
+        ids: new Set([item.id])
+      });
+    }
+  }
+  return clusters.map((c) => ({
+    column: c.column,
+    columns: c.end - c.column,
+    items: placed.filter((p) => c.ids.has(p.id))
+  }));
+};
+var over = (dst, src, x0, y0) => {
+  for (let sy = 0;sy < src.height; sy++) {
+    const dy = y0 + sy;
+    if (dy < 0 || dy >= dst.height) {
+      continue;
+    }
+    for (let sx = 0;sx < src.width; sx++) {
+      const dx = x0 + sx;
+      if (dx < 0 || dx >= dst.width) {
+        continue;
+      }
+      const s = (sy * src.width + sx) * 4;
+      const sa = src.rgba[s + 3] / 255;
+      if (sa === 0) {
+        continue;
+      }
+      const d = (dy * dst.width + dx) * 4;
+      const da = dst.rgba[d + 3] / 255;
+      const outA = sa + da * (1 - sa);
+      for (let c = 0;c < 3; c++) {
+        const sc = src.rgba[s + c];
+        const dc = dst.rgba[d + c];
+        dst.rgba[d + c] = Math.round((sc * sa + dc * da * (1 - sa)) / outA);
+      }
+      dst.rgba[d + 3] = Math.round(outA * 255);
+    }
+  }
+};
+var composeGroup = (group, rows, bitmapOf) => {
+  const first = group.items[0];
+  if (!first) {
+    throw new Error("compose: empty group");
+  }
+  const firstBitmap = bitmapOf(first.file);
+  const pxPerColumn = firstBitmap.width / first.columns;
+  const pxPerRow = firstBitmap.height / first.rows;
+  const out = {
+    width: Math.round(group.columns * pxPerColumn),
+    height: Math.round(rows * pxPerRow),
+    rgba: new Uint8Array(Math.round(group.columns * pxPerColumn) * Math.round(rows * pxPerRow) * 4)
+  };
+  const groupTop = Math.min(...group.items.map((item) => item.top));
+  for (const item of group.items) {
+    const bmp = bitmapOf(item.file);
+    over(out, bmp, Math.round((item.column - group.column) * pxPerColumn), Math.round((item.top - groupTop) * pxPerRow));
+  }
+  return out;
+};
+var flatten = (bitmap, background) => {
+  const rgba = new Uint8Array(bitmap.rgba.length);
+  for (let i = 0;i < rgba.length; i += 4) {
+    const alpha = bitmap.rgba[i + 3] / 255;
+    for (let c = 0;c < 3; c++) {
+      const color = bitmap.rgba[i + c];
+      rgba[i + c] = Math.round(color * alpha + background[c] * (1 - alpha));
+    }
+    rgba[i + 3] = 255;
+  }
+  return { width: bitmap.width, height: bitmap.height, rgba };
+};
+var placeScene = (scene, shelf) => {
+  const pets = scene.pets.flatMap((p) => {
+    const pack = shelf.packs.get(p.kind);
+    if (!pack) {
+      return [];
+    }
+    return [
+      {
+        id: p.id,
+        column: p.column,
+        columns: CELL_COLUMNS,
+        top: 0,
+        rows: CELL_ROWS,
+        file: framePath(pack.id, p.pose, p.facing, p.frame)
+      }
+    ];
+  });
+  const ball = scene.ball ? [
+    {
+      id: "ball",
+      column: scene.ball.column,
+      columns: 1,
+      top: scene.ball.row === 1 ? 0 : 1,
+      rows: 1,
+      file: BALL_PATH
+    }
+  ] : [];
+  return [...pets, ...ball];
+};
+// ../../packages/core/src/forceImage.ts
+var KITTY_GRAPHICS_TERM_PROGRAMS = new Set([
+  "rex",
+  "ghostty",
+  "kitty",
+  "WezTerm",
+  "iTerm.app"
+]);
 // ../../packages/core/src/drawing.ts
 var STRIP_ROWS = 2;
 var isSingle = (group) => group.items.length === 1;
 var groupKey = (group) => isSingle(group) ? `i:${group.items[0]?.id}` : `g:${group.items.map((i) => i.id).join("+")}`;
 var frameKey = (group) => group.items.map((i) => `${i.file}@${i.column}`).join("|");
-var planDrawing = (world, art) => {
-  const view = scene(world, art);
-  const groups = groupOverlaps(placeScene(view, art));
+var planDrawing = (world, shelf) => {
+  const view = scene(world, shelf);
+  const groups = groupOverlaps(placeScene(view, shelf));
   const layoutSig = JSON.stringify([
     world.columns,
     groups.map((g) => [groupKey(g), g.column, g.columns, ...g.items.map((i) => [i.top, i.rows])])
@@ -1305,12 +1316,47 @@ var layerOf = (art, item, top, placements) => {
   };
 };
 var stripCells = (art, drawing, columns) => composeCells(columns, STRIP_ROWS, 0, drawing.groups.flatMap((group) => group.items.map((item) => layerOf(art, item, item.top, drawing.placements))));
+// ../../packages/core/src/starters.ts
+var SIT = { count: 12, fps: 4 };
+var SLEEP = { count: 6, fps: 1.9 };
+var STARTER_POSES = {
+  cat: { walk: { count: 6, fps: 10.2 }, sit: SIT, sleep: SLEEP, play: { count: 8, fps: 10 } },
+  duck: { walk: { count: 6, fps: 8.4 }, sit: SIT, sleep: SLEEP, play: { count: 8, fps: 10 } },
+  crab: { walk: { count: 4, fps: 8.8 }, sit: SIT, sleep: SLEEP, play: { count: 8, fps: 10 } },
+  dog: { walk: { count: 6, fps: 12 }, sit: SIT, sleep: SLEEP, play: { count: 16, fps: 20 } }
+};
+var mapPoses = (source, convert) => ({
+  walk: convert(source.walk, "walk"),
+  sit: convert(source.sit, "sit"),
+  sleep: convert(source.sleep, "sleep"),
+  play: convert(source.play, "play")
+});
+var mirroredPoses = (right) => mapPoses(right, (frames) => frames.map(mirrorFrame));
+var starterPack = (kind) => ({
+  id: kind,
+  species: kind,
+  name: kind[0].toUpperCase() + kind.slice(1),
+  emoji: KIND_EMOJI[kind],
+  version: 1,
+  poses: STARTER_POSES[kind],
+  cells: { right: CELL_ART[kind], left: mirroredPoses(CELL_ART[kind]) },
+  pictures: { from: "files" },
+  behavior: { walkSpeed: WALK_SPEED, play: true }
+});
+var STARTER_PACKS = PET_KINDS.map(starterPack);
+
+// ../../packages/core/src/shelf.ts
+var STARTER_SHELF = {
+  packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
+};
+
 // ../../packages/core/src/runtime.ts
 var TICK_MS = 125;
 var ROSTER_POLL_TICKS = 16;
 var DEFAULT_COLUMNS = 80;
 var rosterPathFor = (home, harness) => `${home}/.agent-pets/${harness}/pets.json`;
 var createPetRuntime = (io, surface) => {
+  const shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let rosterMtimeMs = 0;
   let ticks = 0;
@@ -1379,7 +1425,7 @@ var createPetRuntime = (io, surface) => {
         dispatch({ type: "resize", columns });
       }
     },
-    plan: (art) => planDrawing(world, art),
+    plan: () => planDrawing(world, shelf),
     names: () => world.pets.map((p) => p.name)
   };
 };
@@ -1413,38 +1459,6 @@ var usageHint = (editorText) => {
   const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
   const sub = subcommandsOf(SURFACE).find((s) => s.name === verb && s.args !== "");
   return sub && `/pet ${sub.name} ${sub.args}`;
-};
-// ../../packages/core/src/starters.ts
-var SIT = { count: 12, fps: 4 };
-var SLEEP = { count: 6, fps: 1.9 };
-var STARTER_POSES = {
-  cat: { walk: { count: 6, fps: 10.2 }, sit: SIT, sleep: SLEEP, play: { count: 8, fps: 10 } },
-  duck: { walk: { count: 6, fps: 8.4 }, sit: SIT, sleep: SLEEP, play: { count: 8, fps: 10 } },
-  crab: { walk: { count: 4, fps: 8.8 }, sit: SIT, sleep: SLEEP, play: { count: 8, fps: 10 } },
-  dog: { walk: { count: 6, fps: 12 }, sit: SIT, sleep: SLEEP, play: { count: 16, fps: 20 } }
-};
-var mapPoses = (source, convert) => ({
-  walk: convert(source.walk, "walk"),
-  sit: convert(source.sit, "sit"),
-  sleep: convert(source.sleep, "sleep"),
-  play: convert(source.play, "play")
-});
-var mirroredPoses = (right) => mapPoses(right, (frames) => frames.map(mirrorFrame));
-var starterPack = (kind) => ({
-  id: kind,
-  species: kind,
-  name: kind[0].toUpperCase() + kind.slice(1),
-  emoji: KIND_EMOJI[kind],
-  version: 1,
-  poses: STARTER_POSES[kind],
-  cells: { right: CELL_ART[kind], left: mirroredPoses(CELL_ART[kind]) },
-  pictures: { from: "files" },
-  behavior: { walkSpeed: WALK_SPEED, play: true }
-});
-var STARTER_PACKS = PET_KINDS.map(starterPack);
-// ../../packages/core/src/shelf.ts
-var STARTER_SHELF = {
-  packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
 };
 // ../../packages/core/src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "fs/promises";
@@ -1546,7 +1560,7 @@ var PictureStrip = (props) => {
   createComputed(() => props.runtime.resize(dims().width));
   const groups = createMemo(() => {
     props.frame();
-    return props.runtime.plan(props.art).groups;
+    return props.runtime.plan().groups;
   });
   let strip;
   const origin = createMemo(() => {
@@ -1643,7 +1657,7 @@ var Strip = (props) => {
   createComputed2(() => props.runtime.resize(dims().width));
   const rows = createMemo2(() => {
     props.frame();
-    const drawing = props.runtime.plan(props.art);
+    const drawing = props.runtime.plan();
     return drawing.groups.length === 0 ? [] : stripCells(props.art, drawing, dims().width);
   });
   return (() => {

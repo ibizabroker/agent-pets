@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { composeGroup, flatten, groupOverlaps, type Placed } from './compose';
+import { composeGroup, flatten, groupOverlaps, placeScene, type Placed } from './compose';
 import type { Bitmap } from './png';
+import { STARTER_SHELF } from './shelf';
+import { STARTER_PACKS } from './starters';
+import {
+  framePath,
+  POSES,
+  type Facing,
+  type PetKind,
+  type Placement,
+  type Pose,
+  type RosterId,
+} from './types';
 
 const item = (id: string, column: number, columns = 5, top = 0, rows = 2): Placed => ({
   id,
@@ -84,25 +95,55 @@ describe('composeGroup', () => {
   });
 });
 
+const placement = (
+  kind: PetKind,
+  pose: Pose,
+  facing: Facing,
+  frame: number,
+  id = 'a',
+  column = 0,
+): Placement => ({ id: id as RosterId, kind, column, pose, frame, facing });
+
 describe('placeScene', () => {
-  test('pets keep their order and the ball comes last, in the top row when high', async () => {
-    const { placeScene } = await import('./compose');
-    const { testArt } = await import('./testkit');
+  test('pets keep their order and the ball comes last, in the top row when high', () => {
     const placed = placeScene(
       {
         pets: [
-          { id: 'a' as never, kind: 'cat', column: 3, pose: 'walk', frame: 1, facing: 'left' },
-          { id: 'b' as never, kind: 'crab', column: 9, pose: 'sit', frame: 0, facing: 'right' },
+          placement('cat', 'walk', 'left', 1, 'a', 3),
+          placement('crab', 'sit', 'right', 0, 'b', 9),
         ],
         ball: { column: 4, row: 1 },
       },
-      testArt,
+      STARTER_SHELF,
     );
     expect(placed.map((p) => [p.id, p.column, p.top, p.file])).toEqual([
       ['a', 3, 0, 'cat/walk-left-1.png'],
       ['b', 9, 0, 'crab/sit-right-0.png'],
       ['ball', 4, 0, 'ball.png'],
     ]);
+  });
+
+  test('every starter frame is keyed by its frame path', () => {
+    for (const pack of STARTER_PACKS) {
+      for (const pose of POSES) {
+        for (const facing of ['left', 'right'] as const) {
+          for (let frame = 0; frame < pack.poses[pose].count; frame++) {
+            const kind = pack.id as PetKind;
+            const [placed] = placeScene(
+              { pets: [placement(kind, pose, facing, frame)], ball: null },
+              STARTER_SHELF,
+            );
+            const path = framePath(kind, pose, facing, frame);
+            expect(placed?.file).toBe(path);
+          }
+        }
+      }
+    }
+  });
+
+  test('a pet whose pack is not on the shelf is not placed', () => {
+    const scene = { pets: [placement('cat', 'sit', 'right', 0)], ball: null };
+    expect(placeScene(scene, { packs: new Map() })).toEqual([]);
   });
 });
 

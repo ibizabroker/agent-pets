@@ -1,7 +1,6 @@
 import {
   IDLE_MS,
   type Activity,
-  type ArtManifest,
   type Ball,
   type PetState,
   type Pose,
@@ -11,6 +10,7 @@ import {
   type World,
   type WorldEvent,
 } from './types';
+import type { Shelf } from './shelf';
 
 export const MIN_COLUMNS_FOR_STRIP = 40;
 export const PET_COLUMNS = 5;
@@ -289,20 +289,23 @@ const POSE_OF: Readonly<Record<Activity['kind'], Pose>> = {
 export const isStripVisible = (world: World): boolean =>
   !world.hidden && world.columns >= MIN_COLUMNS_FOR_STRIP;
 
-export const scene = (world: World, art: ArtManifest): Scene => {
+export const scene = (world: World, shelf: Shelf): Scene => {
   if (!isStripVisible(world)) {
     return { pets: [], ball: null };
   }
   return {
-    pets: world.pets.map((p) => {
-      const petArt = art.pets[p.kind];
+    pets: world.pets.flatMap((p) => {
+      const pack = shelf.packs.get(p.kind);
+      if (!pack) {
+        return [];
+      }
       const pose = POSE_OF[p.activity.kind];
-      const { fps, count } = petArt.poses[pose];
+      const { fps, count } = pack.poses[pose];
       const elapsedS = Math.max(0, world.nowMs - p.activitySinceMs) / 1000;
       return {
         id: p.id,
         kind: p.kind,
-        column: clamp(Math.round(p.x), 0, Math.max(0, world.columns - petArt.box.columns)),
+        column: clamp(Math.round(p.x), 0, maxX(world.columns)),
         pose,
         frame: Math.floor(elapsedS * fps) % Math.max(1, count),
         facing: p.facing,

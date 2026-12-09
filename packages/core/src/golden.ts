@@ -168,7 +168,7 @@ const openSession = (adapter: GoldenAdapter, seed: number, surface: CommandSurfa
   let ticks = 0;
 
   const sample = () => {
-    const drawing = runtime.plan(adapter.art);
+    const drawing = runtime.plan();
     samples.push({
       at: at(),
       layoutSig: drawing.layoutSig,
@@ -181,7 +181,7 @@ const openSession = (adapter: GoldenAdapter, seed: number, surface: CommandSurfa
   };
 
   const observe = (hash: number): number => {
-    const drawing = runtime.plan(adapter.art);
+    const drawing = runtime.plan();
     let next = fold(hash, codes(drawing.layoutSig));
     for (const group of drawing.groups) {
       next = fold(next, codes(frameKey(group)));

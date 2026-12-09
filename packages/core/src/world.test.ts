@@ -4,7 +4,9 @@ import { STRIP_ROWS } from './drawing';
 import type { Bitmap } from './png';
 import { BALL_PATH, IDLE_MS, type RosterId, type World } from './types';
 import { scene, step } from './world';
-import { roster, run, seeded, testArt, worldWith } from './testkit';
+import { STARTER_SHELF } from './shelf';
+import { STARTER_POSES } from './starters';
+import { roster, run, seeded, worldWith } from './testkit';
 
 const three = roster(['a', 'cat', 'Mo'], ['b', 'duck', 'Duck'], ['c', 'crab', 'Cheri']);
 
@@ -21,7 +23,7 @@ describe('roaming', () => {
         seenFacing.add(p.facing);
         xs.add(Math.round(p.x));
       }
-      for (const p of scene(w, testArt).pets) {
+      for (const p of scene(w, STARTER_SHELF).pets) {
         expect(p.column).toBeGreaterThanOrEqual(0);
         expect(p.column + 5).toBeLessThanOrEqual(60);
         expect(Number.isInteger(p.column)).toBe(true);
@@ -64,7 +66,7 @@ describe('sleep', () => {
     const rng = seeded(2);
     let w = run(worldWith(three, rng), IDLE_MS + 1000, rng);
     expect(w.pets.every((p) => p.activity.kind === 'sleep')).toBe(true);
-    expect(scene(w, testArt).pets.every((p) => p.pose === 'sleep')).toBe(true);
+    expect(scene(w, STARTER_SHELF).pets.every((p) => p.pose === 'sleep')).toBe(true);
     w = step(w, { type: 'session-active', nowMs: w.nowMs }, rng);
     expect(w.pets.every((p) => p.activity.kind !== 'sleep')).toBe(true);
     w = run(w, 30_000, rng);
@@ -167,12 +169,12 @@ describe('ball', () => {
   test('a ball thrown at sleeping pets wakes them all and they chase and kick it', () => {
     const rng = seeded(5);
     let w = run(worldWith(three, rng), IDLE_MS + 1000, rng);
-    expect(scene(w, testArt).pets.every((p) => p.pose === 'sleep')).toBe(true);
+    expect(scene(w, STARTER_SHELF).pets.every((p) => p.pose === 'sleep')).toBe(true);
     w = step(w, { type: 'throw-ball', nowMs: w.nowMs }, rng);
     const poses = new Set<string>();
     const rows = new Set<number>();
     run(w, 5000, rng, (cur) => {
-      const view = scene(cur, testArt);
+      const view = scene(cur, STARTER_SHELF);
       view.pets.forEach((p) => poses.add(p.pose));
       rows.add(view.ball?.row ?? -1);
     });
@@ -192,7 +194,7 @@ describe('ball', () => {
       };
     };
     const showsBall = (w: World) =>
-      groupOverlaps(placeScene(scene(w, testArt), testArt)).some((g) => {
+      groupOverlaps(placeScene(scene(w, STARTER_SHELF), STARTER_SHELF)).some((g) => {
         const rows = g.items.length === 1 ? (g.items[0]?.rows ?? STRIP_ROWS) : STRIP_ROWS;
         const { rgba } = composeGroup(g, rows, bitmapOf);
         return rgba.some((v, i) => i % 4 === 1 && v === 255);
@@ -203,7 +205,7 @@ describe('ball', () => {
       let w = worldWith(roster(['a', 'cat', 'Mo']), rng);
       w = { ...w, pets: w.pets.map((p) => ({ ...p, x: 38 })) };
       w = step(w, { type: 'throw-ball', nowMs: w.nowMs }, rng);
-      entered.add(scene(w, testArt).ball?.column ?? -1);
+      entered.add(scene(w, STARTER_SHELF).ball?.column ?? -1);
       expect(showsBall(w)).toBe(true);
       w = run(w, 500, rng);
       expect(showsBall(w)).toBe(true);
@@ -225,7 +227,7 @@ describe('ball', () => {
         pets: w.pets.map((p) => ({ ...p, x: petX })),
       };
       const columns: number[] = [];
-      run(w, 6000, rng, (cur) => columns.push(scene(cur, testArt).ball?.column ?? -1));
+      run(w, 6000, rng, (cur) => columns.push(scene(cur, STARTER_SHELF).ball?.column ?? -1));
       expect(columns.slice(0, 5)).toEqual(Array(5).fill(wallColumn));
       expect(columns.some((c) => Math.abs(c - wallColumn) > 10)).toBe(true);
     }
@@ -237,7 +239,7 @@ describe('ball', () => {
     w = step(w, { type: 'throw-ball', nowMs: w.nowMs }, rng);
     const rows = new Set<number>();
     run(w, 15_000, rng, (cur) => {
-      const b = scene(cur, testArt).ball;
+      const b = scene(cur, STARTER_SHELF).ball;
       if (b) {
         rows.add(b.row);
       }
@@ -274,14 +276,14 @@ describe('roster and visibility', () => {
   test('hidden roster or a narrow terminal hides the strip', () => {
     const rng = seeded(4);
     const r = roster(['a', 'cat', 'Mo']);
-    expect(scene(worldWith(r, rng, 39), testArt).pets).toEqual([]);
-    expect(scene(worldWith(r, rng, 40), testArt).pets.length).toBe(1);
+    expect(scene(worldWith(r, rng, 39), STARTER_SHELF).pets).toEqual([]);
+    expect(scene(worldWith(r, rng, 40), STARTER_SHELF).pets.length).toBe(1);
     const hidden = step(
       worldWith(r, rng),
       { type: 'roster', roster: { ...r, hidden: true }, nowMs: 0 },
       rng,
     );
-    expect(scene(hidden, testArt).pets).toEqual([]);
+    expect(scene(hidden, STARTER_SHELF).pets).toEqual([]);
   });
 
   test('resize pulls pets back in bounds', () => {
@@ -299,7 +301,9 @@ describe('roster and visibility', () => {
       pets: w0.pets.map((p) => ({ ...p, activity: { kind: 'sit', untilMs: 1e9 } as const })),
     };
     const frames = new Set<number>();
-    run(w, 4000, rng, (cur) => frames.add(scene(cur, testArt).pets[0]?.frame ?? -1));
-    expect(frames).toEqual(new Set([0, 1]));
+    run(w, 4000, rng, (cur) => frames.add(scene(cur, STARTER_SHELF).pets[0]?.frame ?? -1));
+    expect([...frames].sort((a, b) => a - b)).toEqual([
+      ...Array(STARTER_POSES.cat.sit.count).keys(),
+    ]);
   });
 });

@@ -7,7 +7,6 @@ import {
   type RenderMode,
   type TranscriptEntry,
 } from '../harness/chrome';
-import { ART } from '../shared/art';
 import type { HarnessId, Site } from '../shared/site';
 import { mountChips, mountDrawModeToggle } from './controls';
 import { memoryIO } from './memoryIO';
@@ -47,7 +46,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
   let tab: Tab;
 
   const draw = () => {
-    strip.draw(runtime.plan(ART), site.state().drawMode);
+    strip.draw(runtime.plan(), site.state().drawMode);
     const names = runtime.names();
     strip.element.setAttribute(
       'aria-label',
