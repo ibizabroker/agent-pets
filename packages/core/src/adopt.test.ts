@@ -255,6 +255,8 @@ describe('/pet unadopt', () => {
   });
 });
 
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 describe('adopted pets in the other commands', () => {
   test('add takes the species or the id, and a bare add draws from the whole shelf', async () => {
     const { runtime, pets } = await open(roster());
@@ -297,14 +299,17 @@ describe('adopted pets in the other commands', () => {
     expect(runtime.choices('add')).toEqual([...PET_KINDS, 'cat-2']);
   });
 
-  test('adopt choices stay empty while the library is unreachable and fill in after an adopt', async () => {
+  test('adopt choices retry after a failed fetch and keep a successful one', async () => {
     const { runtime, library } = await open();
     library.state.online = false;
     expect(runtime.choices('adopt')).toEqual([]);
-    await runtime.tick();
-    expect(runtime.choices('adopt')).toEqual([]);
+    await settle();
     library.state.online = true;
-    await say(runtime, 'adopt cat-2');
+    expect(runtime.choices('adopt')).toEqual([]);
+    await settle();
+    expect(runtime.choices('adopt')).toEqual(['cat-1', 'cat-2', 'cat-3']);
+    library.state.online = false;
+    await settle();
     expect(runtime.choices('adopt')).toEqual(['cat-1', 'cat-2', 'cat-3']);
   });
 

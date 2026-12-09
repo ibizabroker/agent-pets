@@ -55,6 +55,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
   let rosterMtimeMs = 0;
   let ticks = 0;
   let libraryIds: readonly string[] | null = null;
+  let indexing = false;
 
   const dispatch = (event: WorldEvent) => {
     if (event.type === 'roster') {
@@ -245,9 +246,13 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         case 'add':
           return addChoices(shelf);
         case 'adopt':
-          if (libraryIds === null && io.library && surface.adopt) {
-            libraryIds = [];
-            void readIndex(io.library).catch(() => null);
+          if (libraryIds === null && io.library && surface.adopt && !indexing) {
+            indexing = true;
+            void readIndex(io.library)
+              .catch(() => null)
+              .finally(() => {
+                indexing = false;
+              });
           }
           return libraryIds ?? [];
         case 'unadopt':
