@@ -3,10 +3,10 @@ import {
   FALLBACK_EMOJI,
   FRAME,
   parseLibraryId,
+  parseSpecies,
   type Pack,
   type PoseCells,
   type SheetHandle,
-  type Species,
 } from './pack';
 import { mapPoses } from './starters';
 import { POSES, type Pose, type PoseFrames } from './types';
@@ -20,7 +20,6 @@ export type PackProblem = {
   readonly detail: string;
 };
 
-const SPECIES = /^[a-z]+(-[a-z]+)*$/;
 const COLOR = /^#[0-9a-f]{6}$/;
 
 export const isWidthOne = (ch: string): boolean =>
@@ -43,6 +42,8 @@ const bad = (detail: string): never => {
 
 type Json = Readonly<Record<string, unknown>>;
 
+type Palette = Readonly<Record<string, string | null>>;
+
 const objectOf = (value: unknown, field: string): Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
     ? (value as Json)
@@ -55,8 +56,8 @@ const textOf = (value: unknown, field: string): string =>
   typeof value === 'string' && value.trim() !== '' ? value : bad(`${field} is not a text`);
 
 const intOf = (value: unknown, field: string): number =>
-  Number.isSafeInteger(value) && (value as number) >= 1
-    ? (value as number)
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 1
+    ? value
     : bad(`${field} is not a positive integer`);
 
 const positiveOf = (value: unknown, field: string): number =>
@@ -94,7 +95,7 @@ const readRows = (value: unknown, field: string): readonly (readonly string[])[]
     bad(`${field} needs 2 rows`);
   }
   return rows.map((row, r) => {
-    const chars = [...textOf(row, `${field}[${r}]`)];
+    const chars = [...(typeof row === 'string' ? row : bad(`${field}[${r}] is not a text`))];
     return chars.length === 5 ? chars : bad(`${field}[${r}] needs 5 characters`);
   });
 };
@@ -103,14 +104,14 @@ const readSide = (
   value: unknown,
   side: string,
   poses: Record<Pose, PoseFrames>,
-  palette: Json,
+  palette: Palette,
 ): PoseCells => {
   const raw = objectOf(value, side);
   const color = (key: string | undefined, field: string): string | null => {
-    if (key === undefined || !Object.hasOwn(palette, key)) {
-      return bad(`${field} uses ${JSON.stringify(key)} outside the palette`);
-    }
-    return palette[key] as string | null;
+    const found = key === undefined || !Object.hasOwn(palette, key) ? undefined : palette[key];
+    return found === undefined
+      ? bad(`${field} uses ${JSON.stringify(key)} outside the palette`)
+      : found;
   };
   return mapPoses(poses, ({ count }, pose) => {
     const frames = arrayOf(raw[pose], `${side}.${pose}`);
@@ -139,17 +140,18 @@ const readSide = (
   });
 };
 
-const readPalette = (value: unknown): Json => {
-  const raw = objectOf(value, 'palette');
-  for (const [key, color] of Object.entries(raw)) {
-    if (
-      [...key].length !== 1 ||
-      (color !== null && !(typeof color === 'string' && COLOR.test(color)))
-    ) {
+const readPalette = (value: unknown): Palette => {
+  const palette: Record<string, string | null> = {};
+  for (const [key, color] of Object.entries(objectOf(value, 'palette'))) {
+    if ([...key].length !== 1) {
       bad(`palette.${key} is not a colour`);
     }
+    palette[key] =
+      color === null || (typeof color === 'string' && COLOR.test(color))
+        ? color
+        : bad(`palette.${key} is not a colour`);
   }
-  return raw;
+  return palette;
 };
 
 const keepSleepUnmirrored = (right: PoseCells): PoseCells =>
@@ -160,12 +162,12 @@ const read = (petJson: unknown, blocksJson: unknown, sheet: SheetHandle): Pack =
   const blocks = objectOf(blocksJson, 'blocks.json');
   checkFormat(pet.format, 'format');
   checkFormat(blocks.format, 'blocks format');
-  const species = textOf(pet.species, 'species');
+  const species = parseSpecies(textOf(pet.species, 'species'));
   const id = parseLibraryId(textOf(pet.id, 'id'));
   if (id === null) {
     return bad('id does not match the library grammar');
   }
-  if (!SPECIES.test(species) || id.slice(0, id.lastIndexOf('-')) !== species) {
+  if (species === null || id.slice(0, id.lastIndexOf('-')) !== species) {
     return bad('id does not start with its species');
   }
   const box = objectOf(pet.box, 'box');
@@ -184,7 +186,7 @@ const read = (petJson: unknown, blocksJson: unknown, sheet: SheetHandle): Pack =
     typeof pet.emoji === 'string' && pet.emoji.trim() !== '' ? pet.emoji : FALLBACK_EMOJI;
   return {
     id,
-    species: species as Species,
+    species,
     name: textOf(pet.name, 'name'),
     emoji,
     version: intOf(pet.version, 'version'),
@@ -224,8 +226,7 @@ export const parsePack = (
     if (!(error instanceof Problem)) {
       throw error;
     }
-    const id =
-      typeof (petJson as Json | null)?.id === 'string' ? ((petJson as Json).id as string) : '';
-    return { id, reason: error.reason, detail: error.message };
+    const id = typeof petJson === 'object' && petJson !== null && 'id' in petJson ? petJson.id : '';
+    return { id: typeof id === 'string' ? id : '', reason: error.reason, detail: error.message };
   }
 };
