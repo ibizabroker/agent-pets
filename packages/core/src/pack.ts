@@ -1,4 +1,5 @@
 import type { CellFrame } from './cells';
+import type { Bitmap } from './png';
 import { framePath, POSES, type Facing, type PetKind, type Pose, type PoseFrames } from './types';
 
 export type Species = string & { readonly __brand: 'Species' };
@@ -81,4 +82,25 @@ export const cellsOf = (pack: Pack, pose: Pose, facing: Facing, index: number): 
   const frames = pack.cells[facing][pose];
   const slot = Math.floor((index * frames.length) / Math.max(1, pack.poses[pose].count));
   return frames[Math.min(frames.length - 1, slot)] as CellFrame;
+};
+
+export const cropPicture = (
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+  picture: Extract<Picture, { from: 'sheet' }>,
+): Bitmap => {
+  const out = new Uint8Array(picture.width * picture.height * 4);
+  for (let y = 0; y < picture.height; y++) {
+    for (let x = 0; x < picture.width; x++) {
+      const sx = picture.x + (picture.mirror ? picture.width - 1 - x : x);
+      const sy = picture.y + y;
+      if (sx < 0 || sx >= width || sy < 0 || sy >= height) {
+        continue;
+      }
+      const from = (sy * width + sx) * 4;
+      out.set(rgba.subarray(from, from + 4), (y * picture.width + x) * 4);
+    }
+  }
+  return { width: picture.width, height: picture.height, rgba: out };
 };
