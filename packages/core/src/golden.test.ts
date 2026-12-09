@@ -49,4 +49,24 @@ describe('the golden starter session', () => {
     );
     expect(Object.keys(record.art).sort()).toEqual(onDisk.sort());
   });
+
+  test('every harness ships the same art manifest as Claude Code', async () => {
+    const reference = await Bun.file(ART).text();
+    for (const harness of ['opencode', 'kilo', 'pi']) {
+      const path = join(import.meta.dir, `../../../harnesses/${harness}/art/art.json`);
+      expect(await Bun.file(path).text()).toBe(reference);
+    }
+  });
+
+  test('a pre-written roster loads on the first sync, hidden or not', async () => {
+    const record: GoldenRecord = await Bun.file(FIXTURE).json();
+    expect(record.preloaded.map((p) => p.hidden)).toEqual([false, true]);
+    for (const prelude of record.preloaded) {
+      expect(JSON.parse(prelude.firstRoster).pets.map((p: { name: string }) => p.name)).toEqual([
+        'Mochi',
+        'Noodle',
+        'Squeaky',
+      ]);
+    }
+  });
 });

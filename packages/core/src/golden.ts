@@ -38,6 +38,15 @@ export type GoldenSegment = {
   readonly hash: string;
 };
 
+export type GoldenPrelude = {
+  readonly hidden: boolean;
+  readonly firstRoster: string;
+  readonly replies: readonly GoldenReply[];
+  readonly samples: readonly GoldenSample[];
+  readonly segments: readonly GoldenSegment[];
+  readonly seen: readonly string[];
+};
+
 export type GoldenRecord = {
   readonly firstRoster: string;
   readonly replies: readonly GoldenReply[];
@@ -45,6 +54,7 @@ export type GoldenRecord = {
   readonly segments: readonly GoldenSegment[];
   readonly seen: readonly string[];
   readonly randomKinds: readonly string[];
+  readonly preloaded: readonly GoldenPrelude[];
   readonly surfaces: GoldenSurfaces;
   readonly art: Readonly<Record<string, string>>;
 };
@@ -117,34 +127,45 @@ export const recordArt = (art: ArtManifest): Record<string, string> => {
 
 const HAND_WRITTEN = JSON.stringify({
   version: 1,
-  hidden: false,
+  hidden: 'yes',
   pets: [
     { id: 'h1', kind: 'mochi', name: 'Mochi' },
-    { id: 'h2', kind: 'dragon', name: 'Smaug' },
-    { id: 'h3', kind: 'duck', name: 'Sir Quack' },
-    { id: 'h3', kind: 'crab', name: 'Twin' },
-    { id: 'h4', kind: 'crab', name: '' },
-    { id: 'h5', kind: 'dog', name: 'Rex' },
-    { id: 'h6', kind: 'dog', name: 'rex' },
     'junk',
+    null,
+    { id: 'h2', kind: 'dragon', name: 'Smaug' },
+    { id: 'h3', kind: 'crab', name: 'MOCHI' },
+    { id: 'h4', kind: 'crab', name: 'ThisNameIsFarTooLong' },
+    { id: 'h1', kind: 'dog', name: 'Twin' },
+    { id: 'h5', kind: 'crab', name: '' },
+    { id: 'h6', kind: 'duck', name: 'Sir Quack' },
+    { id: 'h7', kind: 'dog', name: 'Rex' },
+    { id: 'h8', kind: 'crab', name: 'Pip' },
   ],
 });
 
-export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> => {
-  const { io, contents, advance } = fakeIO({}, seeded(7));
-  const runtime = adapter.create(io, CLAUDE_CODE_SURFACE);
+const preloadedRoster = (hidden: boolean): string =>
+  JSON.stringify({
+    version: 1,
+    hidden,
+    pets: [
+      { id: 'mochi', kind: 'cat', name: 'Mochi' },
+      { id: 'noodle', kind: 'dog', name: 'Noodle' },
+      { id: 'squeaky', kind: 'duck', name: 'Squeaky' },
+    ],
+  });
+
+const openSession = (adapter: GoldenAdapter, seed: number, surface: CommandSurface) => {
+  const { io, contents, advance } = fakeIO({}, seeded(seed));
+  const runtime = adapter.create(io, surface);
   const replies: GoldenReply[] = [];
   const samples: GoldenSample[] = [];
   const segments: GoldenSegment[] = [];
   const seen = new Set<string>();
-  const randomKinds = new Set<string>();
   const startMs = io.now();
   const at = () => io.now() - startMs;
   const roster = () => contents.get(io.rosterPath) ?? '';
-  let columns = 80;
-  let stride = BUSY_STRIDE;
+  const state = { columns: 80, stride: BUSY_STRIDE, after: 'start' };
   let ticks = 0;
-  let after = 'start';
 
   const sample = () => {
     const drawing = runtime.plan(adapter.art);
@@ -155,7 +176,7 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
       blocks: drawing.groups.map((g) =>
         fnv(new Uint32Array(blockCells(adapter.art, g, drawing.placements).buffer)),
       ),
-      strip: textOf(stripCells(adapter.art, drawing, columns)).split('/'),
+      strip: textOf(stripCells(adapter.art, drawing, state.columns)).split('/'),
     });
   };
 
@@ -170,7 +191,7 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
         seen.add(pet ? `${pet.kind}-${pet.pose}-${pet.facing}` : 'ball');
       }
     }
-    return fold(next, codes(textOf(stripCells(adapter.art, drawing, columns))));
+    return fold(next, codes(textOf(stripCells(adapter.art, drawing, state.columns))));
   };
 
   const wait = async (ms: number) => {
@@ -181,28 +202,75 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
       await runtime.tick();
       hash = observe(hash);
       count++;
-      if (++ticks % stride === 0) {
+      if (++ticks % state.stride === 0) {
         sample();
       }
     }
-    segments.push({ after, ticks: count, hash: hex(hash) });
+    segments.push({ after: state.after, ticks: count, hash: hex(hash) });
   };
 
   const say = async (text: string) => {
     const reply = await adapter.run(runtime, text);
     replies.push({ at: at(), said: text, kind: reply.kind, lines: reply.lines, roster: roster() });
-    after = text;
+    state.after = text;
     await wait(500);
   };
-
-  const rosterKinds = (): string[] =>
-    (JSON.parse(roster()) as { pets: { kind: string }[] }).pets.map((p) => p.kind);
 
   const removeAll = async () => {
     for (const name of runtime.names()) {
       await say(`remove ${name}`);
     }
   };
+
+  return {
+    io,
+    runtime,
+    replies,
+    samples,
+    segments,
+    seen,
+    state,
+    roster,
+    sample,
+    wait,
+    say,
+    removeAll,
+  };
+};
+
+const playPreloaded = async (adapter: GoldenAdapter, hidden: boolean): Promise<GoldenPrelude> => {
+  const s = openSession(adapter, 13, CLAUDE_CODE_SURFACE);
+  await s.io.writeText(s.io.rosterPath, preloadedRoster(hidden));
+  await s.runtime.start();
+  const firstRoster = s.roster();
+  s.sample();
+  await s.wait(3_000);
+  await s.say('list');
+  await s.say('add cat Extra');
+  await s.say('show');
+  await s.say('remove Noodle');
+  await s.say('add duck Bubbles');
+  await s.wait(3_000);
+  await s.say('hide');
+  await s.say('show');
+  await s.wait(3_000);
+  return {
+    hidden,
+    firstRoster,
+    replies: s.replies,
+    samples: s.samples,
+    segments: s.segments,
+    seen: [...s.seen].sort(),
+  };
+};
+
+export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> => {
+  const { io, runtime, replies, samples, segments, seen, state, roster, wait, say, removeAll } =
+    openSession(adapter, 7, CLAUDE_CODE_SURFACE);
+  const randomKinds = new Set<string>();
+
+  const rosterKinds = (): string[] =>
+    (JSON.parse(roster()) as { pets: { kind: string }[] }).pets.map((p) => p.kind);
 
   await runtime.start();
   const firstRoster = roster();
@@ -222,12 +290,12 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
   await say('list');
   await wait(5_000);
   await removeAll();
-  after = 'hand-written roster';
+  state.after = 'hand-written roster';
   await io.writeText(io.rosterPath, HAND_WRITTEN);
   await wait(3_000);
   await say('list');
   await wait(5_000);
-  after = 'unreadable roster';
+  state.after = 'unreadable roster';
   await io.writeText(io.rosterPath, 'not json');
   await wait(3_000);
   await say('list');
@@ -242,25 +310,25 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
     await say('list');
     await wait(2_000);
     await say('show');
-    columns = 40;
-    runtime.resize(columns);
+    state.columns = 40;
+    runtime.resize(state.columns);
     await wait(10_000);
-    columns = 120;
-    runtime.resize(columns);
+    state.columns = 120;
+    runtime.resize(state.columns);
     await wait(10_000);
-    columns = 80;
-    runtime.resize(columns);
+    state.columns = 80;
+    runtime.resize(state.columns);
     runtime.working(true);
     await wait(20_000);
     await say('ball');
     await wait(10_000);
     runtime.working(false);
-    stride = IDLE_STRIDE;
+    state.stride = IDLE_STRIDE;
     await wait(4 * 60_000);
     await say('list');
     await wait(60_000);
     runtime.activity();
-    stride = BUSY_STRIDE;
+    state.stride = BUSY_STRIDE;
     await wait(20_000);
   };
 
@@ -291,6 +359,7 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
     segments,
     seen: [...seen].sort(),
     randomKinds: [...randomKinds].sort(),
+    preloaded: [await playPreloaded(adapter, false), await playPreloaded(adapter, true)],
     surfaces: await playSurfaces(adapter),
     art: recordArt(adapter.art),
   };

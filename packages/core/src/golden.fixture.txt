@@ -211,7 +211,7 @@
     "🦆 Sir Quack · duck",
     "🐕 Rex · dog"
    ],
-   "roster": "{\"version\":1,\"hidden\":false,\"pets\":[{\"id\":\"h1\",\"kind\":\"mochi\",\"name\":\"Mochi\"},{\"id\":\"h2\",\"kind\":\"dragon\",\"name\":\"Smaug\"},{\"id\":\"h3\",\"kind\":\"duck\",\"name\":\"Sir Quack\"},{\"id\":\"h3\",\"kind\":\"crab\",\"name\":\"Twin\"},{\"id\":\"h4\",\"kind\":\"crab\",\"name\":\"\"},{\"id\":\"h5\",\"kind\":\"dog\",\"name\":\"Rex\"},{\"id\":\"h6\",\"kind\":\"dog\",\"name\":\"rex\"},\"junk\"]}"
+   "roster": "{\"version\":1,\"hidden\":\"yes\",\"pets\":[{\"id\":\"h1\",\"kind\":\"mochi\",\"name\":\"Mochi\"},\"junk\",null,{\"id\":\"h2\",\"kind\":\"dragon\",\"name\":\"Smaug\"},{\"id\":\"h3\",\"kind\":\"crab\",\"name\":\"MOCHI\"},{\"id\":\"h4\",\"kind\":\"crab\",\"name\":\"ThisNameIsFarTooLong\"},{\"id\":\"h1\",\"kind\":\"dog\",\"name\":\"Twin\"},{\"id\":\"h5\",\"kind\":\"crab\",\"name\":\"\"},{\"id\":\"h6\",\"kind\":\"duck\",\"name\":\"Sir Quack\"},{\"id\":\"h7\",\"kind\":\"dog\",\"name\":\"Rex\"},{\"id\":\"h8\",\"kind\":\"crab\",\"name\":\"Pip\"}]}"
   },
   {
    "at": 32000,
@@ -860,7 +860,7 @@
   },
   {
    "at": 22000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",69,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",69,5,[0,2]]]]",
    "frameKeys": [
     "cat/sit-right-0.png@41",
     "dog/sit-right-0.png@49",
@@ -878,7 +878,7 @@
   },
   {
    "at": 23000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",69,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",69,5,[0,2]]]]",
    "frameKeys": [
     "cat/sit-right-4.png@41",
     "dog/sit-right-4.png@49",
@@ -896,7 +896,7 @@
   },
   {
    "at": 24000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",69,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",69,5,[0,2]]]]",
    "frameKeys": [
     "cat/sit-right-8.png@41",
     "dog/sit-right-8.png@49",
@@ -914,7 +914,7 @@
   },
   {
    "at": 25000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",69,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",69,5,[0,2]]]]",
    "frameKeys": [
     "cat/sleep-right-1.png@41",
     "dog/sit-right-0.png@49",
@@ -932,7 +932,7 @@
   },
   {
    "at": 26000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",69,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",69,5,[0,2]]]]",
    "frameKeys": [
     "cat/sleep-right-3.png@41",
     "dog/sit-right-4.png@49",
@@ -950,7 +950,7 @@
   },
   {
    "at": 27000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",69,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",69,5,[0,2]]]]",
    "frameKeys": [
     "cat/sleep-right-4.png@41",
     "dog/sit-right-8.png@49",
@@ -968,7 +968,7 @@
   },
   {
    "at": 28000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",69,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",69,5,[0,2]]]]",
    "frameKeys": [
     "cat/sleep-right-0.png@41",
     "dog/sit-right-0.png@49",
@@ -986,7 +986,7 @@
   },
   {
    "at": 29000,
-   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h5\",49,5,[0,2]],[\"i:h3\",65,5,[0,2]]]]",
+   "layoutSig": "[80,[[\"i:h1\",41,5,[0,2]],[\"i:h7\",49,5,[0,2]],[\"i:h6\",65,5,[0,2]]]]",
    "frameKeys": [
     "cat/sleep-right-2.png@41",
     "dog/sit-right-4.png@49",
@@ -6276,22 +6276,22 @@
   {
    "after": "hand-written roster",
    "ticks": 24,
-   "hash": "3a5ca62b"
+   "hash": "b0b1d520"
   },
   {
    "after": "list",
    "ticks": 4,
-   "hash": "c9d233bf"
+   "hash": "7fe3941f"
   },
   {
    "after": "list",
    "ticks": 40,
-   "hash": "d89a8745"
+   "hash": "123a6ce5"
   },
   {
    "after": "unreadable roster",
    "ticks": 24,
-   "hash": "173ad7da"
+   "hash": "69bc6547"
   },
   {
    "after": "list",
@@ -6614,6 +6614,675 @@
   "crab",
   "dog",
   "duck"
+ ],
+ "preloaded": [
+  {
+   "hidden": false,
+   "firstRoster": "{\"version\":1,\"hidden\":false,\"pets\":[{\"id\":\"mochi\",\"kind\":\"cat\",\"name\":\"Mochi\"},{\"id\":\"noodle\",\"kind\":\"dog\",\"name\":\"Noodle\"},{\"id\":\"squeaky\",\"kind\":\"duck\",\"name\":\"Squeaky\"}]}",
+   "replies": [
+    {
+     "at": 3000,
+     "said": "list",
+     "kind": "log",
+     "lines": [
+      "Your pets (3 of 3):",
+      "🐈 Mochi · cat",
+      "🐕 Noodle · dog",
+      "🦆 Squeaky · duck"
+     ],
+     "roster": "{\"version\":1,\"hidden\":false,\"pets\":[{\"id\":\"mochi\",\"kind\":\"cat\",\"name\":\"Mochi\"},{\"id\":\"noodle\",\"kind\":\"dog\",\"name\":\"Noodle\"},{\"id\":\"squeaky\",\"kind\":\"duck\",\"name\":\"Squeaky\"}]}"
+    },
+    {
+     "at": 3500,
+     "said": "add cat Extra",
+     "kind": "log",
+     "lines": [
+      "You already have 3 pets. Remove one first."
+     ],
+     "roster": "{\"version\":1,\"hidden\":false,\"pets\":[{\"id\":\"mochi\",\"kind\":\"cat\",\"name\":\"Mochi\"},{\"id\":\"noodle\",\"kind\":\"dog\",\"name\":\"Noodle\"},{\"id\":\"squeaky\",\"kind\":\"duck\",\"name\":\"Squeaky\"}]}"
+    },
+    {
+     "at": 4000,
+     "said": "show",
+     "kind": "toast",
+     "lines": [
+      "Pets are back."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"noodle\",\n      \"kind\": \"dog\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 4500,
+     "said": "remove Noodle",
+     "kind": "toast",
+     "lines": [
+      "Noodle wandered off."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 5000,
+     "said": "add duck Bubbles",
+     "kind": "toast",
+     "lines": [
+      "Bubbles joined the strip."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    },\n    {\n      \"id\": \"id1\",\n      \"kind\": \"duck\",\n      \"name\": \"Bubbles\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 8500,
+     "said": "hide",
+     "kind": "toast",
+     "lines": [
+      "Pets hidden. /pet show brings them back."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": true,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    },\n    {\n      \"id\": \"id1\",\n      \"kind\": \"duck\",\n      \"name\": \"Bubbles\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 9000,
+     "said": "show",
+     "kind": "toast",
+     "lines": [
+      "Pets are back."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    },\n    {\n      \"id\": \"id1\",\n      \"kind\": \"duck\",\n      \"name\": \"Bubbles\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "samples": [
+    {
+     "at": 0,
+     "layoutSig": "[80,[[\"g:noodle+squeaky\",4,8,[0,2],[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "dog/sit-left-0.png@4|duck/sit-left-0.png@7",
+      "cat/sit-left-0.png@42"
+     ],
+     "blocks": [
+      "2a32b792",
+      "47d60f24"
+     ],
+     "strip": [
+      "    ▄•▌▄•▙▂▂                              ▙▟",
+      "    ▝▀█▙▜█▄▛                              ••█▙▖#d6df00d1"
+     ]
+    },
+    {
+     "at": 1000,
+     "layoutSig": "[80,[[\"g:noodle+squeaky\",4,8,[0,2],[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "dog/sit-left-4.png@4|duck/sit-left-4.png@7",
+      "cat/sit-left-4.png@42"
+     ],
+     "blocks": [
+      "47c17811",
+      "f862f0da"
+     ],
+     "strip": [
+      "    ▄•▌▄•▙▂▗                              ▙▟  ▖",
+      "    ▝▀█▙▜█▄▛                              ••█▙▌#1fcdf824"
+     ]
+    },
+    {
+     "at": 2000,
+     "layoutSig": "[80,[[\"g:noodle+squeaky\",4,8,[0,2],[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "dog/sit-left-3.png@4|duck/sit-left-8.png@7",
+      "cat/sit-left-3.png@42"
+     ],
+     "blocks": [
+      "b4ad860f",
+      "47d60f24"
+     ],
+     "strip": [
+      "    ▄-▌▄•▙▂▂                              ▙▟",
+      "    ▝▀█▙▜█▄▛                              ••█▙▖#ce660d80"
+     ]
+    },
+    {
+     "at": 3000,
+     "layoutSig": "[80,[[\"i:noodle\",4,5,[0,2]],[\"i:squeaky\",10,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "dog/sit-left-7.png@4",
+      "duck/walk-right-1.png@10",
+      "cat/sit-left-7.png@42"
+     ],
+     "blocks": [
+      "1cea9276",
+      "1aabccb7",
+      "47d60f24"
+     ],
+     "strip": [
+      "    ▄•▌   ▖▂▟•▄                           ▙▟",
+      "    ▝▀█▙  ▜▂█▛                            ••█▙▖#9724e717"
+     ]
+    },
+    {
+     "at": 4000,
+     "layoutSig": "[80,[[\"i:noodle\",4,5,[0,2]],[\"i:squeaky\",14,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "dog/sit-left-11.png@4",
+      "duck/walk-right-3.png@14",
+      "cat/sit-left-11.png@42"
+     ],
+     "blocks": [
+      "1cea9276",
+      "97d3674d",
+      "47d60f24"
+     ],
+     "strip": [
+      "    ▄•▌       ▂▂▟•▄                       ▙▟",
+      "    ▝▀█▙      ▜▄█▛                        ••█▙▖#08fc6ed5"
+     ]
+    },
+    {
+     "at": 5000,
+     "layoutSig": "[80,[[\"i:squeaky\",18,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-0.png@18",
+      "cat/sit-left-3.png@42"
+     ],
+     "blocks": [
+      "1aabccb7",
+      "47d60f24"
+     ],
+     "strip": [
+      "                  ▖▂▟•▄                   ▙▟",
+      "                  ▜▂█▛                    ••█▙▖#0a884642"
+     ]
+    },
+    {
+     "at": 6000,
+     "layoutSig": "[80,[[\"i:id1\",9,5,[0,2]],[\"i:squeaky\",20,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/sit-right-4.png@9",
+      "duck/sit-right-1.png@20",
+      "cat/sit-left-7.png@42"
+     ],
+     "blocks": [
+      "27361971",
+      "97d3674d",
+      "47d60f24"
+     ],
+     "strip": [
+      "         ▖▂▟•▄      ▂▂▟•▄                 ▙▟",
+      "         ▜▄█▛       ▜▄█▛                  ••█▙▖#8493d562"
+     ]
+    },
+    {
+     "at": 7000,
+     "layoutSig": "[80,[[\"i:id1\",9,5,[0,2]],[\"i:squeaky\",20,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-left-1.png@9",
+      "duck/sit-right-5.png@20",
+      "cat/sit-left-11.png@42"
+     ],
+     "blocks": [
+      "8d10937e",
+      "27361971",
+      "47d60f24"
+     ],
+     "strip": [
+      "         ▄•▙▂▗      ▖▂▟•▄                 ▙▟",
+      "          ▜█▂▛      ▜▄█▛                  ••█▙▖#3677d20f"
+     ]
+    },
+    {
+     "at": 8000,
+     "layoutSig": "[80,[[\"i:id1\",5,5,[0,2]],[\"i:squeaky\",20,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-left-3.png@5",
+      "duck/sit-right-9.png@20",
+      "cat/walk-left-0.png@42"
+     ],
+     "blocks": [
+      "9e7f3915",
+      "c37ded1b",
+      "329def55"
+     ],
+     "strip": [
+      "     ▄•▙▂▂          ▂▂▟˘▄                 ▖▗  ▞",
+      "      ▜█▄▛          ▜▄█▛                  ••▛▜▘#28217431"
+     ]
+    },
+    {
+     "at": 9000,
+     "layoutSig": "[80,[]]",
+     "frameKeys": [],
+     "blocks": [],
+     "strip": [
+      "",
+      "#f9c3ef45"
+     ]
+    },
+    {
+     "at": 10000,
+     "layoutSig": "[80,[[\"i:id1\",3,5,[0,2]],[\"i:squeaky\",25,5,[0,2]],[\"i:mochi\",34,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-2.png@3",
+      "duck/walk-right-4.png@25",
+      "cat/walk-left-2.png@34"
+     ],
+     "blocks": [
+      "1aabccb7",
+      "97d3674d",
+      "329def55"
+     ],
+     "strip": [
+      "   ▖▂▟•▄                 ▂▂▟•▄    ▖▗  ▞",
+      "   ▜▂█▛                  ▜▄█▛     ••▛▜▘#1a906e11"
+     ]
+    },
+    {
+     "at": 11000,
+     "layoutSig": "[80,[[\"i:id1\",7,5,[0,2]],[\"g:mochi+squeaky\",29,7,[0,2],[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-4.png@7",
+      "cat/walk-left-1.png@31|duck/walk-right-0.png@29"
+     ],
+     "blocks": [
+      "97d3674d",
+      "942dbca4"
+     ],
+     "strip": [
+      "       ▂▂▟•▄                 ▖▂▟•▄ ▞",
+      "       ▜▄█▛                  ▜▂█▛▛▜▘#f87527d8"
+     ]
+    },
+    {
+     "at": 12000,
+     "layoutSig": "[80,[[\"i:id1\",11,5,[0,2]],[\"i:mochi\",27,5,[0,2]],[\"i:squeaky\",33,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-0.png@11",
+      "cat/walk-left-5.png@27",
+      "duck/walk-right-3.png@33"
+     ],
+     "blocks": [
+      "1aabccb7",
+      "0b61df37",
+      "97d3674d"
+     ],
+     "strip": [
+      "           ▖▂▟•▄           ▖▗  ▚ ▂▂▟•▄",
+      "           ▜▂█▛            ••▜▛▘ ▜▄█▛#7f1d9ad3"
+     ]
+    }
+   ],
+   "segments": [
+    {
+     "after": "start",
+     "ticks": 24,
+     "hash": "283ce40c"
+    },
+    {
+     "after": "list",
+     "ticks": 4,
+     "hash": "e07fb860"
+    },
+    {
+     "after": "add cat Extra",
+     "ticks": 4,
+     "hash": "75281521"
+    },
+    {
+     "after": "show",
+     "ticks": 4,
+     "hash": "f5a58241"
+    },
+    {
+     "after": "remove Noodle",
+     "ticks": 4,
+     "hash": "3abb4fab"
+    },
+    {
+     "after": "add duck Bubbles",
+     "ticks": 4,
+     "hash": "15c1b1d9"
+    },
+    {
+     "after": "add duck Bubbles",
+     "ticks": 24,
+     "hash": "620a520d"
+    },
+    {
+     "after": "hide",
+     "ticks": 4,
+     "hash": "82880d61"
+    },
+    {
+     "after": "show",
+     "ticks": 4,
+     "hash": "0aef309e"
+    },
+    {
+     "after": "show",
+     "ticks": 24,
+     "hash": "8a61a95d"
+    }
+   ],
+   "seen": [
+    "cat-sit-left",
+    "cat-walk-left",
+    "dog-sit-left",
+    "duck-sit-left",
+    "duck-sit-right",
+    "duck-walk-left",
+    "duck-walk-right"
+   ]
+  },
+  {
+   "hidden": true,
+   "firstRoster": "{\"version\":1,\"hidden\":true,\"pets\":[{\"id\":\"mochi\",\"kind\":\"cat\",\"name\":\"Mochi\"},{\"id\":\"noodle\",\"kind\":\"dog\",\"name\":\"Noodle\"},{\"id\":\"squeaky\",\"kind\":\"duck\",\"name\":\"Squeaky\"}]}",
+   "replies": [
+    {
+     "at": 3000,
+     "said": "list",
+     "kind": "log",
+     "lines": [
+      "Your pets (3 of 3) [hidden]:",
+      "🐈 Mochi · cat",
+      "🐕 Noodle · dog",
+      "🦆 Squeaky · duck"
+     ],
+     "roster": "{\"version\":1,\"hidden\":true,\"pets\":[{\"id\":\"mochi\",\"kind\":\"cat\",\"name\":\"Mochi\"},{\"id\":\"noodle\",\"kind\":\"dog\",\"name\":\"Noodle\"},{\"id\":\"squeaky\",\"kind\":\"duck\",\"name\":\"Squeaky\"}]}"
+    },
+    {
+     "at": 3500,
+     "said": "add cat Extra",
+     "kind": "log",
+     "lines": [
+      "You already have 3 pets. Remove one first."
+     ],
+     "roster": "{\"version\":1,\"hidden\":true,\"pets\":[{\"id\":\"mochi\",\"kind\":\"cat\",\"name\":\"Mochi\"},{\"id\":\"noodle\",\"kind\":\"dog\",\"name\":\"Noodle\"},{\"id\":\"squeaky\",\"kind\":\"duck\",\"name\":\"Squeaky\"}]}"
+    },
+    {
+     "at": 4000,
+     "said": "show",
+     "kind": "toast",
+     "lines": [
+      "Pets are back."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"noodle\",\n      \"kind\": \"dog\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 4500,
+     "said": "remove Noodle",
+     "kind": "toast",
+     "lines": [
+      "Noodle wandered off."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 5000,
+     "said": "add duck Bubbles",
+     "kind": "toast",
+     "lines": [
+      "Bubbles joined the strip."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    },\n    {\n      \"id\": \"id1\",\n      \"kind\": \"duck\",\n      \"name\": \"Bubbles\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 8500,
+     "said": "hide",
+     "kind": "toast",
+     "lines": [
+      "Pets hidden. /pet show brings them back."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": true,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    },\n    {\n      \"id\": \"id1\",\n      \"kind\": \"duck\",\n      \"name\": \"Bubbles\"\n    }\n  ]\n}\n"
+    },
+    {
+     "at": 9000,
+     "said": "show",
+     "kind": "toast",
+     "lines": [
+      "Pets are back."
+     ],
+     "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"mochi\",\n      \"kind\": \"cat\",\n      \"name\": \"Mochi\"\n    },\n    {\n      \"id\": \"squeaky\",\n      \"kind\": \"duck\",\n      \"name\": \"Squeaky\"\n    },\n    {\n      \"id\": \"id1\",\n      \"kind\": \"duck\",\n      \"name\": \"Bubbles\"\n    }\n  ]\n}\n"
+    }
+   ],
+   "samples": [
+    {
+     "at": 0,
+     "layoutSig": "[80,[]]",
+     "frameKeys": [],
+     "blocks": [],
+     "strip": [
+      "",
+      "#f9c3ef45"
+     ]
+    },
+    {
+     "at": 1000,
+     "layoutSig": "[80,[]]",
+     "frameKeys": [],
+     "blocks": [],
+     "strip": [
+      "",
+      "#f9c3ef45"
+     ]
+    },
+    {
+     "at": 2000,
+     "layoutSig": "[80,[]]",
+     "frameKeys": [],
+     "blocks": [],
+     "strip": [
+      "",
+      "#f9c3ef45"
+     ]
+    },
+    {
+     "at": 3000,
+     "layoutSig": "[80,[]]",
+     "frameKeys": [],
+     "blocks": [],
+     "strip": [
+      "",
+      "#f9c3ef45"
+     ]
+    },
+    {
+     "at": 4000,
+     "layoutSig": "[80,[]]",
+     "frameKeys": [],
+     "blocks": [],
+     "strip": [
+      "",
+      "#f9c3ef45"
+     ]
+    },
+    {
+     "at": 5000,
+     "layoutSig": "[80,[[\"i:squeaky\",18,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-0.png@18",
+      "cat/sit-left-3.png@42"
+     ],
+     "blocks": [
+      "1aabccb7",
+      "47d60f24"
+     ],
+     "strip": [
+      "                  ▖▂▟•▄                   ▙▟",
+      "                  ▜▂█▛                    ••█▙▖#0a884642"
+     ]
+    },
+    {
+     "at": 6000,
+     "layoutSig": "[80,[[\"i:id1\",9,5,[0,2]],[\"i:squeaky\",20,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/sit-right-4.png@9",
+      "duck/sit-right-1.png@20",
+      "cat/sit-left-7.png@42"
+     ],
+     "blocks": [
+      "27361971",
+      "97d3674d",
+      "47d60f24"
+     ],
+     "strip": [
+      "         ▖▂▟•▄      ▂▂▟•▄                 ▙▟",
+      "         ▜▄█▛       ▜▄█▛                  ••█▙▖#8493d562"
+     ]
+    },
+    {
+     "at": 7000,
+     "layoutSig": "[80,[[\"i:id1\",9,5,[0,2]],[\"i:squeaky\",20,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-left-1.png@9",
+      "duck/sit-right-5.png@20",
+      "cat/sit-left-11.png@42"
+     ],
+     "blocks": [
+      "8d10937e",
+      "27361971",
+      "47d60f24"
+     ],
+     "strip": [
+      "         ▄•▙▂▗      ▖▂▟•▄                 ▙▟",
+      "          ▜█▂▛      ▜▄█▛                  ••█▙▖#3677d20f"
+     ]
+    },
+    {
+     "at": 8000,
+     "layoutSig": "[80,[[\"i:id1\",5,5,[0,2]],[\"i:squeaky\",20,5,[0,2]],[\"i:mochi\",42,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-left-3.png@5",
+      "duck/sit-right-9.png@20",
+      "cat/walk-left-0.png@42"
+     ],
+     "blocks": [
+      "9e7f3915",
+      "c37ded1b",
+      "329def55"
+     ],
+     "strip": [
+      "     ▄•▙▂▂          ▂▂▟˘▄                 ▖▗  ▞",
+      "      ▜█▄▛          ▜▄█▛                  ••▛▜▘#28217431"
+     ]
+    },
+    {
+     "at": 9000,
+     "layoutSig": "[80,[]]",
+     "frameKeys": [],
+     "blocks": [],
+     "strip": [
+      "",
+      "#f9c3ef45"
+     ]
+    },
+    {
+     "at": 10000,
+     "layoutSig": "[80,[[\"i:id1\",3,5,[0,2]],[\"i:squeaky\",25,5,[0,2]],[\"i:mochi\",34,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-2.png@3",
+      "duck/walk-right-4.png@25",
+      "cat/walk-left-2.png@34"
+     ],
+     "blocks": [
+      "1aabccb7",
+      "97d3674d",
+      "329def55"
+     ],
+     "strip": [
+      "   ▖▂▟•▄                 ▂▂▟•▄    ▖▗  ▞",
+      "   ▜▂█▛                  ▜▄█▛     ••▛▜▘#1a906e11"
+     ]
+    },
+    {
+     "at": 11000,
+     "layoutSig": "[80,[[\"i:id1\",7,5,[0,2]],[\"g:mochi+squeaky\",29,7,[0,2],[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-4.png@7",
+      "cat/walk-left-1.png@31|duck/walk-right-0.png@29"
+     ],
+     "blocks": [
+      "97d3674d",
+      "942dbca4"
+     ],
+     "strip": [
+      "       ▂▂▟•▄                 ▖▂▟•▄ ▞",
+      "       ▜▄█▛                  ▜▂█▛▛▜▘#f87527d8"
+     ]
+    },
+    {
+     "at": 12000,
+     "layoutSig": "[80,[[\"i:id1\",11,5,[0,2]],[\"i:mochi\",27,5,[0,2]],[\"i:squeaky\",33,5,[0,2]]]]",
+     "frameKeys": [
+      "duck/walk-right-0.png@11",
+      "cat/walk-left-5.png@27",
+      "duck/walk-right-3.png@33"
+     ],
+     "blocks": [
+      "1aabccb7",
+      "0b61df37",
+      "97d3674d"
+     ],
+     "strip": [
+      "           ▖▂▟•▄           ▖▗  ▚ ▂▂▟•▄",
+      "           ▜▂█▛            ••▜▛▘ ▜▄█▛#7f1d9ad3"
+     ]
+    }
+   ],
+   "segments": [
+    {
+     "after": "start",
+     "ticks": 24,
+     "hash": "489c549d"
+    },
+    {
+     "after": "list",
+     "ticks": 4,
+     "hash": "82880d61"
+    },
+    {
+     "after": "add cat Extra",
+     "ticks": 4,
+     "hash": "82880d61"
+    },
+    {
+     "after": "show",
+     "ticks": 4,
+     "hash": "f5a58241"
+    },
+    {
+     "after": "remove Noodle",
+     "ticks": 4,
+     "hash": "3abb4fab"
+    },
+    {
+     "after": "add duck Bubbles",
+     "ticks": 4,
+     "hash": "15c1b1d9"
+    },
+    {
+     "after": "add duck Bubbles",
+     "ticks": 24,
+     "hash": "620a520d"
+    },
+    {
+     "after": "hide",
+     "ticks": 4,
+     "hash": "82880d61"
+    },
+    {
+     "after": "show",
+     "ticks": 4,
+     "hash": "0aef309e"
+    },
+    {
+     "after": "show",
+     "ticks": 24,
+     "hash": "8a61a95d"
+    }
+   ],
+   "seen": [
+    "cat-sit-left",
+    "cat-walk-left",
+    "dog-sit-left",
+    "duck-sit-right",
+    "duck-walk-left",
+    "duck-walk-right"
+   ]
+  }
  ],
  "surfaces": {
   "claudeCode": {
