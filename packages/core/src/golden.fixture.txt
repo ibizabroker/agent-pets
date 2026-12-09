@@ -1,0 +1,3640 @@
+{
+ "firstRoster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    }\n  ]\n}\n",
+ "replies": [
+  {
+   "at": 5000,
+   "said": "list",
+   "kind": "log",
+   "lines": [
+    "Your pets (1 of 3):",
+    "🐈 Pickle · cat"
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 5500,
+   "said": "help",
+   "kind": "log",
+   "lines": [
+    "Pet commands:",
+    "/pet add [cat|duck|crab|dog] [name]   Add a pet. Kind and name are random if left out.",
+    "/pet rename <name> <new name>         Give a pet a new name.",
+    "/pet remove <name>                    Send a pet home.",
+    "/pet list                             Show your pets.",
+    "/pet ball                             Throw a ball for your pets to chase.",
+    "/pet hide | show                      Hide the pets, or bring them back.",
+    "/pet force-image [on|off]             Show pets as pictures in terminals like Rex."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 6000,
+   "said": "add",
+   "kind": "toast",
+   "lines": [
+    "Muffin joined the strip."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    },\n    {\n      \"id\": \"id2\",\n      \"kind\": \"cat\",\n      \"name\": \"Muffin\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 6500,
+   "said": "add",
+   "kind": "toast",
+   "lines": [
+    "Clover joined the strip."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    },\n    {\n      \"id\": \"id2\",\n      \"kind\": \"cat\",\n      \"name\": \"Muffin\"\n    },\n    {\n      \"id\": \"id3\",\n      \"kind\": \"duck\",\n      \"name\": \"Clover\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 7000,
+   "said": "add",
+   "kind": "log",
+   "lines": [
+    "You already have 3 pets. Remove one first."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    },\n    {\n      \"id\": \"id2\",\n      \"kind\": \"cat\",\n      \"name\": \"Muffin\"\n    },\n    {\n      \"id\": \"id3\",\n      \"kind\": \"duck\",\n      \"name\": \"Clover\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 7500,
+   "said": "add",
+   "kind": "log",
+   "lines": [
+    "You already have 3 pets. Remove one first."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    },\n    {\n      \"id\": \"id2\",\n      \"kind\": \"cat\",\n      \"name\": \"Muffin\"\n    },\n    {\n      \"id\": \"id3\",\n      \"kind\": \"duck\",\n      \"name\": \"Clover\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 8000,
+   "said": "list",
+   "kind": "log",
+   "lines": [
+    "Your pets (3 of 3):",
+    "🐈 Pickle · cat",
+    "🐈 Muffin · cat",
+    "🦆 Clover · duck"
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id1\",\n      \"kind\": \"cat\",\n      \"name\": \"Pickle\"\n    },\n    {\n      \"id\": \"id2\",\n      \"kind\": \"cat\",\n      \"name\": \"Muffin\"\n    },\n    {\n      \"id\": \"id3\",\n      \"kind\": \"duck\",\n      \"name\": \"Clover\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 23500,
+   "said": "remove Pickle",
+   "kind": "toast",
+   "lines": [
+    "Pickle wandered off."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id2\",\n      \"kind\": \"cat\",\n      \"name\": \"Muffin\"\n    },\n    {\n      \"id\": \"id3\",\n      \"kind\": \"duck\",\n      \"name\": \"Clover\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 24000,
+   "said": "remove Muffin",
+   "kind": "toast",
+   "lines": [
+    "Muffin wandered off."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id3\",\n      \"kind\": \"duck\",\n      \"name\": \"Clover\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 24500,
+   "said": "remove Clover",
+   "kind": "toast",
+   "lines": [
+    "Clover wandered off."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": []\n}\n"
+  },
+  {
+   "at": 25000,
+   "said": "list",
+   "kind": "log",
+   "lines": [
+    "No pets yet. Try /pet add cat"
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": []\n}\n"
+  },
+  {
+   "at": 25500,
+   "said": "add cat Mo",
+   "kind": "toast",
+   "lines": [
+    "Mo joined the strip."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Mo\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 26000,
+   "said": "add duck Sir Quack",
+   "kind": "toast",
+   "lines": [
+    "Sir Quack joined the strip."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Mo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 26500,
+   "said": "add crab",
+   "kind": "toast",
+   "lines": [
+    "Noodle joined the strip."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Mo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 27000,
+   "said": "add dog Rex",
+   "kind": "log",
+   "lines": [
+    "You already have 3 pets. Remove one first."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Mo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 27500,
+   "said": "add fish",
+   "kind": "log",
+   "lines": [
+    "Pick a kind: cat, duck, crab, dog."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Mo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 28000,
+   "said": "fly",
+   "kind": "log",
+   "lines": [
+    "Unknown command \"fly\"."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Mo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 28500,
+   "said": "remove Nobody",
+   "kind": "log",
+   "lines": [
+    "No pet named Nobody.",
+    "Your pets: Mo, Sir Quack, Noodle."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Mo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 29000,
+   "said": "rename Mo Momo",
+   "kind": "toast",
+   "lines": [
+    "Mo is now Momo."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 29500,
+   "said": "rename Momo Sir Quack",
+   "kind": "log",
+   "lines": [
+    "You already have a pet named Sir Quack."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 30000,
+   "said": "rename Nobody Fido",
+   "kind": "log",
+   "lines": [
+    "No pet named Nobody.",
+    "Your pets: Momo, Sir Quack, Noodle."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id5\",\n      \"kind\": \"duck\",\n      \"name\": \"Sir Quack\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 30500,
+   "said": "remove Sir Quack",
+   "kind": "toast",
+   "lines": [
+    "Sir Quack wandered off."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 31000,
+   "said": "add dog Rex",
+   "kind": "toast",
+   "lines": [
+    "Rex joined the strip."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 31500,
+   "said": "list",
+   "kind": "log",
+   "lines": [
+    "Your pets (3 of 3):",
+    "🐈 Momo · cat",
+    "🦀 Noodle · crab",
+    "🐕 Rex · dog"
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 62000,
+   "said": "ball",
+   "kind": "toast",
+   "lines": [
+    "Threw a ball."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 72500,
+   "said": "ball",
+   "kind": "toast",
+   "lines": [
+    "Threw a ball."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 77000,
+   "said": "hide",
+   "kind": "toast",
+   "lines": [
+    "Pets hidden. /pet show brings them back."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": true,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 77500,
+   "said": "list",
+   "kind": "log",
+   "lines": [
+    "Your pets (3 of 3) [hidden]:",
+    "🐈 Momo · cat",
+    "🦀 Noodle · crab",
+    "🐕 Rex · dog"
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": true,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 80000,
+   "said": "show",
+   "kind": "toast",
+   "lines": [
+    "Pets are back."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 120500,
+   "said": "ball",
+   "kind": "toast",
+   "lines": [
+    "Threw a ball."
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  },
+  {
+   "at": 371000,
+   "said": "list",
+   "kind": "log",
+   "lines": [
+    "Your pets (3 of 3):",
+    "🐈 Momo · cat",
+    "🦀 Noodle · crab",
+    "🐕 Rex · dog"
+   ],
+   "roster": "{\n  \"version\": 1,\n  \"hidden\": false,\n  \"pets\": [\n    {\n      \"id\": \"id4\",\n      \"kind\": \"cat\",\n      \"name\": \"Momo\"\n    },\n    {\n      \"id\": \"id6\",\n      \"kind\": \"crab\",\n      \"name\": \"Noodle\"\n    },\n    {\n      \"id\": \"id7\",\n      \"kind\": \"dog\",\n      \"name\": \"Rex\"\n    }\n  ]\n}\n"
+  }
+ ],
+ "samples": [
+  {
+   "at": 1000,
+   "layoutSig": "[80,[[\"i:id1\",73,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-4.png@73"
+   ],
+   "blocks": [
+    "f43adba5"
+   ],
+   "strip": [
+    "                                                                         ▗  ▙▟",
+    "                                                                         ▐▟█••#3b9ca087"
+   ]
+  },
+  {
+   "at": 2000,
+   "layoutSig": "[80,[[\"i:id1\",73,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-8.png@73"
+   ],
+   "blocks": [
+    "6f9aeae9"
+   ],
+   "strip": [
+    "                                                                            ▙▟",
+    "                                                                         ▗▟█••#e0ee8c0d"
+   ]
+  },
+  {
+   "at": 3000,
+   "layoutSig": "[80,[[\"i:id1\",70,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-2.png@70"
+   ],
+   "blocks": [
+    "329def55"
+   ],
+   "strip": [
+    "                                                                      ▖▗  ▞",
+    "                                                                      ••▛▜▘#48557f53"
+   ]
+  },
+  {
+   "at": 4000,
+   "layoutSig": "[80,[[\"i:id1\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-1.png@66"
+   ],
+   "blocks": [
+    "329def55"
+   ],
+   "strip": [
+    "                                                                  ▖▗  ▞",
+    "                                                                  ••▛▜▘#4c6a1673"
+   ]
+  },
+  {
+   "at": 5000,
+   "layoutSig": "[80,[[\"i:id1\",62,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-5.png@62"
+   ],
+   "blocks": [
+    "0b61df37"
+   ],
+   "strip": [
+    "                                                              ▖▗  ▚",
+    "                                                              ••▜▛▘#9873aa51"
+   ]
+  },
+  {
+   "at": 6000,
+   "layoutSig": "[80,[[\"i:id1\",62,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-left-3.png@62"
+   ],
+   "blocks": [
+    "47d60f24"
+   ],
+   "strip": [
+    "                                                              ▙▟",
+    "                                                              ••█▙▖#daecf9a2"
+   ]
+  },
+  {
+   "at": 7000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id2\",57,5,[0,2]],[\"i:id1\",62,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-2.png@40",
+    "cat/sit-right-4.png@57",
+    "cat/sit-left-7.png@62"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "f43adba5",
+    "47d60f24"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂            ▗  ▙▟▙▟",
+    "                                         ▜█▄▛            ▐▟█••••█▙▖#22538642"
+   ]
+  },
+  {
+   "at": 8000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"g:id1+id2\",59,8,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-6.png@40",
+    "cat/sit-left-11.png@62|cat/walk-right-5.png@59"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "703ae395"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂              ▞  ▖▗",
+    "                                         ▜█▄▛              ▝▜▛••█▙▖#604f34bb"
+   ]
+  },
+  {
+   "at": 9000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"g:id1+id2\",62,6,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-10.png@40",
+    "cat/sit-left-3.png@62|cat/walk-right-3.png@63"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "3e63fb6d"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂                 ▙▞  ▖▗",
+    "                                         ▜█▄▛                 •▝▜▛••#ac22bd63"
+   ]
+  },
+  {
+   "at": 10000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",59,5,[0,2]],[\"i:id2\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-2.png@40",
+    "cat/walk-left-0.png@59",
+    "cat/walk-right-1.png@67"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "329def55",
+    "f56c38ba"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂              ▖▗  ▞   ▚  ▖▗",
+    "                                         ▜█▄▛              ••▛▜▘   ▝▛▜••#6c300454"
+   ]
+  },
+  {
+   "at": 11000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",55,5,[0,2]],[\"i:id2\",71,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-6.png@40",
+    "cat/walk-left-4.png@55",
+    "cat/walk-right-0.png@71"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "0b61df37",
+    "f56c38ba"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂          ▖▗  ▚           ▚  ▖▗",
+    "                                         ▜█▄▛          ••▜▛▘           ▝▛▜••#612a9796"
+   ]
+  },
+  {
+   "at": 12000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",51,5,[0,2]],[\"i:id2\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-10.png@40",
+    "cat/walk-left-2.png@51",
+    "cat/walk-right-4.png@75"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "329def55",
+    "0e1dcd1c"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂      ▖▗  ▞                   ▞  ▖▗",
+    "                                         ▜█▄▛      ••▛▜▘                   ▝▜▛••#f05163c6"
+   ]
+  },
+  {
+   "at": 13000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",49,5,[0,2]],[\"i:id2\",72,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-2.png@40",
+    "cat/sit-left-1.png@49",
+    "cat/walk-left-2.png@72"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "47d60f24",
+    "329def55"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂    ▙▟                     ▖▗  ▞",
+    "                                         ▜█▄▛    ••█▙▖                  ••▛▜▘#08361754"
+   ]
+  },
+  {
+   "at": 14000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",49,5,[0,2]],[\"i:id2\",68,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sleep-left-0.png@40",
+    "cat/sit-left-5.png@49",
+    "cat/walk-left-0.png@68"
+   ],
+   "blocks": [
+    "2c67d6d4",
+    "f862f0da",
+    "329def55"
+   ],
+   "strip": [
+    "                                         ▄▖Zz    ▙▟  ▖              ▖▗  ▞",
+    "                                        ▀˘█▂▛    ••█▙▌              ••▛▜▘#e472b99b"
+   ]
+  },
+  {
+   "at": 15000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",49,5,[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sleep-left-2.png@40",
+    "cat/sit-left-9.png@49",
+    "cat/sleep-left-0.png@66"
+   ],
+   "blocks": [
+    "2c67d6d4",
+    "a717ce92",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                         ▄▖Zz    ▙▟               ▖▗Zz",
+    "                                        ▀˘█▂▛    --█▙▖            --▆▅▂#e560e937"
+   ]
+  },
+  {
+   "at": 16000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",49,5,[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sleep-left-4.png@40",
+    "cat/sit-left-1.png@49",
+    "cat/sleep-left-2.png@66"
+   ],
+   "blocks": [
+    "2c67d6d4",
+    "47d60f24",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                         ▄▖Zz    ▙▟               ▖▗Zz",
+    "                                        ▀˘█▂▛    ••█▙▖            --▆▅▂#6443967d"
+   ]
+  },
+  {
+   "at": 17000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id1\",48,5,[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sleep-left-5.png@40",
+    "cat/walk-left-2.png@48",
+    "cat/sleep-left-4.png@66"
+   ],
+   "blocks": [
+    "2c67d6d4",
+    "329def55",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                         ▄▖Zz   ▖▗  ▞             ▖▗Zz",
+    "                                        ▀˘█▂▛   ••▛▜▘             --▆▅▂#490a7c5e"
+   ]
+  },
+  {
+   "at": 18000,
+   "layoutSig": "[80,[[\"g:id1+id3\",40,9,[0,2],[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-0.png@44|duck/sleep-left-1.png@40",
+    "cat/sleep-left-0.png@66"
+   ],
+   "blocks": [
+    "705ac200",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                         ▄▖Zz▗  ▞                 ▖▗Zz",
+    "                                        ▀˘█▂▛•▛▜▘                 --▆▅▂#df542a9e"
+   ]
+  },
+  {
+   "at": 19000,
+   "layoutSig": "[80,[[\"g:id1+id3\",40,5,[0,2],[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-4.png@40|duck/sleep-left-3.png@40",
+    "cat/sleep-left-2.png@66"
+   ],
+   "blocks": [
+    "5a3405da",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                        ▖▄▖Zz                     ▖▗Zz",
+    "                                        ▀˘█▂▛                     --▆▅▂#a588b80e"
+   ]
+  },
+  {
+   "at": 20000,
+   "layoutSig": "[80,[[\"g:id1+id3\",36,9,[0,2],[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-3.png@36|duck/sleep-left-5.png@40",
+    "cat/sleep-left-4.png@66"
+   ],
+   "blocks": [
+    "5137cff4",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                    ▖▗  ▚▄▖Zz                     ▖▗Zz",
+    "                                    ••▜▛▀˘█▂▛                     --▆▅▂#722777e2"
+   ]
+  },
+  {
+   "at": 21000,
+   "layoutSig": "[80,[[\"g:id1+id3\",39,6,[0,2],[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-1.png@39|duck/sleep-left-1.png@40",
+    "cat/sleep-left-0.png@66"
+   ],
+   "blocks": [
+    "0c63b123",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                       ▚ ▄▖Zz                     ▖▗Zz",
+    "                                       ▝▀˘█▂▛                     --▆▅▂#265f4ea1"
+   ]
+  },
+  {
+   "at": 22000,
+   "layoutSig": "[80,[[\"g:id1+id3\",40,8,[0,2],[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-5.png@43|duck/sit-left-2.png@40",
+    "cat/sleep-left-2.png@66"
+   ],
+   "blocks": [
+    "b1349739",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂ ▖▗                  ▖▗Zz",
+    "                                         ▜█▄▛▛••                  --▆▅▂#ab87294f"
+   ]
+  },
+  {
+   "at": 23000,
+   "layoutSig": "[80,[[\"g:id1+id3\",40,8,[0,2],[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-3.png@43|duck/sit-left-6.png@40",
+    "cat/sit-left-0.png@66"
+   ],
+   "blocks": [
+    "ec159956",
+    "47d60f24"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂  ▚                  ▙▟",
+    "                                         ▜█▄▛▜▛▘                  ••█▙▖#12eaef65"
+   ]
+  },
+  {
+   "at": 24000,
+   "layoutSig": "[80,[[\"i:id3\",40,5,[0,2]],[\"i:id2\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "duck/sit-left-10.png@40",
+    "cat/sit-left-4.png@66"
+   ],
+   "blocks": [
+    "9e7f3915",
+    "f862f0da"
+   ],
+   "strip": [
+    "                                        ▄•▙▂▂                     ▙▟  ▖",
+    "                                         ▜█▄▛                     ••█▙▌#69be347a"
+   ]
+  },
+  {
+   "at": 25000,
+   "layoutSig": "[80,[]]",
+   "frameKeys": [],
+   "blocks": [],
+   "strip": [
+    "",
+    "#f9c3ef45"
+   ]
+  },
+  {
+   "at": 26000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-2.png@10"
+   ],
+   "blocks": [
+    "6f9aeae9"
+   ],
+   "strip": [
+    "             ▙▟",
+    "          ▗▟█••#71b04f1d"
+   ]
+  },
+  {
+   "at": 27000,
+   "layoutSig": "[80,[[\"g:id4+id5\",10,9,[0,2],[0,2]],[\"i:id6\",51,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-6.png@10|duck/sit-right-4.png@14",
+    "crab/sit-right-2.png@51"
+   ],
+   "blocks": [
+    "64e07284",
+    "28b60cef"
+   ],
+   "strip": [
+    "             ▙▖▂▟•▄                                ▙ʘ ʘ▟",
+    "          ▗▟█•▜▄█▛                                 ▞ ‿ ▚#661e161c"
+   ]
+  },
+  {
+   "at": 28000,
+   "layoutSig": "[80,[[\"g:id4+id5\",10,9,[0,2],[0,2]],[\"i:id6\",51,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-3.png@10|duck/sleep-right-0.png@14",
+    "crab/sit-right-6.png@51"
+   ],
+   "blocks": [
+    "2e0a6649",
+    "28b60cef"
+   ],
+   "strip": [
+    "             ▙zZ▗▄                                 ▙ʘ ʘ▟",
+    "          ▗▟█•▜▂█˘▀                                ▞ ‿ ▚#ba4ac293"
+   ]
+  },
+  {
+   "at": 29000,
+   "layoutSig": "[80,[[\"g:id4+id5\",10,9,[0,2],[0,2]],[\"i:id6\",51,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-7.png@10|duck/sleep-right-2.png@14",
+    "crab/sit-right-1.png@51"
+   ],
+   "blocks": [
+    "2e0a6649",
+    "28b60cef"
+   ],
+   "strip": [
+    "             ▙zZ▗▄                                 ▙ʘ ʘ▟",
+    "          ▗▟█•▜▂█˘▀                                ▞ ‿ ▚#ba4ac293"
+   ]
+  },
+  {
+   "at": 30000,
+   "layoutSig": "[80,[[\"g:id4+id5\",10,9,[0,2],[0,2]],[\"i:id6\",51,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-11.png@10|duck/sleep-right-4.png@14",
+    "crab/sit-right-5.png@51"
+   ],
+   "blocks": [
+    "2e0a6649",
+    "875c4fa2"
+   ],
+   "strip": [
+    "             ▙zZ▗▄                                 ▛ʘ ʘ▜",
+    "          ▗▟█•▜▂█˘▀                                ▚ ‿ ▞#53ecff4c"
+   ]
+  },
+  {
+   "at": 31000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-3.png@10",
+    "crab/sit-right-9.png@51"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "616c5c0b"
+   ],
+   "strip": [
+    "             ▙▟                                    ▙- -▟",
+    "          ▗▟█••                                    ▞ ‿ ▚#961c14e7"
+   ]
+  },
+  {
+   "at": 32000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-3.png@10",
+    "crab/sit-right-1.png@51",
+    "dog/sit-right-4.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "7343ae45"
+   ],
+   "strip": [
+    "             ▙▟                                    ▙ʘ ʘ▟             ▐•▄",
+    "          ▗▟█••                                    ▞ ‿ ▚           ▗▟█▀▘#6a1306f3"
+   ]
+  },
+  {
+   "at": 33000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-7.png@10",
+    "crab/sleep-right-0.png@51",
+    "dog/sit-right-8.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "d20517df",
+    "0c876143"
+   ],
+   "strip": [
+    "             ▙▟                                     ▖ ▗z             ▐•▄",
+    "          ▗▟█••                                    ▟ᴗ‿ᴗ▙            ▟█▀▘#57bcd1cd"
+   ]
+  },
+  {
+   "at": 34000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-11.png@10",
+    "crab/sleep-right-2.png@51",
+    "dog/sit-right-1.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "d20517df",
+    "0c876143"
+   ],
+   "strip": [
+    "             ▙▟                                     ▖ ▗z             ▐•▄",
+    "          ▗▟█••                                    ▟ᴗ‿ᴗ▙            ▟█▀▘#57bcd1cd"
+   ]
+  },
+  {
+   "at": 35000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-3.png@10",
+    "crab/sleep-right-4.png@51",
+    "dog/sit-right-5.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "d20517df",
+    "7343ae45"
+   ],
+   "strip": [
+    "             ▙▟                                     ▖ ▗z             ▐•▄",
+    "          ▗▟█••                                    ▟ᴗ‿ᴗ▙           ▗▟█▀▘#361afe47"
+   ]
+  },
+  {
+   "at": 36000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-7.png@10",
+    "crab/sleep-right-0.png@51",
+    "dog/sit-right-0.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "d20517df",
+    "0c876143"
+   ],
+   "strip": [
+    "             ▙▟                                     ▖ ▗z             ▐•▄",
+    "          ▗▟█••                                    ▟ᴗ‿ᴗ▙            ▟█▀▘#57bcd1cd"
+   ]
+  },
+  {
+   "at": 37000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-3.png@10",
+    "crab/sleep-right-2.png@51",
+    "dog/sit-right-4.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "d20517df",
+    "7343ae45"
+   ],
+   "strip": [
+    "             ▙▟                                     ▖ ▗z             ▐•▄",
+    "          ▗▟█••                                    ▟ᴗ‿ᴗ▙           ▗▟█▀▘#361afe47"
+   ]
+  },
+  {
+   "at": 38000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-7.png@10",
+    "crab/sleep-right-4.png@51",
+    "dog/sit-right-8.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "d20517df",
+    "0c876143"
+   ],
+   "strip": [
+    "             ▙▟                                     ▖ ▗z             ▐•▄",
+    "          ▗▟█••                                    ▟ᴗ‿ᴗ▙            ▟█▀▘#57bcd1cd"
+   ]
+  },
+  {
+   "at": 39000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-11.png@10",
+    "crab/sleep-right-0.png@51",
+    "dog/sit-right-0.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "d20517df",
+    "0c876143"
+   ],
+   "strip": [
+    "             ▙▟                                     ▖ ▗z             ▐•▄",
+    "          ▗▟█••                                    ▟ᴗ‿ᴗ▙            ▟█▀▘#57bcd1cd"
+   ]
+  },
+  {
+   "at": 40000,
+   "layoutSig": "[80,[[\"i:id4\",10,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-0.png@10",
+    "crab/sit-right-0.png@51",
+    "dog/sit-right-4.png@67"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "28b60cef",
+    "7343ae45"
+   ],
+   "strip": [
+    "          ▚  ▖▗                                    ▙ʘ ʘ▟             ▐•▄",
+    "          ▝▛▜••                                    ▞ ‿ ▚           ▗▟█▀▘#05dbb3c8"
+   ]
+  },
+  {
+   "at": 41000,
+   "layoutSig": "[80,[[\"i:id4\",14,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-4.png@14",
+    "crab/sit-right-4.png@51",
+    "dog/sit-right-8.png@67"
+   ],
+   "blocks": [
+    "0e1dcd1c",
+    "875c4fa2",
+    "0c876143"
+   ],
+   "strip": [
+    "              ▞  ▖▗                                ▛ʘ ʘ▜             ▐•▄",
+    "              ▝▜▛••                                ▚ ‿ ▞            ▟█▀▘#3a278b07"
+   ]
+  },
+  {
+   "at": 42000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-2.png@18",
+    "crab/sit-right-8.png@51",
+    "dog/sit-right-0.png@67"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "28b60cef",
+    "0c876143"
+   ],
+   "strip": [
+    "                  ▚  ▖▗                            ▙ʘ ʘ▟             ▐•▄",
+    "                  ▝▛▜••                            ▞ ‿ ▚            ▟█▀▘#69a6c1de"
+   ]
+  },
+  {
+   "at": 43000,
+   "layoutSig": "[80,[[\"i:id4\",22,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-0.png@22",
+    "crab/sit-right-0.png@51",
+    "dog/sit-right-4.png@67"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "28b60cef",
+    "7343ae45"
+   ],
+   "strip": [
+    "                      ▚  ▖▗                        ▙ʘ ʘ▟             ▐•▄",
+    "                      ▝▛▜••                        ▞ ‿ ▚           ▗▟█▀▘#6fd00778"
+   ]
+  },
+  {
+   "at": 44000,
+   "layoutSig": "[80,[[\"i:id4\",26,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-4.png@26",
+    "crab/sit-right-4.png@51",
+    "dog/sit-right-0.png@67"
+   ],
+   "blocks": [
+    "0e1dcd1c",
+    "875c4fa2",
+    "0c876143"
+   ],
+   "strip": [
+    "                          ▞  ▖▗                    ▛ʘ ʘ▜             ▐•▄",
+    "                          ▝▜▛••                    ▚ ‿ ▞            ▟█▀▘#825eb937"
+   ]
+  },
+  {
+   "at": 45000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",49,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-0.png@29",
+    "crab/walk-left-1.png@49",
+    "dog/sit-right-4.png@67"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "28b60cef",
+    "7343ae45"
+   ],
+   "strip": [
+    "                              zZ▖▗               ▙ʘ ʘ▟               ▐•▄",
+    "                             ▂▅▆--               ▞ ‿ ▚             ▗▟█▀▘#e868c5f7"
+   ]
+  },
+  {
+   "at": 46000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",45,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-1.png@29",
+    "crab/walk-left-2.png@45",
+    "dog/sit-right-8.png@67"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "875c4fa2",
+    "0c876143"
+   ],
+   "strip": [
+    "                              zZ▖▗           ▛ʘ ʘ▜                   ▐•▄",
+    "                             ▂▅▆--           ▚ ‿ ▞                  ▟█▀▘#272be23e"
+   ]
+  },
+  {
+   "at": 47000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-3.png@29",
+    "crab/sit-left-2.png@43",
+    "dog/sit-right-0.png@67"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "28b60cef",
+    "0c876143"
+   ],
+   "strip": [
+    "                              zZ▖▗         ▙ʘ ʘ▟                     ▐•▄",
+    "                             ▂▅▆--         ▞ ‿ ▚                    ▟█▀▘#7652f22d"
+   ]
+  },
+  {
+   "at": 48000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-5.png@29",
+    "crab/sit-left-6.png@43",
+    "dog/sit-right-4.png@67"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "28b60cef",
+    "7343ae45"
+   ],
+   "strip": [
+    "                              zZ▖▗         ▙ʘ ʘ▟                     ▐•▄",
+    "                             ▂▅▆--         ▞ ‿ ▚                   ▗▟█▀▘#8985daa7"
+   ]
+  },
+  {
+   "at": 49000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-1.png@29",
+    "crab/sit-left-1.png@43",
+    "dog/sit-right-8.png@67"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "28b60cef",
+    "0c876143"
+   ],
+   "strip": [
+    "                              zZ▖▗         ▙ʘ ʘ▟                     ▐•▄",
+    "                             ▂▅▆--         ▞ ‿ ▚                    ▟█▀▘#7652f22d"
+   ]
+  },
+  {
+   "at": 50000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-3.png@29",
+    "crab/sit-left-5.png@43",
+    "dog/sit-right-0.png@67"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "875c4fa2",
+    "0c876143"
+   ],
+   "strip": [
+    "                              zZ▖▗         ▛ʘ ʘ▜                     ▐•▄",
+    "                             ▂▅▆--         ▚ ‿ ▞                    ▟█▀▘#163b0e26"
+   ]
+  },
+  {
+   "at": 51000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",68,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-5.png@29",
+    "crab/sit-left-9.png@43",
+    "dog/walk-right-3.png@68"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "616c5c0b",
+    "82fb7e37"
+   ],
+   "strip": [
+    "                              zZ▖▗         ▙- -▟                    ▐ ▐•▄",
+    "                             ▂▅▆--         ▞ ‿ ▚                    ▛▀▜▀▘#0f5e8f37"
+   ]
+  },
+  {
+   "at": 52000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",72,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-1.png@29",
+    "crab/sit-left-1.png@43",
+    "dog/walk-right-3.png@72"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "28b60cef",
+    "82fb7e37"
+   ],
+   "strip": [
+    "                              zZ▖▗         ▙ʘ ʘ▟                        ▐ ▐•▄",
+    "                             ▂▅▆--         ▞ ‿ ▚                        ▛▀▜▀▘#217113f3"
+   ]
+  },
+  {
+   "at": 53000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-3.png@29",
+    "crab/sit-left-5.png@43",
+    "dog/walk-left-3.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "875c4fa2",
+    "8cd67490"
+   ],
+   "strip": [
+    "                              zZ▖▗         ▛ʘ ʘ▜                           ▄•▌ ▌",
+    "                             ▂▅▆--         ▚ ‿ ▞                           ▝▀▛▀▜#42e8fc4f"
+   ]
+  },
+  {
+   "at": 54000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",71,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-2.png@29",
+    "crab/sit-left-1.png@43",
+    "dog/walk-left-3.png@71"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "8cd67490"
+   ],
+   "strip": [
+    "                                ▙▟         ▙ʘ ʘ▟                       ▄•▌ ▌",
+    "                             ▗▟█••         ▞ ‿ ▚                       ▝▀▛▀▜#cde0de8c"
+   ]
+  },
+  {
+   "at": 55000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-6.png@29",
+    "crab/sit-left-5.png@43",
+    "dog/walk-left-3.png@67"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "875c4fa2",
+    "8cd67490"
+   ],
+   "strip": [
+    "                                ▙▟         ▛ʘ ʘ▜                   ▄•▌ ▌",
+    "                             ▗▟█••         ▚ ‿ ▞                   ▝▀▛▀▜#41141df7"
+   ]
+  },
+  {
+   "at": 56000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-10.png@29",
+    "crab/sit-left-9.png@43",
+    "dog/sleep-left-1.png@66"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "616c5c0b",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                                ▙▟         ▙- -▟                  z ▖▗",
+    "                             ▗▟█••         ▞ ‿ ▚                  -▆▆▆▂#3f189eab"
+   ]
+  },
+  {
+   "at": 57000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-2.png@29",
+    "crab/sit-left-3.png@43",
+    "dog/sleep-left-3.png@66"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                                ▙▟         ▙ʘ ʘ▟                  z ▖▗",
+    "                             ▗▟█••         ▞ ‿ ▚                  -▆▆▆▂#f01182c7"
+   ]
+  },
+  {
+   "at": 58000,
+   "layoutSig": "[80,[[\"i:id4\",32,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-1.png@32",
+    "crab/sit-left-7.png@43",
+    "dog/sleep-left-4.png@66"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "28b60cef",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                                ▚  ▖▗      ▙ʘ ʘ▟                  z ▖▗",
+    "                                ▝▛▜••      ▞ ‿ ▚                  -▆▆▆▂#2618465c"
+   ]
+  },
+  {
+   "at": 59000,
+   "layoutSig": "[80,[[\"i:id4\",36,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-5.png@36",
+    "crab/sit-left-1.png@43",
+    "dog/sleep-left-0.png@66"
+   ],
+   "blocks": [
+    "0e1dcd1c",
+    "28b60cef",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                                    ▞  ▖▗  ▙ʘ ʘ▟                  z ▖▗",
+    "                                    ▝▜▛••  ▞ ‿ ▚                  -▆▆▆▂#77c8e0fe"
+   ]
+  },
+  {
+   "at": 60000,
+   "layoutSig": "[80,[[\"g:id4+id6\",40,8,[0,2],[0,2]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-4.png@40|crab/sit-left-5.png@43",
+    "dog/sleep-left-2.png@66"
+   ],
+   "blocks": [
+    "e9ad4d60",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                                        ▞  ▛ʘ ʘ▜                  z ▖▗",
+    "                                        ▝▜▛▚ ‿ ▞                  -▆▆▆▂#72b93400"
+   ]
+  },
+  {
+   "at": 61000,
+   "layoutSig": "[80,[[\"g:id4+id6\",43,6,[0,2],[0,2]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-2.png@44|crab/sit-left-9.png@43",
+    "dog/sleep-left-4.png@66"
+   ],
+   "blocks": [
+    "794550fc",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                                           ▙- -▟▗                 z ▖▗",
+    "                                           ▞ ‿ ▚•                 -▆▆▆▂#f1454866"
+   ]
+  },
+  {
+   "at": 62000,
+   "layoutSig": "[80,[[\"i:id6\",43,5,[0,2]],[\"i:id4\",48,5,[0,2]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-1.png@43",
+    "cat/walk-right-0.png@48",
+    "dog/sleep-left-0.png@66"
+   ],
+   "blocks": [
+    "28b60cef",
+    "f56c38ba",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                                           ▙ʘ ʘ▟▚  ▖▗             z ▖▗",
+    "                                           ▞ ‿ ▚▝▛▜••             -▆▆▆▂#86a672b0"
+   ]
+  },
+  {
+   "at": 63000,
+   "layoutSig": "[80,[[\"i:id6\",54,5,[0,2]],[\"i:id4\",59,5,[0,2]],[\"i:ball\",64,1,[0,1]],[\"i:id7\",66,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/walk-right-0.png@54",
+    "cat/walk-right-4.png@59",
+    "ball.png@64",
+    "dog/play-left-5.png@66"
+   ],
+   "blocks": [
+    "28b60cef",
+    "0e1dcd1c",
+    "37ba0015",
+    "4c2f9a53"
+   ],
+   "strip": [
+    "                                                      ▙ʘ ʘ▟▞  ▖▗● ▄•▄▄▄",
+    "                                                      ▞ ‿ ▚▝▜▛••  ▝▘  ▀#97a23672"
+   ]
+  },
+  {
+   "at": 64000,
+   "layoutSig": "[80,[[\"i:id6\",54,5,[0,2]],[\"g:id4+id7+ball\",62,7,[0,2],[0,2],[0,1]]]]",
+   "frameKeys": [
+    "crab/play-left-5.png@54",
+    "cat/walk-right-2.png@62|dog/walk-right-4.png@64|ball.png@65"
+   ],
+   "blocks": [
+    "958b6397",
+    "d321ed2b"
+   ],
+   "strip": [
+    "                                                      ▖ʘ ʘ▟   ▚ ▐●▐•▄",
+    "                                                      ▛ ‿ ▚   ▝▛▛▀▜▀▘#1fee1c05"
+   ]
+  },
+  {
+   "at": 65000,
+   "layoutSig": "[80,[[\"i:id6\",61,5,[0,2]],[\"i:id7\",68,5,[0,2]],[\"i:id4\",73,5,[0,2]],[\"i:ball\",78,1,[0,1]]]]",
+   "frameKeys": [
+    "crab/walk-right-1.png@61",
+    "dog/play-right-12.png@68",
+    "cat/walk-right-0.png@73",
+    "ball.png@78"
+   ],
+   "blocks": [
+    "28b60cef",
+    "0cf57011",
+    "f56c38ba",
+    "37ba0015"
+   ],
+   "strip": [
+    "                                                             ▙ʘ ʘ▟  ▄▄▄•▄▚  ▖▗●",
+    "                                                             ▞ ‿ ▚  ▀  ▝▘▝▛▜••#0d23698a"
+   ]
+  },
+  {
+   "at": 66000,
+   "layoutSig": "[80,[[\"g:id6+id7+ball\",67,6,[0,2],[0,2],[0,1]],[\"i:id4\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/walk-left-2.png@67|dog/walk-left-3.png@68|ball.png@68",
+    "cat/walk-right-0.png@75"
+   ],
+   "blocks": [
+    "f80c0e28",
+    "f56c38ba"
+   ],
+   "strip": [
+    "                                                                   ▛●•▌▜▌  ▚  ▖▗",
+    "                                                                   ▚▝▀▛▀▜  ▝▛▜••#fe8cd697"
+   ]
+  },
+  {
+   "at": 67000,
+   "layoutSig": "[80,[[\"i:ball\",56,1,[0,1]],[\"i:id7\",59,5,[0,2]],[\"g:id4+id6\",64,6,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "ball.png@56",
+    "dog/play-left-2.png@59",
+    "cat/walk-left-4.png@64|crab/walk-left-0.png@65"
+   ],
+   "blocks": [
+    "37ba0015",
+    "fa9dc278",
+    "08ee58bb"
+   ],
+   "strip": [
+    "                                                        ●     ▄▚▖▙ʘ ʘ▟",
+    "                                                           ▀•▌█ •▞ ‿ ▚#5f7de728"
+   ]
+  },
+  {
+   "at": 68000,
+   "layoutSig": "[80,[[\"i:ball\",45,1,[1,1]],[\"g:id4+id6+id7\",53,8,[0,2],[0,2],[0,2]]]]",
+   "frameKeys": [
+    "ball.png@45",
+    "cat/walk-left-2.png@53|crab/walk-left-0.png@54|dog/walk-left-3.png@56"
+   ],
+   "blocks": [
+    "37ba0015",
+    "9fe402a9"
+   ],
+   "strip": [
+    "                                                     ▖▙ʘ▄•▌ ▌",
+    "                                             ●       •▞ ▝▀▛▀▜#b65eb797"
+   ]
+  },
+  {
+   "at": 69000,
+   "layoutSig": "[80,[[\"i:ball\",39,1,[1,1]],[\"g:id4+id6+id7\",42,8,[0,2],[0,2],[0,2]]]]",
+   "frameKeys": [
+    "ball.png@39",
+    "cat/walk-left-0.png@42|crab/walk-left-1.png@43|dog/walk-left-3.png@45"
+   ],
+   "blocks": [
+    "37ba0015",
+    "9fe402a9"
+   ],
+   "strip": [
+    "                                          ▖▙ʘ▄•▌ ▌",
+    "                                       ●  •▞ ▝▀▛▀▜#7a6757bb"
+   ]
+  },
+  {
+   "at": 70000,
+   "layoutSig": "[80,[[\"i:ball\",30,1,[1,1]],[\"g:id6+id7\",32,7,[0,2],[0,2]],[\"i:id4\",39,5,[0,2]]]]",
+   "frameKeys": [
+    "ball.png@30",
+    "crab/walk-left-2.png@32|dog/walk-left-3.png@34",
+    "cat/play-left-7.png@39"
+   ],
+   "blocks": [
+    "37ba0015",
+    "5d9431ff",
+    "8f157f87"
+   ],
+   "strip": [
+    "                                ▛ʘ▄•▌ ▌▖▗ ▟▗",
+    "                              ● ▚ ▝▀▛▀▜••█▛▘#61f95f89"
+   ]
+  },
+  {
+   "at": 71000,
+   "layoutSig": "[80,[[\"i:ball\",21,1,[0,1]],[\"g:id4+id6+id7\",23,11,[0,2],[0,2],[0,2]]]]",
+   "frameKeys": [
+    "ball.png@21",
+    "cat/walk-left-2.png@29|crab/play-left-3.png@25|dog/walk-left-3.png@23"
+   ],
+   "blocks": [
+    "37ba0015",
+    "4d3687ac"
+   ],
+   "strip": [
+    "                     ● ▄•▌ʘ▌ʘ▗▗  ▞",
+    "                       ▝▀▛▀▜ ▜•▛▜▘#84ba4fa2"
+   ]
+  },
+  {
+   "at": 72000,
+   "layoutSig": "[80,[[\"i:id7\",16,5,[0,2]],[\"g:id4+id6\",23,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/sleep-left-0.png@16",
+    "cat/walk-right-2.png@23|crab/walk-right-2.png@25"
+   ],
+   "blocks": [
+    "d76e4ca1",
+    "377ab84b"
+   ],
+   "strip": [
+    "                z ▖▗   ▚ ▛ʘ▗ʘ▜",
+    "                -▆▆▆▂  ▝▛▚ ‿ ▞#1e426197"
+   ]
+  },
+  {
+   "at": 73000,
+   "layoutSig": "[80,[[\"i:ball\",8,1,[1,1]],[\"i:id7\",11,5,[0,2]],[\"g:id4+id6\",20,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "ball.png@8",
+    "dog/walk-left-0.png@11",
+    "cat/walk-left-5.png@20|crab/walk-left-0.png@22"
+   ],
+   "blocks": [
+    "37ba0015",
+    "7858bb9a",
+    "f40597e8"
+   ],
+   "strip": [
+    "           ▄•▌ ▖    ▖▗▙ʘ▚ʘ▟",
+    "        ●  ▝▀▜▀▛    ••▞ ‿ ▚#45056b7f"
+   ]
+  },
+  {
+   "at": 74000,
+   "layoutSig": "[80,[[\"i:id7\",8,5,[0,2]],[\"g:id4+id6+ball\",17,7,[0,2],[0,2],[0,1]]]]",
+   "frameKeys": [
+    "dog/play-left-15.png@8",
+    "cat/play-right-0.png@17|crab/walk-right-1.png@19|ball.png@20"
+   ],
+   "blocks": [
+    "4c2f9a53",
+    "f3b5a4d2"
+   ],
+   "strip": [
+    "        ▄•▄▄▄    ▗▟▙●▗ʘ▟",
+    "        ▝▘  ▀    ▝█▞ ‿ ▚#7096c092"
+   ]
+  },
+  {
+   "at": 75000,
+   "layoutSig": "[80,[[\"g:id4+id7\",17,6,[0,2],[0,2]],[\"i:id6\",27,5,[0,2]],[\"i:ball\",33,1,[0,1]]]]",
+   "frameKeys": [
+    "cat/walk-right-1.png@18|dog/walk-right-4.png@17",
+    "crab/play-right-2.png@27",
+    "ball.png@33"
+   ],
+   "blocks": [
+    "cef7a8c2",
+    "958b6397",
+    "37ba0015"
+   ],
+   "strip": [
+    "                 ▐▚▐•▄▗    ▖ʘ ʘ▟ ●",
+    "                 ▛▀▜▀▘•    ▛ ‿ ▚#e92be8ee"
+   ]
+  },
+  {
+   "at": 76000,
+   "layoutSig": "[80,[[\"g:id4+id6+id7\",28,8,[0,2],[0,2],[0,2]],[\"i:ball\",46,1,[1,1]]]]",
+   "frameKeys": [
+    "cat/walk-right-5.png@29|crab/walk-right-3.png@31|dog/walk-right-4.png@28",
+    "ball.png@46"
+   ],
+   "blocks": [
+    "c130b395",
+    "37ba0015"
+   ],
+   "strip": [
+    "                            ▐▞▐•▄▗ʘ▜",
+    "                            ▛▀▜▀▘‿ ▞          ●#03ac5ecf"
+   ]
+  },
+  {
+   "at": 77000,
+   "layoutSig": "[80,[[\"g:id4+id6+id7\",39,8,[0,2],[0,2],[0,2]],[\"i:ball\",52,1,[1,1]]]]",
+   "frameKeys": [
+    "cat/walk-right-3.png@40|crab/walk-right-0.png@42|dog/walk-right-4.png@39",
+    "ball.png@52"
+   ],
+   "blocks": [
+    "e83f3100",
+    "37ba0015"
+   ],
+   "strip": [
+    "                                       ▐▞▐•▄▗ʘ▟",
+    "                                       ▛▀▜▀▘‿ ▚     ●#07d48368"
+   ]
+  },
+  {
+   "at": 78000,
+   "layoutSig": "[80,[]]",
+   "frameKeys": [],
+   "blocks": [],
+   "strip": [
+    "",
+    "#f9c3ef45"
+   ]
+  },
+  {
+   "at": 79000,
+   "layoutSig": "[80,[]]",
+   "frameKeys": [],
+   "blocks": [],
+   "strip": [
+    "",
+    "#f9c3ef45"
+   ]
+  },
+  {
+   "at": 80000,
+   "layoutSig": "[80,[]]",
+   "frameKeys": [],
+   "blocks": [],
+   "strip": [
+    "",
+    "#f9c3ef45"
+   ]
+  },
+  {
+   "at": 81000,
+   "layoutSig": "[40,[[\"g:id4+id6+id7+ball\",32,8,[0,2],[0,2],[0,2],[1,1]]]]",
+   "frameKeys": [
+    "cat/walk-left-5.png@32|crab/walk-left-2.png@32|dog/play-left-12.png@35|ball.png@34"
+   ],
+   "blocks": [
+    "b407d600"
+   ],
+   "strip": [
+    "                                ▛ʘ ▄•▄▄▄",
+    "                                ▚ ●▝▘  ▀#1ce25900"
+   ]
+  },
+  {
+   "at": 82000,
+   "layoutSig": "[40,[[\"i:ball\",21,1,[0,1]],[\"g:id4+id6+id7\",23,13,[0,2],[0,2],[0,2]]]]",
+   "frameKeys": [
+    "ball.png@21",
+    "cat/walk-left-0.png@31|crab/play-left-1.png@23|dog/walk-left-3.png@27"
+   ],
+   "blocks": [
+    "37ba0015",
+    "d9ac3521"
+   ],
+   "strip": [
+    "                     ● ▖ʘ ʘ▄•▌ ▌▗  ▞",
+    "                       ▛ ‿ ▝▀▛▀▜•▛▜▘#e53f56f5"
+   ]
+  },
+  {
+   "at": 83000,
+   "layoutSig": "[40,[[\"g:id4+id6+id7\",17,9,[0,2],[0,2],[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-left-0.png@21|crab/sit-left-0.png@21|dog/walk-left-0.png@17"
+   ],
+   "blocks": [
+    "b714acb9"
+   ],
+   "strip": [
+    "                 ▄•▌ ▖ʘ ʘ▟",
+    "                 ▝▀▜▀▛ ‿ ▚#64f449fb"
+   ]
+  },
+  {
+   "at": 84000,
+   "layoutSig": "[40,[[\"i:id7\",13,5,[0,2]],[\"g:id4+id6\",21,5,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-left-0.png@13",
+    "cat/sit-left-4.png@21|crab/sit-left-4.png@21"
+   ],
+   "blocks": [
+    "7858bb9a",
+    "bd1778a6"
+   ],
+   "strip": [
+    "             ▄•▌ ▖   ▛ʘ ʘ▜",
+    "             ▝▀▜▀▛   ▚ ‿ ▞#c625c775"
+   ]
+  },
+  {
+   "at": 85000,
+   "layoutSig": "[40,[[\"i:id7\",9,5,[0,2]],[\"g:id4+id6\",21,5,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-left-0.png@9",
+    "cat/sit-left-8.png@21|crab/sit-left-8.png@21"
+   ],
+   "blocks": [
+    "7858bb9a",
+    "40b1578b"
+   ],
+   "strip": [
+    "         ▄•▌ ▖       ▙ʘ ʘ▟",
+    "         ▝▀▜▀▛       ▞ ‿ ▚#8dae269a"
+   ]
+  },
+  {
+   "at": 86000,
+   "layoutSig": "[40,[[\"i:id7\",5,5,[0,2]],[\"g:id4+id6\",21,5,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-left-0.png@5",
+    "cat/sit-left-0.png@21|crab/sit-left-0.png@21"
+   ],
+   "blocks": [
+    "7858bb9a",
+    "40b1578b"
+   ],
+   "strip": [
+    "     ▄•▌ ▖           ▙ʘ ʘ▟",
+    "     ▝▀▜▀▛           ▞ ‿ ▚#7a788f4a"
+   ]
+  },
+  {
+   "at": 87000,
+   "layoutSig": "[40,[[\"i:id7\",9,5,[0,2]],[\"g:id4+id6\",21,8,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-right-4.png@9",
+    "cat/sit-left-4.png@21|crab/walk-right-1.png@24"
+   ],
+   "blocks": [
+    "82fb7e37",
+    "8c1e8c47"
+   ],
+   "strip": [
+    "         ▐ ▐•▄       ▙▟ ▙ʘ ʘ▟",
+    "         ▛▀▜▀▘       ••█▞ ‿ ▚#08d4792b"
+   ]
+  },
+  {
+   "at": 88000,
+   "layoutSig": "[40,[[\"i:id7\",13,5,[0,2]],[\"i:id4\",19,5,[0,2]],[\"i:id6\",28,5,[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-right-4.png@13",
+    "cat/walk-left-5.png@19",
+    "crab/walk-right-2.png@28"
+   ],
+   "blocks": [
+    "82fb7e37",
+    "0b61df37",
+    "875c4fa2"
+   ],
+   "strip": [
+    "             ▐ ▐•▄ ▖▗  ▚    ▛ʘ ʘ▜",
+    "             ▛▀▜▀▘ ••▜▛▘    ▚ ‿ ▞#6a44d85e"
+   ]
+  },
+  {
+   "at": 89000,
+   "layoutSig": "[40,[[\"g:id4+id7\",15,7,[0,2],[0,2]],[\"i:id6\",32,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-3.png@15|dog/walk-right-4.png@17",
+    "crab/walk-right-3.png@32"
+   ],
+   "blocks": [
+    "ea8ff4a4",
+    "875c4fa2"
+   ],
+   "strip": [
+    "               ▖▗▐ ▐•▄          ▛ʘ ʘ▜",
+    "               ••▛▀▜▀▘          ▚ ‿ ▞#07fb244f"
+   ]
+  },
+  {
+   "at": 90000,
+   "layoutSig": "[40,[[\"i:id4\",11,5,[0,2]],[\"i:id7\",21,5,[0,2]],[\"i:id6\",35,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-1.png@11",
+    "dog/walk-right-4.png@21",
+    "crab/walk-left-3.png@35"
+   ],
+   "blocks": [
+    "329def55",
+    "82fb7e37",
+    "875c4fa2"
+   ],
+   "strip": [
+    "           ▖▗  ▞     ▐ ▐•▄         ▛ʘ ʘ▜",
+    "           ••▛▜▘     ▛▀▜▀▘         ▚ ‿ ▞#3d31ed0e"
+   ]
+  },
+  {
+   "at": 91000,
+   "layoutSig": "[120,[[\"i:id4\",7,5,[0,2]],[\"i:id7\",25,5,[0,2]],[\"i:id6\",31,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-5.png@7",
+    "dog/walk-right-4.png@25",
+    "crab/walk-left-3.png@31"
+   ],
+   "blocks": [
+    "0b61df37",
+    "82fb7e37",
+    "875c4fa2"
+   ],
+   "strip": [
+    "       ▖▗  ▚             ▐ ▐•▄ ▛ʘ ʘ▜",
+    "       ••▜▛▘             ▛▀▜▀▘ ▚ ‿ ▞#517983dc"
+   ]
+  },
+  {
+   "at": 92000,
+   "layoutSig": "[120,[[\"i:id4\",6,5,[0,2]],[\"g:id6+id7\",26,6,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-2.png@6",
+    "crab/walk-left-0.png@27|dog/sleep-right-0.png@26"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "3470cbb0"
+   ],
+   "strip": [
+    "      ▚  ▖▗                ▖▗ z▟",
+    "      ▝▛▜••               ▂▆▆▆-▚#25c5fac3"
+   ]
+  },
+  {
+   "at": 93000,
+   "layoutSig": "[120,[[\"i:id4\",10,5,[0,2]],[\"g:id6+id7\",23,8,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-0.png@10",
+    "crab/walk-left-0.png@23|dog/sleep-right-2.png@26"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "68b6ad04"
+   ],
+   "strip": [
+    "          ▚  ▖▗        ▙ʘ ʘ▖▗ z",
+    "          ▝▛▜••        ▞ ‿▂▆▆▆-#904e4309"
+   ]
+  },
+  {
+   "at": 94000,
+   "layoutSig": "[120,[[\"i:id4\",14,5,[0,2]],[\"i:id6\",19,5,[0,2]],[\"i:id7\",26,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-4.png@14",
+    "crab/walk-left-1.png@19",
+    "dog/sleep-right-4.png@26"
+   ],
+   "blocks": [
+    "0e1dcd1c",
+    "28b60cef",
+    "333d40af"
+   ],
+   "strip": [
+    "              ▞  ▖▗▙ʘ ʘ▟   ▖▗ z",
+    "              ▝▜▛••▞ ‿ ▚  ▂▆▆▆-#2a0d6e88"
+   ]
+  },
+  {
+   "at": 95000,
+   "layoutSig": "[120,[[\"g:id4+id6\",16,7,[0,2],[0,2]],[\"i:id7\",26,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-3.png@18|crab/sleep-left-0.png@16",
+    "dog/sleep-right-0.png@26"
+   ],
+   "blocks": [
+    "3c1be362",
+    "333d40af"
+   ],
+   "strip": [
+    "                z▖▞▗ ▖▗    ▖▗ z",
+    "                ▟ᴗ‿ᴗ▙••   ▂▆▆▆-#dcb50934"
+   ]
+  },
+  {
+   "at": 96000,
+   "layoutSig": "[120,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",22,9,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-1.png@16",
+    "cat/walk-right-1.png@22|dog/sleep-right-2.png@26"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "1fa39f06"
+   ],
+   "strip": [
+    "                z▖ ▗  ▚  ▖▗▖▗ z",
+    "                ▟ᴗ‿ᴗ▙ ▝▛▜•▂▆▆▆-#5565c300"
+   ]
+  },
+  {
+   "at": 97000,
+   "layoutSig": "[120,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",24,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-3.png@16",
+    "cat/sit-right-1.png@24|dog/sleep-right-4.png@26"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "4a332617"
+   ],
+   "strip": [
+    "                z▖ ▗       ▖▗ z",
+    "                ▟ᴗ‿ᴗ▙   ▗▟▂▆▆▆-#045c4751"
+   ]
+  },
+  {
+   "at": 98000,
+   "layoutSig": "[120,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",24,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-5.png@16",
+    "cat/sit-right-5.png@24|dog/sleep-right-0.png@26"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "6065559b"
+   ],
+   "strip": [
+    "                z▖ ▗    ▗  ▖▗ z",
+    "                ▟ᴗ‿ᴗ▙   ▐▟▂▆▆▆-#74f3206b"
+   ]
+  },
+  {
+   "at": 99000,
+   "layoutSig": "[120,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",24,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-1.png@16",
+    "cat/sit-right-9.png@24|dog/sleep-right-2.png@26"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "4a332617"
+   ],
+   "strip": [
+    "                z▖ ▗       ▖▗ z",
+    "                ▟ᴗ‿ᴗ▙   ▗▟▂▆▆▆-#045c4751"
+   ]
+  },
+  {
+   "at": 100000,
+   "layoutSig": "[120,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",24,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-3.png@16",
+    "cat/sit-right-3.png@24|dog/sit-right-0.png@26"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "ad69cae8"
+   ],
+   "strip": [
+    "                z▖ ▗       ▙▐•▄",
+    "                ▟ᴗ‿ᴗ▙   ▗▟█▟█▀▘#b3a45392"
+   ]
+  },
+  {
+   "at": 101000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",24,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-2.png@16",
+    "cat/sit-right-7.png@24|dog/sit-right-4.png@26"
+   ],
+   "blocks": [
+    "28b60cef",
+    "dbebeb2e"
+   ],
+   "strip": [
+    "                ▙ʘ ʘ▟      ▙▐•▄",
+    "                ▞ ‿ ▚   ▗▟▗▟█▀▘#bd5ce45c"
+   ]
+  },
+  {
+   "at": 102000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",24,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-6.png@16",
+    "cat/sit-right-11.png@24|dog/sit-right-8.png@26"
+   ],
+   "blocks": [
+    "28b60cef",
+    "ad69cae8"
+   ],
+   "strip": [
+    "                ▙ʘ ʘ▟      ▙▐•▄",
+    "                ▞ ‿ ▚   ▗▟█▟█▀▘#b4c8aaca"
+   ]
+  },
+  {
+   "at": 103000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",26,5,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-2.png@16",
+    "cat/walk-right-0.png@26|dog/sit-right-0.png@26"
+   ],
+   "blocks": [
+    "28b60cef",
+    "ffb40d3a"
+   ],
+   "strip": [
+    "                ▙ʘ ʘ▟     ▚ ▐•▄",
+    "                ▞ ‿ ▚     ▝▟█▀▘#a7f1aab6"
+   ]
+  },
+  {
+   "at": 104000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"g:id4+id7\",26,9,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-6.png@16",
+    "cat/walk-right-4.png@30|dog/sit-right-4.png@26"
+   ],
+   "blocks": [
+    "28b60cef",
+    "0f44b69d"
+   ],
+   "strip": [
+    "                ▙ʘ ʘ▟       ▐•▄  ▖▗",
+    "                ▞ ‿ ▚     ▗▟█▀▘▜▛••#20aca0b5"
+   ]
+  },
+  {
+   "at": 105000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",26,5,[0,2]],[\"i:id4\",34,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-10.png@16",
+    "dog/sleep-right-0.png@26",
+    "cat/walk-right-2.png@34"
+   ],
+   "blocks": [
+    "28b60cef",
+    "333d40af",
+    "f56c38ba"
+   ],
+   "strip": [
+    "                ▙ʘ ʘ▟      ▖▗ z   ▚  ▖▗",
+    "                ▞ ‿ ▚     ▂▆▆▆-   ▝▛▜••#799d04d2"
+   ]
+  },
+  {
+   "at": 106000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",26,5,[0,2]],[\"i:id4\",38,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-2.png@16",
+    "dog/sleep-right-2.png@26",
+    "cat/walk-right-0.png@38"
+   ],
+   "blocks": [
+    "28b60cef",
+    "333d40af",
+    "f56c38ba"
+   ],
+   "strip": [
+    "                ▙ʘ ʘ▟      ▖▗ z       ▚  ▖▗",
+    "                ▞ ‿ ▚     ▂▆▆▆-       ▝▛▜••#3d2c5e22"
+   ]
+  },
+  {
+   "at": 107000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",26,5,[0,2]],[\"i:id4\",42,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-0.png@16",
+    "dog/sleep-right-4.png@26",
+    "cat/walk-right-4.png@42"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "333d40af",
+    "0e1dcd1c"
+   ],
+   "strip": [
+    "                z▖ ▗       ▖▗ z           ▞  ▖▗",
+    "                ▟ᴗ‿ᴗ▙     ▂▆▆▆-           ▝▜▛••#64650d8c"
+   ]
+  },
+  {
+   "at": 108000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",26,5,[0,2]],[\"i:id4\",46,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-2.png@16",
+    "dog/sleep-right-0.png@26",
+    "cat/walk-right-3.png@46"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "333d40af",
+    "0e1dcd1c"
+   ],
+   "strip": [
+    "                z▖ ▗       ▖▗ z               ▞  ▖▗",
+    "                ▟ᴗ‿ᴗ▙     ▂▆▆▆-               ▝▜▛••#86de8fbc"
+   ]
+  },
+  {
+   "at": 109000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",26,5,[0,2]],[\"i:id4\",50,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-4.png@16",
+    "dog/sleep-right-2.png@26",
+    "cat/walk-right-1.png@50"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "333d40af",
+    "f56c38ba"
+   ],
+   "strip": [
+    "                z▖ ▗       ▖▗ z                   ▚  ▖▗",
+    "                ▟ᴗ‿ᴗ▙     ▂▆▆▆-                   ▝▛▜••#4b39bfee"
+   ]
+  },
+  {
+   "at": 110000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",26,5,[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-0.png@16",
+    "dog/sleep-right-4.png@26",
+    "cat/sit-right-1.png@52"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "333d40af",
+    "6f9aeae9"
+   ],
+   "strip": [
+    "                z▖ ▗       ▖▗ z                        ▙▟",
+    "                ▟ᴗ‿ᴗ▙     ▂▆▆▆-                     ▗▟█••#6c24b5c9"
+   ]
+  },
+  {
+   "at": 111000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",26,5,[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-2.png@16",
+    "dog/walk-left-1.png@26",
+    "cat/sit-right-5.png@52"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "7858bb9a",
+    "f43adba5"
+   ],
+   "strip": [
+    "                z▖ ▗      ▄•▌ ▖                     ▗  ▙▟",
+    "                ▟ᴗ‿ᴗ▙     ▝▀▜▀▛                     ▐▟█••#f0ecf14e"
+   ]
+  },
+  {
+   "at": 112000,
+   "layoutSig": "[80,[[\"i:id6\",16,5,[0,2]],[\"i:id7\",22,5,[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-3.png@16",
+    "dog/walk-left-1.png@22",
+    "cat/sit-right-9.png@52"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "7858bb9a",
+    "12c484cb"
+   ],
+   "strip": [
+    "                z▖ ▗  ▄•▌ ▖                            ▙▟",
+    "                ▟ᴗ‿ᴗ▙ ▝▀▜▀▛                         ▗▟█--#cfef551a"
+   ]
+  },
+  {
+   "at": 113000,
+   "layoutSig": "[80,[[\"g:id6+id7\",16,7,[0,2],[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-5.png@16|dog/walk-left-1.png@18",
+    "cat/sit-right-1.png@52"
+   ],
+   "blocks": [
+    "c6760106",
+    "6f9aeae9"
+   ],
+   "strip": [
+    "                z▖▄•▌ ▖                                ▙▟",
+    "                ▟ᴗ▝▀▜▀▛                             ▗▟█••#2e5dee4a"
+   ]
+  },
+  {
+   "at": 114000,
+   "layoutSig": "[80,[[\"g:id6+id7\",14,7,[0,2],[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-1.png@16|dog/walk-left-1.png@14",
+    "cat/sit-right-5.png@52"
+   ],
+   "blocks": [
+    "4736ffb9",
+    "f43adba5"
+   ],
+   "strip": [
+    "              ▄•▌▖▖▗                                ▗  ▙▟",
+    "              ▝▀▜▀▛ᴗ▙                               ▐▟█••#d088848b"
+   ]
+  },
+  {
+   "at": 115000,
+   "layoutSig": "[80,[[\"g:id6+id7\",14,7,[0,2],[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-0.png@16|dog/sit-left-3.png@14",
+    "cat/sit-right-1.png@52"
+   ],
+   "blocks": [
+    "1ce034fc",
+    "6f9aeae9"
+   ],
+   "strip": [
+    "              ▄-▌ʘ ʘ▟                                  ▙▟",
+    "              ▝▀█▙‿ ▚                               ▗▟█••#8edb5670"
+   ]
+  },
+  {
+   "at": 116000,
+   "layoutSig": "[80,[[\"g:id6+id7\",14,7,[0,2],[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-4.png@16|dog/sit-left-7.png@14",
+    "cat/sit-right-5.png@52"
+   ],
+   "blocks": [
+    "b3b2590e",
+    "f43adba5"
+   ],
+   "strip": [
+    "              ▄•▌ʘ ʘ▜                               ▗  ▙▟",
+    "              ▝▀█▙‿ ▞                               ▐▟█••#4a390fc4"
+   ]
+  },
+  {
+   "at": 117000,
+   "layoutSig": "[80,[[\"g:id6+id7\",14,7,[0,2],[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-8.png@16|dog/sit-left-11.png@14",
+    "cat/sit-right-9.png@52"
+   ],
+   "blocks": [
+    "a2d2ab65",
+    "12c484cb"
+   ],
+   "strip": [
+    "              ▄•▌ʘ ʘ▟                                  ▙▟",
+    "              ▝▀█▙‿ ▚                               ▗▟█--#1df556df"
+   ]
+  },
+  {
+   "at": 118000,
+   "layoutSig": "[80,[[\"g:id6+id7\",14,7,[0,2],[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-0.png@16|dog/sit-left-2.png@14",
+    "cat/sit-right-1.png@52"
+   ],
+   "blocks": [
+    "a2d2ab65",
+    "6f9aeae9"
+   ],
+   "strip": [
+    "              ▄•▌ʘ ʘ▟                                  ▙▟",
+    "              ▝▀█▙‿ ▚                               ▗▟█••#07c92509"
+   ]
+  },
+  {
+   "at": 119000,
+   "layoutSig": "[80,[[\"g:id6+id7\",14,7,[0,2],[0,2]],[\"i:id4\",52,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-4.png@16|dog/sit-left-6.png@14",
+    "cat/sit-right-5.png@52"
+   ],
+   "blocks": [
+    "b3b2590e",
+    "f43adba5"
+   ],
+   "strip": [
+    "              ▄•▌ʘ ʘ▜                               ▗  ▙▟",
+    "              ▝▀█▙‿ ▞                               ▐▟█••#4a390fc4"
+   ]
+  },
+  {
+   "at": 120000,
+   "layoutSig": "[80,[[\"g:id6+id7\",13,6,[0,2],[0,2]],[\"i:id4\",56,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/walk-left-2.png@13|dog/sit-left-10.png@14",
+    "cat/walk-right-2.png@56"
+   ],
+   "blocks": [
+    "41b86abd",
+    "f56c38ba"
+   ],
+   "strip": [
+    "             ▛▄•▌▜                                      ▚  ▖▗",
+    "             ▚▝▀█▙                                      ▝▛▜••#c148a162"
+   ]
+  },
+  {
+   "at": 121000,
+   "layoutSig": "[80,[[\"g:id6+id7\",16,8,[0,2],[0,2]],[\"i:id4\",63,5,[0,2]],[\"i:ball\",71,1,[1,1]]]]",
+   "frameKeys": [
+    "crab/walk-right-0.png@16|dog/walk-right-0.png@19",
+    "cat/walk-right-5.png@63",
+    "ball.png@71"
+   ],
+   "blocks": [
+    "be5f6ef8",
+    "0e1dcd1c",
+    "37ba0015"
+   ],
+   "strip": [
+    "                ▙ʘ ▗▟▐•▄                                       ▞  ▖▗",
+    "                ▞ ‿▜▀▛▀▘                                       ▝▜▛••   ●#4d294879"
+   ]
+  },
+  {
+   "at": 122000,
+   "layoutSig": "[80,[[\"g:id6+id7\",27,8,[0,2],[0,2]],[\"i:id4\",66,5,[0,2]],[\"i:ball\",79,1,[0,1]]]]",
+   "frameKeys": [
+    "crab/walk-right-1.png@27|dog/walk-right-0.png@30",
+    "cat/play-right-7.png@66",
+    "ball.png@79"
+   ],
+   "blocks": [
+    "be5f6ef8",
+    "6250df76",
+    "37ba0015"
+   ],
+   "strip": [
+    "                           ▙ʘ ▗▟▐•▄                               ▖▙ ▖▗        ●",
+    "                           ▞ ‿▜▀▛▀▘                               ▝▜█••#8e780b69"
+   ]
+  },
+  {
+   "at": 123000,
+   "layoutSig": "[80,[[\"g:id6+id7\",38,8,[0,2],[0,2]],[\"i:id4\",70,5,[0,2]],[\"i:ball\",79,1,[0,1]]]]",
+   "frameKeys": [
+    "crab/walk-right-2.png@38|dog/walk-right-0.png@41",
+    "cat/play-right-5.png@70",
+    "ball.png@79"
+   ],
+   "blocks": [
+    "1bdc7f5d",
+    "ff4d19d1",
+    "37ba0015"
+   ],
+   "strip": [
+    "                                      ▛ʘ ▗▜▐•▄                        ▗▟ ▖▗    ●",
+    "                                      ▚ ‿▜▀▛▀▘                        ▝█▜••#447b4d99"
+   ]
+  },
+  {
+   "at": 124000,
+   "layoutSig": "[80,[[\"g:id6+id7\",49,8,[0,2],[0,2]],[\"i:id4\",72,5,[0,2]],[\"i:ball\",78,1,[0,1]]]]",
+   "frameKeys": [
+    "crab/walk-right-2.png@49|dog/walk-right-0.png@52",
+    "cat/play-right-5.png@72",
+    "ball.png@78"
+   ],
+   "blocks": [
+    "1bdc7f5d",
+    "ff4d19d1",
+    "37ba0015"
+   ],
+   "strip": [
+    "                                                 ▛ʘ ▗▜▐•▄               ▗▟ ▖▗ ●",
+    "                                                 ▚ ‿▜▀▛▀▘               ▝█▜••#83f5426d"
+   ]
+  },
+  {
+   "at": 125000,
+   "layoutSig": "[80,[[\"g:id6+id7\",60,8,[0,2],[0,2]],[\"i:id4\",72,5,[0,2]],[\"i:ball\",78,1,[0,1]]]]",
+   "frameKeys": [
+    "crab/walk-right-3.png@60|dog/walk-right-0.png@63",
+    "cat/play-right-6.png@72",
+    "ball.png@78"
+   ],
+   "blocks": [
+    "1bdc7f5d",
+    "6250df76",
+    "37ba0015"
+   ],
+   "strip": [
+    "                                                            ▛ʘ ▗▜▐•▄    ▖▙ ▖▗ ●",
+    "                                                            ▚ ‿▜▀▛▀▘    ▝▜█••#cc7e1266"
+   ]
+  },
+  {
+   "at": 126000,
+   "layoutSig": "[80,[[\"g:id4+id6+id7+ball\",71,6,[0,2],[0,2],[0,2],[0,1]]]]",
+   "frameKeys": [
+    "cat/play-right-7.png@72|crab/walk-right-0.png@71|dog/play-left-0.png@71|ball.png@74"
+   ],
+   "blocks": [
+    "ca5408b1"
+   ],
+   "strip": [
+    "                                                                       ▙ʘ▙●▚▗",
+    "                                                                       ▀•▌█▚•#1e3670c1"
+   ]
+  },
+  {
+   "at": 127000,
+   "layoutSig": "[80,[[\"g:id4+id6+id7+ball\",70,7,[0,2],[0,2],[0,2],[0,1]]]]",
+   "frameKeys": [
+    "cat/play-left-2.png@72|crab/walk-left-1.png@70|dog/walk-left-1.png@70|ball.png@70"
+   ],
+   "blocks": [
+    "ea1a9bfc"
+   ],
+   "strip": [
+    "                                                                      ●•▌ʘ▖▟▗",
+    "                                                                      ▝▀▜▀▛▛▘#1b2b7750"
+   ]
+  },
+  {
+   "at": 128000,
+   "layoutSig": "[80,[[\"i:ball\",57,1,[0,1]],[\"g:id6+id7\",59,7,[0,2],[0,2]],[\"i:id4\",68,5,[0,2]]]]",
+   "frameKeys": [
+    "ball.png@57",
+    "crab/play-left-2.png@61|dog/walk-left-1.png@59",
+    "cat/walk-left-3.png@68"
+   ],
+   "blocks": [
+    "37ba0015",
+    "8662cb12",
+    "0b61df37"
+   ],
+   "strip": [
+    "                                                         ● ▄•▌ʘ▖ʘ▗  ▖▗  ▚",
+    "                                                           ▝▀▜▀▛ ▜  ••▜▛▘#a4fd03fe"
+   ]
+  },
+  {
+   "at": 129000,
+   "layoutSig": "[80,[[\"i:id7\",51,5,[0,2]],[\"g:id4+id6\",60,5,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-right-1.png@51",
+    "cat/walk-right-1.png@60|crab/sit-left-0.png@60"
+   ],
+   "blocks": [
+    "19375520",
+    "4258d5ab"
+   ],
+   "strip": [
+    "                                                   ▗ ▐•▄    ▙ʘ ʘ▟",
+    "                                                   ▜▀▛▀▘    ▞ ‿ ▚#60539f7e"
+   ]
+  },
+  {
+   "at": 130000,
+   "layoutSig": "[80,[[\"i:id7\",55,5,[0,2]],[\"g:id4+id6\",60,9,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-right-1.png@55",
+    "cat/walk-right-5.png@64|crab/sit-left-4.png@60"
+   ],
+   "blocks": [
+    "19375520",
+    "36c1cc82"
+   ],
+   "strip": [
+    "                                                       ▗ ▐•▄▛ʘ ʘ▜  ▖▗",
+    "                                                       ▜▀▛▀▘▚ ‿ ▞▜▛••#5c85962d"
+   ]
+  },
+  {
+   "at": 131000,
+   "layoutSig": "[80,[[\"g:id6+id7\",59,6,[0,2],[0,2]],[\"i:id4\",68,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/walk-right-0.png@60|dog/walk-right-1.png@59",
+    "cat/walk-right-3.png@68"
+   ],
+   "blocks": [
+    "5e5b8634",
+    "0e1dcd1c"
+   ],
+   "strip": [
+    "                                                           ▗▙▐•▄▟   ▞  ▖▗",
+    "                                                           ▜▀▛▀▘▚   ▝▜▛••#7c8a0d37"
+   ]
+  },
+  {
+   "at": 140000,
+   "layoutSig": "[80,[[\"i:id7\",37,5,[0,2]],[\"i:id4\",47,5,[0,2]],[\"i:id6\",72,5,[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-left-3.png@37",
+    "cat/walk-left-3.png@47",
+    "crab/sit-right-6.png@72"
+   ],
+   "blocks": [
+    "8cd67490",
+    "0b61df37",
+    "28b60cef"
+   ],
+   "strip": [
+    "                                     ▄•▌ ▌     ▖▗  ▚                    ▙ʘ ʘ▟",
+    "                                     ▝▀▛▀▜     ••▜▛▘                    ▞ ‿ ▚#55cf88c4"
+   ]
+  },
+  {
+   "at": 150000,
+   "layoutSig": "[80,[[\"i:id4\",37,5,[0,2]],[\"i:id7\",43,5,[0,2]],[\"i:id6\",72,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-left-1.png@37",
+    "dog/walk-left-1.png@43",
+    "crab/sit-right-0.png@72"
+   ],
+   "blocks": [
+    "2d7798a9",
+    "7858bb9a",
+    "28b60cef"
+   ],
+   "strip": [
+    "                                     ▖▗Zz  ▄•▌ ▖                        ▙ʘ ʘ▟",
+    "                                     --▆▅▂ ▝▀▜▀▛                        ▞ ‿ ▚#683a5d68"
+   ]
+  },
+  {
+   "at": 160000,
+   "layoutSig": "[80,[[\"i:id4\",49,5,[0,2]],[\"i:id7\",56,5,[0,2]],[\"i:id6\",72,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-0.png@49",
+    "dog/walk-right-3.png@56",
+    "crab/sleep-right-5.png@72"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "82fb7e37",
+    "d20517df"
+   ],
+   "strip": [
+    "                                                 ▚  ▖▗  ▐ ▐•▄            ▖ ▗z",
+    "                                                 ▝▛▜••  ▛▀▜▀▘           ▟ᴗ‿ᴗ▙#4676c452"
+   ]
+  },
+  {
+   "at": 170000,
+   "layoutSig": "[80,[[\"i:id4\",51,5,[0,2]],[\"g:id6+id7\",65,9,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-left-6.png@51",
+    "crab/walk-left-3.png@65|dog/sit-right-0.png@69"
+   ],
+   "blocks": [
+    "47d60f24",
+    "fc50baa8"
+   ],
+   "strip": [
+    "                                                   ▙▟            ▛ʘ ʘ▜ ▐•▄",
+    "                                                   ••█▙▖         ▚ ‿ ▞▟█▀▘#063a7107"
+   ]
+  },
+  {
+   "at": 180000,
+   "layoutSig": "[80,[[\"i:id4\",39,5,[0,2]],[\"g:id6+id7\",69,7,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-0.png@39",
+    "crab/sit-right-1.png@71|dog/sit-right-11.png@69"
+   ],
+   "blocks": [
+    "329def55",
+    "546d6120"
+   ],
+   "strip": [
+    "                                       ▖▗  ▞                           ▐•▄ʘ▟",
+    "                                       ••▛▜▘                          ▟█▀▘ ▚#226bbbe8"
+   ]
+  },
+  {
+   "at": 190000,
+   "layoutSig": "[80,[[\"i:id6\",42,5,[0,2]],[\"i:id4\",55,5,[0,2]],[\"i:id7\",69,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/walk-left-0.png@42",
+    "cat/sit-right-0.png@55",
+    "dog/sit-right-7.png@69"
+   ],
+   "blocks": [
+    "28b60cef",
+    "6f9aeae9",
+    "0c876143"
+   ],
+   "strip": [
+    "                                          ▙ʘ ʘ▟           ▙▟           ▐•▄",
+    "                                          ▞ ‿ ▚        ▗▟█••          ▟█▀▘#d049687d"
+   ]
+  },
+  {
+   "at": 200000,
+   "layoutSig": "[80,[[\"i:id6\",43,5,[0,2]],[\"i:id4\",50,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-right-5.png@43",
+    "cat/walk-right-2.png@50",
+    "dog/walk-left-4.png@67"
+   ],
+   "blocks": [
+    "875c4fa2",
+    "f56c38ba",
+    "8cd67490"
+   ],
+   "strip": [
+    "                                           ▛ʘ ʘ▜  ▚  ▖▗            ▄•▌ ▌",
+    "                                           ▚ ‿ ▞  ▝▛▜••            ▝▀▛▀▜#75385ac8"
+   ]
+  },
+  {
+   "at": 210000,
+   "layoutSig": "[80,[[\"i:id7\",34,5,[0,2]],[\"g:id4+id6\",40,8,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/sit-left-6.png@34",
+    "cat/walk-left-4.png@40|crab/sit-right-6.png@43"
+   ],
+   "blocks": [
+    "1cea9276",
+    "faffd118"
+   ],
+   "strip": [
+    "                                  ▄•▌   ▖▗ ▙ʘ ʘ▟",
+    "                                  ▝▀█▙  ••▜▞ ‿ ▚#80b5b3e5"
+   ]
+  },
+  {
+   "at": 220000,
+   "layoutSig": "[80,[[\"g:id4+id7\",31,8,[0,2],[0,2]],[\"i:id6\",43,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-left-4.png@31|dog/sit-left-3.png@34",
+    "crab/sit-right-1.png@43"
+   ],
+   "blocks": [
+    "def4b06d",
+    "28b60cef"
+   ],
+   "strip": [
+    "                               ▙▟ ▄-▌      ▙ʘ ʘ▟",
+    "                               ••█▝▀█▙     ▞ ‿ ▚#24f5d2cb"
+   ]
+  },
+  {
+   "at": 230000,
+   "layoutSig": "[80,[[\"i:id4\",34,5,[0,2]],[\"i:id6\",41,5,[0,2]],[\"i:id7\",50,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-0.png@34",
+    "crab/walk-left-1.png@41",
+    "dog/walk-right-4.png@50"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "28b60cef",
+    "82fb7e37"
+   ],
+   "strip": [
+    "                                  ▚  ▖▗  ▙ʘ ʘ▟    ▐ ▐•▄",
+    "                                  ▝▛▜••  ▞ ‿ ▚    ▛▀▜▀▘#fcfbbeec"
+   ]
+  },
+  {
+   "at": 240000,
+   "layoutSig": "[80,[[\"i:id6\",31,5,[0,2]],[\"i:id7\",53,5,[0,2]],[\"i:id4\",64,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sit-left-1.png@31",
+    "dog/sleep-right-1.png@53",
+    "cat/walk-right-4.png@64"
+   ],
+   "blocks": [
+    "28b60cef",
+    "333d40af",
+    "0e1dcd1c"
+   ],
+   "strip": [
+    "                               ▙ʘ ʘ▟                  ▖▗ z      ▞  ▖▗",
+    "                               ▞ ‿ ▚                 ▂▆▆▆-      ▝▜▛••#a1d03f5c"
+   ]
+  },
+  {
+   "at": 250000,
+   "layoutSig": "[80,[[\"g:id6+id7\",42,5,[0,2],[0,2]],[\"i:id4\",64,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/walk-left-1.png@42|dog/sit-left-3.png@42",
+    "cat/sleep-left-1.png@64"
+   ],
+   "blocks": [
+    "492f0ab0",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                                          ▄-▌ʘ▟                 ▖▗Zz",
+    "                                          ▝▀█▙▚                 --▆▅▂#8abd24f4"
+   ]
+  },
+  {
+   "at": 260000,
+   "layoutSig": "[80,[[\"i:id7\",27,5,[0,2]],[\"i:id6\",38,5,[0,2]],[\"i:id4\",49,5,[0,2]]]]",
+   "frameKeys": [
+    "dog/sit-left-9.png@27",
+    "crab/walk-right-1.png@38",
+    "cat/sleep-left-3.png@49"
+   ],
+   "blocks": [
+    "1cea9276",
+    "28b60cef",
+    "2d7798a9"
+   ],
+   "strip": [
+    "                           ▄•▌        ▙ʘ ʘ▟      ▖▗Zz",
+    "                           ▝▀█▙       ▞ ‿ ▚      --▆▅▂#1a46ed46"
+   ]
+  },
+  {
+   "at": 270000,
+   "layoutSig": "[80,[[\"i:id7\",40,5,[0,2]],[\"g:id4+id6\",55,9,[0,2],[0,2]]]]",
+   "frameKeys": [
+    "dog/walk-right-3.png@40",
+    "cat/walk-left-5.png@55|crab/sit-right-2.png@59"
+   ],
+   "blocks": [
+    "82fb7e37",
+    "1a209763"
+   ],
+   "strip": [
+    "                                        ▐ ▐•▄          ▖▗  ▙ʘ ʘ▟",
+    "                                        ▛▀▜▀▘          ••▜▛▞ ‿ ▚#eba210e9"
+   ]
+  },
+  {
+   "at": 280000,
+   "layoutSig": "[80,[[\"i:id4\",25,5,[0,2]],[\"i:id7\",47,5,[0,2]],[\"i:id6\",55,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-left-8.png@25",
+    "dog/sit-right-7.png@47",
+    "crab/walk-right-1.png@55"
+   ],
+   "blocks": [
+    "47d60f24",
+    "0c876143",
+    "28b60cef"
+   ],
+   "strip": [
+    "                         ▙▟                      ▐•▄   ▙ʘ ʘ▟",
+    "                         ••█▙▖                  ▟█▀▘   ▞ ‿ ▚#211edb18"
+   ]
+  },
+  {
+   "at": 290000,
+   "layoutSig": "[80,[[\"i:id4\",30,5,[0,2]],[\"i:id7\",47,5,[0,2]],[\"i:id6\",63,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-2.png@30",
+    "dog/sleep-right-3.png@47",
+    "crab/sleep-right-5.png@63"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "333d40af",
+    "d20517df"
+   ],
+   "strip": [
+    "                              ▚  ▖▗             ▖▗ z            ▖ ▗z",
+    "                              ▝▛▜••            ▂▆▆▆-           ▟ᴗ‿ᴗ▙#5c84f2b2"
+   ]
+  },
+  {
+   "at": 300000,
+   "layoutSig": "[80,[[\"i:id4\",4,5,[0,2]],[\"i:id6\",61,5,[0,2]],[\"i:id7\",67,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-left-3.png@4",
+    "crab/walk-left-0.png@61",
+    "dog/sit-right-5.png@67"
+   ],
+   "blocks": [
+    "0b61df37",
+    "28b60cef",
+    "7343ae45"
+   ],
+   "strip": [
+    "    ▖▗  ▚                                                    ▙ʘ ʘ▟   ▐•▄",
+    "    ••▜▛▘                                                    ▞ ‿ ▚ ▗▟█▀▘#37410567"
+   ]
+  },
+  {
+   "at": 310000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",72,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-6.png@18",
+    "crab/sit-left-8.png@43",
+    "dog/walk-right-0.png@72"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "19375520"
+   ],
+   "strip": [
+    "                     ▙▟                    ▙ʘ ʘ▟                        ▗ ▐•▄",
+    "                  ▗▟█••                    ▞ ‿ ▚                        ▜▀▛▀▘#832d4860"
+   ]
+  },
+  {
+   "at": 320000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-5.png@18",
+    "crab/sleep-left-5.png@43",
+    "dog/sleep-left-5.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 330000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-0.png@18",
+    "crab/sleep-left-0.png@43",
+    "dog/sleep-left-0.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 340000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-1.png@18",
+    "crab/sleep-left-1.png@43",
+    "dog/sleep-left-1.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 350000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-2.png@18",
+    "crab/sleep-left-2.png@43",
+    "dog/sleep-left-2.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 360000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-3.png@18",
+    "crab/sleep-left-3.png@43",
+    "dog/sleep-left-3.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 370000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-4.png@18",
+    "crab/sleep-left-4.png@43",
+    "dog/sleep-left-4.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 380000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-5.png@18",
+    "crab/sleep-left-5.png@43",
+    "dog/sleep-left-5.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 390000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-0.png@18",
+    "crab/sleep-left-0.png@43",
+    "dog/sleep-left-0.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 400000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-1.png@18",
+    "crab/sleep-left-1.png@43",
+    "dog/sleep-left-1.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 410000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-2.png@18",
+    "crab/sleep-left-2.png@43",
+    "dog/sleep-left-2.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 420000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-3.png@18",
+    "crab/sleep-left-3.png@43",
+    "dog/sleep-left-3.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 430000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sleep-right-4.png@18",
+    "crab/sleep-left-4.png@43",
+    "dog/sleep-left-4.png@75"
+   ],
+   "blocks": [
+    "6654ce6b",
+    "e537d0c3",
+    "d76e4ca1"
+   ],
+   "strip": [
+    "                   zZ▖▗                    z▖ ▗                            z ▖▗",
+    "                  ▂▅▆--                    ▟ᴗ‿ᴗ▙                           -▆▆▆▂#0c83c5f3"
+   ]
+  },
+  {
+   "at": 432000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-2.png@18",
+    "crab/sit-left-2.png@43",
+    "dog/sit-left-2.png@75"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "1cea9276"
+   ],
+   "strip": [
+    "                     ▙▟                    ▙ʘ ʘ▟                           ▄•▌",
+    "                  ▗▟█••                    ▞ ‿ ▚                           ▝▀█▙#df9d81d0"
+   ]
+  },
+  {
+   "at": 433000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",75,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-6.png@18",
+    "crab/sit-left-6.png@43",
+    "dog/sit-left-6.png@75"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "1cea9276"
+   ],
+   "strip": [
+    "                     ▙▟                    ▙ʘ ʘ▟                           ▄•▌",
+    "                  ▗▟█••                    ▞ ‿ ▚                           ▝▀█▙#df9d81d0"
+   ]
+  },
+  {
+   "at": 434000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",73,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-2.png@18",
+    "crab/sit-left-2.png@43",
+    "dog/walk-left-0.png@73"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "7858bb9a"
+   ],
+   "strip": [
+    "                     ▙▟                    ▙ʘ ʘ▟                         ▄•▌ ▖",
+    "                  ▗▟█••                    ▞ ‿ ▚                         ▝▀▜▀▛#fca31992"
+   ]
+  },
+  {
+   "at": 435000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",69,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-6.png@18",
+    "crab/sit-left-6.png@43",
+    "dog/walk-left-0.png@69"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "7858bb9a"
+   ],
+   "strip": [
+    "                     ▙▟                    ▙ʘ ʘ▟                     ▄•▌ ▖",
+    "                  ▗▟█••                    ▞ ‿ ▚                     ▝▀▜▀▛#fff97b02"
+   ]
+  },
+  {
+   "at": 436000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",65,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-10.png@18",
+    "crab/sit-left-10.png@43",
+    "dog/walk-left-0.png@65"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "28b60cef",
+    "7858bb9a"
+   ],
+   "strip": [
+    "                     ▙▟                    ▙ʘ ʘ▟                 ▄•▌ ▖",
+    "                  ▗▟█••                    ▞ ‿ ▚                 ▝▀▜▀▛#5e08bc72"
+   ]
+  },
+  {
+   "at": 437000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",46,5,[0,2]],[\"i:id7\",61,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-1.png@18",
+    "crab/walk-right-2.png@46",
+    "dog/walk-left-0.png@61"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "875c4fa2",
+    "7858bb9a"
+   ],
+   "strip": [
+    "                     ▙▟                       ▛ʘ ʘ▜          ▄•▌ ▖",
+    "                  ▗▟█••                       ▚ ‿ ▞          ▝▀▜▀▛#e674c25f"
+   ]
+  },
+  {
+   "at": 438000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",50,5,[0,2]],[\"i:id7\",57,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-5.png@18",
+    "crab/walk-right-3.png@50",
+    "dog/walk-right-0.png@57"
+   ],
+   "blocks": [
+    "f43adba5",
+    "875c4fa2",
+    "19375520"
+   ],
+   "strip": [
+    "                  ▗  ▙▟                           ▛ʘ ʘ▜  ▗ ▐•▄",
+    "                  ▐▟█••                           ▚ ‿ ▞  ▜▀▛▀▘#d00ae72d"
+   ]
+  },
+  {
+   "at": 439000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",52,5,[0,2]],[\"i:id7\",61,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-9.png@18",
+    "crab/sit-right-1.png@52",
+    "dog/walk-right-0.png@61"
+   ],
+   "blocks": [
+    "12c484cb",
+    "28b60cef",
+    "19375520"
+   ],
+   "strip": [
+    "                     ▙▟                             ▙ʘ ʘ▟    ▗ ▐•▄",
+    "                  ▗▟█--                             ▞ ‿ ▚    ▜▀▛▀▘#e0768fa4"
+   ]
+  },
+  {
+   "at": 440000,
+   "layoutSig": "[80,[[\"i:id4\",18,5,[0,2]],[\"i:id6\",52,5,[0,2]],[\"i:id7\",65,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/sit-right-1.png@18",
+    "crab/sit-right-5.png@52",
+    "dog/walk-right-0.png@65"
+   ],
+   "blocks": [
+    "6f9aeae9",
+    "875c4fa2",
+    "19375520"
+   ],
+   "strip": [
+    "                     ▙▟                             ▛ʘ ʘ▜        ▗ ▐•▄",
+    "                  ▗▟█••                             ▚ ‿ ▞        ▜▀▛▀▘#81d2e9c7"
+   ]
+  },
+  {
+   "at": 441000,
+   "layoutSig": "[80,[[\"i:id4\",21,5,[0,2]],[\"i:id6\",51,5,[0,2]],[\"i:id7\",69,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-1.png@21",
+    "crab/walk-left-2.png@51",
+    "dog/walk-right-0.png@69"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "875c4fa2",
+    "19375520"
+   ],
+   "strip": [
+    "                     ▚  ▖▗                         ▛ʘ ʘ▜             ▗ ▐•▄",
+    "                     ▝▛▜••                         ▚ ‿ ▞             ▜▀▛▀▘#8cf65d24"
+   ]
+  },
+  {
+   "at": 442000,
+   "layoutSig": "[80,[[\"i:id4\",25,5,[0,2]],[\"i:id6\",47,5,[0,2]],[\"i:id7\",73,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-5.png@25",
+    "crab/walk-left-3.png@47",
+    "dog/walk-right-0.png@73"
+   ],
+   "blocks": [
+    "0e1dcd1c",
+    "875c4fa2",
+    "19375520"
+   ],
+   "strip": [
+    "                         ▞  ▖▗                 ▛ʘ ʘ▜                     ▗ ▐•▄",
+    "                         ▝▜▛••                 ▚ ‿ ▞                     ▜▀▛▀▘#1ddaae92"
+   ]
+  },
+  {
+   "at": 443000,
+   "layoutSig": "[80,[[\"i:id4\",29,5,[0,2]],[\"i:id6\",43,5,[0,2]],[\"i:id7\",73,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-4.png@29",
+    "crab/walk-left-3.png@43",
+    "dog/walk-left-0.png@73"
+   ],
+   "blocks": [
+    "0e1dcd1c",
+    "875c4fa2",
+    "7858bb9a"
+   ],
+   "strip": [
+    "                             ▞  ▖▗         ▛ʘ ʘ▜                         ▄•▌ ▖",
+    "                             ▝▜▛••         ▚ ‿ ▞                         ▝▀▜▀▛#494a258e"
+   ]
+  },
+  {
+   "at": 444000,
+   "layoutSig": "[80,[[\"i:id4\",33,5,[0,2]],[\"i:id6\",42,5,[0,2]],[\"i:id7\",71,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-1.png@33",
+    "crab/sleep-left-0.png@42",
+    "dog/sit-left-1.png@71"
+   ],
+   "blocks": [
+    "f56c38ba",
+    "e537d0c3",
+    "1cea9276"
+   ],
+   "strip": [
+    "                                 ▚  ▖▗    z▖ ▗                         ▄•▌",
+    "                                 ▝▛▜••    ▟ᴗ‿ᴗ▙                        ▝▀█▙#601b147d"
+   ]
+  },
+  {
+   "at": 445000,
+   "layoutSig": "[80,[[\"i:id4\",37,5,[0,2]],[\"i:id6\",42,5,[0,2]],[\"i:id7\",71,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-5.png@37",
+    "crab/sleep-left-2.png@42",
+    "dog/sit-left-5.png@71"
+   ],
+   "blocks": [
+    "0e1dcd1c",
+    "e537d0c3",
+    "e99d4d0b"
+   ],
+   "strip": [
+    "                                     ▞  ▖▗z▖ ▗                         ▄•▌",
+    "                                     ▝▜▛••▟ᴗ‿ᴗ▙                        ▝▀█▙▖#43dc6c46"
+   ]
+  },
+  {
+   "at": 446000,
+   "layoutSig": "[80,[[\"g:id4+id6\",41,6,[0,2],[0,2]],[\"i:id7\",71,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-4.png@41|crab/sleep-left-4.png@42",
+    "dog/sit-left-9.png@71"
+   ],
+   "blocks": [
+    "968769be",
+    "1cea9276"
+   ],
+   "strip": [
+    "                                         ▞z▖▖▗                         ▄•▌",
+    "                                         ▝▟ᴗ‿ᴗ▙                        ▝▀█▙#0d01e853"
+   ]
+  },
+  {
+   "at": 447000,
+   "layoutSig": "[80,[[\"g:id4+id6\",42,8,[0,2],[0,2]],[\"i:id7\",71,5,[0,2]]]]",
+   "frameKeys": [
+    "cat/walk-right-2.png@45|crab/sleep-left-0.png@42",
+    "dog/sit-left-1.png@71"
+   ],
+   "blocks": [
+    "f44c22d8",
+    "1cea9276"
+   ],
+   "strip": [
+    "                                          z▖ ▗  ▖▗                     ▄•▌",
+    "                                          ▟ᴗ‿ᴗ▙▜••                     ▝▀█▙#8e913e6f"
+   ]
+  },
+  {
+   "at": 448000,
+   "layoutSig": "[80,[[\"i:id6\",42,5,[0,2]],[\"i:id4\",49,5,[0,2]],[\"i:id7\",68,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-2.png@42",
+    "cat/walk-right-0.png@49",
+    "dog/walk-left-3.png@68"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "f56c38ba",
+    "8cd67490"
+   ],
+   "strip": [
+    "                                          z▖ ▗   ▚  ▖▗              ▄•▌ ▌",
+    "                                          ▟ᴗ‿ᴗ▙  ▝▛▜••              ▝▀▛▀▜#aee8f73f"
+   ]
+  },
+  {
+   "at": 449000,
+   "layoutSig": "[80,[[\"i:id6\",42,5,[0,2]],[\"i:id4\",49,5,[0,2]],[\"i:id7\",64,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-4.png@42",
+    "cat/sit-right-3.png@49",
+    "dog/walk-left-3.png@64"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "6f9aeae9",
+    "8cd67490"
+   ],
+   "strip": [
+    "                                          z▖ ▗      ▙▟          ▄•▌ ▌",
+    "                                          ▟ᴗ‿ᴗ▙  ▗▟█••          ▝▀▛▀▜#c95169f6"
+   ]
+  },
+  {
+   "at": 450000,
+   "layoutSig": "[80,[[\"i:id6\",42,5,[0,2]],[\"i:id4\",49,5,[0,2]],[\"i:id7\",60,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-0.png@42",
+    "cat/sit-right-7.png@49",
+    "dog/walk-left-3.png@60"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "6f9aeae9",
+    "8cd67490"
+   ],
+   "strip": [
+    "                                          z▖ ▗      ▙▟      ▄•▌ ▌",
+    "                                          ▟ᴗ‿ᴗ▙  ▗▟█••      ▝▀▛▀▜#ac6476c6"
+   ]
+  },
+  {
+   "at": 451000,
+   "layoutSig": "[80,[[\"i:id6\",42,5,[0,2]],[\"i:id4\",49,5,[0,2]],[\"i:id7\",58,5,[0,2]]]]",
+   "frameKeys": [
+    "crab/sleep-left-2.png@42",
+    "cat/sit-right-11.png@49",
+    "dog/sit-left-1.png@58"
+   ],
+   "blocks": [
+    "e537d0c3",
+    "6f9aeae9",
+    "1cea9276"
+   ],
+   "strip": [
+    "                                          z▖ ▗      ▙▟    ▄•▌",
+    "                                          ▟ᴗ‿ᴗ▙  ▗▟█••    ▝▀█▙#1c283fbe"
+   ]
+  }
+ ],
+ "art": {
+  "cat/walk-left-0.png": "▖▗  ▞/••▛▜▘#329def55",
+  "cat/walk-left-1.png": "▖▗  ▞/••▛▜▘#329def55",
+  "cat/walk-left-2.png": "▖▗  ▞/••▛▜▘#329def55",
+  "cat/walk-left-3.png": "▖▗  ▚/••▜▛▘#0b61df37",
+  "cat/walk-left-4.png": "▖▗  ▚/••▜▛▘#0b61df37",
+  "cat/walk-left-5.png": "▖▗  ▚/••▜▛▘#0b61df37",
+  "cat/walk-right-0.png": "▚  ▖▗/▝▛▜••#f56c38ba",
+  "cat/walk-right-1.png": "▚  ▖▗/▝▛▜••#f56c38ba",
+  "cat/walk-right-2.png": "▚  ▖▗/▝▛▜••#f56c38ba",
+  "cat/walk-right-3.png": "▞  ▖▗/▝▜▛••#0e1dcd1c",
+  "cat/walk-right-4.png": "▞  ▖▗/▝▜▛••#0e1dcd1c",
+  "cat/walk-right-5.png": "▞  ▖▗/▝▜▛••#0e1dcd1c",
+  "cat/sit-left-0.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-1.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-2.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-3.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-4.png": "▙▟  ▖/••█▙▌#f862f0da",
+  "cat/sit-left-5.png": "▙▟  ▖/••█▙▌#f862f0da",
+  "cat/sit-left-6.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-7.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-8.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-9.png": "▙▟/--█▙▖#a717ce92",
+  "cat/sit-left-10.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-left-11.png": "▙▟/••█▙▖#47d60f24",
+  "cat/sit-right-0.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-1.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-2.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-3.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-4.png": "▗  ▙▟/▐▟█••#f43adba5",
+  "cat/sit-right-5.png": "▗  ▙▟/▐▟█••#f43adba5",
+  "cat/sit-right-6.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-7.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-8.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-9.png": "   ▙▟/▗▟█--#12c484cb",
+  "cat/sit-right-10.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sit-right-11.png": "   ▙▟/▗▟█••#6f9aeae9",
+  "cat/sleep-left-0.png": "▖▗Zz/--▆▅▂#2d7798a9",
+  "cat/sleep-left-1.png": "▖▗Zz/--▆▅▂#2d7798a9",
+  "cat/sleep-left-2.png": "▖▗Zz/--▆▅▂#2d7798a9",
+  "cat/sleep-left-3.png": "▖▗Zz/--▆▅▂#2d7798a9",
+  "cat/sleep-left-4.png": "▖▗Zz/--▆▅▂#2d7798a9",
+  "cat/sleep-left-5.png": "▖▗Zz/--▆▅▂#2d7798a9",
+  "cat/sleep-right-0.png": " zZ▖▗/▂▅▆--#6654ce6b",
+  "cat/sleep-right-1.png": " zZ▖▗/▂▅▆--#6654ce6b",
+  "cat/sleep-right-2.png": " zZ▖▗/▂▅▆--#6654ce6b",
+  "cat/sleep-right-3.png": " zZ▖▗/▂▅▆--#6654ce6b",
+  "cat/sleep-right-4.png": " zZ▖▗/▂▅▆--#6654ce6b",
+  "cat/sleep-right-5.png": " zZ▖▗/▂▅▆--#6654ce6b",
+  "cat/play-left-0.png": "▖▗ ▙▖/••▛█▘#95c466b2",
+  "cat/play-left-1.png": "▖▗ ▙▖/••▛█▘#95c466b2",
+  "cat/play-left-2.png": "▖▗ ▟▗/••█▛▘#8f157f87",
+  "cat/play-left-3.png": "▖▗ ▟▗/••█▛▘#8f157f87",
+  "cat/play-left-4.png": "▖▗ ▙▖/••▛█▘#95c466b2",
+  "cat/play-left-5.png": "▖▗ ▙▖/••▛█▘#95c466b2",
+  "cat/play-left-6.png": "▖▗ ▟▗/••█▛▘#8f157f87",
+  "cat/play-left-7.png": "▖▗ ▟▗/••█▛▘#8f157f87",
+  "cat/play-right-0.png": "▗▟ ▖▗/▝█▜••#ff4d19d1",
+  "cat/play-right-1.png": "▗▟ ▖▗/▝█▜••#ff4d19d1",
+  "cat/play-right-2.png": "▖▙ ▖▗/▝▜█••#6250df76",
+  "cat/play-right-3.png": "▖▙ ▖▗/▝▜█••#6250df76",
+  "cat/play-right-4.png": "▗▟ ▖▗/▝█▜••#ff4d19d1",
+  "cat/play-right-5.png": "▗▟ ▖▗/▝█▜••#ff4d19d1",
+  "cat/play-right-6.png": "▖▙ ▖▗/▝▜█••#6250df76",
+  "cat/play-right-7.png": "▖▙ ▖▗/▝▜█••#6250df76",
+  "duck/walk-left-0.png": "▄•▙▂▗/ ▜█▂▛#8d10937e",
+  "duck/walk-left-1.png": "▄•▙▂▗/ ▜█▂▛#8d10937e",
+  "duck/walk-left-2.png": "▄•▙▂▗/ ▜█▂▛#8d10937e",
+  "duck/walk-left-3.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/walk-left-4.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/walk-left-5.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/walk-right-0.png": "▖▂▟•▄/▜▂█▛#1aabccb7",
+  "duck/walk-right-1.png": "▖▂▟•▄/▜▂█▛#1aabccb7",
+  "duck/walk-right-2.png": "▖▂▟•▄/▜▂█▛#1aabccb7",
+  "duck/walk-right-3.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/walk-right-4.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/walk-right-5.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-left-0.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-1.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-2.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-3.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-4.png": "▄•▙▂▗/ ▜█▄▛#c0f446d4",
+  "duck/sit-left-5.png": "▄•▙▂▗/ ▜█▄▛#c0f446d4",
+  "duck/sit-left-6.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-7.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-8.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-9.png": "▄˘▙▂▂/ ▜█▄▛#fc31b88b",
+  "duck/sit-left-10.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-left-11.png": "▄•▙▂▂/ ▜█▄▛#9e7f3915",
+  "duck/sit-right-0.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-1.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-2.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-3.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-4.png": "▖▂▟•▄/▜▄█▛#27361971",
+  "duck/sit-right-5.png": "▖▂▟•▄/▜▄█▛#27361971",
+  "duck/sit-right-6.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-7.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-8.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-9.png": "▂▂▟˘▄/▜▄█▛#c37ded1b",
+  "duck/sit-right-10.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sit-right-11.png": "▂▂▟•▄/▜▄█▛#97d3674d",
+  "duck/sleep-left-0.png": " ▄▖Zz/▀˘█▂▛#2c67d6d4",
+  "duck/sleep-left-1.png": " ▄▖Zz/▀˘█▂▛#2c67d6d4",
+  "duck/sleep-left-2.png": " ▄▖Zz/▀˘█▂▛#2c67d6d4",
+  "duck/sleep-left-3.png": " ▄▖Zz/▀˘█▂▛#2c67d6d4",
+  "duck/sleep-left-4.png": " ▄▖Zz/▀˘█▂▛#2c67d6d4",
+  "duck/sleep-left-5.png": " ▄▖Zz/▀˘█▂▛#2c67d6d4",
+  "duck/sleep-right-0.png": "zZ▗▄/▜▂█˘▀#a60edbc8",
+  "duck/sleep-right-1.png": "zZ▗▄/▜▂█˘▀#a60edbc8",
+  "duck/sleep-right-2.png": "zZ▗▄/▜▂█˘▀#a60edbc8",
+  "duck/sleep-right-3.png": "zZ▗▄/▜▂█˘▀#a60edbc8",
+  "duck/sleep-right-4.png": "zZ▗▄/▜▂█˘▀#a60edbc8",
+  "duck/sleep-right-5.png": "zZ▗▄/▜▂█˘▀#a60edbc8",
+  "duck/play-left-0.png": "▄•▙▂▗/ ▜█▂▛#8d10937e",
+  "duck/play-left-1.png": "▄•▙▂▗/ ▜█▂▛#8d10937e",
+  "duck/play-left-2.png": "  ▖▂▗/▀•█▂▛#c59d2617",
+  "duck/play-left-3.png": "  ▖▂▗/▀•█▂▛#c59d2617",
+  "duck/play-left-4.png": "▄•▙▂▗/ ▜█▂▛#8d10937e",
+  "duck/play-left-5.png": "▄•▙▂▗/ ▜█▂▛#8d10937e",
+  "duck/play-left-6.png": "  ▖▂▗/▀•█▂▛#c59d2617",
+  "duck/play-left-7.png": "  ▖▂▗/▀•█▂▛#c59d2617",
+  "duck/play-right-0.png": "▖▂▟•▄/▜▂█▛#1aabccb7",
+  "duck/play-right-1.png": "▖▂▟•▄/▜▂█▛#1aabccb7",
+  "duck/play-right-2.png": "▖▂▗/▜▂█•▀#c46ed3d2",
+  "duck/play-right-3.png": "▖▂▗/▜▂█•▀#c46ed3d2",
+  "duck/play-right-4.png": "▖▂▟•▄/▜▂█▛#1aabccb7",
+  "duck/play-right-5.png": "▖▂▟•▄/▜▂█▛#1aabccb7",
+  "duck/play-right-6.png": "▖▂▗/▜▂█•▀#c46ed3d2",
+  "duck/play-right-7.png": "▖▂▗/▜▂█•▀#c46ed3d2",
+  "crab/walk-left-0.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/walk-left-1.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/walk-left-2.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/walk-left-3.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/walk-right-0.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/walk-right-1.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/walk-right-2.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/walk-right-3.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/sit-left-0.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-1.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-2.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-3.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-4.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/sit-left-5.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/sit-left-6.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-7.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-8.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-9.png": "▙- -▟/▞ ‿ ▚#616c5c0b",
+  "crab/sit-left-10.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-left-11.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-0.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-1.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-2.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-3.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-4.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/sit-right-5.png": "▛ʘ ʘ▜/▚ ‿ ▞#875c4fa2",
+  "crab/sit-right-6.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-7.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-8.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-9.png": "▙- -▟/▞ ‿ ▚#616c5c0b",
+  "crab/sit-right-10.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sit-right-11.png": "▙ʘ ʘ▟/▞ ‿ ▚#28b60cef",
+  "crab/sleep-left-0.png": "z▖ ▗/▟ᴗ‿ᴗ▙#e537d0c3",
+  "crab/sleep-left-1.png": "z▖ ▗/▟ᴗ‿ᴗ▙#e537d0c3",
+  "crab/sleep-left-2.png": "z▖ ▗/▟ᴗ‿ᴗ▙#e537d0c3",
+  "crab/sleep-left-3.png": "z▖ ▗/▟ᴗ‿ᴗ▙#e537d0c3",
+  "crab/sleep-left-4.png": "z▖ ▗/▟ᴗ‿ᴗ▙#e537d0c3",
+  "crab/sleep-left-5.png": "z▖ ▗/▟ᴗ‿ᴗ▙#e537d0c3",
+  "crab/sleep-right-0.png": " ▖ ▗z/▟ᴗ‿ᴗ▙#d20517df",
+  "crab/sleep-right-1.png": " ▖ ▗z/▟ᴗ‿ᴗ▙#d20517df",
+  "crab/sleep-right-2.png": " ▖ ▗z/▟ᴗ‿ᴗ▙#d20517df",
+  "crab/sleep-right-3.png": " ▖ ▗z/▟ᴗ‿ᴗ▙#d20517df",
+  "crab/sleep-right-4.png": " ▖ ▗z/▟ᴗ‿ᴗ▙#d20517df",
+  "crab/sleep-right-5.png": " ▖ ▗z/▟ᴗ‿ᴗ▙#d20517df",
+  "crab/play-left-0.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "crab/play-left-1.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "crab/play-left-2.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-left-3.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-left-4.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "crab/play-left-5.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "crab/play-left-6.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-left-7.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-right-0.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-right-1.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-right-2.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "crab/play-right-3.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "crab/play-right-4.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-right-5.png": "▙ʘ ʘ▗/▞ ‿ ▜#fd43723d",
+  "crab/play-right-6.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "crab/play-right-7.png": "▖ʘ ʘ▟/▛ ‿ ▚#958b6397",
+  "dog/walk-left-0.png": "▄•▌ ▖/▝▀▜▀▛#7858bb9a",
+  "dog/walk-left-1.png": "▄•▌ ▖/▝▀▜▀▛#7858bb9a",
+  "dog/walk-left-2.png": "▄•▌ ▖/▝▀▜▀▛#7858bb9a",
+  "dog/walk-left-3.png": "▄•▌ ▌/▝▀▛▀▜#8cd67490",
+  "dog/walk-left-4.png": "▄•▌ ▌/▝▀▛▀▜#8cd67490",
+  "dog/walk-left-5.png": "▄•▌ ▌/▝▀▛▀▜#8cd67490",
+  "dog/walk-right-0.png": "▗ ▐•▄/▜▀▛▀▘#19375520",
+  "dog/walk-right-1.png": "▗ ▐•▄/▜▀▛▀▘#19375520",
+  "dog/walk-right-2.png": "▗ ▐•▄/▜▀▛▀▘#19375520",
+  "dog/walk-right-3.png": "▐ ▐•▄/▛▀▜▀▘#82fb7e37",
+  "dog/walk-right-4.png": "▐ ▐•▄/▛▀▜▀▘#82fb7e37",
+  "dog/walk-right-5.png": "▐ ▐•▄/▛▀▜▀▘#82fb7e37",
+  "dog/sit-left-0.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-1.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-2.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-3.png": "▄-▌/▝▀█▙#5ebbf60b",
+  "dog/sit-left-4.png": "▄•▌/▝▀█▙▖#e99d4d0b",
+  "dog/sit-left-5.png": "▄•▌/▝▀█▙▖#e99d4d0b",
+  "dog/sit-left-6.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-7.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-8.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-9.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-10.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-left-11.png": "▄•▌/▝▀█▙#1cea9276",
+  "dog/sit-right-0.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-1.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-2.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-3.png": "  ▐-▄/ ▟█▀▘#250732b2",
+  "dog/sit-right-4.png": "  ▐•▄/▗▟█▀▘#7343ae45",
+  "dog/sit-right-5.png": "  ▐•▄/▗▟█▀▘#7343ae45",
+  "dog/sit-right-6.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-7.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-8.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-9.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-10.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sit-right-11.png": "  ▐•▄/ ▟█▀▘#0c876143",
+  "dog/sleep-left-0.png": "z ▖▗/-▆▆▆▂#d76e4ca1",
+  "dog/sleep-left-1.png": "z ▖▗/-▆▆▆▂#d76e4ca1",
+  "dog/sleep-left-2.png": "z ▖▗/-▆▆▆▂#d76e4ca1",
+  "dog/sleep-left-3.png": "z ▖▗/-▆▆▆▂#d76e4ca1",
+  "dog/sleep-left-4.png": "z ▖▗/-▆▆▆▂#d76e4ca1",
+  "dog/sleep-left-5.png": "z ▖▗/-▆▆▆▂#d76e4ca1",
+  "dog/sleep-right-0.png": " ▖▗ z/▂▆▆▆-#333d40af",
+  "dog/sleep-right-1.png": " ▖▗ z/▂▆▆▆-#333d40af",
+  "dog/sleep-right-2.png": " ▖▗ z/▂▆▆▆-#333d40af",
+  "dog/sleep-right-3.png": " ▖▗ z/▂▆▆▆-#333d40af",
+  "dog/sleep-right-4.png": " ▖▗ z/▂▆▆▆-#333d40af",
+  "dog/sleep-right-5.png": " ▖▗ z/▂▆▆▆-#333d40af",
+  "dog/play-left-0.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-1.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-2.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-3.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-4.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-left-5.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-left-6.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-left-7.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-left-8.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-9.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-10.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-11.png": "   ▄▚/▀•▌█#fa9dc278",
+  "dog/play-left-12.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-left-13.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-left-14.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-left-15.png": "▄•▄▄▄/▝▘  ▀#4c2f9a53",
+  "dog/play-right-0.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-1.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-2.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-3.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-4.png": "▄▄▄•▄/▀  ▝▘#0cf57011",
+  "dog/play-right-5.png": "▄▄▄•▄/▀  ▝▘#0cf57011",
+  "dog/play-right-6.png": "▄▄▄•▄/▀  ▝▘#0cf57011",
+  "dog/play-right-7.png": "▄▄▄•▄/▀  ▝▘#0cf57011",
+  "dog/play-right-8.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-9.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-10.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-11.png": "▞▄/ █▐•▀#566e7024",
+  "dog/play-right-12.png": "▄▄▄•▄/▀  ▝▘#0cf57011",
+  "dog/play-right-13.png": "▄▄▄•▄/▀  ▝▘#0cf57011",
+  "dog/play-right-14.png": "▄▄▄•▄/▀  ▝▘#0cf57011",
+  "dog/play-right-15.png": "▄▄▄•▄/▀  ▝▘#0cf57011"
+ }
+}
