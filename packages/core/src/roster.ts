@@ -1,6 +1,6 @@
 import { MAX_NAME_LENGTH } from './commands';
 import { FALLBACK_EMOJI, parseLibraryId, type PackId } from './pack';
-import type { Shelf } from './shelf';
+import type { PackChoice, Shelf } from './shelf';
 import {
   MAX_PETS,
   PET_KINDS,
@@ -163,7 +163,7 @@ const namesOf = (roster: Roster): string =>
 
 export type AddPick = {
   readonly type: 'add';
-  readonly from: readonly PackId[];
+  readonly from: PackChoice;
   readonly name: string | null;
 };
 
@@ -190,7 +190,7 @@ export const applyCommand = (
       }
       const pet: RosterPet = {
         id: newId(),
-        pack: cmd.from.length > 1 ? pick(cmd.from, rng) : cmd.from[0]!,
+        pack: cmd.from.length > 1 ? pick(cmd.from, rng) : cmd.from[0],
         name,
       };
       return {

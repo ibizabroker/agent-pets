@@ -1389,17 +1389,20 @@ var STARTER_SHELF = {
   packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack]))
 };
 var isStarter = (id) => PET_KINDS.some((kind) => kind === id);
+var choiceOf = (ids) => {
+  const [first, ...rest] = ids;
+  return first === undefined ? null : [first, ...rest];
+};
 var resolveAdd = (shelf, what) => {
   const packs = [...shelf.packs.values()];
   if (what === null) {
-    return packs.map((pack) => pack.id);
+    return choiceOf(packs.map((pack) => pack.id));
   }
   const named = packs.find((pack) => pack.id === what);
   if (named && !isStarter(named.id)) {
     return [named.id];
   }
-  const ids = packs.filter((pack) => pack.species === what).map((pack) => pack.id);
-  return ids.length === 0 ? null : ids;
+  return choiceOf(packs.filter((pack) => pack.species === what).map((pack) => pack.id));
 };
 var addChoices = (shelf) => {
   const packs = [...shelf.packs.values()];
@@ -1464,16 +1467,25 @@ var createPetRuntime = (io, surface) => {
       if (cmd.type === "help") {
         return { kind: "log", lines: helpOf(surface) };
       }
-      const current = await readRoster();
-      const from = cmd.type === "add" ? resolveAdd(shelf, cmd.what) : [];
-      if (from === null) {
-        return {
-          kind: "log",
-          lines: [`Pick a kind: ${addChoices(shelf).join(", ")}.`, ...usageOf(surface).split(`
-`)]
-        };
+      let applied;
+      if (cmd.type === "add") {
+        const from = resolveAdd(shelf, cmd.what);
+        if (from === null) {
+          return {
+            kind: "log",
+            lines: [
+              `Pick a kind: ${addChoices(shelf).join(", ")}.`,
+              ...usageOf(surface).split(`
+`)
+            ]
+          };
+        }
+        applied = { type: "add", from, name: cmd.name };
+      } else {
+        applied = cmd;
       }
-      const { roster, reply } = applyCommand(current, cmd.type === "add" ? { type: "add", from, name: cmd.name } : cmd, shelf, io.newId, io.rng);
+      const current = await readRoster();
+      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng);
       if (roster !== current) {
         await writeRoster(roster);
       }

@@ -91,21 +91,24 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       if (cmd.type === 'help') {
         return { kind: 'log', lines: helpOf(surface) };
       }
-      const current = await readRoster();
-      const from = cmd.type === 'add' ? resolveAdd(shelf, cmd.what) : [];
-      if (from === null) {
-        return {
-          kind: 'log',
-          lines: [`Pick a kind: ${addChoices(shelf).join(', ')}.`, ...usageOf(surface).split('\n')],
-        };
+      let applied: Parameters<typeof applyCommand>[1];
+      if (cmd.type === 'add') {
+        const from = resolveAdd(shelf, cmd.what);
+        if (from === null) {
+          return {
+            kind: 'log',
+            lines: [
+              `Pick a kind: ${addChoices(shelf).join(', ')}.`,
+              ...usageOf(surface).split('\n'),
+            ],
+          };
+        }
+        applied = { type: 'add', from, name: cmd.name };
+      } else {
+        applied = cmd;
       }
-      const { roster, reply } = applyCommand(
-        current,
-        cmd.type === 'add' ? { type: 'add', from, name: cmd.name } : cmd,
-        shelf,
-        io.newId,
-        io.rng,
-      );
+      const current = await readRoster();
+      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng);
       if (roster !== current) {
         await writeRoster(roster);
       }

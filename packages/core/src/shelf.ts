@@ -8,19 +8,25 @@ export const STARTER_SHELF: Shelf = {
   packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack])),
 };
 
+export type PackChoice = readonly [PackId, ...PackId[]];
+
 const isStarter = (id: PackId): boolean => PET_KINDS.some((kind) => kind === id);
 
-export const resolveAdd = (shelf: Shelf, what: string | null): readonly PackId[] | null => {
+const choiceOf = (ids: readonly PackId[]): PackChoice | null => {
+  const [first, ...rest] = ids;
+  return first === undefined ? null : [first, ...rest];
+};
+
+export const resolveAdd = (shelf: Shelf, what: string | null): PackChoice | null => {
   const packs = [...shelf.packs.values()];
   if (what === null) {
-    return packs.map((pack) => pack.id);
+    return choiceOf(packs.map((pack) => pack.id));
   }
   const named = packs.find((pack) => pack.id === what);
   if (named && !isStarter(named.id)) {
     return [named.id];
   }
-  const ids = packs.filter((pack) => pack.species === what).map((pack) => pack.id);
-  return ids.length === 0 ? null : ids;
+  return choiceOf(packs.filter((pack) => pack.species === what).map((pack) => pack.id));
 };
 
 export const addChoices = (shelf: Shelf): readonly string[] => {
