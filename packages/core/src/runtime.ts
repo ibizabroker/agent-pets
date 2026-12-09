@@ -7,7 +7,7 @@ import {
   serializeRoster,
   type Reply,
 } from './roster';
-import type { ArtManifest, PetCommand, PetId, Rng, Roster, WorldEvent } from './types';
+import type { ArtManifest, PetCommand, RosterId, Rng, Roster, WorldEvent } from './types';
 import { planDrawing } from './drawing';
 import { createWorld, step } from './world';
 
@@ -27,7 +27,7 @@ export type RuntimeIO = {
   mtimeMs(path: string): Promise<number | null>;
   now(): number;
   rng: Rng;
-  newId(): PetId;
+  newId(): RosterId;
   rosterPath: string;
 };
 

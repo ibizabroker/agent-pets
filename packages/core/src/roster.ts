@@ -4,7 +4,7 @@ import {
   MAX_PETS,
   PET_KINDS,
   type PetCommand,
-  type PetId,
+  type RosterId,
   type PetKind,
   type Rng,
   type Roster,
@@ -104,7 +104,7 @@ export const parseRoster = (json: unknown): Roster => {
       }
       seenIds.add(id);
       seenNames.add(name.toLowerCase());
-      pets.push({ id: id as PetId, kind, name });
+      pets.push({ id: id as RosterId, kind, name });
     }
   }
   return { version: 1, hidden: raw.hidden === true, pets };
@@ -131,7 +131,7 @@ export const randomName = (roster: Roster, rng: Rng): string => {
   }
 };
 
-export const firstRunRoster = (newId: () => PetId, rng: Rng): Roster => ({
+export const firstRunRoster = (newId: () => RosterId, rng: Rng): Roster => ({
   ...EMPTY_ROSTER,
   pets: [{ id: newId(), kind: pick(PET_KINDS, rng), name: randomName(EMPTY_ROSTER, rng) }],
 });
@@ -152,7 +152,7 @@ const namesOf = (roster: Roster): string =>
 export const applyCommand = (
   roster: Roster,
   cmd: Exclude<PetCommand, { type: 'help' }>,
-  newId: () => PetId,
+  newId: () => RosterId,
   rng: Rng,
 ): { roster: Roster; reply: Reply } => {
   const fail = (message: string) => ({ roster, reply: log(message) });

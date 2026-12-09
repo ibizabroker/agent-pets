@@ -2,9 +2,10 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname } from 'node:path';
 import { rosterPathFor, type Harness, type RuntimeIO } from './runtime';
-import type { PetId } from './types';
+import type { RosterId } from './types';
 
-const newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as PetId;
+const newId = () =>
+  `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as RosterId;
 
 const isMissing = (err: unknown) => (err as NodeJS.ErrnoException).code === 'ENOENT';
 

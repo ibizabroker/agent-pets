@@ -7,7 +7,7 @@ import {
   createWorld,
   scene,
   type ArtManifest,
-  type PetId,
+  type RosterId,
   type PetKind,
   type Pose,
 } from '@agent-pets/core';
@@ -76,7 +76,7 @@ const shownFrames = (kind: PetKind, tickPhaseMs: number): number[] => {
     ...createWorld(0, 80),
     pets: [
       {
-        id: 'p' as PetId,
+        id: 'p' as RosterId,
         kind,
         name: kind,
         x: 0,

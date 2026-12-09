@@ -1,6 +1,6 @@
 import {
   serializeRoster,
-  type PetId,
+  type RosterId,
   type Rng,
   type Roster,
   type RuntimeIO,
@@ -12,9 +12,9 @@ export const STARTER_ROSTER: Roster = {
   version: 1,
   hidden: false,
   pets: [
-    { id: 'mochi' as PetId, kind: 'cat', name: 'Mochi' },
-    { id: 'noodle' as PetId, kind: 'dog', name: 'Noodle' },
-    { id: 'squeaky' as PetId, kind: 'duck', name: 'Squeaky' },
+    { id: 'mochi' as RosterId, kind: 'cat', name: 'Mochi' },
+    { id: 'noodle' as RosterId, kind: 'dog', name: 'Noodle' },
+    { id: 'squeaky' as RosterId, kind: 'duck', name: 'Squeaky' },
   ],
 };
 
@@ -42,7 +42,7 @@ export const memoryIO = ({
     mtimeMs: async (path) => mtimes.get(path) ?? null,
     now,
     rng,
-    newId: () => `pet${++ids}` as PetId,
+    newId: () => `pet${++ids}` as RosterId,
     rosterPath: ROSTER_PATH,
   };
 };

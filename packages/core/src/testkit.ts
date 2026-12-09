@@ -1,4 +1,13 @@
-import type { ArtManifest, PetId, PetKind, PetArt, Rng, Roster, World, WorldEvent } from './types';
+import type {
+  ArtManifest,
+  RosterId,
+  PetKind,
+  PetArt,
+  Rng,
+  Roster,
+  World,
+  WorldEvent,
+} from './types';
 import { PET_KINDS } from './types';
 import type { RuntimeIO } from './runtime';
 import { createWorld, step } from './world';
@@ -36,7 +45,7 @@ export const testArt: ArtManifest = {
 export const roster = (...pets: [string, PetKind, string][]): Roster => ({
   version: 1,
   hidden: false,
-  pets: pets.map(([id, kind, name]) => ({ id: id as PetId, kind, name })),
+  pets: pets.map(([id, kind, name]) => ({ id: id as RosterId, kind, name })),
 });
 
 export const run = (world: World, ms: number, rng: Rng, onTick?: (w: World) => void): World => {
@@ -67,7 +76,7 @@ export const fakeIO = (files: Record<string, string> = {}, rng: Rng = seeded(1))
     mtimeMs: async (path) => mtimes.get(path) ?? null,
     now: () => clock,
     rng,
-    newId: () => `id${++ids}` as PetId,
+    newId: () => `id${++ids}` as RosterId,
     rosterPath: '/home/.agent-pets/pets.json',
   };
   return {
