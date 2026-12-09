@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { CELL_ART, mirrorFrame, type CellFrame } from './cells';
-import { cellsOf, type Pack } from './pack';
+import { cellsOf } from './pack';
 import { STARTER_SHELF } from './shelf';
-import { PET_KINDS, type PetKind } from './types';
+import { starterOf } from './starters';
+import { PET_KINDS } from './types';
 
-const packOf = (kind: PetKind) => STARTER_SHELF.packs.get(kind) as Pack;
+const packOf = starterOf;
 
 describe('the starter shelf', () => {
   test('holds the four starters in kind order', () => {

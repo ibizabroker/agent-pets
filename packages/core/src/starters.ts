@@ -26,7 +26,7 @@ export const mapPoses = <A, B>(
 const mirroredPoses = (right: PoseCells): PoseCells =>
   mapPoses(right, (frames) => frames.map(mirrorFrame));
 
-const starterPack = (kind: PetKind): Pack => ({
+const buildStarter = (kind: PetKind): Pack => ({
   id: kind,
   species: kind as Species,
   name: kind[0]!.toUpperCase() + kind.slice(1),
@@ -38,4 +38,13 @@ const starterPack = (kind: PetKind): Pack => ({
   behavior: { walkSpeed: WALK_SPEED, play: true },
 });
 
-export const STARTER_PACKS: readonly Pack[] = PET_KINDS.map(starterPack);
+const STARTERS: Readonly<Record<PetKind, Pack>> = {
+  cat: buildStarter('cat'),
+  duck: buildStarter('duck'),
+  crab: buildStarter('crab'),
+  dog: buildStarter('dog'),
+};
+
+export const starterOf = (kind: PetKind): Pack => STARTERS[kind];
+
+export const STARTER_PACKS: readonly Pack[] = PET_KINDS.map(starterOf);
