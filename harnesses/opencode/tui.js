@@ -1540,6 +1540,8 @@ var runPet = async (runtime, input) => {
   return runtime.command(cmd);
 };
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
+// ../../packages/core/src/library.ts
+var MAX_PACK_BYTES = 2 * 1024 * 1024;
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join2 } from "path";

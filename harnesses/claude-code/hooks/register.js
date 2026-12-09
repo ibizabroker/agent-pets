@@ -1549,6 +1549,8 @@ var createPetRuntime = (io, surface) => {
 };
 // packages/core/src/pet.ts
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
+// packages/core/src/library.ts
+var MAX_PACK_BYTES = 2 * 1024 * 1024;
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var SURFACE2 = CLAUDE_CODE_SURFACE;
