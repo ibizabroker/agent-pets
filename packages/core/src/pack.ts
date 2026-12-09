@@ -1,5 +1,5 @@
 import type { CellFrame } from './cells';
-import type { Facing, PetKind, Pose, PoseFrames } from './types';
+import type { PetKind, Pose, PoseFrames } from './types';
 
 export type Species = string & { readonly __brand: 'Species' };
 export type LibraryId = string & { readonly __brand: 'LibraryId' };
@@ -18,10 +18,8 @@ export type Behavior = { readonly walkSpeed: number; readonly play: boolean };
 
 export type SheetHandle = string & { readonly __brand: 'SheetHandle' };
 
-export type FrameKeys = Readonly<Record<Facing, Readonly<Record<Pose, readonly string[]>>>>;
-
 export type Pictures =
-  | { readonly from: 'files'; readonly keys: FrameKeys }
+  | { readonly from: 'files' }
   | {
       readonly from: 'sheet';
       readonly sheet: SheetHandle;
