@@ -66,6 +66,16 @@ describe('siteLibraryIO', () => {
     expect(runtime.choices('adopt')).toEqual(['cat-1', 'cat-2', 'cat-3']);
   });
 
+  test('tells a listener once the ids are ready, so a menu can ask again', async () => {
+    const { runtime, library } = setup();
+    await runtime.start();
+    const idsWhenTold = new Promise<readonly string[]>((resolve) => {
+      library.onIndexed(() => resolve(runtime.choices('adopt')));
+    });
+    expect(runtime.choices('adopt')).toEqual([]);
+    expect(await idsWhenTold).toEqual(['cat-1', 'cat-2', 'cat-3']);
+  });
+
   test('draws the adopted pet from the kept sheet', async () => {
     const { runtime, say } = setup();
     await runtime.start();

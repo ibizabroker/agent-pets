@@ -67,6 +67,9 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
     const prompt = createPrompt({
       bounds: regions.screen,
       choices: runtime.choices,
+      warm: () => {
+        runtime.choices('adopt');
+      },
       submit: async (text) => {
         entries.push(...(await session.submit(text)).map((entry) => show(entry, 'live')));
         for (const { element } of entries.splice(0, Math.max(0, entries.length - MAX_ENTRIES))) {
@@ -99,7 +102,7 @@ export const mountTerminal = (regions: TerminalRegions, site: Site): void => {
   };
 
   mount(site.state().harness);
-  runtime.choices('adopt');
+  library.onIndexed(() => tabs.forEach(({ prompt }) => prompt.refresh()));
   mountDrawModeToggle(regions.drawModeToggle, site);
   mountChips(regions.chips, site);
   regions.blocksNote.hidden = site.state().drawMode !== 'blocks';

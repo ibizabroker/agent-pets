@@ -4,6 +4,7 @@ type PromptOptions = {
   readonly choices: (verb: string) => readonly string[];
   readonly submit: (text: string) => Promise<void>;
   readonly bounds: HTMLElement;
+  readonly warm: () => void;
 };
 
 const MENU_ID = 'pet-completions';
@@ -14,7 +15,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string) =>
   return element;
 };
 
-export const createPrompt = ({ choices, submit, bounds }: PromptOptions) => {
+export const createPrompt = ({ choices, submit, bounds, warm }: PromptOptions) => {
   const form = el('form', 'prompt');
   const row = el('div', 'prompt-row');
   const input = el('input', 'prompt-input');
@@ -111,6 +112,9 @@ export const createPrompt = ({ choices, submit, bounds }: PromptOptions) => {
 
   input.addEventListener('input', () => {
     selected = -1;
+    if (/^\/pet a/i.test(input.value)) {
+      warm();
+    }
     render();
   });
   const close = () => {
@@ -122,7 +126,10 @@ export const createPrompt = ({ choices, submit, bounds }: PromptOptions) => {
   };
 
   input.addEventListener('blur', close);
-  input.addEventListener('focus', render);
+  input.addEventListener('focus', () => {
+    warm();
+    render();
+  });
   input.addEventListener('keydown', (event) => {
     const open = options.length > 0;
     const key = event.key;
@@ -158,6 +165,11 @@ export const createPrompt = ({ choices, submit, bounds }: PromptOptions) => {
 
   return {
     element: form,
+    refresh: () => {
+      if (document.activeElement === input) {
+        render();
+      }
+    },
     placeholder: (text: string) => {
       input.placeholder = text;
     },
