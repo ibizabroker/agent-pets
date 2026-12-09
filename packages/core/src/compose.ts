@@ -1,7 +1,7 @@
 import { BALL_CELL, CELL_COLUMNS, CELL_ROWS, type CellFrame } from './cells';
-import { cellsOf, type Pack, type Picture } from './pack';
+import { cellsOf, pictureKey, pictureOf, type Pack, type Picture } from './pack';
 import type { Bitmap } from './png';
-import { BALL_PATH, framePath, type Scene } from './types';
+import { BALL_PATH, type Scene } from './types';
 
 type PlacedItem = {
   readonly id: string;
@@ -123,15 +123,14 @@ export const flatten = (bitmap: Bitmap, background: Rgb): Bitmap => {
 
 export const placeScene = (scene: Scene): Placed[] => {
   const pets = scene.pets.map((p): PlacedPet => {
-    const file = framePath(p.pack.id, p.pose, p.facing, p.frame);
     return {
       id: p.id,
       column: p.column,
       columns: CELL_COLUMNS,
       top: 0,
       rows: CELL_ROWS,
-      file,
-      picture: { from: 'file', path: file },
+      file: pictureKey(p.pack, p.pose, p.facing, p.frame),
+      picture: pictureOf(p.pack, p.pose, p.facing, p.frame),
       cells: cellsOf(p.pack, p.pose, p.facing, p.frame),
       pack: p.pack,
     };

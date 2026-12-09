@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { CELL_ART, mirrorFrame, type CellFrame } from './cells';
-import { cellsOf } from './pack';
+import { cellsOf, FRAME, pictureKey, pictureOf, type Pack, type SheetHandle } from './pack';
 import { STARTER_SHELF } from './shelf';
 import { starterOf } from './starters';
-import { PET_KINDS } from './types';
+import { framePath, PET_KINDS, POSES, type Facing } from './types';
 
 const packOf = starterOf;
 
@@ -40,5 +40,73 @@ describe('cellsOf', () => {
     const beats = shown.filter((frame, i) => i === 0 || frame !== shown[i - 1]);
     expect(beats).toHaveLength(4);
     expect(new Set(beats).size).toBe(2);
+  });
+});
+
+const sheetPack = (facing: 'right' | 'both'): Pack => ({
+  ...starterOf('cat'),
+  id: 'cat-2' as Pack['id'],
+  version: 3,
+  pictures: {
+    from: 'sheet',
+    sheet: 'sheet-2' as SheetHandle,
+    facing,
+    width: 600,
+    height: facing === 'both' ? 8 * 84 : 4 * 84,
+  },
+});
+
+describe('pictureOf', () => {
+  test.each(PET_KINDS)('a starter %s keeps its frame file path', (kind) => {
+    for (const pose of POSES) {
+      for (const facing of ['left', 'right'] as const) {
+        const path = framePath(kind, pose, facing, 2);
+        expect(pictureOf(starterOf(kind), pose, facing, 2)).toEqual({ from: 'file', path });
+        expect(pictureKey(starterOf(kind), pose, facing, 2)).toBe(path);
+      }
+    }
+  });
+
+  test('a facing-right pack crops the pose row and mirrors the left-facing walk', () => {
+    const pack = sheetPack('right');
+    expect(pictureOf(pack, 'sit', 'right', 3)).toEqual({
+      from: 'sheet',
+      sheet: 'sheet-2' as SheetHandle,
+      x: 3 * FRAME.width,
+      y: FRAME.height,
+      width: FRAME.width,
+      height: FRAME.height,
+      mirror: false,
+    });
+    expect(pictureOf(pack, 'sit', 'left', 3)).toMatchObject({ y: FRAME.height, mirror: true });
+  });
+
+  test('a sleeping facing-right pack never mirrors, so its Zs read forwards', () => {
+    const pack = sheetPack('right');
+    for (const facing of ['left', 'right'] as const) {
+      expect(pictureOf(pack, 'sleep', facing, 1)).toMatchObject({
+        y: 2 * FRAME.height,
+        mirror: false,
+      });
+    }
+  });
+
+  test('a facing-both pack reads its left rows after the right rows, unmirrored', () => {
+    const pack = sheetPack('both');
+    POSES.forEach((pose, row) => {
+      expect(pictureOf(pack, pose, 'right', 0)).toMatchObject({
+        y: row * FRAME.height,
+        mirror: false,
+      });
+      expect(pictureOf(pack, pose, 'left', 0)).toMatchObject({
+        y: (row + 4) * FRAME.height,
+        mirror: false,
+      });
+    });
+  });
+
+  test('a sheet frame key carries the pack version', () => {
+    const facing: Facing = 'left';
+    expect(pictureKey(sheetPack('right'), 'walk', facing, 1)).toBe('cat-2/walk-left-1.png@3');
   });
 });
