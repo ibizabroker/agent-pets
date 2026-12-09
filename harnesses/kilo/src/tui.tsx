@@ -97,7 +97,7 @@ const tui = async (api: TuiPluginApi) => {
         namespace: 'palette',
         slashName: 'pet',
         run: () =>
-          openPetMenu(api.ui, runtime.names, (input) => void pet(input)),
+          openPetMenu(api.ui, runtime.choices, (input) => void pet(input)),
       },
     ],
   });

@@ -38,17 +38,6 @@ var subcommandsOf = (surface) => [
   })),
   { name: "help", args: "", about: "Show the pet commands." }
 ];
-var firstArgumentChoices = (verb, pets) => {
-  switch (verb.toLowerCase()) {
-    case "add":
-      return PET_KINDS;
-    case "rename":
-    case "remove":
-      return pets;
-    default:
-      return [];
-  }
-};
 var helpOf = (surface) => {
   const commands = offered(surface);
   const width = Math.max(...commands.map((c) => c.usage.length));
@@ -1376,9 +1365,13 @@ var rosterPathFor = (home, harness) => `${home}/.agent-pets/${harness}/pets.json
 var createPetRuntime = (io, surface) => {
   const shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
+  let known = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
   let ticks = 0;
   const dispatch = (event) => {
+    if (event.type === "roster") {
+      known = event.roster;
+    }
     world = step(world, event, io.rng);
   };
   const readRoster = async () => {
@@ -1452,7 +1445,18 @@ var createPetRuntime = (io, surface) => {
       }
     },
     plan: () => planDrawing(world),
-    names: () => world.pets.map((p) => p.name)
+    names: () => world.pets.map((p) => p.name),
+    choices: (verb) => {
+      switch (verb.toLowerCase()) {
+        case "add":
+          return addChoices(shelf);
+        case "rename":
+        case "remove":
+          return known.pets.map((p) => p.name);
+        default:
+          return [];
+      }
+    }
   };
 };
 // ../../packages/core/src/runs.ts
@@ -1546,7 +1550,7 @@ var offerUnlessFinished = (typed, options, word, item) => {
   const items = options.filter((o) => word(o).toLowerCase().startsWith(lower)).map(item);
   return items.length === 0 ? null : items;
 };
-var completionsFor = (prefix, pets) => {
+var completionsFor = (prefix, choices) => {
   const [verb = "", ...rest] = prefix.split(" ");
   if (rest.length === 0) {
     return offerUnlessFinished(verb, SUBCOMMANDS, (sub) => sub.name, (sub) => ({
@@ -1558,12 +1562,12 @@ var completionsFor = (prefix, pets) => {
   if (rest.length > 1) {
     return null;
   }
-  return offerUnlessFinished(rest[0], firstArgumentChoices(verb, pets), (word) => word, (word) => ({ value: `${verb} ${word}`, label: word }));
+  return offerUnlessFinished(rest[0], choices(verb), (word) => word, (word) => ({ value: `${verb} ${word}`, label: word }));
 };
 var registerPet = (pi, current) => {
   pi.registerCommand("pet", {
     description: PET_DESCRIPTION,
-    getArgumentCompletions: (prefix) => completionsFor(prefix, current()?.names() ?? []),
+    getArgumentCompletions: (prefix) => completionsFor(prefix, (verb) => current()?.choices(verb) ?? []),
     handler: async (args, ctx) => {
       const runtime = current();
       if (!runtime) {

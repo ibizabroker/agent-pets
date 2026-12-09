@@ -46,17 +46,6 @@ var subcommandsOf = (surface) => [
   })),
   { name: "help", args: "", about: "Show the pet commands." }
 ];
-var firstArgumentChoices = (verb, pets) => {
-  switch (verb.toLowerCase()) {
-    case "add":
-      return PET_KINDS;
-    case "rename":
-    case "remove":
-      return pets;
-    default:
-      return [];
-  }
-};
 var helpOf = (surface) => {
   const commands = offered(surface);
   const width = Math.max(...commands.map((c) => c.usage.length));
@@ -1397,9 +1386,13 @@ var rosterPathFor = (home, harness) => `${home}/.agent-pets/${harness}/pets.json
 var createPetRuntime = (io, surface) => {
   const shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
+  let known = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
   let ticks = 0;
   const dispatch = (event) => {
+    if (event.type === "roster") {
+      known = event.roster;
+    }
     world = step(world, event, io.rng);
   };
   const readRoster = async () => {
@@ -1473,7 +1466,18 @@ var createPetRuntime = (io, surface) => {
       }
     },
     plan: () => planDrawing(world),
-    names: () => world.pets.map((p) => p.name)
+    names: () => world.pets.map((p) => p.name),
+    choices: (verb) => {
+      switch (verb.toLowerCase()) {
+        case "add":
+          return addChoices(shelf);
+        case "rename":
+        case "remove":
+          return known.pets.map((p) => p.name);
+        default:
+          return [];
+      }
+    }
   };
 };
 // ../../packages/core/src/runs.ts
@@ -1786,7 +1790,7 @@ var rendererBackground = (renderer) => terminalBackground((text) => renderer.isD
 import { createComponent as _$createComponent3 } from "@opentui/solid";
 import { memo as _$memo } from "@opentui/solid";
 var argumentsOf = (sub) => sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
-var openPetMenu = (ui, pets, pet) => {
+var openPetMenu = (ui, choicesFor, pet) => {
   const run = (words) => {
     ui.dialog.clear();
     pet(words.join(" "));
@@ -1800,7 +1804,7 @@ var openPetMenu = (ui, pets, pet) => {
     }
     const title = `/pet ${words.join(" ")} ${arg}`;
     const next = (word) => word === "" ? run(words) : ask(sub, [...words, word]);
-    const choices = words.length === 1 ? firstArgumentChoices(sub.name, pets()) : [];
+    const choices = words.length === 1 ? choicesFor(sub.name) : [];
     if (choices.length === 0) {
       ui.dialog.replace(() => _$createComponent3(ui.DialogPrompt, {
         title,
@@ -1935,7 +1939,7 @@ var tui = async (api) => {
       category: "Plugin",
       namespace: "palette",
       slashName: "pet",
-      run: () => openPetMenu(api.ui, runtime.names, (input) => void pet(input))
+      run: () => openPetMenu(api.ui, runtime.choices, (input) => void pet(input))
     }]
   });
   api.keymap.registerLayer({

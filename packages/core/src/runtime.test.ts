@@ -194,3 +194,43 @@ describe('commands', () => {
     }
   });
 });
+
+describe('choices', () => {
+  const frog = { id: 'f1', kind: 'frog-1', name: 'Pip' };
+  const file = JSON.stringify({
+    version: 1,
+    hidden: false,
+    pets: [{ id: 'a', kind: 'cat', name: 'Mo' }, frog],
+  });
+  const started = async () => {
+    const runtime = createPetRuntime(fakeIO({ [ROSTER]: file }).io, SURFACE);
+    await runtime.start();
+    return runtime;
+  };
+
+  test('add offers the kinds in any case of the verb', async () => {
+    const runtime = await started();
+    expect(runtime.choices('add')).toEqual(['cat', 'duck', 'crab', 'dog']);
+    expect(runtime.choices('ADD')).toEqual(['cat', 'duck', 'crab', 'dog']);
+  });
+
+  test('rename and remove offer every pet on the roster, installed or not', async () => {
+    const runtime = await started();
+    expect(runtime.choices('Rename')).toEqual(['Mo', 'Pip']);
+    expect(runtime.choices('remove')).toEqual(['Mo', 'Pip']);
+    expect(runtime.names()).toEqual(['Mo']);
+  });
+
+  test('verbs without a value to pick offer nothing', async () => {
+    const runtime = await started();
+    for (const verb of ['list', 'ball', 'hide', 'show', 'help', 'force-image', 'dance']) {
+      expect(runtime.choices(verb)).toEqual([]);
+    }
+  });
+
+  test('a pet added by a command shows up at once', async () => {
+    const runtime = await started();
+    await runtime.command({ type: 'add', what: 'duck', name: 'Quackers' });
+    expect(runtime.choices('remove')).toEqual(['Mo', 'Pip', 'Quackers']);
+  });
+});

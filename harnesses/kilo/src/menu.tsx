@@ -1,9 +1,4 @@
-import {
-  firstArgumentChoices,
-  subcommandsOf,
-  SURFACE,
-  type Subcommand,
-} from '@agent-pets/core';
+import { subcommandsOf, SURFACE, type Subcommand } from '@agent-pets/core';
 import type { TuiPluginApi } from '@kilocode/plugin/tui';
 
 const argumentsOf = (sub: Subcommand): readonly string[] =>
@@ -11,7 +6,7 @@ const argumentsOf = (sub: Subcommand): readonly string[] =>
 
 export const openPetMenu = (
   ui: TuiPluginApi['ui'],
-  pets: () => readonly string[],
+  choicesFor: (verb: string) => readonly string[],
   pet: (input: string) => void,
 ): void => {
   const run = (words: readonly string[]) => {
@@ -29,8 +24,7 @@ export const openPetMenu = (
     const title = `/pet ${words.join(' ')} ${arg}`;
     const next = (word: string) =>
       word === '' ? run(words) : ask(sub, [...words, word]);
-    const choices =
-      words.length === 1 ? firstArgumentChoices(sub.name, pets()) : [];
+    const choices = words.length === 1 ? choicesFor(sub.name) : [];
     if (choices.length === 0) {
       ui.dialog.replace(() => (
         <ui.DialogPrompt

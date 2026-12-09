@@ -37,10 +37,14 @@ export type PetRuntime = ReturnType<typeof createPetRuntime>;
 export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
   const shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
+  let known: Roster = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
   let ticks = 0;
 
   const dispatch = (event: WorldEvent) => {
+    if (event.type === 'roster') {
+      known = event.roster;
+    }
     world = step(world, event, io.rng);
   };
 
@@ -124,5 +128,16 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     },
     plan: () => planDrawing(world),
     names: (): readonly string[] => world.pets.map((p) => p.name),
+    choices: (verb: string): readonly string[] => {
+      switch (verb.toLowerCase()) {
+        case 'add':
+          return addChoices(shelf);
+        case 'rename':
+        case 'remove':
+          return known.pets.map((p) => p.name);
+        default:
+          return [];
+      }
+    },
   };
 };

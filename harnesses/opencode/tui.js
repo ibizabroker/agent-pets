@@ -1382,9 +1382,13 @@ var rosterPathFor = (home, harness) => `${home}/.agent-pets/${harness}/pets.json
 var createPetRuntime = (io, surface) => {
   const shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
+  let known = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
   let ticks = 0;
   const dispatch = (event) => {
+    if (event.type === "roster") {
+      known = event.roster;
+    }
     world = step(world, event, io.rng);
   };
   const readRoster = async () => {
@@ -1458,7 +1462,18 @@ var createPetRuntime = (io, surface) => {
       }
     },
     plan: () => planDrawing(world),
-    names: () => world.pets.map((p) => p.name)
+    names: () => world.pets.map((p) => p.name),
+    choices: (verb) => {
+      switch (verb.toLowerCase()) {
+        case "add":
+          return addChoices(shelf);
+        case "rename":
+        case "remove":
+          return known.pets.map((p) => p.name);
+        default:
+          return [];
+      }
+    }
   };
 };
 // ../../packages/core/src/runs.ts
