@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 const BASE = '/agent-pets/';
@@ -28,7 +28,7 @@ const devLibrary = (): Plugin => ({
       const type = TYPES[target.slice(target.lastIndexOf('.'))];
       if (
         !served ||
-        !target.startsWith(out) ||
+        !target.startsWith(out + sep) ||
         !type ||
         !statSync(target, { throwIfNoEntry: false })?.isFile()
       ) {
