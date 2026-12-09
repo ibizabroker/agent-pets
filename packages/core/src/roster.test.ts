@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  applyAdoption,
   applyCommand,
+  applyUnadoption,
   EMPTY_ROSTER,
   firstRunRoster,
   parseRoster,
@@ -9,7 +11,7 @@ import {
   serializeRoster,
 } from './roster';
 import { MAX_NAME_LENGTH, SITE_SURFACE, type CommandSurface } from './commands';
-import type { PackId } from './pack';
+import type { LibraryId, PackId } from './pack';
 import { MAX_PETS, PET_KINDS, type RosterId, type PetKind, type Roster } from './types';
 import { STARTER_SHELF } from './shelf';
 import { roster, seeded } from './testkit';
@@ -298,4 +300,81 @@ test('an old-format roster keeps its names and ids and moves to the new kinds', 
     ['p3', 'crab', 'Cherry'],
   ]);
   expect(serializeRoster(parsed)).not.toMatch(/mochi"|squeaky"|cherry"/);
+});
+
+describe('applyAdoption', () => {
+  const cat2 = 'cat-2' as LibraryId;
+  const installed = (was: number | null, now: number) =>
+    ({ outcome: 'installed', id: cat2, was, now }) as const;
+  const adopt = (start: Roster, was: number | null, now = 1) =>
+    applyAdoption(start, installed(was, now), newId, seeded(2));
+
+  test('a new pet joins under a random free name', () => {
+    const { roster: next, reply } = adopt(roster(['a', 'cat', 'Mo']), null);
+    const name = next.pets[1]?.name as string;
+    expect(next.pets[1]).toMatchObject({ pack: 'cat-2' });
+    expect(PET_NAMES).toContain(name);
+    expect(reply).toEqual({
+      kind: 'toast',
+      lines: [`cat-2 is installed. ${name} joined the strip.`],
+    });
+  });
+
+  test('a pack already installed but with no pet here still adds one', () => {
+    expect(adopt(roster(['a', 'cat', 'Mo']), 1).roster.pets).toHaveLength(2);
+  });
+
+  test('a pet already here is never doubled: up to date, updated or back', () => {
+    const start = roster(['a', 'cat', 'Mo'], ['b', cat2, 'Socks'], ['c', cat2, 'Mittens']);
+    const lines = (was: number | null, now: number) => {
+      const result = adopt(start, was, now);
+      expect(result.roster).toBe(start);
+      return result.reply.lines;
+    };
+    expect(lines(1, 1)).toEqual(['cat-2 is up to date.']);
+    expect(lines(1, 2)).toEqual(['cat-2 updated to version 2.']);
+    expect(lines(null, 1)).toEqual([
+      'cat-2 is installed. Socks and Mittens came back to the strip.',
+    ]);
+  });
+
+  test('a full roster keeps its pets and says how to make room', () => {
+    const start = roster(['a', 'cat', 'Mo'], ['b', 'dog', 'Rex'], ['c', 'duck', 'Dot']);
+    const { roster: next, reply } = adopt(start, null);
+    expect(next).toBe(start);
+    expect(reply).toEqual({
+      kind: 'log',
+      lines: [
+        'cat-2 is installed. Your roster is full: /pet remove <name> to make room, then /pet add cat-2.',
+      ],
+    });
+  });
+});
+
+describe('applyUnadoption', () => {
+  const cat2 = 'cat-2' as LibraryId;
+  const start = roster(['a', cat2, 'Socks'], ['b', 'cat', 'Mo'], ['c', cat2, 'Mittens']);
+
+  test('every pet of the pack leaves, and the others stay', () => {
+    const returned = { outcome: 'returned', id: cat2, installed: true } as const;
+    const { roster: next, reply } = applyUnadoption(start, returned);
+    expect(next.pets.map((p) => p.name)).toEqual(['Mo']);
+    expect(reply).toEqual({
+      kind: 'toast',
+      lines: ['cat-2 went back to the library. Socks and Mittens left the strip.'],
+    });
+  });
+
+  test('pets left behind by an interrupted unadopt still leave', () => {
+    const returned = { outcome: 'returned', id: cat2, installed: false } as const;
+    expect(applyUnadoption(start, returned).roster.pets.map((p) => p.name)).toEqual(['Mo']);
+  });
+
+  test('a pack with no pets here goes back quietly, and one not installed says so', () => {
+    const none = roster(['b', 'cat', 'Mo']);
+    const reply = (installed: boolean) =>
+      applyUnadoption(none, { outcome: 'returned', id: cat2, installed }).reply;
+    expect(reply(true)).toEqual({ kind: 'toast', lines: ['cat-2 went back to the library.'] });
+    expect(reply(false)).toEqual({ kind: 'log', lines: ['cat-2 is not installed.'] });
+  });
 });
