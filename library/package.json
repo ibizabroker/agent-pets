@@ -12,6 +12,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@agent-pets/core": "workspace:*",
     "@agent-pets/sprites": "workspace:*"
   }
 }

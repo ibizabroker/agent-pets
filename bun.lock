@@ -60,6 +60,7 @@
     "library": {
       "name": "@agent-pets/library",
       "dependencies": {
+        "@agent-pets/core": "workspace:*",
         "@agent-pets/sprites": "workspace:*",
       },
     },
