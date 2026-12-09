@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { parseRoster, serializeRoster } from './roster';
 import { createPetRuntime, TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
 import { IDLE_MS } from './types';
-import { fakeIO, roster, testArt } from './testkit';
+import { fakeIO, roster } from './testkit';
 
 const ROSTER = '/home/.agent-pets/pets.json';
 const SURFACE = { forceImage: true };
@@ -14,9 +14,9 @@ const tickTimes = async (runtime: PetRuntime, n: number) => {
   }
 };
 
-const shownIds = (runtime: PetRuntime) => [...runtime.plan(testArt).placements.keys()];
+const shownIds = (runtime: PetRuntime) => [...runtime.plan().placements.keys()];
 const ballShown = (runtime: PetRuntime) =>
-  runtime.plan(testArt).groups.some((g) => g.items.some((i) => i.id === 'ball'));
+  runtime.plan().groups.some((g) => g.items.some((i) => i.id === 'ball'));
 
 describe('roster sync', () => {
   test('the first run writes a roster with one random pet and shows it', async () => {
@@ -74,8 +74,7 @@ describe('the session', () => {
       await runtime.tick();
     }
   };
-  const poses = (runtime: PetRuntime) =>
-    [...runtime.plan(testArt).placements.values()].map((p) => p.pose);
+  const poses = (runtime: PetRuntime) => [...runtime.plan().placements.values()].map((p) => p.pose);
 
   test('pets fall asleep when idle and wake on session activity', async () => {
     const { io, advance } = fakeIO({ [ROSTER]: mo });

@@ -91,7 +91,7 @@ export const mountStrip = (
     return {
       render: (width: number): string[] => {
         runtime.resize(width);
-        const drawing = runtime.plan(art);
+        const drawing = runtime.plan();
         const { groups } = drawing;
         if (!pictures || groups.length === 0 || host.hasOverlay()) {
           keepPictures(0);

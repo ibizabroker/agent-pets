@@ -115,7 +115,7 @@ describe('block strip', () => {
 describe('picture strip', () => {
   test('every picture sits on the first row at its group box, and the second row is empty', async () => {
     const runtime = await populated('duck Pip', 'crab Sandy');
-    const { groups } = runtime.plan(ART);
+    const { groups } = runtime.plan();
     const [line, below, ...rest] = mounted(runtime, true).widget.render(120);
     expect([below, rest]).toEqual(['', []]);
     const draws = controlsOf(line ?? '').filter((controls) => controls.startsWith('a=T'));
@@ -135,7 +135,7 @@ describe('picture strip', () => {
   test('pictures that leave the strip are deleted from the terminal', async () => {
     const runtime = await populated('duck Pip', 'crab Sandy');
     const { widget, screen } = mounted(runtime, true);
-    const drawn = runtime.plan(ART).groups.length;
+    const drawn = runtime.plan().groups.length;
     widget.render(120);
     expect(screen.written).toBe('');
     await runPet(runtime, 'hide');
@@ -154,7 +154,7 @@ describe('picture strip', () => {
     const lines = widget.render(80);
     expect(lines.map(visibleWidth)).toEqual([80, 80]);
     expect(lines.join('')).not.toContain('\x1b_G');
-    expect(controlsOf(screen.written)).toHaveLength(runtime.plan(ART).groups.length);
+    expect(controlsOf(screen.written)).toHaveLength(runtime.plan().groups.length);
   });
 
   test('unmounting deletes the pictures', async () => {
@@ -162,7 +162,7 @@ describe('picture strip', () => {
     const { widget, screen } = mounted(runtime, true);
     widget.render(80);
     widget.dispose();
-    expect(controlsOf(screen.written)).toHaveLength(runtime.plan(ART).groups.length);
+    expect(controlsOf(screen.written)).toHaveLength(runtime.plan().groups.length);
   });
 });
 

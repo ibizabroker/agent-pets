@@ -81,7 +81,7 @@ function onTick($: EngineInterface, runtime: PetRuntime) {
   if (!assets || !renderId) {
     return $.ui.invalidate('ui.render');
   }
-  const drawing = runtime.plan(assets.art);
+  const drawing = runtime.plan();
   if (drawing.layoutSig !== (drawn?.layoutSig ?? '')) {
     return $.ui.invalidate('ui.render');
   }
@@ -368,7 +368,7 @@ export function register(on: On) {
     renderId = e.requestId;
     const { Box, Image, Raster } = $.ui.resolve(e);
     const mode: Mode = picturesExpected() ? 'picture' : 'block';
-    const drawing = runtime.plan(a.art);
+    const drawing = runtime.plan();
     drawn = {
       mode,
       layoutSig: drawing.layoutSig,

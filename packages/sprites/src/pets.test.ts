@@ -4,10 +4,10 @@ import {
   PET_KINDS,
   PLAY_MS,
   STARTER_POSES,
+  STARTER_SHELF,
   TICK_MS,
   createWorld,
   scene,
-  type ArtManifest,
   type RosterId,
   type PetKind,
   type Pose,
@@ -23,11 +23,6 @@ test.each(PET_KINDS)('the %s plays its whole celebration before it ends', (kind)
 test.each(PET_KINDS)('the %s timing agrees with STARTER_POSES', (kind) => {
   expect(petArt(kind).poses).toEqual(STARTER_POSES[kind]);
 });
-
-const manifest: ArtManifest = {
-  version: 1,
-  pets: Object.fromEntries(PET_KINDS.map((k) => [k, petArt(k)])) as ArtManifest['pets'],
-};
 
 const alphaOf = (kind: PetKind, pose: Pose, frame: number) => {
   const canvas = createCanvas(FRAME_W, FRAME_H);
@@ -93,7 +88,7 @@ const shownFrames = (kind: PetKind, tickPhaseMs: number): number[] => {
   };
   const frames: number[] = [];
   for (let t = tickPhaseMs; t < PLAY_MS; t += TICK_MS) {
-    frames.push(scene({ ...world, nowMs: t }, manifest).pets[0]!.frame);
+    frames.push(scene({ ...world, nowMs: t }, STARTER_SHELF).pets[0]!.frame);
   }
   return frames;
 };

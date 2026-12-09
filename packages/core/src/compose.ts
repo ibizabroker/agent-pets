@@ -1,5 +1,7 @@
-import { BALL_PATH, framePath, type ArtManifest, type Scene } from './types';
+import { CELL_COLUMNS, CELL_ROWS } from './cells';
 import type { Bitmap } from './png';
+import type { Shelf } from './shelf';
+import { BALL_PATH, framePath, type Scene } from './types';
 
 export type Placed = {
   readonly id: string;
@@ -113,19 +115,24 @@ export const flatten = (bitmap: Bitmap, background: Rgb): Bitmap => {
   return { width: bitmap.width, height: bitmap.height, rgba };
 };
 
-export const placeScene = (scene: Scene, art: ArtManifest): Placed[] => {
-  const pets = scene.pets.map((p): Placed => {
-    const { box } = art.pets[p.kind];
-    return {
-      id: p.id,
-      column: p.column,
-      columns: box.columns,
-      top: 0,
-      rows: box.rows,
-      file: framePath(p.kind, p.pose, p.facing, p.frame),
-    };
+export const placeScene = (scene: Scene, shelf: Shelf): Placed[] => {
+  const pets = scene.pets.flatMap((p): Placed[] => {
+    const pack = shelf.packs.get(p.kind);
+    if (!pack) {
+      return [];
+    }
+    return [
+      {
+        id: p.id,
+        column: p.column,
+        columns: CELL_COLUMNS,
+        top: 0,
+        rows: CELL_ROWS,
+        file: framePath(pack.id, p.pose, p.facing, p.frame),
+      },
+    ];
   });
-  const ball = scene.ball
+  const ball: Placed[] = scene.ball
     ? [
         {
           id: 'ball',

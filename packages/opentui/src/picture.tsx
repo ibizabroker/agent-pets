@@ -33,7 +33,7 @@ export const PictureStrip = (props: {
   createComputed(() => props.runtime.resize(dims().width));
   const groups = createMemo(() => {
     props.frame();
-    return props.runtime.plan(props.art).groups;
+    return props.runtime.plan().groups;
   });
   let strip: BoxRenderable | undefined;
   const origin = createMemo(() => {

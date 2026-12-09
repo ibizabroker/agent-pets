@@ -7,8 +7,9 @@ import {
   serializeRoster,
   type Reply,
 } from './roster';
-import type { ArtManifest, PetCommand, RosterId, Rng, Roster, WorldEvent } from './types';
+import type { PetCommand, RosterId, Rng, Roster, WorldEvent } from './types';
 import { planDrawing } from './drawing';
+import { STARTER_SHELF } from './shelf';
 import { createWorld, step } from './world';
 
 export const TICK_MS = 125;
@@ -34,6 +35,7 @@ export type RuntimeIO = {
 export type PetRuntime = ReturnType<typeof createPetRuntime>;
 
 export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
+  const shelf = STARTER_SHELF;
   let world = createWorld(io.now(), DEFAULT_COLUMNS);
   let rosterMtimeMs = 0;
   let ticks = 0;
@@ -107,7 +109,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         dispatch({ type: 'resize', columns });
       }
     },
-    plan: (art: ArtManifest) => planDrawing(world, art),
+    plan: () => planDrawing(world, shelf),
     names: (): readonly string[] => world.pets.map((p) => p.name),
   };
 };
