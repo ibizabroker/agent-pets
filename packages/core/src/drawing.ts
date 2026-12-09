@@ -1,14 +1,7 @@
-import {
-  BALL_CELL,
-  cellFrameOf,
-  composeCells,
-  rasterWords,
-  type Cell,
-  type CellLayer,
-} from './cells';
+import { composeCells, rasterWords, type Cell } from './cells';
 import { groupOverlaps, placeScene, type Group, type Placed } from './compose';
 import type { Shelf } from './shelf';
-import type { ArtManifest, Placement, World } from './types';
+import type { Placement, World } from './types';
 import { scene } from './world';
 
 export const STRIP_ROWS = 2;
@@ -40,47 +33,26 @@ export const planDrawing = (world: World, shelf: Shelf): Drawing => {
   };
 };
 
-const layerOf = (
-  art: ArtManifest,
-  item: Placed,
-  top: number,
-  placements: ReadonlyMap<string, Placement>,
-): CellLayer => {
-  const pet = placements.get(item.id);
-  if (!pet) {
-    return { column: item.column, top, frame: [[BALL_CELL]] };
-  }
-  const { count } = art.pets[pet.kind].poses[pet.pose];
-  return {
-    column: item.column,
-    top,
-    frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing),
-  };
-};
-
-export const blockCells = (
-  art: ArtManifest,
-  group: Group,
-  placements: ReadonlyMap<string, Placement>,
-): Uint8Array => {
-  const layers = group.items.map((item) =>
-    layerOf(art, item, isSingle(group) ? 0 : item.top, placements),
-  );
+export const blockCells = (group: Group): Uint8Array => {
   const grid = composeCells(
     group.columns,
     isSingle(group) ? (group.items[0] as Placed).rows : STRIP_ROWS,
     group.column,
-    layers,
+    group.items.map((item) => ({
+      column: item.column,
+      top: isSingle(group) ? 0 : item.top,
+      frame: item.cells,
+    })),
   );
   return new Uint8Array(rasterWords(grid).buffer);
 };
 
-export const stripCells = (art: ArtManifest, drawing: Drawing, columns: number): Cell[][] =>
+export const stripCells = (drawing: Drawing, columns: number): Cell[][] =>
   composeCells(
     columns,
     STRIP_ROWS,
     0,
     drawing.groups.flatMap((group) =>
-      group.items.map((item) => layerOf(art, item, item.top, drawing.placements)),
+      group.items.map((item) => ({ column: item.column, top: item.top, frame: item.cells })),
     ),
   );

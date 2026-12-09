@@ -17,9 +17,7 @@ export const Strip = (props: {
   const rows = createMemo(() => {
     props.frame();
     const drawing = props.runtime.plan();
-    return drawing.groups.length === 0
-      ? []
-      : stripCells(props.art, drawing, dims().width);
+    return drawing.groups.length === 0 ? [] : stripCells(drawing, dims().width);
   });
   return (
     <box

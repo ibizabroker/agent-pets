@@ -1121,11 +1121,6 @@ var CELL_ART = {
   crab: crab(),
   dog: dog()
 };
-var cellFrameOf = (kind, pose, index, count, facing) => {
-  const frames = CELL_ART[kind][pose];
-  const picked = frames[Math.min(frames.length - 1, Math.floor(index * frames.length / Math.max(1, count)))];
-  return facing === "left" ? mirrorFrame(picked) : picked;
-};
 var blankCells = (columns, rows) => Array.from({ length: rows }, () => Array.from({ length: columns }, () => BLANK));
 var isClear = (c) => c.ch === " " && c.bg === null;
 var overlay = (base, top, column, row) => {
@@ -1327,21 +1322,12 @@ var planDrawing = (world, shelf) => {
     layoutSig
   };
 };
-var layerOf = (art, item, top, placements) => {
-  const pet = placements.get(item.id);
-  if (!pet) {
-    return { column: item.column, top, frame: [[BALL_CELL]] };
-  }
-  const { count } = art.pets[pet.kind].poses[pet.pose];
-  return {
+var blockCells = (group) => {
+  const grid = composeCells(group.columns, isSingle(group) ? group.items[0].rows : STRIP_ROWS, group.column, group.items.map((item) => ({
     column: item.column,
-    top,
-    frame: cellFrameOf(pet.kind, pet.pose, pet.frame, count, pet.facing)
-  };
-};
-var blockCells = (art, group, placements) => {
-  const layers = group.items.map((item) => layerOf(art, item, isSingle(group) ? 0 : item.top, placements));
-  const grid = composeCells(group.columns, isSingle(group) ? group.items[0].rows : STRIP_ROWS, group.column, layers);
+    top: isSingle(group) ? 0 : item.top,
+    frame: item.cells
+  })));
   return new Uint8Array(rasterWords(grid).buffer);
 };
 // packages/core/src/starters.ts
@@ -1511,7 +1497,7 @@ function onTick($, runtime) {
     $.ui.blit(picture ? { requestId: renderId, key, source: sourceOf(assets, group) } : {
       requestId: renderId,
       key,
-      cells: rasterOf(assets, group, drawing.placements)
+      cells: rasterOf(group)
     }).then((result) => {
       if (!("deny" in result)) {
         return;
@@ -1606,14 +1592,14 @@ function sourceOf(a, group) {
   }
   return source;
 }
-function rasterOf(a, group, placements) {
+function rasterOf(group) {
   const key = frameKey(group);
   let cells = rasters.get(key);
   if (!cells) {
     if (rasters.size >= COMPOSED_CACHE_MAX) {
       rasters.clear();
     }
-    cells = base64Of(blockCells(a.art, group, placements));
+    cells = base64Of(blockCells(group));
     rasters.set(key, cells);
   }
   return cells;
@@ -1745,7 +1731,7 @@ function register(on) {
         key: groupKey(group),
         columns: group.columns,
         rows,
-        cells: rasterOf(a, group, drawing.placements)
+        cells: rasterOf(group)
       }));
     });
     return /* @__PURE__ */ h(Box, {

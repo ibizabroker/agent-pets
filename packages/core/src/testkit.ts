@@ -1,14 +1,4 @@
-import type {
-  ArtManifest,
-  RosterId,
-  PetKind,
-  PetArt,
-  Rng,
-  Roster,
-  World,
-  WorldEvent,
-} from './types';
-import { PET_KINDS } from './types';
+import type { RosterId, PetKind, Rng, Roster, World, WorldEvent } from './types';
 import type { RuntimeIO } from './runtime';
 import { createWorld, step } from './world';
 
@@ -21,25 +11,6 @@ export const seeded = (seed: number): Rng => {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-};
-
-export const testArt: ArtManifest = {
-  version: 1,
-  pets: Object.fromEntries(
-    PET_KINDS.map((kind): [PetKind, PetArt] => [
-      kind,
-      {
-        kind,
-        box: { columns: 5, rows: 2 },
-        poses: {
-          walk: { fps: 4, count: 4 },
-          sit: { fps: 2, count: 2 },
-          sleep: { fps: 1, count: 2 },
-          play: { fps: 4, count: 3 },
-        },
-      },
-    ]),
-  ) as ArtManifest['pets'],
 };
 
 export const roster = (...pets: [string, PetKind, string][]): Roster => ({
