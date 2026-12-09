@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { CELL_ART, mirrorFrame, type CellFrame } from './cells';
-import { cellsOf, FRAME, pictureKey, pictureOf, type Pack, type SheetHandle } from './pack';
+import {
+  cellsOf,
+  cropPicture,
+  FRAME,
+  pictureKey,
+  pictureOf,
+  type Pack,
+  type SheetHandle,
+} from './pack';
 import { STARTER_SHELF } from './shelf';
 import { starterOf } from './starters';
 import { framePath, PET_KINDS, POSES, type Facing } from './types';
@@ -108,5 +116,34 @@ describe('pictureOf', () => {
   test('a sheet frame key carries the pack version', () => {
     const facing: Facing = 'left';
     expect(pictureKey(sheetPack('right'), 'walk', facing, 1)).toBe('cat-2/walk-left-1.png@3');
+  });
+});
+
+describe('cropPicture', () => {
+  const sheet = Uint8Array.from({ length: 4 * 2 * 4 }, (_, i) =>
+    i % 4 === 3 ? 255 : Math.floor(i / 4),
+  );
+  const crop = (x: number, y: number, mirror: boolean) =>
+    cropPicture(sheet, 4, 2, {
+      from: 'sheet',
+      sheet: 's' as SheetHandle,
+      x,
+      y,
+      width: 2,
+      height: 2,
+      mirror,
+    });
+  const reds = (rgba: Uint8Array) => [...rgba].filter((_, i) => i % 4 === 0);
+
+  test('copies the rectangle at x and y', () => {
+    expect(reds(crop(1, 0, false).rgba)).toEqual([1, 2, 5, 6]);
+  });
+
+  test('a mirrored crop flips each row', () => {
+    expect(reds(crop(1, 0, true).rgba)).toEqual([2, 1, 6, 5]);
+  });
+
+  test('pixels outside the sheet stay transparent', () => {
+    expect([...crop(3, 1, false).rgba]).toEqual([7, 7, 7, 255, ...Array(12).fill(0)]);
   });
 });
