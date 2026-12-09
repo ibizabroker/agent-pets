@@ -68,6 +68,9 @@ export const createStrip = (size: CellSize) => {
         element.append(img);
       }
       img.style.zIndex = String(layer);
+      if (item.picture.from !== 'file') {
+        return;
+      }
       const src = artUrl(item.picture.path);
       if (img.getAttribute('src') !== src) {
         img.src = src;

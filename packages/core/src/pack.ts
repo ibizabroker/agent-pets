@@ -1,5 +1,5 @@
 import type { CellFrame } from './cells';
-import type { Facing, PetKind, Pose, PoseFrames } from './types';
+import { framePath, POSES, type Facing, type PetKind, type Pose, type PoseFrames } from './types';
 
 export type Species = string & { readonly __brand: 'Species' };
 export type LibraryId = string & { readonly __brand: 'LibraryId' };
@@ -40,7 +40,42 @@ export type Pack = {
   readonly behavior: Behavior;
 };
 
-export type Picture = { readonly from: 'file'; readonly path: string };
+export const FRAME = { width: 100, height: 84 } as const;
+
+export type Picture =
+  | { readonly from: 'file'; readonly path: string }
+  | {
+      readonly from: 'sheet';
+      readonly sheet: SheetHandle;
+      readonly x: number;
+      readonly y: number;
+      readonly width: number;
+      readonly height: number;
+      readonly mirror: boolean;
+    };
+
+export const pictureOf = (pack: Pack, pose: Pose, facing: Facing, index: number): Picture => {
+  const { pictures } = pack;
+  if (pictures.from === 'files') {
+    return { from: 'file', path: framePath(pack.id, pose, facing, index) };
+  }
+  const both = pictures.facing === 'both';
+  const row = POSES.indexOf(pose) + (both && facing === 'left' ? POSES.length : 0);
+  return {
+    from: 'sheet',
+    sheet: pictures.sheet,
+    x: index * FRAME.width,
+    y: row * FRAME.height,
+    width: FRAME.width,
+    height: FRAME.height,
+    mirror: !both && facing === 'left' && pose !== 'sleep',
+  };
+};
+
+export const pictureKey = (pack: Pack, pose: Pose, facing: Facing, index: number): string => {
+  const path = framePath(pack.id, pose, facing, index);
+  return pack.pictures.from === 'files' ? path : `${path}@${pack.version}`;
+};
 
 export const cellsOf = (pack: Pack, pose: Pose, facing: Facing, index: number): CellFrame => {
   const frames = pack.cells[facing][pose];

@@ -10,6 +10,7 @@ var KIND_EMOJI = {
   crab: "\uD83E\uDD80",
   dog: "\uD83D\uDC15"
 };
+var POSES = ["walk", "sit", "sleep", "play"];
 var framePath = (kind, pose, facing, index) => `${kind}/${pose}-${facing}-${index}.png`;
 var BALL_PATH = "ball.png";
 var MAX_PETS = 3;
@@ -126,6 +127,28 @@ var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
 var LIBRARY_ID = /^[a-z]+(-[a-z]+)*-[1-9][0-9]*$/;
 var parseLibraryId = (word) => LIBRARY_ID.test(word) ? word : null;
 var FALLBACK_EMOJI = "\uD83D\uDC3E";
+var FRAME = { width: 100, height: 84 };
+var pictureOf = (pack, pose, facing, index) => {
+  const { pictures } = pack;
+  if (pictures.from === "files") {
+    return { from: "file", path: framePath(pack.id, pose, facing, index) };
+  }
+  const both = pictures.facing === "both";
+  const row = POSES.indexOf(pose) + (both && facing === "left" ? POSES.length : 0);
+  return {
+    from: "sheet",
+    sheet: pictures.sheet,
+    x: index * FRAME.width,
+    y: row * FRAME.height,
+    width: FRAME.width,
+    height: FRAME.height,
+    mirror: !both && facing === "left" && pose !== "sleep"
+  };
+};
+var pictureKey = (pack, pose, facing, index) => {
+  const path = framePath(pack.id, pose, facing, index);
+  return pack.pictures.from === "files" ? path : `${path}@${pack.version}`;
+};
 var cellsOf = (pack, pose, facing, index) => {
   const frames = pack.cells[facing][pose];
   const slot = Math.floor(index * frames.length / Math.max(1, pack.poses[pose].count));
@@ -1260,15 +1283,14 @@ var flatten = (bitmap, background) => {
 };
 var placeScene = (scene) => {
   const pets = scene.pets.map((p) => {
-    const file = framePath(p.pack.id, p.pose, p.facing, p.frame);
     return {
       id: p.id,
       column: p.column,
       columns: CELL_COLUMNS,
       top: 0,
       rows: CELL_ROWS,
-      file,
-      picture: { from: "file", path: file },
+      file: pictureKey(p.pack, p.pose, p.facing, p.frame),
+      picture: pictureOf(p.pack, p.pose, p.facing, p.frame),
       cells: cellsOf(p.pack, p.pose, p.facing, p.frame),
       pack: p.pack
     };
