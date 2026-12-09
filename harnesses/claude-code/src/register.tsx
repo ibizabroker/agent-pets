@@ -7,17 +7,17 @@ import {
   decodePng,
   editForceImage,
   frameKey,
-  KIND_EMOJI,
   framePath,
   groupKey,
   isSingle,
   parsePetCommand,
+  POSES,
   rosterPathFor,
+  STARTER_PACKS,
   STRIP_ROWS,
   supportsImages,
   TICK_MS,
   usageOf,
-  type ArtManifest,
   type Bitmap,
   type CommandSurface,
   type Group,
@@ -42,7 +42,7 @@ const HINT_LINE_INDENT_COLUMNS = 2;
 const COMPOSED_CACHE_MAX = 300;
 const UPLOAD_DRAIN_MS = 250;
 
-type Assets = { art: ArtManifest; pngs: Map<string, string> };
+type Assets = { pngs: Map<string, string> };
 
 type Mode = 'picture' | 'block';
 
@@ -163,15 +163,12 @@ async function start($: EngineInterface): Promise<PetRuntime> {
 function loadAssets($: EngineInterface): Promise<Assets | null> {
   assetsLoad ??= (async () => {
     const root = `${$.plugin.root}/art`;
-    const art = JSON.parse(await $.fs.read(`${root}/art.json`)) as ArtManifest;
     const files = [BALL_PATH];
-    for (const pet of Object.values(art.pets)) {
-      for (const [pose, { count }] of Object.entries(pet.poses)) {
+    for (const pack of STARTER_PACKS) {
+      for (const pose of POSES) {
         for (const facing of ['left', 'right'] as const) {
-          for (let i = 0; i < count; i++) {
-            files.push(
-              framePath(pet.kind, pose as keyof typeof pet.poses, facing, i),
-            );
+          for (let i = 0; i < pack.poses[pose].count; i++) {
+            files.push(framePath(pack.id, pose, facing, i));
           }
         }
       }
@@ -185,7 +182,7 @@ function loadAssets($: EngineInterface): Promise<Assets | null> {
         );
       }),
     );
-    assets = { art, pngs };
+    assets = { pngs };
     return assets;
   })().catch(() => null);
   return assetsLoad;
@@ -377,9 +374,7 @@ export function register(on: On) {
       const first = group.items[0] as Placed;
       const single = isSingle(group);
       const rows = single ? first.rows : STRIP_ROWS;
-      const emoji = group.items
-        .map((i) => (i.id === 'ball' ? '●' : KIND_EMOJI[petKindOf(i.file)]))
-        .join('');
+      const emoji = group.items.map((i) => i.pack?.emoji ?? '●').join('');
       return (
         <Box
           key={groupKey(group)}
@@ -418,6 +413,3 @@ export function register(on: On) {
     );
   });
 }
-
-const petKindOf = (file: string) =>
-  file.split('/')[0] as keyof ArtManifest['pets'];

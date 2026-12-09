@@ -6,6 +6,7 @@ var KIND_EMOJI = {
   crab: "\uD83E\uDD80",
   dog: "\uD83D\uDC15"
 };
+var POSES = ["walk", "sit", "sleep", "play"];
 var framePath = (kind, pose, facing, index) => `${kind}/${pose}-${facing}-${index}.png`;
 var BALL_PATH = "ball.png";
 var MAX_PETS = 3;
@@ -1545,13 +1546,12 @@ async function start2($) {
 function loadAssets($) {
   assetsLoad ??= (async () => {
     const root = `${$.plugin.root}/art`;
-    const art = JSON.parse(await $.fs.read(`${root}/art.json`));
     const files = [BALL_PATH];
-    for (const pet of Object.values(art.pets)) {
-      for (const [pose, { count }] of Object.entries(pet.poses)) {
+    for (const pack of STARTER_PACKS) {
+      for (const pose of POSES) {
         for (const facing of ["left", "right"]) {
-          for (let i = 0;i < count; i++) {
-            files.push(framePath(pet.kind, pose, facing, i));
+          for (let i = 0;i < pack.poses[pose].count; i++) {
+            files.push(framePath(pack.id, pose, facing, i));
           }
         }
       }
@@ -1560,7 +1560,7 @@ function loadAssets($) {
     await Promise.all(files.map(async (file) => {
       pngs.set(file, (await $.fs.read(`${root}/${file}`, { as: "bytes" })).base64);
     }));
-    assets = { art, pngs };
+    assets = { pngs };
     return assets;
   })().catch(() => null);
   return assetsLoad;
@@ -1713,7 +1713,7 @@ function register(on) {
       const first = group.items[0];
       const single = isSingle(group);
       const rows = single ? first.rows : STRIP_ROWS;
-      const emoji = group.items.map((i) => i.id === "ball" ? "●" : KIND_EMOJI[petKindOf(i.file)]).join("");
+      const emoji = group.items.map((i) => i.pack?.emoji ?? "●").join("");
       return /* @__PURE__ */ h(Box, {
         key: groupKey(group),
         position: "absolute",
@@ -1742,7 +1742,6 @@ function register(on) {
     }, sprites));
   });
 }
-var petKindOf = (file) => file.split("/")[0];
 export {
   register
 };
