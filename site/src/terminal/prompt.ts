@@ -2,7 +2,7 @@ import { usageHint } from '@agent-pets/core';
 import { completionsFor, type Completion } from './complete';
 
 type PromptOptions = {
-  readonly names: () => readonly string[];
+  readonly choices: (verb: string) => readonly string[];
   readonly submit: (text: string) => Promise<void>;
   readonly bounds: HTMLElement;
 };
@@ -15,7 +15,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string) =>
   return element;
 };
 
-export const createPrompt = ({ names, submit, bounds }: PromptOptions) => {
+export const createPrompt = ({ choices, submit, bounds }: PromptOptions) => {
   const form = el('form', 'prompt');
   const row = el('div', 'prompt-row');
   const input = el('input', 'prompt-input');
@@ -60,7 +60,7 @@ export const createPrompt = ({ names, submit, bounds }: PromptOptions) => {
   };
 
   const render = () => {
-    options = completionsFor(input.value, names());
+    options = completionsFor(input.value, choices);
     selected = Math.min(selected, options.length - 1);
     menu.replaceChildren(
       ...options.map((option, index) => {

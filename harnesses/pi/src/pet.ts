@@ -1,5 +1,4 @@
 import {
-  firstArgumentChoices,
   PET_DESCRIPTION,
   runPet,
   subcommandsOf,
@@ -28,7 +27,7 @@ const offerUnlessFinished = <T>(
 
 export const completionsFor = (
   prefix: string,
-  pets: readonly string[],
+  choices: (verb: string) => readonly string[],
 ): AutocompleteItem[] | null => {
   const [verb = '', ...rest] = prefix.split(' ');
   if (rest.length === 0) {
@@ -48,7 +47,7 @@ export const completionsFor = (
   }
   return offerUnlessFinished(
     rest[0]!,
-    firstArgumentChoices(verb, pets),
+    choices(verb),
     (word) => word,
     (word) => ({ value: `${verb} ${word}`, label: word }),
   );
@@ -60,7 +59,8 @@ export const registerPet = (
 ): void => {
   pi.registerCommand('pet', {
     description: PET_DESCRIPTION,
-    getArgumentCompletions: (prefix) => completionsFor(prefix, current()?.names() ?? []),
+    getArgumentCompletions: (prefix) =>
+      completionsFor(prefix, (verb) => current()?.choices(verb) ?? []),
     handler: async (args, ctx) => {
       const runtime = current();
       if (!runtime) {

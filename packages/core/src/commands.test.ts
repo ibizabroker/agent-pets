@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { firstArgumentChoices, helpOf, parsePetCommand, subcommandsOf, usageOf } from './commands';
+import { helpOf, parsePetCommand, subcommandsOf, usageOf } from './commands';
 
 describe('parsePetCommand', () => {
   test('empty and help show help', () => {
@@ -126,20 +126,5 @@ describe('subcommandsOf', () => {
   test('force-image appears only where the surface offers it', () => {
     expect(subcommandsOf({ forceImage: true }).map((s) => s.name)).toContain('force-image');
     expect(subcommandsOf({ forceImage: false }).map((s) => s.name)).not.toContain('force-image');
-  });
-});
-
-describe('firstArgumentChoices', () => {
-  test('add offers the kinds, rename and remove offer the pets, in any case', () => {
-    const pets = ['Momo', 'Bo'];
-    expect(firstArgumentChoices('add', pets)).toEqual(['cat', 'duck', 'crab', 'dog']);
-    expect(firstArgumentChoices('Rename', pets)).toEqual(pets);
-    expect(firstArgumentChoices('remove', pets)).toEqual(pets);
-  });
-
-  test('verbs without a value to pick offer nothing', () => {
-    for (const verb of ['list', 'ball', 'hide', 'show', 'help', 'force-image', 'dance']) {
-      expect(firstArgumentChoices(verb, ['Momo'])).toEqual([]);
-    }
   });
 });

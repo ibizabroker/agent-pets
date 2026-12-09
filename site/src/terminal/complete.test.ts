@@ -1,7 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import { completionsFor } from './complete';
 
-const PETS = ['Mochi', 'Noodle', 'Squeaky'];
+const PETS = (verb: string): string[] => {
+  switch (verb) {
+    case 'add':
+      return ['cat', 'duck', 'crab', 'dog'];
+    case 'rename':
+    case 'remove':
+      return ['Mochi', 'Noodle', 'Squeaky'];
+    default:
+      return [];
+  }
+};
 const values = (text: string) => completionsFor(text, PETS).map((c) => c.value);
 
 describe('completionsFor', () => {

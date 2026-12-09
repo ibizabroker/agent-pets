@@ -1,4 +1,4 @@
-import { firstArgumentChoices, PET_DESCRIPTION, subcommandsOf, SURFACE } from '@agent-pets/core';
+import { PET_DESCRIPTION, subcommandsOf, SURFACE } from '@agent-pets/core';
 
 export type Completion = {
   readonly value: string;
@@ -25,7 +25,10 @@ const unlessFinished = <T>(
   return options.filter((option) => word(option).toLowerCase().startsWith(lower)).map(completion);
 };
 
-export const completionsFor = (text: string, pets: readonly string[]): readonly Completion[] => {
+export const completionsFor = (
+  text: string,
+  choices: (verb: string) => readonly string[],
+): readonly Completion[] => {
   if (text.startsWith('/') && PET.startsWith(text.toLowerCase())) {
     return [{ value: `${PET} `, label: PET, about: PET_DESCRIPTION }];
   }
@@ -51,7 +54,7 @@ export const completionsFor = (text: string, pets: readonly string[]): readonly 
   const name = verb.toLowerCase();
   return unlessFinished(
     rest[0] ?? '',
-    firstArgumentChoices(name, pets),
+    choices(name),
     (word) => word,
     (word) => ({
       value: `${PET} ${name} ${word}${takesMore(name) ? ' ' : ''}`,

@@ -4,7 +4,17 @@ import { fakeIO } from '../../../packages/core/src/testkit';
 import { completionsFor, registerPet, showUsageHints } from './pet';
 
 describe('completionsFor', () => {
-  const pets = ['Biscuit', 'Bo', 'Momo'];
+  const pets = (verb: string): string[] => {
+    switch (verb) {
+      case 'add':
+        return ['cat', 'duck', 'crab', 'dog'];
+      case 'rename':
+      case 'remove':
+        return ['Biscuit', 'Bo', 'Momo'];
+      default:
+        return [];
+    }
+  };
 
   test('an empty prefix offers every subcommand with its arguments and help text', () => {
     const items = completionsFor('', pets);
