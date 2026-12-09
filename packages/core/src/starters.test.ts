@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { CELL_ART, cellFrameOf } from './cells';
+import { CELL_ART, mirrorFrame } from './cells';
 import { parseLibraryId } from './pack';
 import { STARTER_PACKS, STARTER_POSES, mapPoses } from './starters';
 import { PET_KINDS, POSES } from './types';
@@ -16,13 +16,9 @@ describe('starter packs', () => {
     expect(packOf(kind).cells.right).toEqual(CELL_ART[kind]);
   });
 
-  test.each(PET_KINDS)('the %s left cells equal cellFrameOf facing left', (kind) => {
+  test.each(PET_KINDS)('the %s left cells mirror its right cells', (kind) => {
     for (const pose of POSES) {
-      const left = packOf(kind).cells.left[pose];
-      expect(left.length).toBe(CELL_ART[kind][pose].length);
-      for (let j = 0; j < left.length; j++) {
-        expect(left[j]).toEqual(cellFrameOf(kind, pose, j, left.length, 'left'));
-      }
+      expect(packOf(kind).cells.left[pose]).toEqual(CELL_ART[kind][pose].map(mirrorFrame));
     }
   });
 

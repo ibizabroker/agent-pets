@@ -1,4 +1,4 @@
-import type { Facing, PetKind, Pose } from './types';
+import type { PetKind, Pose } from './types';
 
 export type Cell = { readonly ch: string; readonly fg: string | null; readonly bg: string | null };
 export type CellFrame = readonly (readonly Cell[])[];
@@ -148,20 +148,6 @@ export const CELL_ART: Readonly<Record<PetKind, Poses>> = {
   duck: duck(),
   crab: crab(),
   dog: dog(),
-};
-
-export const cellFrameOf = (
-  kind: PetKind,
-  pose: Pose,
-  index: number,
-  count: number,
-  facing: Facing,
-): CellFrame => {
-  const frames = CELL_ART[kind][pose];
-  const picked = frames[
-    Math.min(frames.length - 1, Math.floor((index * frames.length) / Math.max(1, count)))
-  ] as CellFrame;
-  return facing === 'left' ? mirrorFrame(picked) : picked;
 };
 
 export const blankCells = (columns: number, rows: number): Cell[][] =>
