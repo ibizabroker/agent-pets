@@ -1,11 +1,18 @@
+import {
+  helpOf,
+  subcommandsOf,
+  usageOf,
+  CLAUDE_CODE_SURFACE,
+  type CommandSurface,
+} from './commands';
 import { blockCells, frameKey, stripCells } from './drawing';
 import { cellFrameOf, composeCells, rasterWords, type Cell } from './cells';
 import type { Reply } from './roster';
+import { PET_DESCRIPTION, runPet, SURFACE, usageHint } from './pet';
 import { TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
 import { fakeIO, seeded } from './testkit';
 import { framePath, PET_KINDS, POSES, type ArtManifest } from './types';
 
-const ROSTER_PATH = '/home/.agent-pets/pets.json';
 const IDLE_STRIDE = 80;
 const BUSY_STRIDE = 8;
 
@@ -25,26 +32,59 @@ export type GoldenReply = {
   readonly roster: string;
 };
 
+export type GoldenSegment = {
+  readonly after: string;
+  readonly ticks: number;
+  readonly hash: string;
+};
+
 export type GoldenRecord = {
   readonly firstRoster: string;
   readonly replies: readonly GoldenReply[];
   readonly samples: readonly GoldenSample[];
+  readonly segments: readonly GoldenSegment[];
+  readonly seen: readonly string[];
+  readonly randomKinds: readonly string[];
+  readonly surfaces: GoldenSurfaces;
   readonly art: Readonly<Record<string, string>>;
+};
+
+export type GoldenSurfaces = {
+  readonly claudeCode: SurfaceText;
+  readonly shared: SurfaceText & {
+    readonly description: string;
+    readonly hints: Readonly<Record<string, string | null>>;
+    readonly replies: readonly (readonly [string, string, readonly string[]])[];
+  };
+};
+
+type SurfaceText = {
+  readonly usage: string;
+  readonly help: readonly string[];
+  readonly subcommands: string;
 };
 
 export type GoldenAdapter = {
   readonly art: ArtManifest;
-  create(io: RuntimeIO): PetRuntime;
+  create(io: RuntimeIO, surface: CommandSurface): PetRuntime;
   run(runtime: PetRuntime, text: string): Promise<Reply>;
 };
 
-const fnv = (words: Uint32Array): string => {
-  let h = 0x811c9dc5;
+const FNV_BASIS = 0x811c9dc5;
+
+const fold = (h: number, words: Iterable<number>): number => {
+  let next = h;
   for (const w of words) {
-    h = Math.imul(h ^ w, 0x01000193) >>> 0;
+    next = Math.imul(next ^ w, 0x01000193) >>> 0;
   }
-  return h.toString(16).padStart(8, '0');
+  return next;
 };
+
+const hex = (h: number): string => h.toString(16).padStart(8, '0');
+
+const fnv = (words: Uint32Array): string => hex(fold(FNV_BASIS, words));
+
+const codes = (text: string): number[] => Array.from(text, (ch) => ch.codePointAt(0) as number);
 
 const textOf = (grid: readonly (readonly Cell[])[]): string =>
   `${grid
@@ -75,17 +115,36 @@ export const recordArt = (art: ArtManifest): Record<string, string> => {
   return out;
 };
 
+const HAND_WRITTEN = JSON.stringify({
+  version: 1,
+  hidden: false,
+  pets: [
+    { id: 'h1', kind: 'mochi', name: 'Mochi' },
+    { id: 'h2', kind: 'dragon', name: 'Smaug' },
+    { id: 'h3', kind: 'duck', name: 'Sir Quack' },
+    { id: 'h3', kind: 'crab', name: 'Twin' },
+    { id: 'h4', kind: 'crab', name: '' },
+    { id: 'h5', kind: 'dog', name: 'Rex' },
+    { id: 'h6', kind: 'dog', name: 'rex' },
+    'junk',
+  ],
+});
+
 export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> => {
   const { io, contents, advance } = fakeIO({}, seeded(7));
-  const runtime = adapter.create(io);
+  const runtime = adapter.create(io, CLAUDE_CODE_SURFACE);
   const replies: GoldenReply[] = [];
   const samples: GoldenSample[] = [];
+  const segments: GoldenSegment[] = [];
+  const seen = new Set<string>();
+  const randomKinds = new Set<string>();
   const startMs = io.now();
   const at = () => io.now() - startMs;
-  const roster = () => contents.get(ROSTER_PATH) ?? '';
+  const roster = () => contents.get(io.rosterPath) ?? '';
   let columns = 80;
   let stride = BUSY_STRIDE;
   let ticks = 0;
+  let after = 'start';
 
   const sample = () => {
     const drawing = runtime.plan(adapter.art);
@@ -100,20 +159,49 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
     });
   };
 
+  const observe = (hash: number): number => {
+    const drawing = runtime.plan(adapter.art);
+    let next = fold(hash, codes(drawing.layoutSig));
+    for (const group of drawing.groups) {
+      next = fold(next, codes(frameKey(group)));
+      next = fold(next, new Uint32Array(blockCells(adapter.art, group, drawing.placements).buffer));
+      for (const item of group.items) {
+        const pet = drawing.placements.get(item.id);
+        seen.add(pet ? `${pet.kind}-${pet.pose}-${pet.facing}` : 'ball');
+      }
+    }
+    return fold(next, codes(textOf(stripCells(adapter.art, drawing, columns))));
+  };
+
   const wait = async (ms: number) => {
+    let hash = FNV_BASIS;
+    let count = 0;
     for (let spent = 0; spent < ms; spent += TICK_MS) {
       advance(TICK_MS);
       await runtime.tick();
+      hash = observe(hash);
+      count++;
       if (++ticks % stride === 0) {
         sample();
       }
     }
+    segments.push({ after, ticks: count, hash: hex(hash) });
   };
 
   const say = async (text: string) => {
     const reply = await adapter.run(runtime, text);
     replies.push({ at: at(), said: text, kind: reply.kind, lines: reply.lines, roster: roster() });
+    after = text;
     await wait(500);
+  };
+
+  const rosterKinds = (): string[] =>
+    (JSON.parse(roster()) as { pets: { kind: string }[] }).pets.map((p) => p.kind);
+
+  const removeAll = async () => {
+    for (const name of runtime.names()) {
+      await say(`remove ${name}`);
+    }
   };
 
   await runtime.start();
@@ -121,15 +209,61 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
   await wait(5_000);
   await say('list');
   await say('help');
-  for (let i = 0; i < 4; i++) {
-    await say('add');
+  await say('force-image on');
+  await say('force-image off');
+  await say('force-image maybe');
+  for (let round = 0; round < 20 && randomKinds.size < PET_KINDS.length; round++) {
+    await removeAll();
+    for (let i = 0; i < 4; i++) {
+      await say('add');
+    }
+    rosterKinds().forEach((kind) => randomKinds.add(kind));
   }
   await say('list');
-  await wait(15_000);
-  for (const name of runtime.names()) {
-    await say(`remove ${name}`);
-  }
+  await wait(5_000);
+  await removeAll();
+  after = 'hand-written roster';
+  await io.writeText(io.rosterPath, HAND_WRITTEN);
+  await wait(3_000);
   await say('list');
+  await wait(5_000);
+  after = 'unreadable roster';
+  await io.writeText(io.rosterPath, 'not json');
+  await wait(3_000);
+  await say('list');
+  await removeAll();
+  const afternoon = async () => {
+    await wait(30_000);
+    await say('ball');
+    await wait(10_000);
+    await say('ball');
+    await wait(4_000);
+    await say('hide');
+    await say('list');
+    await wait(2_000);
+    await say('show');
+    columns = 40;
+    runtime.resize(columns);
+    await wait(10_000);
+    columns = 120;
+    runtime.resize(columns);
+    await wait(10_000);
+    columns = 80;
+    runtime.resize(columns);
+    runtime.working(true);
+    await wait(20_000);
+    await say('ball');
+    await wait(10_000);
+    runtime.working(false);
+    stride = IDLE_STRIDE;
+    await wait(4 * 60_000);
+    await say('list');
+    await wait(60_000);
+    runtime.activity();
+    stride = BUSY_STRIDE;
+    await wait(20_000);
+  };
+
   await say('add cat Mo');
   await say('add duck Sir Quack');
   await say('add crab');
@@ -143,35 +277,79 @@ export const playGolden = async (adapter: GoldenAdapter): Promise<GoldenRecord> 
   await say('remove Sir Quack');
   await say('add dog Rex');
   await say('list');
-  await wait(30_000);
-  await say('ball');
-  await wait(10_000);
-  await say('ball');
-  await wait(4_000);
-  await say('hide');
-  await say('list');
-  await wait(2_000);
-  await say('show');
-  columns = 40;
-  runtime.resize(columns);
-  await wait(10_000);
-  columns = 120;
-  runtime.resize(columns);
-  await wait(10_000);
-  columns = 80;
-  runtime.resize(columns);
-  runtime.working(true);
-  await wait(20_000);
-  await say('ball');
-  await wait(10_000);
-  runtime.working(false);
-  stride = IDLE_STRIDE;
-  await wait(4 * 60_000);
-  await say('list');
-  await wait(60_000);
-  runtime.activity();
-  stride = BUSY_STRIDE;
-  await wait(20_000);
+  await afternoon();
+  await removeAll();
+  await say('add duck Quackers');
+  await say('add cat Pip');
+  await say('add dog Rex');
+  await afternoon();
 
-  return { firstRoster, replies, samples, art: recordArt(adapter.art) };
+  return {
+    firstRoster,
+    replies,
+    samples,
+    segments,
+    seen: [...seen].sort(),
+    randomKinds: [...randomKinds].sort(),
+    surfaces: await playSurfaces(adapter),
+    art: recordArt(adapter.art),
+  };
+};
+
+const surfaceText = (surface: CommandSurface): SurfaceText => ({
+  usage: usageOf(surface),
+  help: helpOf(surface),
+  subcommands: JSON.stringify(subcommandsOf(surface)),
+});
+
+const SHARED_INPUTS = [
+  '',
+  'help',
+  'help me',
+  'force-image on',
+  'force-image off',
+  'fly',
+  'add dragon',
+  'add cat Mo',
+  'add cat Mo',
+  'add cat ThisNameIsFarTooLong',
+  'rename Mo',
+  'rename Mo Momo',
+  'remove Nobody',
+  'list',
+  'ball',
+  'hide',
+  'list',
+  'show',
+];
+
+const SHARED_HINTS = [
+  '/pet add ',
+  '/pet add cat Bis',
+  '/pet RENAME Bo',
+  '/pet remove ',
+  '/pet force-image ',
+  '/pet list ',
+  '/pet add',
+  '/pet fly ',
+];
+
+const playSurfaces = async (adapter: GoldenAdapter): Promise<GoldenSurfaces> => {
+  const { io } = fakeIO({}, seeded(11));
+  const runtime = adapter.create(io, SURFACE);
+  await runtime.start();
+  const replies: [string, string, readonly string[]][] = [];
+  for (const input of SHARED_INPUTS) {
+    const reply = await runPet(runtime, input);
+    replies.push([input, reply.kind, reply.lines]);
+  }
+  return {
+    claudeCode: surfaceText(CLAUDE_CODE_SURFACE),
+    shared: {
+      ...surfaceText(SURFACE),
+      description: PET_DESCRIPTION,
+      hints: Object.fromEntries(SHARED_HINTS.map((text) => [text, usageHint(text) ?? null])),
+      replies,
+    },
+  };
 };
