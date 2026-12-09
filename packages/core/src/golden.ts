@@ -7,11 +7,11 @@ import {
 } from './commands';
 import { blockCells, frameKey, stripCells } from './drawing';
 import { composeCells, rasterWords, type Cell } from './cells';
-import { cellsOf, type Pack } from './pack';
+import { cellsOf } from './pack';
 import type { Reply } from './roster';
 import { PET_DESCRIPTION, runPet, SURFACE, usageHint } from './pet';
 import { TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
-import { STARTER_SHELF } from './shelf';
+import { starterOf } from './starters';
 import { fakeIO, seeded } from './testkit';
 import { framePath, PET_KINDS, POSES, type ArtManifest } from './types';
 
@@ -116,7 +116,7 @@ export const recordArt = (art: ArtManifest): Record<string, string> => {
       const { count } = poses[pose];
       for (const facing of ['left', 'right'] as const) {
         for (let frame = 0; frame < count; frame++) {
-          const cells = cellsOf(STARTER_SHELF.packs.get(kind) as Pack, pose, facing, frame);
+          const cells = cellsOf(starterOf(kind), pose, facing, frame);
           out[framePath(kind, pose, facing, frame)] = textOf(
             composeCells(box.columns, box.rows, 0, [{ column: 0, top: 0, frame: cells }]),
           );

@@ -1347,7 +1347,7 @@ var mapPoses = (source, convert) => ({
   play: convert(source.play, "play")
 });
 var mirroredPoses = (right) => mapPoses(right, (frames) => frames.map(mirrorFrame));
-var starterPack = (kind) => ({
+var buildStarter = (kind) => ({
   id: kind,
   species: kind,
   name: kind[0].toUpperCase() + kind.slice(1),
@@ -1358,7 +1358,14 @@ var starterPack = (kind) => ({
   pictures: { from: "files" },
   behavior: { walkSpeed: WALK_SPEED, play: true }
 });
-var STARTER_PACKS = PET_KINDS.map(starterPack);
+var STARTERS = {
+  cat: buildStarter("cat"),
+  duck: buildStarter("duck"),
+  crab: buildStarter("crab"),
+  dog: buildStarter("dog")
+};
+var starterOf = (kind) => STARTERS[kind];
+var STARTER_PACKS = PET_KINDS.map(starterOf);
 
 // packages/core/src/shelf.ts
 var STARTER_SHELF = {
