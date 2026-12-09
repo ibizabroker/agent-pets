@@ -215,7 +215,7 @@ const wake = (pet: PetState, nowMs: number): PetState =>
 
 const reconcile = (world: World, roster: Roster, shelf: Shelf, nowMs: number, rng: Rng): World => {
   const pets = roster.pets.flatMap((rp): PetState[] => {
-    const pack = shelf.packs.get(rp.kind);
+    const pack = shelf.packs.get(rp.pack);
     if (!pack) {
       return [];
     }

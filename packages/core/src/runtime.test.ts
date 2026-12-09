@@ -36,6 +36,22 @@ describe('roster sync', () => {
     expect(shownIds(runtime)).toEqual(['a']);
   });
 
+  test('a library pet on the roster is kept across commands and is not drawn', async () => {
+    const frog = { id: 'f1', kind: 'frog-1', name: 'Pip' };
+    const file = JSON.stringify({ version: 1, hidden: false, pets: [frog] });
+    const { io, contents } = fakeIO({ [ROSTER]: file });
+    const runtime = createPetRuntime(io, SURFACE);
+    await runtime.start();
+    expect(shownIds(runtime)).toEqual([]);
+    await runtime.command({ type: 'add', kind: 'cat', name: 'Mo' });
+    await runtime.command({ type: 'rename', name: 'Mo', newName: 'Moo' });
+    await runtime.command({ type: 'remove', name: 'Moo' });
+    expect(JSON.parse(contents.get(ROSTER) ?? 'null').pets).toEqual([frog]);
+    expect(shownIds(runtime)).toEqual([]);
+    const listed = await runtime.command({ type: 'list' });
+    expect(listed.lines[1]).toBe('🐾 Pip · frog-1 (not installed: /pet adopt frog-1)');
+  });
+
   test('a corrupt roster shows no pets and is not overwritten', async () => {
     const { io, contents } = fakeIO({ [ROSTER]: '{nope' });
     const runtime = createPetRuntime(io, SURFACE);

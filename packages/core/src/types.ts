@@ -33,7 +33,7 @@ export type ArtManifest = { readonly version: 1; readonly pets: Readonly<Record<
 
 export type RosterId = string & { readonly __brand: 'RosterId' };
 
-export type RosterPet = { readonly id: RosterId; readonly kind: PetKind; readonly name: string };
+export type RosterPet = { readonly id: RosterId; readonly pack: PackId; readonly name: string };
 
 export const MAX_PETS = 3;
 

@@ -1,4 +1,5 @@
-import type { RosterId, PetKind, Rng, Roster, World, WorldEvent } from './types';
+import type { PackId } from './pack';
+import type { RosterId, Rng, Roster, World, WorldEvent } from './types';
 import type { RuntimeIO } from './runtime';
 import { STARTER_SHELF } from './shelf';
 import { createWorld, step } from './world';
@@ -14,10 +15,10 @@ export const seeded = (seed: number): Rng => {
   };
 };
 
-export const roster = (...pets: [string, PetKind, string][]): Roster => ({
+export const roster = (...pets: [string, PackId, string][]): Roster => ({
   version: 1,
   hidden: false,
-  pets: pets.map(([id, kind, name]) => ({ id: id as RosterId, kind, name })),
+  pets: pets.map(([id, pack, name]) => ({ id: id as RosterId, pack, name })),
 });
 
 export const run = (world: World, ms: number, rng: Rng, onTick?: (w: World) => void): World => {
