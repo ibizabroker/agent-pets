@@ -18,6 +18,12 @@ var COMMANDS = [
     usage: `/pet add [${PET_KINDS.join("|")}] [name]`,
     about: "Add a pet. Kind and name are random if left out."
   },
+  { usage: "/pet adopt <id>", about: "Adopt a pet from the library.", needs: "adopt" },
+  {
+    usage: "/pet unadopt <id>",
+    about: "Send an adopted pet back to the library.",
+    needs: "adopt"
+  },
   { usage: "/pet rename <name> <new name>", about: "Give a pet a new name." },
   { usage: "/pet remove <name>", about: "Send a pet home." },
   { usage: "/pet list", about: "Show your pets." },
@@ -105,6 +111,15 @@ var parsePetCommand = (args, surface = CLAUDE_CODE_SURFACE) => {
       }
       const name = validName(nameText);
       return typeof name === "string" ? { type: "add", what, name } : name;
+    }
+    case "adopt":
+    case "unadopt": {
+      if (!surface.adopt) {
+        return { error: `Unknown command "${verb}".` };
+      }
+      const type = verb.toLowerCase() === "adopt" ? "adopt" : "unadopt";
+      const [what, ...more] = rest;
+      return what && more.length === 0 ? { type, what: what.toLowerCase() } : { error: `Usage: /pet ${type} <id>` };
     }
     case "rename": {
       const [name, ...newParts] = rest;
@@ -364,6 +379,59 @@ var applyCommand = (roster, cmd, shelf, newId, rng, surface = SURFACE) => {
         reply: log("force-image edits Claude Code settings, so only the harness handles it.")
       };
   }
+};
+var listOf = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+var namesFrom = (roster, pack) => roster.pets.filter((p) => p.pack === pack).map((p) => p.name);
+var applyAdoption = (roster, adoption, newId, rng) => {
+  const say = (reply) => ({ roster, reply });
+  switch (adoption.outcome) {
+    case "starter":
+      return say(log(`${adoption.what} is already yours.`));
+    case "missing":
+      return say(log(`No pet ${adoption.what} in the library.`));
+    case "unreachable":
+      return say(log("Couldn't reach the library. Try again in a moment."));
+    case "unreadable":
+      return say(log("Couldn't read the library's list. It may need a newer agent-pets."));
+    case "problem":
+      return say(log(problemLine(adoption.problem)));
+    case "installed": {
+      const { id, was, now } = adoption;
+      const here = namesFrom(roster, id);
+      if (here.length > 0 && was === null) {
+        return say(toast(`${id} is installed. ${listOf(here)} came back to the strip.`));
+      }
+      if (here.length > 0) {
+        return say(toast(was === now ? `${id} is up to date.` : `${id} updated to version ${now}.`));
+      }
+      if (roster.pets.length >= MAX_PETS) {
+        return say(log(`${id} is installed. Your roster is full: /pet remove <name> to make room, then /pet add ${id}.`));
+      }
+      const name = randomName(roster, rng);
+      return {
+        roster: { ...roster, pets: [...roster.pets, { id: newId(), pack: id, name }] },
+        reply: toast(`${id} is installed. ${name} joined the strip.`)
+      };
+    }
+  }
+};
+var applyUnadoption = (roster, unadoption) => {
+  if (unadoption.outcome === "starter") {
+    return { roster, reply: log(`${unadoption.what} is a starter, not a library pet.`) };
+  }
+  if (unadoption.outcome === "unknown") {
+    return { roster, reply: log(`${unadoption.what} is not installed.`) };
+  }
+  const { id, installed } = unadoption;
+  const left = namesFrom(roster, id);
+  if (left.length === 0) {
+    const reply = installed ? toast(`${id} went back to the library.`) : log(`${id} is not installed.`);
+    return { roster, reply };
+  }
+  return {
+    roster: { ...roster, pets: roster.pets.filter((p) => p.pack !== id) },
+    reply: toast(`${id} went back to the library. ${listOf(left)} left the strip.`)
+  };
 };
 // packages/core/src/world.ts
 var MIN_COLUMNS_FOR_STRIP = 40;
@@ -1008,6 +1076,13 @@ var unfilter = (raw, width, height, bpp) => {
   }
   return out;
 };
+var pngSize = (bytes) => {
+  const isPng = bytes.length >= 24 && SIGNATURE.every((v, i) => bytes[i] === v);
+  if (!isPng || String.fromCharCode(...bytes.subarray(12, 16)) !== "IHDR") {
+    return null;
+  }
+  return { width: u32(bytes, 16), height: u32(bytes, 20) };
+};
 var decodePng = (bytes) => {
   if (bytes.length < 8 || SIGNATURE.some((v, i) => bytes[i] !== v)) {
     throw new Error("png: bad signature");
@@ -1564,6 +1639,84 @@ var parsePack = (petJson, blocksJson, sheet) => {
   }
 };
 
+// packages/core/src/library.ts
+var PACK_FILES = ["pet", "blocks", "sheet"];
+var FILE_NAMES = {
+  pet: "pet.json",
+  blocks: "blocks.json",
+  sheet: "sheet.png"
+};
+var MAX_PACK_BYTES = 2 * 1024 * 1024;
+var objectOf2 = (value) => typeof value === "object" && value !== null ? value : null;
+var countOf = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 1 ? value : null;
+var SHA256 = /^[0-9a-f]{64}$/;
+var fileOf = (value) => {
+  const raw = objectOf2(value);
+  const bytes = countOf(raw?.bytes);
+  const sha256 = raw?.sha256;
+  return bytes !== null && typeof sha256 === "string" && SHA256.test(sha256) ? { bytes, sha256 } : null;
+};
+var entryOf = (value) => {
+  const raw = objectOf2(value);
+  const id = typeof raw?.id === "string" ? parseLibraryId(raw.id) : null;
+  const sheet = objectOf2(raw?.sheet);
+  const width = countOf(sheet?.width);
+  const height = countOf(sheet?.height);
+  const files = objectOf2(raw?.files);
+  const pet = fileOf(files?.pet);
+  const blocks = fileOf(files?.blocks);
+  const sheetFile = fileOf(files?.sheet);
+  if (!id || !width || !height || !pet || !blocks || !sheetFile) {
+    return null;
+  }
+  return { id, sheet: { width, height }, files: { pet, blocks, sheet: sheetFile } };
+};
+var parseLibraryIndex = (json) => {
+  const raw = objectOf2(json);
+  const format = countOf(raw?.format);
+  if (!raw || format === null || format > PACK_FORMAT || !Array.isArray(raw.pets)) {
+    return null;
+  }
+  return raw.pets.map(entryOf).filter((entry) => entry !== null);
+};
+var jsonOf = (bytes) => {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return;
+  }
+};
+var UNPLACED = "";
+var checkDownload = (entry, files, hashes) => {
+  const damaged = (detail) => ({ id: entry.id, reason: "unusable", detail });
+  const total = PACK_FILES.reduce((sum, file) => sum + files[file].byteLength, 0);
+  if (total > MAX_PACK_BYTES) {
+    return damaged(`its files are over ${MAX_PACK_BYTES} bytes`);
+  }
+  for (const file of PACK_FILES) {
+    const listed = entry.files[file];
+    if (files[file].byteLength !== listed.bytes || hashes[file] !== listed.sha256) {
+      return damaged(`${FILE_NAMES[file]} does not match the library index`);
+    }
+  }
+  const size = pngSize(files.sheet);
+  const sized = (want) => size?.width === want.width && size.height === want.height;
+  if (!sized(entry.sheet)) {
+    return damaged("sheet.png is not the size the library index gives");
+  }
+  const pack = parsePack(jsonOf(files.pet), jsonOf(files.blocks), UNPLACED);
+  if ("reason" in pack) {
+    return { ...pack, id: entry.id };
+  }
+  if (pack.id !== entry.id) {
+    return damaged(`pet.json is for ${pack.id}`);
+  }
+  if (pack.pictures.from === "sheet" && !sized(pack.pictures)) {
+    return damaged("sheet.png does not fit its poses");
+  }
+  return null;
+};
+
 // packages/core/src/shelf.ts
 var STARTER_SHELF = {
   packs: new Map(STARTER_PACKS.map((pack) => [pack.id, pack])),
@@ -1603,6 +1756,10 @@ var addChoices = (shelf) => {
   const species = [...new Set(packs.map((pack) => pack.species))];
   return [...species, ...packs.filter((pack) => !isStarter(pack.id)).map((pack) => pack.id)];
 };
+var adoptedIds = (shelf) => [
+  ...[...shelf.packs.keys()].filter((id) => !isStarter(id)),
+  ...shelf.skipped.map((problem) => problem.id).filter((id) => id !== "")
+];
 
 // packages/core/src/runtime.ts
 var TICK_MS = 125;
@@ -1615,6 +1772,7 @@ var createPetRuntime = (io, surface) => {
   let known = EMPTY_ROSTER;
   let rosterMtimeMs = 0;
   let ticks = 0;
+  let libraryIds = null;
   const dispatch = (event) => {
     if (event.type === "roster") {
       known = event.roster;
@@ -1654,7 +1812,94 @@ var createPetRuntime = (io, surface) => {
       shelf = shelfOf(await io.library.installed().catch(() => []));
     }
   };
+  const readIndex = async (library) => {
+    const entries = parseLibraryIndex(await library.index());
+    libraryIds = entries?.map((entry) => entry.id) ?? libraryIds;
+    return entries;
+  };
+  const download = async (library, what) => {
+    const id = parseLibraryId(what);
+    if (!id) {
+      return "missing";
+    }
+    const entries = await readIndex(library);
+    const entry = entries?.find((e) => e.id === id);
+    if (!entries || !entry) {
+      return entries ? "missing" : "unreadable";
+    }
+    const files = await library.fetch(id);
+    const hashes = {
+      pet: await library.sha256(files.pet),
+      blocks: await library.sha256(files.blocks),
+      sheet: await library.sha256(files.sheet)
+    };
+    return { id, files, problem: checkDownload(entry, files, hashes) };
+  };
+  const adopt = async (what) => {
+    if (PET_KINDS.some((kind) => kind === what)) {
+      return { outcome: "starter", what };
+    }
+    const library = io.library;
+    const got = library ? await download(library, what).catch(() => null) : null;
+    if (!library || got === null) {
+      return { outcome: "unreachable" };
+    }
+    if (got === "missing" || got === "unreadable") {
+      return { outcome: got, what };
+    }
+    if (got.problem) {
+      return { outcome: "problem", problem: got.problem };
+    }
+    const { id } = got;
+    const was = shelf.packs.get(id)?.version ?? null;
+    await library.install(id, got.files);
+    await loadShelf();
+    const now = shelf.packs.get(id)?.version;
+    return now === undefined ? { outcome: "problem", problem: { id, reason: "unusable", detail: "it did not install" } } : { outcome: "installed", id, was, now };
+  };
+  const unadopt = async (what) => {
+    if (PET_KINDS.some((kind) => kind === what)) {
+      return { outcome: "starter", what };
+    }
+    const id = parseLibraryId(what);
+    if (!id || !io.library) {
+      return { outcome: "unknown", what };
+    }
+    const installed = adoptedIds(shelf).includes(id);
+    await io.library.uninstall(id);
+    await loadShelf();
+    return { outcome: "returned", id, installed };
+  };
+  const stepOf = async (cmd) => {
+    const run = (applied) => {
+      return (current) => applyCommand(current, applied, shelf, io.newId, io.rng, surface);
+    };
+    switch (cmd.type) {
+      case "add": {
+        const from = resolveAdd(shelf, cmd.what);
+        return from ? run({ type: "add", from, name: cmd.name }) : {
+          kind: "log",
+          lines: [
+            `Pick a kind: ${addChoices(shelf).join(", ")}.`,
+            ...usageOf(surface).split(`
+`)
+          ]
+        };
+      }
+      case "adopt": {
+        const adoption = await adopt(cmd.what);
+        return (current) => applyAdoption(current, adoption, io.newId, io.rng);
+      }
+      case "unadopt": {
+        const unadoption = await unadopt(cmd.what);
+        return (current) => applyUnadoption(current, unadoption);
+      }
+      default:
+        return run(cmd);
+    }
+  };
   return {
+    surface,
     start: async () => {
       await loadShelf();
       await syncRoster();
@@ -1669,25 +1914,12 @@ var createPetRuntime = (io, surface) => {
       if (cmd.type === "help") {
         return { kind: "log", lines: helpOf(surface) };
       }
-      let applied;
-      if (cmd.type === "add") {
-        const from = resolveAdd(shelf, cmd.what);
-        if (from === null) {
-          return {
-            kind: "log",
-            lines: [
-              `Pick a kind: ${addChoices(shelf).join(", ")}.`,
-              ...usageOf(surface).split(`
-`)
-            ]
-          };
-        }
-        applied = { type: "add", from, name: cmd.name };
-      } else {
-        applied = cmd;
+      const step = await stepOf(cmd);
+      if (typeof step !== "function") {
+        return step;
       }
       const current = await readRoster();
-      const { roster, reply } = applyCommand(current, applied, shelf, io.newId, io.rng, surface);
+      const { roster, reply } = step(current);
       if (roster !== current) {
         await writeRoster(roster);
       }
@@ -1714,6 +1946,14 @@ var createPetRuntime = (io, surface) => {
       switch (verb.toLowerCase()) {
         case "add":
           return addChoices(shelf);
+        case "adopt":
+          if (libraryIds === null && io.library && surface.adopt) {
+            libraryIds = [];
+            readIndex(io.library).catch(() => null);
+          }
+          return libraryIds ?? [];
+        case "unadopt":
+          return surface.adopt ? adoptedIds(shelf) : [];
         case "rename":
         case "remove":
           return known.pets.map((p) => p.name);
@@ -1725,8 +1965,6 @@ var createPetRuntime = (io, surface) => {
 };
 // packages/core/src/pet.ts
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
-// packages/core/src/library.ts
-var MAX_PACK_BYTES = 2 * 1024 * 1024;
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var SURFACE2 = CLAUDE_CODE_SURFACE;

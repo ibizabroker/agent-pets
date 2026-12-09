@@ -175,7 +175,7 @@ export type AddPick = {
 
 export const applyCommand = (
   roster: Roster,
-  cmd: Exclude<PetCommand, { type: 'help' | 'add' }> | AddPick,
+  cmd: Exclude<PetCommand, { type: 'help' | 'add' | 'adopt' | 'unadopt' }> | AddPick,
   shelf: Shelf,
   newId: () => RosterId,
   rng: Rng,
@@ -270,7 +270,7 @@ export type Adoption =
   | { readonly outcome: 'starter'; readonly what: string }
   | { readonly outcome: 'missing'; readonly what: string }
   | { readonly outcome: 'unreachable' }
-  | { readonly outcome: 'unreadable' }
+  | { readonly outcome: 'unreadable'; readonly what: string }
   | { readonly outcome: 'problem'; readonly problem: PackProblem }
   | {
       readonly outcome: 'installed';

@@ -13,6 +13,12 @@ const COMMANDS: readonly CommandInfo[] = [
     usage: `/pet add [${PET_KINDS.join('|')}] [name]`,
     about: 'Add a pet. Kind and name are random if left out.',
   },
+  { usage: '/pet adopt <id>', about: 'Adopt a pet from the library.', needs: 'adopt' },
+  {
+    usage: '/pet unadopt <id>',
+    about: 'Send an adopted pet back to the library.',
+    needs: 'adopt',
+  },
   { usage: '/pet rename <name> <new name>', about: 'Give a pet a new name.' },
   { usage: '/pet remove <name>', about: 'Send a pet home.' },
   { usage: '/pet list', about: 'Show your pets.' },
@@ -129,6 +135,17 @@ export const parsePetCommand = (
       }
       const name = validName(nameText);
       return typeof name === 'string' ? { type: 'add', what, name } : name;
+    }
+    case 'adopt':
+    case 'unadopt': {
+      if (!surface.adopt) {
+        return { error: `Unknown command "${verb}".` };
+      }
+      const type = verb.toLowerCase() === 'adopt' ? 'adopt' : 'unadopt';
+      const [what, ...more] = rest;
+      return what && more.length === 0
+        ? { type, what: what.toLowerCase() }
+        : { error: `Usage: /pet ${type} <id>` };
     }
     case 'rename': {
       const [name, ...newParts] = rest;

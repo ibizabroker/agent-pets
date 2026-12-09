@@ -112,7 +112,7 @@ export const fakeLibrary = (ids: readonly string[] = ['cat-1', 'cat-2', 'cat-3']
       store.delete(id);
     },
   };
-  return { io, store, state, publish, serve, listing: (id: string) => listed.get(id) };
+  return { io, store, state, publish, serve, served: (id: string) => served.get(id) };
 };
 
 export const lib = (id: string) => id as LibraryId;
