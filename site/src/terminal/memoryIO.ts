@@ -2,6 +2,7 @@ import {
   serializeRoster,
   type RosterId,
   type Rng,
+  type LibraryIO,
   type Roster,
   type RuntimeIO,
 } from '@agent-pets/core';
@@ -22,12 +23,14 @@ export type MemoryIOOptions = {
   readonly now?: () => number;
   readonly rng?: Rng;
   readonly roster?: Roster;
+  readonly library?: LibraryIO;
 };
 
 export const memoryIO = ({
   now = Date.now,
   rng = Math.random,
   roster = STARTER_ROSTER,
+  library,
 }: MemoryIOOptions = {}): RuntimeIO => {
   const files = new Map([[ROSTER_PATH, serializeRoster(roster)]]);
   const mtimes = new Map([[ROSTER_PATH, 1]]);
@@ -44,5 +47,6 @@ export const memoryIO = ({
     rng,
     newId: () => `pet${++ids}` as RosterId,
     rosterPath: ROSTER_PATH,
+    ...(library && { library }),
   };
 };
