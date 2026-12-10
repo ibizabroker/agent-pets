@@ -352,8 +352,13 @@ describe('adopted pets in the other commands', () => {
     expect(await say(runtime, 'rename')).toContain('  Kinds: cat, duck, crab, dog, cat-2');
   });
 
-  test('add of a library id the library has points to adopt, even before the index was read', async () => {
+  test('add of a library id answers at once and points to adopt once the index says the library has it', async () => {
     const { runtime } = await open();
+    expect(await say(runtime, 'add cat-2 Mittens')).toEqual([
+      'log',
+      'cat-2 is not installed. If it is a library pet, /pet adopt cat-2 brings it in.',
+    ]);
+    await Bun.sleep(10);
     expect(await say(runtime, 'add cat-2 Mittens')).toEqual([
       'log',
       'cat-2 is not installed. /pet adopt cat-2 brings it in.',
@@ -370,24 +375,31 @@ describe('adopted pets in the other commands', () => {
     ]);
   });
 
-  test('add of a pet published after the index was first read points to adopt', async () => {
+  test('add of a pet published after the index was first read points to adopt after a refresh', async () => {
     const library = fakeLibrary(['cat-1', 'cat-2']);
     const { runtime } = await open(mo, library);
     runtime.choices('adopt');
     await Bun.sleep(10);
-    expect(await say(runtime, 'add cat-3')).toEqual(['log', 'No pet cat-3 in the library.']);
     library.publish('cat-3');
+    expect(await say(runtime, 'add cat-3')).toEqual([
+      'log',
+      'cat-3 is not installed. If it is a library pet, /pet adopt cat-3 brings it in.',
+    ]);
+    await Bun.sleep(10);
     expect(await say(runtime, 'add cat-3')).toEqual([
       'log',
       'cat-3 is not installed. /pet adopt cat-3 brings it in.',
     ]);
   });
 
-  test('add of a library id the library lacks does not point to adopt', async () => {
+  test('add of a library id the library lacks never promises it', async () => {
     const { runtime } = await open();
     runtime.choices('adopt');
     await Bun.sleep(10);
-    expect(await say(runtime, 'add zebra-9')).toEqual(['log', 'No pet zebra-9 in the library.']);
+    expect(await say(runtime, 'add zebra-9')).toEqual([
+      'log',
+      'zebra-9 is not installed. If it is a library pet, /pet adopt zebra-9 brings it in.',
+    ]);
   });
 
   test('add of an installed pack the shelf skipped says it needs a newer agent-pets', async () => {
