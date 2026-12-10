@@ -2583,9 +2583,17 @@ import { memo as _$memo } from "@opentui/solid";
 // src/surface.ts
 var SURFACE2 = { ...SURFACE, adopt: true };
 
+// src/rows.ts
+var menuRows = () => subcommandsOf(SURFACE2).map((sub) => ({
+  title: sub.args === "" ? sub.name : `${sub.name} ${sub.args}`,
+  value: sub,
+  description: sub.about
+}));
+
 // src/menu.tsx
 var argumentsOf = (sub) => sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
 var openPetMenu = (ui, choicesFor, pet) => {
+  choicesFor("adopt");
   const run = (words) => {
     ui.dialog.clear();
     pet(words.join(" "));
@@ -2629,11 +2637,7 @@ var openPetMenu = (ui, choicesFor, pet) => {
   ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
     title: "/pet",
     get options() {
-      return subcommandsOf(SURFACE2).map((sub) => ({
-        title: sub.args === "" ? sub.name : `${sub.name} ${sub.args}`,
-        value: sub,
-        description: sub.about
-      }));
+      return menuRows();
     },
     onSelect: (option) => ask(option.value, [option.value.name])
   }));
@@ -2653,7 +2657,6 @@ var tui = async (api) => {
     library
   }, SURFACE2);
   await runtime.start();
-  runtime.choices("adopt");
   const images = imageBank(join2(import.meta.dirname, "art"), library.sheet);
   const blocksOnly = process.env.AGENT_PETS_DRAW === "block";
   const [kitty, setKitty] = createSignal(!blocksOnly && api.renderer.capabilities?.kitty_graphics === true);
