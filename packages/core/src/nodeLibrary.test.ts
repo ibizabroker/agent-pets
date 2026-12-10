@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SITE_SURFACE } from './commands';
-import { PACK_FILE_NAMES, PACK_FILES, type PackBytes } from './library';
+import { MAX_PACK_BYTES, PACK_FILE_NAMES, PACK_FILES, type PackBytes } from './library';
 import { fakeLibrary, lib, libraryPet, pngOf, sha256 } from './libraryKit';
 import { nodeIO, nodeLibrary } from './nodeIO';
 import { runPet } from './pet';
@@ -120,6 +120,26 @@ describe('adopting into the folder every agent shares', () => {
       "Couldn't reach the library. Try again in a moment.",
     ]);
     expect(existsSync(libraryDirFor(home))).toBe(false);
+  });
+
+  test('a download stops reading once it passes the pack limit', async () => {
+    let sent = 0;
+    const endless = Bun.serve({
+      port: 0,
+      fetch: () =>
+        new Response(
+          new ReadableStream({
+            pull: (controller) => {
+              sent += 1 << 20;
+              controller.enqueue(new Uint8Array(1 << 20));
+            },
+          }),
+        ),
+    });
+    const library = nodeLibrary(freshHome(), `http://localhost:${endless.port}/`);
+    await expect(library.index()).rejects.toThrow(`is over ${MAX_PACK_BYTES} bytes`);
+    endless.stop(true);
+    expect(sent).toBeLessThan(16 * MAX_PACK_BYTES);
   });
 
   test('a pet whose files do not match the index is not installed', async () => {

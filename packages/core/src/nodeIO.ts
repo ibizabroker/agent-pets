@@ -45,14 +45,21 @@ export const nodeIO = (harness: Harness, home = homedir()): RuntimeIO => ({
 
 const download = async (url: string): Promise<Uint8Array> => {
   const response = await fetch(url, { signal: AbortSignal.timeout(LIBRARY_TIMEOUT_MS) });
-  if (!response.ok || Number(response.headers.get('content-length')) > MAX_PACK_BYTES) {
+  if (!response.ok) {
     throw new Error(`could not read ${url}`);
   }
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength > MAX_PACK_BYTES) {
-    throw new Error(`${url} is over ${MAX_PACK_BYTES} bytes`);
+  const reader = response.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (let read = await reader?.read(); read && !read.done; read = await reader?.read()) {
+    size += read.value.byteLength;
+    if (size > MAX_PACK_BYTES) {
+      await reader?.cancel();
+      throw new Error(`${url} is over ${MAX_PACK_BYTES} bytes`);
+    }
+    chunks.push(read.value);
   }
-  return bytes;
+  return Buffer.concat(chunks);
 };
 
 const nodeHost: LibraryHost = {
