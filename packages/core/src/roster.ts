@@ -283,6 +283,7 @@ export type Adoption =
   | { readonly outcome: 'unreadable'; readonly what: string }
   | { readonly outcome: 'problem'; readonly problem: PackProblem }
   | { readonly outcome: 'unwritable'; readonly id: LibraryId }
+  | { readonly outcome: 'unshelved'; readonly id: LibraryId }
   | {
       readonly outcome: 'installed';
       readonly id: LibraryId;
@@ -311,6 +312,12 @@ export const applyAdoption = (
     case 'unwritable':
       return say(
         log(`Couldn't save ${adoption.id} in the library folder. Check that it can be written.`),
+      );
+    case 'unshelved':
+      return say(
+        log(
+          `Saved ${adoption.id}, but couldn't read the library folder back. Try again in a moment.`,
+        ),
       );
     case 'installed': {
       const { id, was, now } = adoption;

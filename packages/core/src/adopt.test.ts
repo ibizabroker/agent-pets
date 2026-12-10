@@ -262,6 +262,18 @@ describe('a store that cannot be written', () => {
     throw new Error('read-only');
   };
 
+  test('an adopt that installs but cannot read the folder back does not blame writing', async () => {
+    const library = fakeLibrary();
+    const { runtime, pets } = await open(mo, library);
+    library.io.installed = refuse;
+    expect(await say(runtime, 'adopt cat-2')).toEqual([
+      'log',
+      "Saved cat-2, but couldn't read the library folder back. Try again in a moment.",
+    ]);
+    expect(library.store.has('cat-2')).toBe(true);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+  });
+
   test('an adopt that cannot install says so and adds no pet', async () => {
     const library = fakeLibrary();
     library.io.install = refuse;
