@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { mirrorFrame } from './cells';
-import { pictureOf, type Pack, type SheetHandle } from './pack';
+import { MAX_POSE_FRAMES, pictureOf, type Pack, type SheetHandle } from './pack';
 import { PACK_FORMAT, parsePack, type PackProblem } from './parsePack';
 import { POSES } from './types';
 
@@ -128,6 +128,17 @@ describe('parsePack', () => {
   test('an id that does not start with its species is unusable', () => {
     expect(problem(pet({ id: 'toad-2' }), blocks()).reason).toBe('unusable');
     expect(problem(pet({ id: 'frog-02' }), blocks()).reason).toBe('unusable');
+  });
+
+  test('a pose with more frames than a sheet may hold is unusable', () => {
+    const poses = (count: number) => ({ ...pet().poses, walk: { count, fps: 8 } });
+    expect(pack(pet({ poses: poses(MAX_POSE_FRAMES) })).pictures).toMatchObject({
+      width: MAX_POSE_FRAMES * 100,
+    });
+    expect(problem(pet({ poses: poses(MAX_POSE_FRAMES + 1) }), blocks())).toMatchObject({
+      reason: 'unusable',
+      detail: `poses.walk.count is over ${MAX_POSE_FRAMES}`,
+    });
   });
 
   test('a box that is not 5 by 2 is unusable', () => {

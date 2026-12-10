@@ -146,6 +146,7 @@ var SPECIES = /^[a-z]+(-[a-z]+)*$/;
 var parseSpecies = (word) => SPECIES.test(word) ? word : null;
 var FALLBACK_EMOJI = "\uD83D\uDC3E";
 var FRAME = { width: 100, height: 84 };
+var MAX_POSE_FRAMES = 24;
 var pictureOf = (pack, pose, facing, index) => {
   const { pictures } = pack;
   if (pictures.from === "files") {
@@ -1508,8 +1509,12 @@ var readPoses = (value) => {
   const raw = objectOf(value, "poses");
   return mapPoses({ walk: raw.walk, sit: raw.sit, sleep: raw.sleep, play: raw.play }, (pose, name) => {
     const frames = objectOf(pose, `poses.${name}`);
+    const count = intOf(frames.count, `poses.${name}.count`);
+    if (count > MAX_POSE_FRAMES) {
+      bad(`poses.${name}.count is over ${MAX_POSE_FRAMES}`);
+    }
     return {
-      count: intOf(frames.count, `poses.${name}.count`),
+      count,
       fps: positiveOf(frames.fps, `poses.${name}.fps`)
     };
   });
