@@ -2067,6 +2067,21 @@ var blank = ({ width, height }) => ({
 var pictureLoader = (source) => {
   const bitmaps = new Map;
   const sheets = new Map;
+  const latest = new Map;
+  const cropped = new Map;
+  const forget = (handle) => {
+    cropped.get(handle)?.forEach((file) => bitmaps.delete(file));
+    cropped.delete(handle);
+    sheets.delete(handle);
+  };
+  const supersede = (handle) => {
+    const pack = handle.split("#")[0] ?? handle;
+    const old = latest.get(pack);
+    if (old !== undefined && old !== handle) {
+      forget(old);
+    }
+    latest.set(pack, handle);
+  };
   const sheetOf = (handle) => {
     const known = sheets.get(handle);
     const bytes = known ? null : source.sheet(handle);
@@ -2095,8 +2110,10 @@ var pictureLoader = (source) => {
     if (!sheet) {
       return blank(picture);
     }
+    supersede(picture.sheet);
     const bitmap = cropPicture(sheet.rgba, sheet.width, sheet.height, picture);
     bitmaps.set(item.file, bitmap);
+    cropped.set(picture.sheet, [...cropped.get(picture.sheet) ?? [], item.file]);
     return bitmap;
   };
 };

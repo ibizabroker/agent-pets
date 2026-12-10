@@ -21,6 +21,23 @@ const blank = ({ width, height }: Extract<Picture, { from: 'sheet' }>): Bitmap =
 export const pictureLoader = (source: PictureSource): PictureLoader => {
   const bitmaps = new Map<string, Bitmap>();
   const sheets = new Map<SheetHandle, Bitmap>();
+  const latest = new Map<string, SheetHandle>();
+  const cropped = new Map<SheetHandle, string[]>();
+
+  const forget = (handle: SheetHandle) => {
+    cropped.get(handle)?.forEach((file) => bitmaps.delete(file));
+    cropped.delete(handle);
+    sheets.delete(handle);
+  };
+
+  const supersede = (handle: SheetHandle) => {
+    const pack = handle.split('#')[0] ?? handle;
+    const old = latest.get(pack);
+    if (old !== undefined && old !== handle) {
+      forget(old);
+    }
+    latest.set(pack, handle);
+  };
 
   const sheetOf = (handle: SheetHandle): Bitmap | null => {
     const known = sheets.get(handle);
@@ -51,8 +68,10 @@ export const pictureLoader = (source: PictureSource): PictureLoader => {
     if (!sheet) {
       return blank(picture);
     }
+    supersede(picture.sheet);
     const bitmap = cropPicture(sheet.rgba, sheet.width, sheet.height, picture);
     bitmaps.set(item.file, bitmap);
+    cropped.set(picture.sheet, [...(cropped.get(picture.sheet) ?? []), item.file]);
     return bitmap;
   };
 };

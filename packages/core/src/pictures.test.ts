@@ -10,7 +10,7 @@ import { POSES, type Facing, type Pose } from './types';
 const SHEET = 'sheet-1' as SheetHandle;
 const json = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes));
 
-const sheetPack = (facing: 'right' | 'both') => {
+const sheetPack = (facing: 'right' | 'both', handle: SheetHandle = SHEET) => {
   const { files, sheet } = libraryPet('cat-2', (pet) => ({ ...pet, facing }));
   const rgba = new Uint8Array(sheet.width * sheet.height * 4);
   for (let y = 0; y < sheet.height; y++) {
@@ -20,7 +20,7 @@ const sheetPack = (facing: 'right' | 'both') => {
     }
   }
   const blocks = json(files.blocks);
-  const pack = parsePack(json(files.pet), { ...blocks, left: blocks.right }, SHEET);
+  const pack = parsePack(json(files.pet), { ...blocks, left: blocks.right }, handle);
   if ('reason' in pack) {
     throw new Error(pack.detail);
   }
@@ -98,4 +98,21 @@ test('a starter is read from its own file, once', () => {
   const item = placed(STARTER_PACKS[0] as Pack, 'walk', 'left', 0);
   expect(load(item)).toBe(load(item));
   expect(asked).toEqual([item.file]);
+});
+
+test('a reinstalled sheet drops the frames cut from the one it replaces', () => {
+  const first = sheetPack('right', 'lib/cat-2/sheet.png#1' as SheetHandle);
+  const second = sheetPack('right', 'lib/cat-2/sheet.png#2' as SheetHandle);
+  const sheets = new Map<string, Uint8Array>([['lib/cat-2/sheet.png#1', first.png]]);
+  const load = pictureLoader({
+    file: () => new Uint8Array(0),
+    sheet: (h) => sheets.get(h) ?? null,
+  });
+  const old = placed(first.pack, 'sit', 'right', 1);
+  expect(pixel(load(old), 3, 10)).toEqual([3, POSES.indexOf('sit'), 1]);
+  sheets.clear();
+  sheets.set('lib/cat-2/sheet.png#2', second.png);
+  load(placed(second.pack, 'sit', 'right', 1));
+  sheets.clear();
+  expect(pixel(load(old), 3, 10)).toEqual([0, 0, 0]);
 });
