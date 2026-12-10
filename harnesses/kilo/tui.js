@@ -170,7 +170,7 @@ var pictureOf = (pack, pose, facing, index) => {
 };
 var pictureKey = (pack, pose, facing, index) => {
   const path = framePath(pack.id, pose, facing, index);
-  return pack.pictures.from === "files" ? path : `${path}@${pack.version}`;
+  return pack.pictures.from === "files" ? path : `${path}@${pack.pictures.sheet}`;
 };
 var cellsOf = (pack, pose, facing, index) => {
   const frames = pack.cells[facing][pose];

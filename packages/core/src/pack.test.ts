@@ -113,9 +113,9 @@ describe('pictureOf', () => {
     });
   });
 
-  test('a sheet frame key carries the pack version', () => {
+  test('a sheet frame key carries the sheet it is cut from', () => {
     const facing: Facing = 'left';
-    expect(pictureKey(sheetPack('right'), 'walk', facing, 1)).toBe('cat-2/walk-left-1.png@3');
+    expect(pictureKey(sheetPack('right'), 'walk', facing, 1)).toBe('cat-2/walk-left-1.png@sheet-2');
   });
 });
 

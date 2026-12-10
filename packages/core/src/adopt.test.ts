@@ -52,8 +52,8 @@ describe('the shelf a runtime starts with', () => {
     );
     expect(drawn(runtime)).toEqual(['cat', 'cat-2']);
     const socks = runtime.plan().groups.flatMap((g) => g.items.filter((i) => i.id === 'b'))[0];
-    expect(socks?.picture).toMatchObject({ from: 'sheet', sheet: 'store/cat-2/sheet.png' });
-    expect(socks?.file).toMatch(/^cat-2\/.*@1$/);
+    expect(socks?.picture).toMatchObject({ from: 'sheet', sheet: 'store/cat-2/sheet.png#1' });
+    expect(socks?.file).toMatch(/^cat-2\/.*@store\/cat-2\/sheet.png#1$/);
   });
 
   test('an installed pack in a newer format is skipped, and list says so', async () => {
@@ -117,7 +117,7 @@ describe('/pet adopt', () => {
       .plan()
       .groups.flatMap((g) => g.items.filter((i) => i.pack?.id === 'cat-2'));
     expect(item[0]?.pack).toMatchObject({ version: 2, emoji: '😺' });
-    expect(item[0]?.file).toMatch(/@2$/);
+    expect(item[0]?.file).toMatch(/@store\/cat-2\/sheet.png#2$/);
   });
 
   test('a full roster still installs, and add by id works once there is room', async () => {
