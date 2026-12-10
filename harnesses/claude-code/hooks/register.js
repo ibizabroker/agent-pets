@@ -2519,7 +2519,7 @@ function register(on) {
     const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args, SURFACE);
     if ("error" in cmd) {
-      return shown([cmd.error, ...usageOf(SURFACE).split(`
+      return shown([cmd.error, ...(await runtime.usage()).split(`
 `)]);
     }
     if (cmd.type === "force-image") {
