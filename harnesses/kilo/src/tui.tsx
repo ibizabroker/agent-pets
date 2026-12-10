@@ -21,7 +21,6 @@ const tui = async (api: TuiPluginApi) => {
   const library = nodeLibrary();
   const runtime = createPetRuntime({ ...nodeIO('kilo'), library }, SURFACE);
   await runtime.start();
-  runtime.choices('adopt');
   const images = imageBank(join(import.meta.dirname, 'art'), library.sheet);
   const blocksOnly = process.env.AGENT_PETS_DRAW === 'block';
   const [kitty, setKitty] = createSignal(

@@ -1,6 +1,6 @@
-import { subcommandsOf, type Subcommand } from '@agent-pets/core';
+import type { Subcommand } from '@agent-pets/core';
 import type { TuiPluginApi } from '@kilocode/plugin/tui';
-import { SURFACE } from './surface';
+import { menuRows } from './rows';
 
 const argumentsOf = (sub: Subcommand): readonly string[] =>
   sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
@@ -10,6 +10,7 @@ export const openPetMenu = (
   choicesFor: (verb: string) => readonly string[],
   pet: (input: string) => void,
 ): void => {
+  choicesFor('adopt');
   const run = (words: readonly string[]) => {
     ui.dialog.clear();
     pet(words.join(' '));
@@ -54,11 +55,7 @@ export const openPetMenu = (
   ui.dialog.replace(() => (
     <ui.DialogSelect
       title="/pet"
-      options={subcommandsOf(SURFACE).map((sub) => ({
-        title: sub.args === '' ? sub.name : `${sub.name} ${sub.args}`,
-        value: sub,
-        description: sub.about,
-      }))}
+      options={menuRows()}
       onSelect={(option) => ask(option.value, [option.value.name])}
     />
   ));
