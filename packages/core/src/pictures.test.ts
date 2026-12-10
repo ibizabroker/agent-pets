@@ -116,3 +116,21 @@ test('a reinstalled sheet drops the frames cut from the one it replaces', () => 
   sheets.clear();
   expect(pixel(load(old), 3, 10)).toEqual([0, 0, 0]);
 });
+
+test('two packs under a home with a # in its path both keep their frames', () => {
+  const cat = sheetPack('right', 'a#b/lib/cat-2/sheet.png#1' as SheetHandle);
+  const dog = sheetPack('right', 'a#b/lib/dog-2/sheet.png#1' as SheetHandle);
+  const sheets = new Map<string, Uint8Array>([
+    ['a#b/lib/cat-2/sheet.png#1', cat.png],
+    ['a#b/lib/dog-2/sheet.png#1', dog.png],
+  ]);
+  const load = pictureLoader({
+    file: () => new Uint8Array(0),
+    sheet: (h) => sheets.get(h) ?? null,
+  });
+  const first = placed(cat.pack, 'sit', 'right', 1);
+  expect(pixel(load(first), 3, 10)).toEqual([3, POSES.indexOf('sit'), 1]);
+  load(placed(dog.pack, 'sit', 'right', 1));
+  sheets.clear();
+  expect(pixel(load(first), 3, 10)).toEqual([3, POSES.indexOf('sit'), 1]);
+});

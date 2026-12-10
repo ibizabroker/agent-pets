@@ -31,7 +31,8 @@ export const pictureLoader = (source: PictureSource): PictureLoader => {
   };
 
   const supersede = (handle: SheetHandle) => {
-    const pack = handle.split('#')[0] ?? handle;
+    const at = handle.lastIndexOf('#');
+    const pack = at < 0 ? handle : handle.slice(0, at);
     const old = latest.get(pack);
     if (old !== undefined && old !== handle) {
       forget(old);
