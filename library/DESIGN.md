@@ -34,7 +34,7 @@ The build writes nothing into `pet.json`.
 - **Retired pets.** To remove a pet, delete its folder and add its id to `retired.json`.
 - **Species.** `species` groups pets of one kind.
 - **Frames.** Frames are 100×84 pixels and the box is 5 columns by 2 rows, the same as the starters.
-- **Poses.** walk, sit, sleep and play. Each has a frame count and an fps.
+- **Poses.** walk, sit, sleep and play. Each has a frame count of 1 to 24 and an fps.
 - **Facing.** `facing: "right"` (the default) means the art is drawn facing right only. `facing: "both"` adds left-facing rows, drawn by calling `draw` with `'left'`, for art that isn't symmetric.
 - **Behavior.** `walkSpeed` and `play` tune the shared walk, sit, sleep and play logic. There is no per-pet code.
 - **`format`.** The shape of the files. It changes only when the files change shape, for example a new pose.

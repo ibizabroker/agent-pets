@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { MAX_POSE_FRAMES } from '@agent-pets/core';
 import { parsePetId, parsePetJson, parseSpecies, sheetRow, sheetSize, splitPetId } from '../format';
 import { petJson, rejectsAt } from './fixtures.test-util';
 
@@ -35,6 +36,7 @@ describe('parsePetJson', () => {
     ['a missing pose', 'poses.sleep', (p) => delete p.poses.sleep],
     ['an unknown pose', 'poses.run', (p) => (p.poses.run = { count: 1, fps: 1 })],
     ['a frame count of 0', 'poses.walk.count', (p) => (p.poses.walk.count = 0)],
+    ['too many frames', 'poses.walk.count', (p) => (p.poses.walk.count = MAX_POSE_FRAMES + 1)],
     ['a negative fps', 'poses.sit.fps', (p) => (p.poses.sit.fps = -1)],
     ['an infinite walk speed', 'behavior.walkSpeed', (p) => (p.behavior.walkSpeed = Infinity)],
     ['a non-boolean play', 'behavior.play', (p) => (p.behavior.play = 'yes')],

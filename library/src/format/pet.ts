@@ -1,3 +1,4 @@
+import { MAX_POSE_FRAMES } from '@agent-pets/core';
 import {
   at,
   fail,
@@ -81,8 +82,12 @@ export const parsePoses = (value: unknown, base = 'poses'): Readonly<Record<Pose
   const pose = (name: Pose): PoseFrames => {
     const field = at(base, name);
     const frames = readObject(raw[name], field, ['count', 'fps']);
+    const count = readInt(frames.count, at(field, 'count'), 1);
     return {
-      count: readInt(frames.count, at(field, 'count'), 1),
+      count:
+        count > MAX_POSE_FRAMES
+          ? fail(at(field, 'count'), `expected at most ${MAX_POSE_FRAMES} frames, got ${count}`)
+          : count,
       fps: readPositive(frames.fps, at(field, 'fps')),
     };
   };
