@@ -2594,7 +2594,7 @@ var rootStep = (kinds) => ({
     description: sub.about
   }))
 });
-var argStep = (sub, words, choices) => {
+var argStep = (sub, words, choices, loading = false) => {
   const arg = argumentsOf(sub)[words.length - 1];
   if (arg === undefined) {
     return { kind: "run", words };
@@ -2605,7 +2605,7 @@ var argStep = (sub, words, choices) => {
     return {
       kind: "prompt",
       title,
-      placeholder: optional ? "leave empty for random" : arg
+      placeholder: loading ? "the library list is still loading, type an id" : optional ? "leave empty for random" : arg
     };
   }
   const options = choices.map((choice) => ({ title: choice, value: choice }));
@@ -2615,6 +2615,16 @@ var argStep = (sub, words, choices) => {
     options: optional ? [{ title: "random", value: "" }, ...options] : options
   };
 };
+var INDEX_WAIT_MS = 5000;
+var POLL_MS = 250;
+var waitForChoices = async (choicesFor, sleep, limitMs = INDEX_WAIT_MS) => {
+  let choices = choicesFor();
+  for (let waited = 0;choices.length === 0 && waited < limitMs; waited += POLL_MS) {
+    await sleep(POLL_MS);
+    choices = choicesFor();
+  }
+  return choices;
+};
 
 // src/menu.tsx
 var openPetMenu = (ui, choicesFor, pet) => {
@@ -2623,9 +2633,19 @@ var openPetMenu = (ui, choicesFor, pet) => {
     ui.dialog.clear();
     pet(words.join(" "));
   };
-  const ask = (sub, words) => {
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  const ask = async (sub, words) => {
     const next = (word) => word === "" ? run(words) : ask(sub, [...words, word]);
-    const step = argStep(sub, words, words.length === 1 ? choicesFor(sub.name) : []);
+    const known = words.length === 1 ? choicesFor(sub.name) : [];
+    const waits = sub.name === "adopt" && words.length === 1 && known.length === 0;
+    if (waits) {
+      ui.toast({
+        message: "Loading the pet library...",
+        variant: "info"
+      });
+    }
+    const choices = waits ? await waitForChoices(() => choicesFor(sub.name), sleep) : known;
+    const step = argStep(sub, words, choices, waits);
     if (step.kind === "run") {
       run(step.words);
     } else if (step.kind === "prompt") {
@@ -2659,7 +2679,7 @@ var openPetMenu = (ui, choicesFor, pet) => {
     get options() {
       return [...root.options];
     },
-    onSelect: (option) => ask(option.value, [option.value.name])
+    onSelect: (option) => void ask(option.value, [option.value.name])
   }));
 };
 
