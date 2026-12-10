@@ -186,6 +186,21 @@ var cellsOf = (pack, pose, facing, index) => {
   const slot = Math.floor(index * frames.length / Math.max(1, pack.poses[pose].count));
   return frames[Math.min(frames.length - 1, slot)];
 };
+var cropPicture = (rgba, width, height, picture) => {
+  const out = new Uint8Array(picture.width * picture.height * 4);
+  for (let y = 0;y < picture.height; y++) {
+    for (let x = 0;x < picture.width; x++) {
+      const sx = picture.x + (picture.mirror ? picture.width - 1 - x : x);
+      const sy = picture.y + y;
+      if (sx < 0 || sx >= width || sy < 0 || sy >= height) {
+        continue;
+      }
+      const from = (sy * width + sx) * 4;
+      out.set(rgba.subarray(from, from + 4), (y * picture.width + x) * 4);
+    }
+  }
+  return { width: picture.width, height: picture.height, rgba: out };
+};
 
 // packages/core/src/roster.ts
 var EMPTY_ROSTER = { version: 1, hidden: false, pets: [] };
@@ -2046,10 +2061,251 @@ var createPetRuntime = (io, surface) => {
   };
 };
 // packages/core/src/sharedLibrary.ts
+var LIBRARY_URL = "https://ibizabroker.github.io/agent-pets/library/";
+var LIBRARY_TIMEOUT_MS = 15000;
 var LEFTOVER_MS = 10 * 60000;
+var ATTEMPTS = 3;
+var STAMP_FILE = ".stamp";
+var libraryDirFor = (home) => `${home}/.agent-pets/library`;
+var jsonOf2 = (bytes) => {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+};
+var sameBytes = (a, b) => a.byteLength === b.byteLength && a.every((byte, i) => byte === b[i]);
+var sharedLibrary = (host, home, base = LIBRARY_URL) => {
+  const dir = libraryDirFor(home);
+  const folder = (id) => `${dir}/${id}`;
+  const aside = (kind) => `${dir}/.${kind}-${host.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  let held = new Map;
+  let sheets = new Map;
+  const readPack = async (from) => {
+    const read = (file) => host.read(`${from}/${PACK_FILE_NAMES[file]}`);
+    const [pet, blocks, sheet] = await Promise.all([read("pet"), read("blocks"), read("sheet")]);
+    return { pet, blocks, sheet };
+  };
+  const stampOf = (id) => host.read(`${folder(id)}/${STAMP_FILE}`).then((bytes) => new TextDecoder().decode(bytes) || null, () => null);
+  const ids = async () => (await host.list(dir)).map(parseLibraryId).filter((id) => id !== null).sort();
+  const current = async (id) => {
+    for (let attempt = 0;attempt < ATTEMPTS; attempt++) {
+      const at = await stampOf(id);
+      const kept = held.get(id);
+      if (at === null || kept?.at === at) {
+        return at === null ? null : kept ?? null;
+      }
+      const files = await readPack(folder(id)).catch(() => null);
+      if (files && await stampOf(id) === at) {
+        const sheet = `${folder(id)}/${PACK_FILE_NAMES.sheet}#${at}`;
+        const pack = { pet: jsonOf2(files.pet), blocks: jsonOf2(files.blocks), sheet };
+        return { at, pack, sheet: files.sheet };
+      }
+    }
+    return null;
+  };
+  const retire = async (id) => {
+    const old = aside("old");
+    for (let attempt = 1;; attempt++) {
+      try {
+        await host.rename(folder(id), old);
+        return await host.remove(old);
+      } catch (err) {
+        if (await host.mtimeMs(folder(id)) === null) {
+          return;
+        }
+        if (attempt === ATTEMPTS) {
+          throw err;
+        }
+      }
+    }
+  };
+  const place = async (staged, id) => {
+    for (let attempt = 1;; attempt++) {
+      await retire(id);
+      try {
+        return await host.rename(staged, folder(id));
+      } catch (err) {
+        if (attempt === ATTEMPTS) {
+          throw err;
+        }
+      }
+    }
+  };
+  const sweep = async () => {
+    for (const name of await host.list(dir)) {
+      const at = /^\.(new|old)-/.test(name) ? await host.mtimeMs(`${dir}/${name}`) : null;
+      if (at !== null && host.now() - at > LEFTOVER_MS) {
+        await host.remove(`${dir}/${name}`);
+      }
+    }
+  };
+  const isInstalled = async (id, files) => {
+    const there = await readPack(folder(id)).catch(() => null);
+    return there !== null && await stampOf(id) !== null && PACK_FILES.every((file) => sameBytes(there[file], files[file]));
+  };
+  return {
+    index: async () => JSON.parse(new TextDecoder().decode(await host.get(`${base}index.json`))),
+    fetch: async (id) => {
+      const get = (file) => host.get(`${base}pets/${id}/${PACK_FILE_NAMES[file]}`);
+      const [pet, blocks, sheet] = await Promise.all([get("pet"), get("blocks"), get("sheet")]);
+      return { pet, blocks, sheet };
+    },
+    sha256: host.sha256,
+    stamp: async () => {
+      const stamps = (await ids()).map(async (id) => `${id}@${await stampOf(id)}`);
+      return (await Promise.all(stamps)).join(" ");
+    },
+    installed: async () => {
+      const found = await Promise.all((await ids()).map(async (id) => [id, await current(id)]));
+      const next = new Map;
+      for (const [id, entry] of found) {
+        if (entry) {
+          next.set(id, entry);
+        }
+      }
+      const kept = [...held.values(), ...next.values()];
+      sheets = new Map(kept.map((entry) => [entry.pack.sheet, entry.sheet]));
+      held = next;
+      return [...next.values()].map((entry) => entry.pack);
+    },
+    sheet: (handle) => sheets.get(handle) ?? null,
+    install: async (id, files) => {
+      if (await isInstalled(id, files)) {
+        return;
+      }
+      const staged = aside("new");
+      try {
+        for (const file of PACK_FILES) {
+          await host.write(`${staged}/${PACK_FILE_NAMES[file]}`, files[file]);
+        }
+        await host.write(`${staged}/${STAMP_FILE}`, new TextEncoder().encode(staged));
+        await place(staged, id);
+      } catch (err) {
+        await host.remove(staged).catch(() => {});
+        throw err;
+      }
+      await sweep().catch(() => {});
+    },
+    uninstall: async (id) => {
+      await retire(id);
+      await sweep().catch(() => {});
+    }
+  };
+};
+// packages/core/src/pictures.ts
+var SHEETS_MAX = 4;
+var blank = ({ width, height }) => ({
+  width,
+  height,
+  rgba: new Uint8Array(width * height * 4)
+});
+var pictureLoader = (source) => {
+  const bitmaps = new Map;
+  const sheets = new Map;
+  const latest = new Map;
+  const cropped = new Map;
+  const forget = (handle) => {
+    cropped.get(handle)?.forEach((file) => bitmaps.delete(file));
+    cropped.delete(handle);
+    sheets.delete(handle);
+  };
+  const supersede = (handle) => {
+    const at = handle.lastIndexOf("#");
+    const pack = at < 0 ? handle : handle.slice(0, at);
+    const old = latest.get(pack);
+    if (old !== undefined && old !== handle) {
+      forget(old);
+    }
+    latest.set(pack, handle);
+  };
+  const sheetOf = (handle) => {
+    const known = sheets.get(handle);
+    const bytes = known ? null : source.sheet(handle);
+    if (!bytes) {
+      return known ?? null;
+    }
+    const sheet = decodePng(bytes);
+    sheets.set(handle, sheet);
+    if (sheets.size > SHEETS_MAX) {
+      sheets.delete(sheets.keys().next().value);
+    }
+    return sheet;
+  };
+  return (item) => {
+    const known = bitmaps.get(item.file);
+    if (known) {
+      return known;
+    }
+    const { picture } = item;
+    if (picture.from === "file") {
+      const bitmap = decodePng(source.file(picture.path));
+      bitmaps.set(item.file, bitmap);
+      return bitmap;
+    }
+    const sheet = sheetOf(picture.sheet);
+    if (!sheet) {
+      return blank(picture);
+    }
+    supersede(picture.sheet);
+    const bitmap = cropPicture(sheet.rgba, sheet.width, sheet.height, picture);
+    bitmaps.set(item.file, bitmap);
+    cropped.set(picture.sheet, [...cropped.get(picture.sheet) ?? [], item.file]);
+    return bitmap;
+  };
+};
+// harnesses/claude-code/src/libraryHost.ts
+var DOWNLOAD = `t=$(mktemp) || exit 1; trap 'rm -f "$t"' EXIT; curl -fsSL --max-time ${LIBRARY_TIMEOUT_MS / 1000} --max-filesize ${MAX_PACK_BYTES} -o "$t" "$1" && base64 < "$t"`;
+var WRITE = 'mkdir -p "$(dirname "$1")" && base64 -d > "$1"';
+var RENAME = "rename($ARGV[0], $ARGV[1]) or exit 1";
+var PROCESS_TIMEOUT_MS = LIBRARY_TIMEOUT_MS + 5000;
+var bytesOf = (base64) => Uint8Array.fromBase64(base64);
+var base64Of = (bytes) => bytes.toBase64();
+var isMissing = (err) => /ENOENT$/.test(String(err?.message));
+function libraryHost($) {
+  const run = async (argv, stdin) => {
+    const result = await $.process.run(argv, {
+      timeoutMs: PROCESS_TIMEOUT_MS,
+      ...stdin === undefined ? {} : { stdin }
+    });
+    if (result.exitCode !== 0 || result.isStdoutTruncated) {
+      throw new Error(`${argv[0]} failed with exit code ${result.exitCode}`);
+    }
+    return result.stdout;
+  };
+  return {
+    get: async (url) => {
+      const bytes = bytesOf(await run(["sh", "-c", DOWNLOAD, "sh", url]));
+      if (bytes.byteLength > MAX_PACK_BYTES) {
+        throw new Error(`${url} is over ${MAX_PACK_BYTES} bytes`);
+      }
+      return bytes;
+    },
+    read: async (path) => bytesOf((await $.fs.read(path, { as: "bytes" })).base64),
+    write: async (path, bytes) => {
+      await run(["sh", "-c", WRITE, "sh", path], base64Of(bytes));
+    },
+    list: (dir) => $.fs.list(dir).then((entries) => entries.map((entry) => entry.name), (err) => {
+      if (isMissing(err)) {
+        return [];
+      }
+      throw err;
+    }),
+    mtimeMs: (path) => $.fs.stat(path).then((stat) => stat.mtimeMs, () => null),
+    rename: async (from, to) => {
+      await run(["perl", "-e", RENAME, from, to]);
+    },
+    remove: async (path) => {
+      await run(["rm", "-rf", path]);
+    },
+    sha256: async (bytes) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((byte) => byte.toString(16).padStart(2, "0")).join(""),
+    now: Date.now
+  };
+}
+
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-var SURFACE = CLAUDE_CODE_SURFACE;
+var SURFACE = { ...CLAUDE_CODE_SURFACE, adopt: true };
 var runtime2;
 var started;
 var settingsPath = "";
@@ -2061,7 +2317,7 @@ var COMPOSED_CACHE_MAX = 300;
 var UPLOAD_DRAIN_MS = 250;
 var assetsLoad;
 var assets = null;
-var bitmaps = new Map;
+var sheetOf = () => null;
 var composed = new Map;
 var rasters = new Map;
 var renderId = "";
@@ -2071,8 +2327,8 @@ var sessionStartHooksRunning = 0;
 function registerCommand($) {
   return $.command.register({
     name: "pet",
-    description: "Add, rename and play with your pets",
-    argumentHint: "add | rename | remove | list | ball | hide | show | force-image | help"
+    description: "Add, adopt, rename and play with your pets",
+    argumentHint: "add | adopt | unadopt | rename | remove | list | ball | hide | show | force-image | help"
   });
 }
 function onTick($, runtime) {
@@ -2137,7 +2393,9 @@ async function start2($) {
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get("TERM_PROGRAM");
   forceFlagAtStartup = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
-  const created = createPetRuntime(engineIO($, rosterPathFor(String(home), "claude-code")), SURFACE);
+  const library = sharedLibrary(libraryHost($), String(home));
+  sheetOf = library.sheet;
+  const created = createPetRuntime({ ...engineIO($, rosterPathFor(String(home), "claude-code")), library }, SURFACE);
   await created.start();
   runtime2 = created;
   $.clock.every(TICK_MS, () => onTick($, created));
@@ -2160,25 +2418,20 @@ function loadAssets($) {
     await Promise.all(files.map(async (file) => {
       pngs.set(file, (await $.fs.read(`${root}/${file}`, { as: "bytes" })).base64);
     }));
-    assets = { pngs };
+    const bitmapOf = pictureLoader({
+      file: (path) => bytesOf(pngs.get(path) ?? ""),
+      sheet: (handle) => sheetOf(handle)
+    });
+    assets = { pngs, bitmapOf };
     return assets;
   })().catch(() => null);
   return assetsLoad;
 }
-var bytesOf = (base64) => Uint8Array.fromBase64(base64);
-var base64Of = (bytes) => bytes.toBase64();
-function bitmapOf(a, file) {
-  let bmp = bitmaps.get(file);
-  if (!bmp) {
-    bmp = decodePng(bytesOf(a.pngs.get(file) ?? ""));
-    bitmaps.set(file, bmp);
-  }
-  return bmp;
-}
 function sourceOf(a, group) {
   const first = group.items[0];
-  if (isSingle(group)) {
-    return { png: a.pngs.get(first.file) ?? "" };
+  const single = isSingle(group);
+  if (single && first.picture.from === "file") {
+    return { png: a.pngs.get(first.picture.path) ?? "" };
   }
   const key = frameKey(group);
   let source = composed.get(key);
@@ -2186,7 +2439,7 @@ function sourceOf(a, group) {
     if (composed.size >= COMPOSED_CACHE_MAX) {
       composed.clear();
     }
-    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (item) => bitmapOf(a, item.file));
+    const { rgba, width, height } = single ? a.bitmapOf(first) : composeGroup(group, STRIP_ROWS, a.bitmapOf);
     source = { rgba: base64Of(rgba), width, height };
     composed.set(key, source);
   }
@@ -2264,7 +2517,7 @@ function register(on) {
   on("turn.complete", ($, e, next) => (noteActivity(), next(e)));
   on("command.run", { command: "pet" }, async ($, e) => {
     const runtime = await ensureStarted($);
-    const cmd = parsePetCommand(e.args);
+    const cmd = parsePetCommand(e.args, SURFACE);
     if ("error" in cmd) {
       return shown([cmd.error, ...usageOf(SURFACE).split(`
 `)]);
