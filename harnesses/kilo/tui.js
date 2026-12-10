@@ -2578,20 +2578,43 @@ var rendererBackground = (renderer) => terminalBackground((text) => renderer.isD
 
 // src/menu.tsx
 import { createComponent as _$createComponent3 } from "@opentui/solid";
-import { memo as _$memo } from "@opentui/solid";
 
 // src/surface.ts
 var SURFACE2 = { ...SURFACE, adopt: true };
 
-// src/rows.ts
-var menuRows = () => subcommandsOf(SURFACE2).map((sub) => ({
-  title: sub.args === "" ? sub.name : `${sub.name} ${sub.args}`,
-  value: sub,
-  description: sub.about
-}));
+// src/flow.ts
+var argumentsOf = (sub) => sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
+var rootStep = () => ({
+  title: "/pet",
+  options: subcommandsOf(SURFACE2).map((sub) => ({
+    title: sub.args === "" ? sub.name : `${sub.name} ${sub.args}`,
+    value: sub,
+    description: sub.about
+  }))
+});
+var argStep = (sub, words, choices) => {
+  const arg = argumentsOf(sub)[words.length - 1];
+  if (arg === undefined) {
+    return { kind: "run", words };
+  }
+  const title = `/pet ${words.join(" ")} ${arg}`;
+  const optional = arg.startsWith("[");
+  if (choices.length === 0) {
+    return {
+      kind: "prompt",
+      title,
+      placeholder: optional ? "leave empty for random" : arg
+    };
+  }
+  const options = choices.map((choice) => ({ title: choice, value: choice }));
+  return {
+    kind: "select",
+    title,
+    options: optional ? [{ title: "random", value: "" }, ...options] : options
+  };
+};
 
 // src/menu.tsx
-var argumentsOf = (sub) => sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
 var openPetMenu = (ui, choicesFor, pet) => {
   choicesFor("adopt");
   const run = (words) => {
@@ -2599,45 +2622,40 @@ var openPetMenu = (ui, choicesFor, pet) => {
     pet(words.join(" "));
   };
   const ask = (sub, words) => {
-    const wanted = argumentsOf(sub);
-    const arg = wanted[words.length - 1];
-    if (arg === undefined) {
-      run(words);
-      return;
-    }
-    const title = `/pet ${words.join(" ")} ${arg}`;
     const next = (word) => word === "" ? run(words) : ask(sub, [...words, word]);
-    const choices = words.length === 1 ? choicesFor(sub.name) : [];
-    if (choices.length === 0) {
+    const step = argStep(sub, words, words.length === 1 ? choicesFor(sub.name) : []);
+    if (step.kind === "run") {
+      run(step.words);
+    } else if (step.kind === "prompt") {
       ui.dialog.replace(() => _$createComponent3(ui.DialogPrompt, {
-        title,
+        get title() {
+          return step.title;
+        },
         get placeholder() {
-          return arg.startsWith("[") ? "leave empty for random" : arg;
+          return step.placeholder;
         },
         onConfirm: (value) => next(value.trim()),
         onCancel: () => ui.dialog.clear()
       }));
-      return;
+    } else {
+      ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
+        get title() {
+          return step.title;
+        },
+        get options() {
+          return [...step.options];
+        },
+        onSelect: (option) => next(option.value)
+      }));
     }
-    const options = choices.map((choice) => ({
-      title: choice,
-      value: choice
-    }));
-    ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
-      title,
-      get options() {
-        return _$memo(() => !!arg.startsWith("["))() ? [{
-          title: "random",
-          value: ""
-        }, ...options] : options;
-      },
-      onSelect: (option) => next(option.value)
-    }));
   };
+  const root = rootStep();
   ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
-    title: "/pet",
+    get title() {
+      return root.title;
+    },
     get options() {
-      return menuRows();
+      return [...root.options];
     },
     onSelect: (option) => ask(option.value, [option.value.name])
   }));
