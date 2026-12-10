@@ -194,15 +194,16 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     return { outcome: 'returned', id, installed };
   };
 
-  const absentLine = (id: LibraryId): string => {
+  const absentLine = async (id: LibraryId): Promise<string> => {
     const skipped = shelf.skipped.find((problem) => problem.id === id);
     if (skipped) {
       return problemLine(skipped);
     }
-    if (libraryIds === null) {
+    const entries = io.library ? await readIndex(io.library).catch(() => null) : null;
+    if (entries === null) {
       return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
     }
-    return libraryIds.includes(id)
+    return entries.some((entry) => entry.id === id)
       ? `${id} is not installed. /pet adopt ${id} brings it in.`
       : `No pet ${id} in the library.`;
   };
@@ -221,7 +222,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         }
         const id = surface.adopt && cmd.what !== null ? parseLibraryId(cmd.what) : null;
         if (id) {
-          return { kind: 'log', lines: [absentLine(id)] };
+          return { kind: 'log', lines: [await absentLine(id)] };
         }
         const choices = addChoices(shelf);
         const first =

@@ -352,17 +352,34 @@ describe('adopted pets in the other commands', () => {
     expect(await say(runtime, 'rename')).toContain('  Kinds: cat, duck, crab, dog, cat-2');
   });
 
-  test('add of a library id the library has points to adopt once the index is known', async () => {
+  test('add of a library id the library has points to adopt, even before the index was read', async () => {
     const { runtime } = await open();
+    expect(await say(runtime, 'add cat-2 Mittens')).toEqual([
+      'log',
+      'cat-2 is not installed. /pet adopt cat-2 brings it in.',
+    ]);
+  });
+
+  test('add of a library id the library cannot be asked about hedges', async () => {
+    const library = fakeLibrary();
+    const { runtime } = await open(mo, library);
+    library.state.online = false;
     expect(await say(runtime, 'add cat-2 Mittens')).toEqual([
       'log',
       'cat-2 is not installed. If it is a library pet, /pet adopt cat-2 brings it in.',
     ]);
+  });
+
+  test('add of a pet published after the index was first read points to adopt', async () => {
+    const library = fakeLibrary(['cat-1', 'cat-2']);
+    const { runtime } = await open(mo, library);
     runtime.choices('adopt');
     await Bun.sleep(10);
-    expect(await say(runtime, 'add cat-2 Mittens')).toEqual([
+    expect(await say(runtime, 'add cat-3')).toEqual(['log', 'No pet cat-3 in the library.']);
+    library.publish('cat-3');
+    expect(await say(runtime, 'add cat-3')).toEqual([
       'log',
-      'cat-2 is not installed. /pet adopt cat-2 brings it in.',
+      'cat-3 is not installed. /pet adopt cat-3 brings it in.',
     ]);
   });
 
