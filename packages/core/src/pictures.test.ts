@@ -10,8 +10,8 @@ import { POSES, type Facing, type Pose } from './types';
 const SHEET = 'sheet-1' as SheetHandle;
 const json = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes));
 
-const rightFacingPack = () => {
-  const { files, sheet } = libraryPet('cat-2', (pet) => ({ ...pet, facing: 'right' }));
+const sheetPack = (facing: 'right' | 'both') => {
+  const { files, sheet } = libraryPet('cat-2', (pet) => ({ ...pet, facing }));
   const rgba = new Uint8Array(sheet.width * sheet.height * 4);
   for (let y = 0; y < sheet.height; y++) {
     for (let x = 0; x < sheet.width; x++) {
@@ -19,7 +19,8 @@ const rightFacingPack = () => {
       rgba.set([...inFrame, 255], (y * sheet.width + x) * 4);
     }
   }
-  const pack = parsePack(json(files.pet), json(files.blocks), SHEET);
+  const blocks = json(files.blocks);
+  const pack = parsePack(json(files.pet), { ...blocks, left: blocks.right }, SHEET);
   if ('reason' in pack) {
     throw new Error(pack.detail);
   }
@@ -43,7 +44,7 @@ const pixel = (bitmap: { width: number; rgba: Uint8Array }, x: number, y: number
 ];
 
 test('a sheet pet is cut from its row and frame of the sheet', () => {
-  const { pack, png } = rightFacingPack();
+  const { pack, png } = sheetPack('right');
   const load = pictureLoader({ file: () => new Uint8Array(0), sheet: () => png });
   const bitmap = load(placed(pack, 'sit', 'right', 1));
   expect([bitmap.width, bitmap.height]).toEqual([FRAME.width, FRAME.height]);
@@ -51,7 +52,7 @@ test('a sheet pet is cut from its row and frame of the sheet', () => {
 });
 
 test('a right-facing pet walking left is mirrored, and asleep it is not', () => {
-  const { pack, png } = rightFacingPack();
+  const { pack, png } = sheetPack('right');
   const load = pictureLoader({ file: () => new Uint8Array(0), sheet: () => png });
   expect(pixel(load(placed(pack, 'walk', 'left', 0)), 3, 0)).toEqual([FRAME.width - 4, 0, 0]);
   expect(pixel(load(placed(pack, 'sleep', 'left', 0)), 3, 0)).toEqual([
@@ -61,8 +62,21 @@ test('a right-facing pet walking left is mirrored, and asleep it is not', () => 
   ]);
 });
 
+test('a pet facing both ways is cut from its left rows when it faces left, unmirrored', () => {
+  const { pack, png } = sheetPack('both');
+  const load = pictureLoader({ file: () => new Uint8Array(0), sheet: () => png });
+  const left = (pose: Pose) => POSES.length + POSES.indexOf(pose);
+  expect(pixel(load(placed(pack, 'walk', 'left', 2)), 3, 0)).toEqual([3, left('walk'), 2]);
+  expect(pixel(load(placed(pack, 'sleep', 'left', 0)), 3, 0)).toEqual([3, left('sleep'), 0]);
+  expect(pixel(load(placed(pack, 'walk', 'right', 2)), 3, 0)).toEqual([
+    3,
+    POSES.indexOf('walk'),
+    2,
+  ]);
+});
+
 test('a sheet that is gone draws empty until it is back', () => {
-  const { pack, png } = rightFacingPack();
+  const { pack, png } = sheetPack('right');
   let there: Uint8Array | null = null;
   const load = pictureLoader({ file: () => new Uint8Array(0), sheet: () => there });
   const item = placed(pack, 'walk', 'right', 0);
