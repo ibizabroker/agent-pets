@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { afterAll, afterEach, describe, expect, test } from 'bun:test';
 import {
   existsSync,
@@ -160,6 +162,21 @@ describe('adopting into the folder every agent shares', () => {
     await expect(library.index()).rejects.toThrow(`is over ${MAX_PACK_BYTES} bytes`);
     endless.stop(true);
     expect(sent).toBeLessThan(16 * MAX_PACK_BYTES);
+  });
+
+  test('a download that declares a size over the pack limit is refused at once', async () => {
+    const stalled = createServer((_, res) => {
+      res.writeHead(200, { 'content-length': String(MAX_PACK_BYTES + 1) });
+      res.write(new Uint8Array(10));
+    });
+    await new Promise<void>((done) => stalled.listen(0, '127.0.0.1', done));
+    const { port } = stalled.address() as AddressInfo;
+    const library = nodeLibrary(freshHome(), `http://localhost:${port}/`);
+    const started = Date.now();
+    await expect(library.index()).rejects.toThrow(`is over ${MAX_PACK_BYTES} bytes`);
+    stalled.closeAllConnections();
+    stalled.close();
+    expect(Date.now() - started).toBeLessThan(2000);
   });
 
   test('a pet whose files do not match the index is not installed', async () => {
