@@ -15,11 +15,11 @@ import { join } from 'node:path';
 import { SITE_SURFACE } from './commands';
 import { MAX_PACK_BYTES, PACK_FILE_NAMES, PACK_FILES, type PackBytes } from './library';
 import { fakeLibrary, lib, libraryPet, pngOf, sha256 } from './libraryKit';
-import { nodeIO, nodeLibrary } from './nodeIO';
+import { nodeHost, nodeIO, nodeLibrary } from './nodeIO';
 import { runPet } from './pet';
 import { pictureLoader } from './pictures';
 import { createPetRuntime, type Harness, type PetRuntime } from './runtime';
-import { libraryDirFor } from './sharedLibrary';
+import { libraryDirFor, sharedLibrary } from './sharedLibrary';
 
 const published = fakeLibrary();
 const server = Bun.serve({
@@ -86,7 +86,7 @@ describe('adopting into the folder every agent shares', () => {
     expect(await say(kilo, 'adopt cat-2')).toEqual([expect.stringMatching(/^cat-2 is installed/)]);
     expect(readdirSync(libraryDirFor(home))).toEqual(['cat-2']);
     expect(readdirSync(join(libraryDirFor(home), 'cat-2')).sort()).toEqual(
-      Object.values(PACK_FILE_NAMES).sort(),
+      ['.stamp', ...Object.values(PACK_FILE_NAMES)].sort(),
     );
     expect(drawn(kilo)).toContain(lib('cat-2'));
   });
@@ -219,19 +219,27 @@ describe('the shared folder under several agents at once', () => {
     const home = freshHome();
     const versions = [tinted(id, 1), tinted(id, 2)] as const;
     const hashes = versions.map((files) => sha256(files.sheet));
-    const writers = [0, 1, 2].map(async (writer) => {
-      const library = nodeLibrary(home, BASE);
-      for (let round = 0; round < 25; round++) {
-        await library.install(id, versions[(writer + round) % 2] as PackBytes).catch(() => {});
-        if (writer === 2 && round % 5 === 4) {
-          await library.uninstall(id).catch(() => {});
+    let writing = true;
+    const writers = Promise.all(
+      [0, 1, 2].map(async (writer) => {
+        const library = nodeLibrary(home, BASE);
+        for (let round = 0; round < 25; round++) {
+          await library.install(id, versions[(writer + round) % 2] as PackBytes).catch(() => {});
+          if (writer === 2 && round % 5 === 4) {
+            await library.uninstall(id).catch(() => {});
+          }
         }
-      }
-    });
+      }),
+    )
+      .then(() => nodeLibrary(home, BASE).install(id, versions[0]))
+      .finally(() => {
+        writing = false;
+      });
     let seen = 0;
     const reader = async () => {
       const library = nodeLibrary(home, BASE);
-      for (let round = 0; round < 150; round++) {
+      for (let more = true; more;) {
+        more = writing;
         for (const pack of await library.installed()) {
           const version = (pack.pet as { version: number }).version;
           expect(sha256(library.sheet(pack.sheet) as Uint8Array)).toBe(
@@ -241,10 +249,39 @@ describe('the shared folder under several agents at once', () => {
         }
       }
     };
-    await Promise.all([...writers, reader(), reader()]);
+    await Promise.all([writers, reader(), reader()]);
     expect(seen).toBeGreaterThan(0);
     const left = readdirSync(libraryDirFor(home)).filter((name) => name !== id);
     expect(left).toEqual([]);
+  });
+
+  test('a swap mid-read is caught where folder times never change', async () => {
+    const home = freshHome();
+    const writer = nodeLibrary(home, BASE);
+    await writer.install(id, tinted(id, 1));
+    const petRead = Promise.withResolvers<void>();
+    const reader = sharedLibrary(
+      {
+        ...nodeHost,
+        mtimeMs: async (path) => ((await nodeHost.mtimeMs(path)) === null ? null : 0),
+        read: async (path) => {
+          if (path.endsWith(PACK_FILE_NAMES.sheet)) {
+            await petRead.promise;
+            await writer.install(id, tinted(id, 2));
+          }
+          const bytes = await nodeHost.read(path);
+          if (path.endsWith(PACK_FILE_NAMES.pet)) {
+            petRead.resolve();
+          }
+          return bytes;
+        },
+      },
+      home,
+      BASE,
+    );
+    const [pack] = await reader.installed();
+    const version = (pack!.pet as { version: number }).version;
+    expect(sha256(reader.sheet(pack!.sheet) as Uint8Array)).toBe(sha256(tinted(id, version).sheet));
   });
 
   test('installing the pack that is already there changes nothing', async () => {
