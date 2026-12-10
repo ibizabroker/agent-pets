@@ -399,6 +399,8 @@ var applyAdoption = (roster, adoption, newId, rng) => {
       return say(log("Couldn't read the library's list. It may need a newer agent-pets."));
     case "problem":
       return say(log(problemLine(adoption.problem)));
+    case "unwritable":
+      return say(log(`Couldn't save ${adoption.id} in the library folder. Check that it can be written.`));
     case "installed": {
       const { id, was, now } = adoption;
       const here = namesFrom(roster, id);
@@ -1826,7 +1828,10 @@ var createPetRuntime = (io, surface) => {
     const { id } = got;
     const was = shelf.packs.get(id)?.version ?? null;
     const placed = await library.install(id, got.files).then(loadShelf).then(() => true, () => false);
-    const now = placed ? shelf.packs.get(id)?.version : undefined;
+    if (!placed) {
+      return { outcome: "unwritable", id };
+    }
+    const now = shelf.packs.get(id)?.version;
     return now === undefined ? { outcome: "problem", problem: { id, reason: "unusable", detail: "it did not install" } } : { outcome: "installed", id, was, now };
   };
   const unadopt = async (what) => {

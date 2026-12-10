@@ -268,7 +268,7 @@ describe('a store that cannot be written', () => {
     const { runtime, pets } = await open(mo, library);
     expect(await say(runtime, 'adopt cat-2')).toEqual([
       'log',
-      'cat-2 is damaged: it did not install.',
+      "Couldn't save cat-2 in the library folder. Check that it can be written.",
     ]);
     expect(pets()).toEqual([['Mo', 'cat']]);
   });
