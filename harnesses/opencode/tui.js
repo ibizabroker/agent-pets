@@ -17,11 +17,12 @@ var MAX_PETS = 3;
 var IDLE_MS = 3 * 60000;
 // ../../packages/core/src/commands.ts
 var MAX_NAME_LENGTH = 16;
-var MAX_ADD_USAGE = 48;
 var KINDS_WIDTH = 76;
+var addUsageOf = (kinds) => `/pet add [${kinds.join("|")}] [name]`;
+var MAX_ADD_USAGE = addUsageOf(PET_KINDS).length;
 var addInfo = (kinds) => {
   const about = "Add a pet. Kind and name are random if left out.";
-  const usage = `/pet add [${kinds.join("|")}] [name]`;
+  const usage = addUsageOf(kinds);
   return usage.length <= MAX_ADD_USAGE ? { usage, about } : { usage: "/pet add [kind] [name]", about, kinds };
 };
 var kindLines = (kinds) => {
