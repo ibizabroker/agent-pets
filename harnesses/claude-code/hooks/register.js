@@ -1929,11 +1929,13 @@ var createPetRuntime = (io, surface) => {
     if (skipped) {
       return skippedLine(skipped);
     }
-    const entries = io.library ? await readIndex(io.library).catch(() => null) : null;
-    if (entries === null) {
-      return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
+    if (libraryIds?.includes(id)) {
+      return `${id} is not installed. /pet adopt ${id} brings it in.`;
     }
-    return entries.some((entry) => entry.id === id) ? `${id} is not installed. /pet adopt ${id} brings it in.` : `No pet ${id} in the library.`;
+    if (io.library) {
+      readIndex(io.library).catch(() => null);
+    }
+    return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
   };
   const stepOf = async (cmd) => {
     const run = (applied) => {
