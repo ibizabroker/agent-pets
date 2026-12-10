@@ -1,5 +1,6 @@
-import { subcommandsOf, SURFACE, type Subcommand } from '@agent-pets/core';
+import { subcommandsOf, type Subcommand } from '@agent-pets/core';
 import type { TuiPluginApi } from '@kilocode/plugin/tui';
+import { SURFACE } from './surface';
 
 const argumentsOf = (sub: Subcommand): readonly string[] =>
   sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
