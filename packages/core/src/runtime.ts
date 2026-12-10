@@ -252,7 +252,10 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         await syncRoster().catch(() => {});
       }
     },
-    usage: () => usageOf(surface, addChoices(shelf)),
+    usage: async () => {
+      await syncShelf().catch(() => {});
+      return usageOf(surface, addChoices(shelf));
+    },
     command: async (cmd: PetCommand): Promise<Reply> => {
       await syncShelf().catch(() => {});
       if (cmd.type === 'help') {

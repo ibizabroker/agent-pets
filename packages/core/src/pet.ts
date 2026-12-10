@@ -5,7 +5,7 @@ import type { Reply } from './roster';
 export const runPet = async (runtime: PetRuntime, input: string | undefined): Promise<Reply> => {
   const cmd = parsePetCommand(input ?? '', runtime.surface);
   if ('error' in cmd) {
-    return { kind: 'log', lines: [cmd.error, ...runtime.usage().split('\n')] };
+    return { kind: 'log', lines: [cmd.error, ...(await runtime.usage()).split('\n')] };
   }
   return runtime.command(cmd);
 };

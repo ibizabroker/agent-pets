@@ -1941,7 +1941,10 @@ var createPetRuntime = (io, surface) => {
         await syncRoster().catch(() => {});
       }
     },
-    usage: () => usageOf(surface, addChoices(shelf)),
+    usage: async () => {
+      await syncShelf().catch(() => {});
+      return usageOf(surface, addChoices(shelf));
+    },
     command: async (cmd) => {
       await syncShelf().catch(() => {});
       if (cmd.type === "help") {
@@ -2017,7 +2020,7 @@ var runsOf = (row) => {
 var runPet = async (runtime, input) => {
   const cmd = parsePetCommand(input ?? "", runtime.surface);
   if ("error" in cmd) {
-    return { kind: "log", lines: [cmd.error, ...runtime.usage().split(`
+    return { kind: "log", lines: [cmd.error, ...(await runtime.usage()).split(`
 `)] };
   }
   return runtime.command(cmd);
