@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { argStep, rootStep, waitForChoices } from './flow';
+import { argStep, createPetMenu, rootStep, waitForChoices, type Screen } from './flow';
 
 const STARTERS = ['cat', 'duck', 'crab', 'dog'];
 
@@ -97,3 +97,54 @@ describe('waiting for the library ids', () => {
     expect(now()).toBe(5000);
   });
 });
+
+describe('the menu steps', () => {
+  const harness = (ids: () => readonly string[] = () => [], kinds = STARTERS) => {
+    const screens: Screen[] = [];
+    const sent: string[] = [];
+    const menu = createPetMenu({
+      choicesFor: (verb) => (verb === 'add' ? kinds : verb === 'adopt' ? ids() : []),
+      sleep: async () => undefined,
+      pet: (input) => void sent.push(input),
+      notify: () => undefined,
+      show: (screen) => void screens.push(screen),
+      clear: () => undefined,
+    });
+    menu.open();
+    return { screens, sent };
+  };
+
+  const titles = (screen: Screen | undefined) =>
+    screen?.kind === 'select' ? screen.options.map((o) => o.title) : [];
+
+  test('shows the rows core lists, with adopt and unadopt', () => {
+    const { screens } = harness();
+    expect(titles(screens[0])).toEqual(rootStep(STARTERS).options.map((row) => row.title));
+    expect(titles(screens[0])).toContain('adopt <id>');
+  });
+
+  test('follows the installed kinds on the add row', () => {
+    const { screens } = harness(() => [], [...STARTERS, 'cat-2']);
+    expect(titles(screens[0])).toContain('add [kind] [name]');
+  });
+
+  test('picking a row with a choice list opens that list', () => {
+    const { screens } = harness(() => ['cat-2', 'owl']);
+    pick(screens[0], 'adopt');
+    expect(titles(screens[1])).toEqual(['cat-2', 'owl']);
+  });
+
+  test('sends the picked words once the last argument is chosen', () => {
+    const { screens, sent } = harness(() => ['cat-2']);
+    pick(screens[0], 'adopt');
+    pick(screens[1], 'cat-2');
+    expect(sent).toEqual(['adopt cat-2']);
+  });
+});
+
+const pick = (screen: Screen | undefined, value: string) => {
+  if (screen?.kind !== 'select') {
+    throw new Error('no list on screen');
+  }
+  screen.pick(value);
+};
