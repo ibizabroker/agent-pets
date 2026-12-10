@@ -2,6 +2,7 @@ import { mirrorFrame, type Cell, type CellFrame } from './cells';
 import {
   FALLBACK_EMOJI,
   FRAME,
+  MAX_POSE_FRAMES,
   parseLibraryId,
   parseSpecies,
   type Pack,
@@ -81,8 +82,12 @@ const readPoses = (value: unknown): Record<Pose, PoseFrames> => {
     { walk: raw.walk, sit: raw.sit, sleep: raw.sleep, play: raw.play },
     (pose, name) => {
       const frames = objectOf(pose, `poses.${name}`);
+      const count = intOf(frames.count, `poses.${name}.count`);
+      if (count > MAX_POSE_FRAMES) {
+        bad(`poses.${name}.count is over ${MAX_POSE_FRAMES}`);
+      }
       return {
-        count: intOf(frames.count, `poses.${name}.count`),
+        count,
         fps: positiveOf(frames.fps, `poses.${name}.fps`),
       };
     },

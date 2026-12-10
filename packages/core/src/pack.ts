@@ -48,6 +48,8 @@ export type Pack = {
 
 export const FRAME = { width: 100, height: 84 } as const;
 
+export const MAX_POSE_FRAMES = 24;
+
 export type Picture =
   | { readonly from: 'file'; readonly path: string }
   | {
