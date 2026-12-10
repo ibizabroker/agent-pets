@@ -1883,6 +1883,16 @@ var createPetRuntime = (io, surface) => {
     }
     return { outcome: "returned", id, installed };
   };
+  const absentLine = (id) => {
+    const skipped = shelf.skipped.find((problem) => problem.id === id);
+    if (skipped) {
+      return problemLine(skipped);
+    }
+    if (libraryIds === null) {
+      return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
+    }
+    return libraryIds.includes(id) ? `${id} is not installed. /pet adopt ${id} brings it in.` : `No pet ${id} in the library.`;
+  };
   const stepOf = async (cmd) => {
     const run = (applied) => {
       return (current) => applyCommand(current, applied, shelf, io.newId, io.rng, surface);
@@ -1893,10 +1903,11 @@ var createPetRuntime = (io, surface) => {
         if (from) {
           return run({ type: "add", from, name: cmd.name });
         }
-        return surface.adopt && cmd.what !== null && parseLibraryId(cmd.what) !== null ? {
-          kind: "log",
-          lines: [`${cmd.what} is not installed. /pet adopt ${cmd.what} brings it in.`]
-        } : {
+        const id = surface.adopt && cmd.what !== null ? parseLibraryId(cmd.what) : null;
+        if (id) {
+          return { kind: "log", lines: [absentLine(id)] };
+        }
+        return {
           kind: "log",
           lines: [
             `Pick a kind: ${addChoices(shelf).join(", ")}.`,
