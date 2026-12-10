@@ -209,7 +209,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
               kind: 'log',
               lines: [
                 `Pick a kind: ${addChoices(shelf).join(', ')}.`,
-                ...usageOf(surface).split('\n'),
+                ...usageOf(surface, addChoices(shelf)).split('\n'),
               ],
             };
       }
@@ -239,11 +239,12 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         await syncRoster().catch(() => {});
       }
     },
+    usage: () => usageOf(surface, addChoices(shelf)),
     command: async (cmd: PetCommand): Promise<Reply> => {
-      if (cmd.type === 'help') {
-        return { kind: 'log', lines: helpOf(surface) };
-      }
       await syncShelf().catch(() => {});
+      if (cmd.type === 'help') {
+        return { kind: 'log', lines: helpOf(surface, addChoices(shelf)) };
+      }
       const step = await stepOf(cmd);
       if (typeof step !== 'function') {
         return step;

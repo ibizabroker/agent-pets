@@ -13,9 +13,9 @@ var MAX_PETS = 3;
 var IDLE_MS = 3 * 60000;
 // packages/core/src/commands.ts
 var MAX_NAME_LENGTH = 16;
-var COMMANDS = [
+var commandsFor = (kinds) => [
   {
-    usage: `/pet add [${PET_KINDS.join("|")}] [name]`,
+    usage: `/pet add [${kinds.join("|")}] [name]`,
     about: "Add a pet. Kind and name are random if left out."
   },
   { usage: "/pet adopt <id>", about: "Adopt a pet from the library.", needs: "adopt" },
@@ -36,11 +36,11 @@ var COMMANDS = [
   }
 ];
 var CLAUDE_CODE_SURFACE = { forceImage: true, adopt: false };
-var offered = (surface) => COMMANDS.filter((c) => c.needs === undefined || surface[c.needs]);
-var usageOf = (surface) => offered(surface).map((c) => c.usage).join(`
+var offered = (surface, kinds = PET_KINDS) => commandsFor(kinds).filter((c) => c.needs === undefined || surface[c.needs]);
+var usageOf = (surface, kinds = PET_KINDS) => offered(surface, kinds).map((c) => c.usage).join(`
 `);
-var helpOf = (surface) => {
-  const commands = offered(surface);
+var helpOf = (surface, kinds = PET_KINDS) => {
+  const commands = offered(surface, kinds);
   const width = Math.max(...commands.map((c) => c.usage.length));
   return ["Pet commands:", ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
 };
@@ -1909,7 +1909,7 @@ var createPetRuntime = (io, surface) => {
           kind: "log",
           lines: [
             `Pick a kind: ${addChoices(shelf).join(", ")}.`,
-            ...usageOf(surface).split(`
+            ...usageOf(surface, addChoices(shelf)).split(`
 `)
           ]
         };
@@ -1939,11 +1939,12 @@ var createPetRuntime = (io, surface) => {
         await syncRoster().catch(() => {});
       }
     },
+    usage: () => usageOf(surface, addChoices(shelf)),
     command: async (cmd) => {
-      if (cmd.type === "help") {
-        return { kind: "log", lines: helpOf(surface) };
-      }
       await syncShelf().catch(() => {});
+      if (cmd.type === "help") {
+        return { kind: "log", lines: helpOf(surface, addChoices(shelf)) };
+      }
       const step = await stepOf(cmd);
       if (typeof step !== "function") {
         return step;

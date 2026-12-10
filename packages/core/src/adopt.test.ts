@@ -305,6 +305,17 @@ describe('adopted pets in the other commands', () => {
     expect((await say(runtime, 'add frog'))[1]).toBe('Pick a kind: cat, duck, crab, dog, cat-3.');
   });
 
+  test('help and usage offer the adopted ids next to the starter kinds', async () => {
+    const { runtime } = await open();
+    const addRow = async (text: string) =>
+      (await say(runtime, text)).find((line) => line.startsWith('/pet add'));
+    expect(await addRow('help')).toStartWith('/pet add [cat|duck|crab|dog] [name] ');
+    await say(runtime, 'adopt cat-2');
+    expect(await addRow('help')).toStartWith('/pet add [cat|duck|crab|dog|cat-2] [name] ');
+    expect(await addRow('add frog')).toBe('/pet add [cat|duck|crab|dog|cat-2] [name]');
+    expect(await addRow('rename')).toBe('/pet add [cat|duck|crab|dog|cat-2] [name]');
+  });
+
   test('add of a library id that is not installed points to adopt', async () => {
     const { runtime } = await open();
     expect(await say(runtime, 'add cat-2 Mittens')).toEqual([
