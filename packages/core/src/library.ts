@@ -5,7 +5,7 @@ import { pngSize } from './png';
 export const PACK_FILES = ['pet', 'blocks', 'sheet'] as const;
 export type PackFile = (typeof PACK_FILES)[number];
 
-const FILE_NAMES: Readonly<Record<PackFile, string>> = {
+export const PACK_FILE_NAMES: Readonly<Record<PackFile, string>> = {
   pet: 'pet.json',
   blocks: 'blocks.json',
   sheet: 'sheet.png',
@@ -29,6 +29,7 @@ export type LibraryIO = {
   installed(): Promise<readonly InstalledPack[]>;
   install(id: LibraryId, files: PackBytes): Promise<void>;
   uninstall(id: LibraryId): Promise<void>;
+  stamp?(): Promise<string>;
 };
 
 type Size = { readonly width: number; readonly height: number };
@@ -106,7 +107,7 @@ export const checkDownload = (
   for (const file of PACK_FILES) {
     const listed = entry.files[file];
     if (files[file].byteLength !== listed.bytes || hashes[file] !== listed.sha256) {
-      return damaged(`${FILE_NAMES[file]} does not match the library index`);
+      return damaged(`${PACK_FILE_NAMES[file]} does not match the library index`);
     }
   }
   const size = pngSize(files.sheet);

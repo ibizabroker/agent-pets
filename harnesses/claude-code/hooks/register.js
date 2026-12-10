@@ -1643,7 +1643,7 @@ var parsePack = (petJson, blocksJson, sheet) => {
 
 // packages/core/src/library.ts
 var PACK_FILES = ["pet", "blocks", "sheet"];
-var FILE_NAMES = {
+var PACK_FILE_NAMES = {
   pet: "pet.json",
   blocks: "blocks.json",
   sheet: "sheet.png"
@@ -1698,7 +1698,7 @@ var checkDownload = (entry, files, hashes) => {
   for (const file of PACK_FILES) {
     const listed = entry.files[file];
     if (files[file].byteLength !== listed.bytes || hashes[file] !== listed.sha256) {
-      return damaged(`${FILE_NAMES[file]} does not match the library index`);
+      return damaged(`${PACK_FILE_NAMES[file]} does not match the library index`);
     }
   }
   const size = pngSize(files.sheet);
@@ -1970,6 +1970,8 @@ var createPetRuntime = (io, surface) => {
 };
 // packages/core/src/pet.ts
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
+// packages/core/src/sharedLibrary.ts
+var LEFTOVER_MS = 10 * 60000;
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var SURFACE2 = CLAUDE_CODE_SURFACE;

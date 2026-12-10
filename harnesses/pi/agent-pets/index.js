@@ -1594,7 +1594,7 @@ var parsePack = (petJson, blocksJson, sheet) => {
 
 // ../../packages/core/src/library.ts
 var PACK_FILES = ["pet", "blocks", "sheet"];
-var FILE_NAMES = {
+var PACK_FILE_NAMES = {
   pet: "pet.json",
   blocks: "blocks.json",
   sheet: "sheet.png"
@@ -1649,7 +1649,7 @@ var checkDownload = (entry, files, hashes) => {
   for (const file of PACK_FILES) {
     const listed = entry.files[file];
     if (files[file].byteLength !== listed.bytes || hashes[file] !== listed.sha256) {
-      return damaged(`${FILE_NAMES[file]} does not match the library index`);
+      return damaged(`${PACK_FILE_NAMES[file]} does not match the library index`);
     }
   }
   const size = pngSize(files.sheet);
@@ -1949,6 +1949,8 @@ var usageHint = (editorText) => {
   const sub = subcommandsOf(SURFACE).find((s) => s.name === verb && s.args !== "");
   return sub && `/pet ${sub.name} ${sub.args}`;
 };
+// ../../packages/core/src/sharedLibrary.ts
+var LEFTOVER_MS = 10 * 60000;
 // ../../packages/core/src/nodeIO.ts
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
