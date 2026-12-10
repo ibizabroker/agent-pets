@@ -1997,10 +1997,10 @@ var runPet = async (runtime, input) => {
   }
   return runtime.command(cmd);
 };
-var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
-var usageHint = (editorText) => {
+var petDescription = (surface) => `Your pets [${subcommandsOf(surface).map((sub) => sub.name).join("|")}]`;
+var usageHint = (editorText, surface) => {
   const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
-  const sub = subcommandsOf(SURFACE).find((s) => s.name === verb && s.args !== "");
+  const sub = subcommandsOf(surface).find((s) => s.name === verb && s.args !== "");
   return sub && `/pet ${sub.name} ${sub.args}`;
 };
 // ../../packages/core/src/sharedLibrary.ts
@@ -2436,7 +2436,7 @@ var tui = async (api) => {
   }, TICK_MS);
   const typedUsage = () => {
     frame();
-    return usageHint(api.renderer.currentFocusedEditor?.plainText ?? "");
+    return usageHint(api.renderer.currentFocusedEditor?.plainText ?? "", SURFACE);
   };
   const usageRow = () => _$createComponent4(Show, {
     get when() {
@@ -2497,7 +2497,7 @@ var tui = async (api) => {
     commands: [{
       name: "agent-pets.pet",
       title: "Pet",
-      desc: PET_DESCRIPTION,
+      desc: petDescription(SURFACE),
       category: "Plugin",
       namespace: "palette",
       slashName: "pet",

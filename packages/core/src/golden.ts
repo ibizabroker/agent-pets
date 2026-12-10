@@ -10,7 +10,7 @@ import { blockCells, frameKey, stripCells } from './drawing';
 import { composeCells, rasterWords, type Cell } from './cells';
 import { cellsOf } from './pack';
 import type { Reply } from './roster';
-import { PET_DESCRIPTION, runPet, usageHint } from './pet';
+import { petDescription, runPet, usageHint } from './pet';
 import { TICK_MS, type PetRuntime, type RuntimeIO } from './runtime';
 import { starterOf } from './starters';
 import { fakeIO, seeded } from './testkit';
@@ -417,8 +417,10 @@ const playSurfaces = async (adapter: GoldenAdapter): Promise<GoldenSurfaces> => 
     claudeCode: surfaceText(CLAUDE_CODE_SURFACE),
     shared: {
       ...surfaceText(SURFACE),
-      description: PET_DESCRIPTION,
-      hints: Object.fromEntries(SHARED_HINTS.map((text) => [text, usageHint(text) ?? null])),
+      description: petDescription(SURFACE),
+      hints: Object.fromEntries(
+        SHARED_HINTS.map((text) => [text, usageHint(text, SURFACE) ?? null]),
+      ),
       replies,
     },
   };

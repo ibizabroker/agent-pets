@@ -35,18 +35,10 @@ var COMMANDS = [
     needs: "forceImage"
   }
 ];
-var SURFACE = { forceImage: false, adopt: false };
 var CLAUDE_CODE_SURFACE = { forceImage: true, adopt: false };
 var offered = (surface) => COMMANDS.filter((c) => c.needs === undefined || surface[c.needs]);
 var usageOf = (surface) => offered(surface).map((c) => c.usage).join(`
 `);
-var subcommandsOf = (surface) => [
-  ...offered(surface).flatMap((c) => c.usage.replace(/^\/pet /, "").split(" | ").map((part) => {
-    const [name = "", ...args] = part.split(" ");
-    return { name, args: args.join(" "), about: c.about };
-  })),
-  { name: "help", args: "", about: "Show the pet commands." }
-];
 var helpOf = (surface) => {
   const commands = offered(surface);
   const width = Math.max(...commands.map((c) => c.usage.length));
@@ -1986,13 +1978,11 @@ var createPetRuntime = (io, surface) => {
     }
   };
 };
-// packages/core/src/pet.ts
-var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
 // packages/core/src/sharedLibrary.ts
 var LEFTOVER_MS = 10 * 60000;
 // harnesses/claude-code/src/register.tsx
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-var SURFACE2 = CLAUDE_CODE_SURFACE;
+var SURFACE = CLAUDE_CODE_SURFACE;
 var runtime2;
 var started;
 var settingsPath = "";
@@ -2080,7 +2070,7 @@ async function start2($) {
   settingsPath = `${home}/.claude/settings.json`;
   termProgram = await $.env.get("TERM_PROGRAM");
   forceFlagAtStartup = await $.env.get("CLAUDE_CODE_FORCE_TERMINAL_IMAGES") === "1";
-  const created = createPetRuntime(engineIO($, rosterPathFor(String(home), "claude-code")), SURFACE2);
+  const created = createPetRuntime(engineIO($, rosterPathFor(String(home), "claude-code")), SURFACE);
   await created.start();
   runtime2 = created;
   $.clock.every(TICK_MS, () => onTick($, created));
@@ -2209,7 +2199,7 @@ function register(on) {
     const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args);
     if ("error" in cmd) {
-      return shown([cmd.error, ...usageOf(SURFACE2).split(`
+      return shown([cmd.error, ...usageOf(SURFACE).split(`
 `)]);
     }
     if (cmd.type === "force-image") {

@@ -1961,10 +1961,10 @@ var runPet = async (runtime, input) => {
   }
   return runtime.command(cmd);
 };
-var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
-var usageHint = (editorText) => {
+var petDescription = (surface) => `Your pets [${subcommandsOf(surface).map((sub) => sub.name).join("|")}]`;
+var usageHint = (editorText, surface) => {
   const verb = /^\s*\/pet\s+(\S+)\s/.exec(editorText)?.[1]?.toLowerCase();
-  const sub = subcommandsOf(SURFACE).find((s) => s.name === verb && s.args !== "");
+  const sub = subcommandsOf(surface).find((s) => s.name === verb && s.args !== "");
   return sub && `/pet ${sub.name} ${sub.args}`;
 };
 // ../../packages/core/src/sharedLibrary.ts
@@ -2078,7 +2078,7 @@ var completionsFor = (prefix, choices) => {
 };
 var registerPet = (pi, current) => {
   pi.registerCommand("pet", {
-    description: PET_DESCRIPTION,
+    description: petDescription(SURFACE),
     getArgumentCompletions: (prefix) => completionsFor(prefix, (verb) => current()?.choices(verb) ?? []),
     handler: async (args, ctx) => {
       const runtime = current();
@@ -2095,7 +2095,7 @@ var registerPet = (pi, current) => {
 var showUsageHints = (ui) => {
   ui.setWidget("agent-pets-usage", (_tui, theme) => ({
     render: (width) => {
-      const hint = usageHint(ui.getEditorText());
+      const hint = usageHint(ui.getEditorText(), SURFACE);
       return hint === undefined ? [] : [truncateToWidth(` ${theme.fg("dim", hint)}`, width)];
     },
     invalidate: () => {}
