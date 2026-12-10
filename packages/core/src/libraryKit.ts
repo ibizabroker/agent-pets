@@ -24,13 +24,21 @@ const chunk = (type: string, body: Uint8Array): Uint8Array => {
   return out;
 };
 
-export const blankPng = (width: number, height: number): Uint8Array => {
+export const pngOf = (
+  width: number,
+  height: number,
+  rgba = new Uint8Array(width * height * 4),
+): Uint8Array => {
   const header = new Uint8Array(13);
   const view = new DataView(header.buffer);
   view.setUint32(0, width);
   view.setUint32(4, height);
   header.set([8, 6, 0, 0, 0], 8);
-  const pixels = deflateSync(new Uint8Array(height * (1 + width * 4)));
+  const rows = new Uint8Array(height * (1 + width * 4));
+  for (let y = 0; y < height; y++) {
+    rows.set(rgba.subarray(y * width * 4, (y + 1) * width * 4), y * (1 + width * 4) + 1);
+  }
+  const pixels = deflateSync(rows);
   return Uint8Array.from(
     [
       [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
@@ -38,6 +46,8 @@ export const blankPng = (width: number, height: number): Uint8Array => {
     ].flatMap((part) => [...part]),
   );
 };
+
+export const blankPng = (width: number, height: number): Uint8Array => pngOf(width, height);
 
 type PetJson = {
   facing?: string;

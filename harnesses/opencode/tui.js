@@ -1962,6 +1962,7 @@ var runPet = async (runtime, input) => {
 };
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
 // ../../packages/core/src/sharedLibrary.ts
+var LIBRARY_TIMEOUT_MS = 15000;
 var LEFTOVER_MS = 10 * 60000;
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
@@ -1985,11 +1986,13 @@ var watchActivity = (data, pets) => {
 };
 
 // ../../packages/core/src/nodeIO.ts
-import { mkdir, readFile, stat, writeFile } from "fs/promises";
+import { createHash } from "crypto";
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "fs/promises";
 import { homedir } from "os";
 import { dirname } from "path";
 var newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 var isMissing = (err) => err.code === "ENOENT";
+var mtimeMs = (path) => stat(path).then((info) => info.mtimeMs, () => null);
 var nodeIO = (harness, home = homedir()) => ({
   readText: (path) => readFile(path, "utf8").catch((err) => {
     if (isMissing(err)) {
@@ -2001,12 +2004,42 @@ var nodeIO = (harness, home = homedir()) => ({
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, text);
   },
-  mtimeMs: (path) => stat(path).then((info) => info.mtimeMs, () => null),
+  mtimeMs,
   now: Date.now,
   rng: Math.random,
   newId,
   rosterPath: rosterPathFor(home, harness)
 });
+var download = async (url) => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(LIBRARY_TIMEOUT_MS) });
+  if (!response.ok || Number(response.headers.get("content-length")) > MAX_PACK_BYTES) {
+    throw new Error(`could not read ${url}`);
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength > MAX_PACK_BYTES) {
+    throw new Error(`${url} is over ${MAX_PACK_BYTES} bytes`);
+  }
+  return bytes;
+};
+var nodeHost = {
+  get: download,
+  read: (path) => readFile(path),
+  write: async (path, bytes) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, bytes);
+  },
+  list: (dir) => readdir(dir).catch((err) => {
+    if (isMissing(err)) {
+      return [];
+    }
+    throw err;
+  }),
+  mtimeMs,
+  rename,
+  remove: (path) => rm(path, { recursive: true, force: true }),
+  sha256: async (bytes) => createHash("sha256").update(bytes).digest("hex"),
+  now: Date.now
+};
 
 // ../../packages/opentui/src/images.ts
 import { readFileSync } from "fs";
