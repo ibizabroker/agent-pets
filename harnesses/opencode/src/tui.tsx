@@ -1,10 +1,4 @@
-import {
-  createPetRuntime,
-  runPet,
-  SURFACE as CORE_SURFACE,
-  TICK_MS,
-  type Rgb,
-} from '@agent-pets/core';
+import { createPetRuntime, runPet, TICK_MS, type Rgb } from '@agent-pets/core';
 import { Plugin } from '@opencode/plugin/tui';
 import { join } from 'node:path';
 import { createSignal, Show } from 'solid-js';
@@ -13,8 +7,7 @@ import { nodeIO, nodeLibrary } from '@agent-pets/core/node';
 import { imageBank, PictureStrip, Strip } from '@agent-pets/opentui';
 import { rendererBackground } from './background';
 import { listDescription } from './description';
-
-const SURFACE = { ...CORE_SURFACE, adopt: true };
+import { SURFACE } from './surface';
 
 export default Plugin.define({
   id: 'agent-pets',
