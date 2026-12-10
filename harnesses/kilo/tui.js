@@ -2584,9 +2584,11 @@ var SURFACE2 = { ...SURFACE, adopt: true };
 
 // src/flow.ts
 var argumentsOf = (sub) => sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
-var rootStep = () => ({
+var addArgsFor = (kinds) => (usageOf(SURFACE2, kinds).split(`
+`)[0] ?? "").replace("/pet add ", "");
+var rootStep = (kinds) => ({
   title: "/pet",
-  options: subcommandsOf(SURFACE2).map((sub) => ({
+  options: subcommandsOf(SURFACE2).map((sub) => sub.name === "add" ? { ...sub, args: addArgsFor(kinds) } : sub).map((sub) => ({
     title: sub.args === "" ? sub.name : `${sub.name} ${sub.args}`,
     value: sub,
     description: sub.about
@@ -2649,7 +2651,7 @@ var openPetMenu = (ui, choicesFor, pet) => {
       }));
     }
   };
-  const root = rootStep();
+  const root = rootStep(choicesFor("add"));
   ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
     get title() {
       return root.title;

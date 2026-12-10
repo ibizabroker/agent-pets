@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { argStep, rootStep } from './flow';
 
+const STARTERS = ['cat', 'duck', 'crab', 'dog'];
+
 const sub = (name: string) => {
-  const found = rootStep().options.find((row) => row.value.name === name);
+  const found = rootStep(STARTERS).options.find((row) => row.value.name === name);
   if (found === undefined) {
     throw new Error(`no ${name} row`);
   }
@@ -11,7 +13,7 @@ const sub = (name: string) => {
 
 describe('kilo /pet menu', () => {
   test('lists adopt and unadopt with their id argument', () => {
-    const titles = rootStep().options.map((row) => row.title);
+    const titles = rootStep(STARTERS).options.map((row) => row.title);
     expect(titles).toContain('adopt <id>');
     expect(titles).toContain('unadopt <id>');
   });
@@ -48,6 +50,20 @@ describe('kilo /pet menu', () => {
     expect(argStep(sub('adopt'), ['adopt', 'cat-2'], [])).toEqual({
       kind: 'run',
       words: ['adopt', 'cat-2'],
+    });
+  });
+
+  test('names the starter kinds on the add row until a pet is adopted', () => {
+    const row = rootStep(STARTERS).options.find((r) => r.value.name === 'add');
+    expect(row?.title).toBe('add [cat|duck|crab|dog] [name]');
+  });
+
+  test('follows the installed kinds on the add row and its prompt', () => {
+    const kinds = [...STARTERS, 'cat-2'];
+    const row = rootStep(kinds).options.find((r) => r.value.name === 'add');
+    expect(row?.title).toBe('add [kind] [name]');
+    expect(argStep(row!.value, ['add'], kinds)).toMatchObject({
+      title: '/pet add [kind]',
     });
   });
 });

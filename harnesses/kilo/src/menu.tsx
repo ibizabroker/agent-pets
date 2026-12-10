@@ -43,7 +43,7 @@ export const openPetMenu = (
     }
   };
 
-  const root = rootStep();
+  const root = rootStep(choicesFor('add'));
   ui.dialog.replace(() => (
     <ui.DialogSelect
       title={root.title}
