@@ -8,9 +8,9 @@ type CommandInfo = {
   readonly needs?: keyof CommandSurface;
 };
 
-const COMMANDS: readonly CommandInfo[] = [
+const commandsFor = (kinds: readonly string[]): readonly CommandInfo[] => [
   {
-    usage: `/pet add [${PET_KINDS.join('|')}] [name]`,
+    usage: `/pet add [${kinds.join('|')}] [name]`,
     about: 'Add a pet. Kind and name are random if left out.',
   },
   { usage: '/pet adopt <id>', about: 'Adopt a pet from the library.', needs: 'adopt' },
@@ -37,11 +37,11 @@ export const SURFACE: CommandSurface = { forceImage: false, adopt: false };
 export const CLAUDE_CODE_SURFACE: CommandSurface = { forceImage: true, adopt: false };
 export const SITE_SURFACE: CommandSurface = { forceImage: false, adopt: true };
 
-const offered = (surface: CommandSurface) =>
-  COMMANDS.filter((c) => c.needs === undefined || surface[c.needs]);
+const offered = (surface: CommandSurface, kinds: readonly string[] = PET_KINDS) =>
+  commandsFor(kinds).filter((c) => c.needs === undefined || surface[c.needs]);
 
-export const usageOf = (surface: CommandSurface): string =>
-  offered(surface)
+export const usageOf = (surface: CommandSurface, kinds: readonly string[] = PET_KINDS): string =>
+  offered(surface, kinds)
     .map((c) => c.usage)
     .join('\n');
 
@@ -64,8 +64,11 @@ export const subcommandsOf = (surface: CommandSurface): readonly Subcommand[] =>
   { name: 'help', args: '', about: 'Show the pet commands.' },
 ];
 
-export const helpOf = (surface: CommandSurface): readonly string[] => {
-  const commands = offered(surface);
+export const helpOf = (
+  surface: CommandSurface,
+  kinds: readonly string[] = PET_KINDS,
+): readonly string[] => {
+  const commands = offered(surface, kinds);
   const width = Math.max(...commands.map((c) => c.usage.length));
   return ['Pet commands:', ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
 };

@@ -1,11 +1,11 @@
-import { parsePetCommand, subcommandsOf, usageOf, type CommandSurface } from './commands';
+import { parsePetCommand, subcommandsOf, type CommandSurface } from './commands';
 import type { PetRuntime } from './runtime';
 import type { Reply } from './roster';
 
 export const runPet = async (runtime: PetRuntime, input: string | undefined): Promise<Reply> => {
   const cmd = parsePetCommand(input ?? '', runtime.surface);
   if ('error' in cmd) {
-    return { kind: 'log', lines: [cmd.error, ...usageOf(runtime.surface).split('\n')] };
+    return { kind: 'log', lines: [cmd.error, ...runtime.usage().split('\n')] };
   }
   return runtime.command(cmd);
 };
