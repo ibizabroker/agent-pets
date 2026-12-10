@@ -1856,6 +1856,15 @@ var createPetRuntime = (io, surface) => {
     libraryIds = entries?.map((entry) => entry.id) ?? libraryIds;
     return entries;
   };
+  const refreshIndex = () => {
+    if (!io.library || indexing) {
+      return;
+    }
+    indexing = true;
+    readIndex(io.library).catch(() => null).finally(() => {
+      indexing = false;
+    });
+  };
   const download = async (library, what) => {
     const id = parseLibraryId(what);
     if (!id) {
@@ -1927,9 +1936,7 @@ var createPetRuntime = (io, surface) => {
     if (libraryIds?.includes(id)) {
       return `${id} is not installed. /pet adopt ${id} brings it in.`;
     }
-    if (io.library) {
-      readIndex(io.library).catch(() => null);
-    }
+    refreshIndex();
     return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
   };
   const stepOf = async (cmd) => {
@@ -2018,11 +2025,8 @@ var createPetRuntime = (io, surface) => {
         case "add":
           return addChoices(shelf);
         case "adopt":
-          if (libraryIds === null && io.library && surface.adopt && !indexing) {
-            indexing = true;
-            readIndex(io.library).catch(() => null).finally(() => {
-              indexing = false;
-            });
+          if (libraryIds === null && surface.adopt) {
+            refreshIndex();
           }
           return libraryIds ?? [];
         case "unadopt":
