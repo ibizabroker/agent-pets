@@ -6,6 +6,7 @@ import {
   EMPTY_ROSTER,
   firstRunRoster,
   parseRoster,
+  problemLine,
   serializeRoster,
   type Adoption,
   type Reply,
@@ -21,7 +22,7 @@ import {
 } from './types';
 import { planDrawing } from './drawing';
 import { checkDownload, parseLibraryIndex, type LibraryIO } from './library';
-import { parseLibraryId } from './pack';
+import { parseLibraryId, type LibraryId } from './pack';
 import { addChoices, adoptedIds, resolveAdd, shelfOf, STARTER_SHELF } from './shelf';
 import { createWorld, step } from './world';
 
@@ -188,6 +189,19 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     return { outcome: 'returned', id, installed };
   };
 
+  const absentLine = (id: LibraryId): string => {
+    const skipped = shelf.skipped.find((problem) => problem.id === id);
+    if (skipped) {
+      return problemLine(skipped);
+    }
+    if (libraryIds === null) {
+      return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
+    }
+    return libraryIds.includes(id)
+      ? `${id} is not installed. /pet adopt ${id} brings it in.`
+      : `No pet ${id} in the library.`;
+  };
+
   type Step = (current: Roster) => { roster: Roster; reply: Reply };
 
   const stepOf = async (cmd: Exclude<PetCommand, { type: 'help' }>): Promise<Step | Reply> => {
@@ -200,18 +214,17 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         if (from) {
           return run({ type: 'add', from, name: cmd.name });
         }
-        return surface.adopt && cmd.what !== null && parseLibraryId(cmd.what) !== null
-          ? {
-              kind: 'log',
-              lines: [`${cmd.what} is not installed. /pet adopt ${cmd.what} brings it in.`],
-            }
-          : {
-              kind: 'log',
-              lines: [
-                `Pick a kind: ${addChoices(shelf).join(', ')}.`,
-                ...usageOf(surface, addChoices(shelf)).split('\n'),
-              ],
-            };
+        const id = surface.adopt && cmd.what !== null ? parseLibraryId(cmd.what) : null;
+        if (id) {
+          return { kind: 'log', lines: [absentLine(id)] };
+        }
+        return {
+          kind: 'log',
+          lines: [
+            `Pick a kind: ${addChoices(shelf).join(', ')}.`,
+            ...usageOf(surface, addChoices(shelf)).split('\n'),
+          ],
+        };
       }
       case 'adopt': {
         const adoption = await adopt(cmd.what);
