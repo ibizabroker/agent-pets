@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  MAX_PACK_BYTES,
   mirrorFrame,
   parsePack,
   pictureOf,
@@ -12,6 +13,7 @@ import {
 import {
   FRAME_H,
   FRAME_W,
+  MAX_PET_BYTES,
   parseBlocksJson,
   parsePetJson,
   POSES,
@@ -82,4 +84,8 @@ describe('core parsePack against the strict reader', () => {
       });
     }
   });
+});
+
+test('core refuses a download at the same size the library refuses to publish', () => {
+  expect(MAX_PACK_BYTES).toBe(MAX_PET_BYTES);
 });
