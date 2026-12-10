@@ -1,9 +1,6 @@
 import type { Subcommand } from '@agent-pets/core';
 import type { TuiPluginApi } from '@kilocode/plugin/tui';
-import { menuRows } from './rows';
-
-const argumentsOf = (sub: Subcommand): readonly string[] =>
-  sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
+import { argStep, rootStep } from './flow';
 
 export const openPetMenu = (
   ui: TuiPluginApi['ui'],
@@ -17,45 +14,40 @@ export const openPetMenu = (
   };
 
   const ask = (sub: Subcommand, words: readonly string[]) => {
-    const wanted = argumentsOf(sub);
-    const arg = wanted[words.length - 1];
-    if (arg === undefined) {
-      run(words);
-      return;
-    }
-    const title = `/pet ${words.join(' ')} ${arg}`;
     const next = (word: string) =>
       word === '' ? run(words) : ask(sub, [...words, word]);
-    const choices = words.length === 1 ? choicesFor(sub.name) : [];
-    if (choices.length === 0) {
+    const step = argStep(
+      sub,
+      words,
+      words.length === 1 ? choicesFor(sub.name) : [],
+    );
+    if (step.kind === 'run') {
+      run(step.words);
+    } else if (step.kind === 'prompt') {
       ui.dialog.replace(() => (
         <ui.DialogPrompt
-          title={title}
-          placeholder={arg.startsWith('[') ? 'leave empty for random' : arg}
+          title={step.title}
+          placeholder={step.placeholder}
           onConfirm={(value) => next(value.trim())}
           onCancel={() => ui.dialog.clear()}
         />
       ));
-      return;
+    } else {
+      ui.dialog.replace(() => (
+        <ui.DialogSelect
+          title={step.title}
+          options={[...step.options]}
+          onSelect={(option) => next(option.value)}
+        />
+      ));
     }
-    const options = choices.map((choice) => ({ title: choice, value: choice }));
-    ui.dialog.replace(() => (
-      <ui.DialogSelect
-        title={title}
-        options={
-          arg.startsWith('[')
-            ? [{ title: 'random', value: '' }, ...options]
-            : options
-        }
-        onSelect={(option) => next(option.value)}
-      />
-    ));
   };
 
+  const root = rootStep();
   ui.dialog.replace(() => (
     <ui.DialogSelect
-      title="/pet"
-      options={menuRows()}
+      title={root.title}
+      options={[...root.options]}
       onSelect={(option) => ask(option.value, [option.value.name])}
     />
   ));
