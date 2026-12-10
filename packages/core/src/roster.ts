@@ -172,6 +172,11 @@ export const problemLine = (problem: PackProblem): string =>
     ? `${problem.id} needs a newer agent-pets.`
     : `${problem.id} is damaged: ${problem.detail}.`;
 
+export const skippedLine = (problem: PackProblem): string =>
+  problem.reason === 'unusable' && problem.id !== ''
+    ? `${problemLine(problem)} /pet adopt ${problem.id} reinstalls it.`
+    : problemLine(problem);
+
 export type AddPick = {
   readonly type: 'add';
   readonly from: PackChoice;
@@ -238,7 +243,7 @@ export const applyCommand = (
       };
     }
     case 'list': {
-      const skipped = shelf.skipped.map(problemLine);
+      const skipped = shelf.skipped.map(skippedLine);
       if (roster.pets.length === 0) {
         return { roster, reply: log('No pets yet. Try /pet add cat', ...skipped) };
       }
@@ -316,7 +321,7 @@ export const applyAdoption = (
     case 'unshelved':
       return say(
         log(
-          `Saved ${adoption.id}, but couldn't read the library folder back. Try again in a moment.`,
+          `Saved ${adoption.id}, but couldn't read the library folder back. Run /pet adopt ${adoption.id} again in a moment.`,
         ),
       );
     case 'installed': {
