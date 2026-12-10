@@ -2626,14 +2626,22 @@ var waitForChoices = async (choicesFor, sleep, limitMs = INDEX_WAIT_MS) => {
   return choices;
 };
 var createPetMenu = (deps) => {
-  const present = (screen) => deps.show(screen, () => {
-    return;
-  });
+  let epoch = 0;
+  let shown = 0;
+  const present = (screen) => {
+    const id = ++shown;
+    deps.show(screen, () => {
+      if (id === shown) {
+        epoch += 1;
+      }
+    });
+  };
   const run = (words) => {
     deps.clear();
     deps.pet(words.join(" "));
   };
   const ask = async (sub, words) => {
+    const ticket = ++epoch;
     const next = (word) => word === "" ? run(words) : ask(sub, [...words, word]);
     const known = words.length === 1 ? deps.choicesFor(sub.name) : [];
     const waits = sub.name === "adopt" && words.length === 1 && known.length === 0;
@@ -2641,6 +2649,9 @@ var createPetMenu = (deps) => {
       deps.notify("Loading the pet library...");
     }
     const choices = waits ? await waitForChoices(() => deps.choicesFor(sub.name), deps.sleep) : known;
+    if (ticket !== epoch) {
+      return;
+    }
     const step = argStep(sub, words, choices, waits);
     if (step.kind === "run") {
       run(step.words);
