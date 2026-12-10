@@ -19,7 +19,6 @@ import {
   STRIP_ROWS,
   supportsImages,
   TICK_MS,
-  usageOf,
   type Group,
   type PictureLoader,
   type RosterId,
@@ -318,7 +317,7 @@ export function register(on: On) {
     const runtime = await ensureStarted($);
     const cmd = parsePetCommand(e.args, SURFACE);
     if ('error' in cmd) {
-      return shown([cmd.error, ...usageOf(SURFACE).split('\n')]);
+      return shown([cmd.error, ...(await runtime.usage()).split('\n')]);
     }
     if (cmd.type === 'force-image') {
       await setForceImage($, cmd.enabled);
