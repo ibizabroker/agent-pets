@@ -83,3 +83,89 @@ export const waitForChoices = async (
   }
   return choices;
 };
+
+export type Screen =
+  | {
+      readonly kind: 'select';
+      readonly title: string;
+      readonly options: readonly { title: string; value: string; description?: string }[];
+      readonly pick: (value: string) => void;
+    }
+  | {
+      readonly kind: 'prompt';
+      readonly title: string;
+      readonly placeholder: string;
+      readonly confirm: (value: string) => void;
+      readonly cancel: () => void;
+    };
+
+export type MenuDeps = {
+  readonly choicesFor: (verb: string) => readonly string[];
+  readonly sleep: (ms: number) => Promise<void>;
+  readonly pet: (input: string) => void;
+  readonly notify: (message: string) => void;
+  readonly show: (screen: Screen, onClose: () => void) => void;
+  readonly clear: () => void;
+};
+
+export const createPetMenu = (deps: MenuDeps): { readonly open: () => void } => {
+  const present = (screen: Screen) => deps.show(screen, () => undefined);
+
+  const run = (words: readonly string[]) => {
+    deps.clear();
+    deps.pet(words.join(' '));
+  };
+
+  const ask = async (sub: Subcommand, words: readonly string[]) => {
+    const next = (word: string) => (word === '' ? run(words) : ask(sub, [...words, word]));
+    const known = words.length === 1 ? deps.choicesFor(sub.name) : [];
+    const waits = sub.name === 'adopt' && words.length === 1 && known.length === 0;
+    if (waits) {
+      deps.notify('Loading the pet library...');
+    }
+    const choices = waits
+      ? await waitForChoices(() => deps.choicesFor(sub.name), deps.sleep)
+      : known;
+    const step = argStep(sub, words, choices, waits);
+    if (step.kind === 'run') {
+      run(step.words);
+    } else if (step.kind === 'prompt') {
+      present({
+        kind: 'prompt',
+        title: step.title,
+        placeholder: step.placeholder,
+        confirm: (value) => void next(value.trim()),
+        cancel: deps.clear,
+      });
+    } else {
+      present({
+        kind: 'select',
+        title: step.title,
+        options: step.options,
+        pick: (value) => void next(value),
+      });
+    }
+  };
+
+  const open = () => {
+    deps.choicesFor('adopt');
+    const root = rootStep(deps.choicesFor('add'));
+    present({
+      kind: 'select',
+      title: root.title,
+      options: root.options.map((row) => ({
+        title: row.title,
+        value: row.value.name,
+        description: row.description,
+      })),
+      pick: (name) => {
+        const sub = root.options.find((row) => row.value.name === name)?.value;
+        if (sub !== undefined) {
+          void ask(sub, [sub.name]);
+        }
+      },
+    });
+  };
+
+  return { open };
+};
