@@ -2255,7 +2255,7 @@ var pictureLoader = (source) => {
   };
 };
 // harnesses/claude-code/src/libraryHost.ts
-var DOWNLOAD = `t=$(mktemp) || exit 1; trap 'rm -f "$t"' EXIT; curl -fsSL --max-time ${LIBRARY_TIMEOUT_MS / 1000} --max-filesize ${MAX_PACK_BYTES} -o "$t" "$1" && base64 < "$t"`;
+var DOWNLOAD = `t=$(mktemp) || exit 1; trap 'rm -f "$t"' EXIT; trap 'exit 1' HUP INT TERM; curl -fsSL --max-time ${LIBRARY_TIMEOUT_MS / 1000} --max-filesize ${MAX_PACK_BYTES} -o "$t" "$1" && base64 < "$t"`;
 var WRITE = 'mkdir -p "$(dirname "$1")" && base64 -d > "$1"';
 var RENAME = `if command -v perl >/dev/null 2>&1; then exec perl -e 'rename($ARGV[0], $ARGV[1]) or exit 1' "$1" "$2"; fi; exec mv -T -- "$1" "$2"`;
 var PROCESS_TIMEOUT_MS = LIBRARY_TIMEOUT_MS + 5000;
