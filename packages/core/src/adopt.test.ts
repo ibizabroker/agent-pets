@@ -257,6 +257,35 @@ describe('/pet unadopt', () => {
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+describe('a store that cannot be written', () => {
+  const refuse = async () => {
+    throw new Error('read-only');
+  };
+
+  test('an adopt that cannot install says so and adds no pet', async () => {
+    const library = fakeLibrary();
+    library.io.install = refuse;
+    const { runtime, pets } = await open(mo, library);
+    expect(await say(runtime, 'adopt cat-2')).toEqual([
+      'log',
+      'cat-2 is damaged: it did not install.',
+    ]);
+    expect(pets()).toEqual([['Mo', 'cat']]);
+  });
+
+  test('an unadopt that cannot remove says so and keeps the pet', async () => {
+    const { runtime, library, pets } = await open();
+    await say(runtime, 'adopt cat-2');
+    library.io.uninstall = refuse;
+    expect(await say(runtime, 'unadopt cat-2')).toEqual([
+      'log',
+      "Couldn't remove cat-2. Try again in a moment.",
+    ]);
+    expect(pets().map(([, pack]) => pack)).toEqual(['cat', 'cat-2']);
+    expect(drawn(runtime)).toEqual(['cat', 'cat-2']);
+  });
+});
+
 describe('adopted pets in the other commands', () => {
   test('add takes the species or the id, and a bare add draws from the whole shelf', async () => {
     const { runtime, pets } = await open(roster());

@@ -432,6 +432,9 @@ var applyUnadoption = (roster, unadoption) => {
   if (unadoption.outcome === "unknown") {
     return { roster, reply: log(`${echoed(unadoption.what)} is not installed.`) };
   }
+  if (unadoption.outcome === "stuck") {
+    return { roster, reply: log(`Couldn't remove ${unadoption.id}. Try again in a moment.`) };
+  }
   const { id, installed } = unadoption;
   const left = namesFrom(roster, id);
   if (left.length === 0) {
@@ -1747,6 +1750,7 @@ var createPetRuntime = (io, surface) => {
   let rosterMtimeMs = 0;
   let ticks = 0;
   let libraryIds = null;
+  let shelfStamp = null;
   let indexing = false;
   const dispatch = (event) => {
     if (event.type === "roster") {
@@ -1784,7 +1788,16 @@ var createPetRuntime = (io, surface) => {
   };
   const loadShelf = async () => {
     if (io.library) {
-      shelf = shelfOf(await io.library.installed().catch(() => []));
+      const stamp = await io.library.stamp?.() ?? null;
+      shelf = shelfOf(await io.library.installed());
+      shelfStamp = stamp;
+    }
+  };
+  const syncShelf = async () => {
+    const stamp = await io.library?.stamp?.();
+    if (stamp !== undefined && stamp !== shelfStamp) {
+      await loadShelf();
+      dispatch({ type: "roster", roster: known, shelf, nowMs: io.now() });
     }
   };
   const readIndex = async (library) => {
@@ -1827,9 +1840,8 @@ var createPetRuntime = (io, surface) => {
     }
     const { id } = got;
     const was = shelf.packs.get(id)?.version ?? null;
-    await library.install(id, got.files);
-    await loadShelf();
-    const now = shelf.packs.get(id)?.version;
+    const placed = await library.install(id, got.files).then(loadShelf).then(() => true, () => false);
+    const now = placed ? shelf.packs.get(id)?.version : undefined;
     return now === undefined ? { outcome: "problem", problem: { id, reason: "unusable", detail: "it did not install" } } : { outcome: "installed", id, was, now };
   };
   const unadopt = async (what) => {
@@ -1841,8 +1853,12 @@ var createPetRuntime = (io, surface) => {
       return { outcome: "unknown", what };
     }
     const installed = adoptedIds(shelf).includes(id);
-    await io.library.uninstall(id);
-    await loadShelf();
+    try {
+      await io.library.uninstall(id);
+      await loadShelf();
+    } catch {
+      return { outcome: "stuck", id };
+    }
     return { outcome: "returned", id, installed };
   };
   const stepOf = async (cmd) => {
@@ -1876,12 +1892,13 @@ var createPetRuntime = (io, surface) => {
   return {
     surface,
     start: async () => {
-      await loadShelf();
+      await loadShelf().catch(() => {});
       await syncRoster();
     },
     tick: async () => {
       dispatch({ type: "tick", nowMs: io.now() });
       if (++ticks % ROSTER_POLL_TICKS === 0) {
+        await syncShelf().catch(() => {});
         await syncRoster().catch(() => {});
       }
     },
@@ -1889,6 +1906,7 @@ var createPetRuntime = (io, surface) => {
       if (cmd.type === "help") {
         return { kind: "log", lines: helpOf(surface) };
       }
+      await syncShelf().catch(() => {});
       const step = await stepOf(cmd);
       if (typeof step !== "function") {
         return step;

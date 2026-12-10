@@ -1,10 +1,21 @@
 import { afterAll, afterEach, describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SITE_SURFACE } from './commands';
 import { PACK_FILE_NAMES, PACK_FILES, type PackBytes } from './library';
 import { fakeLibrary, lib, libraryPet, pngOf, sha256 } from './libraryKit';
-import { nodeLibrary } from './nodeIO';
+import { nodeIO, nodeLibrary } from './nodeIO';
+import { runPet } from './pet';
+import { createPetRuntime, type Harness, type PetRuntime } from './runtime';
 import { libraryDirFor } from './sharedLibrary';
 
 const published = fakeLibrary();
@@ -38,6 +49,24 @@ afterEach(() => {
 
 afterAll(() => server.stop(true));
 
+const agent = async (harness: Harness, home: string, base = BASE) => {
+  const library = nodeLibrary(home, base);
+  const runtime = createPetRuntime({ ...nodeIO(harness, home), library }, SITE_SURFACE);
+  await runtime.start();
+  return runtime;
+};
+
+const say = async (runtime: PetRuntime, text: string) => (await runPet(runtime, text)).lines;
+
+const drawn = (runtime: PetRuntime) =>
+  runtime.plan().groups.flatMap((g) => g.items.flatMap((i) => (i.pack ? [i.pack.id] : [])));
+
+const pollOnce = async (runtime: PetRuntime) => {
+  for (let i = 0; i < 16; i++) {
+    await runtime.tick();
+  }
+};
+
 const tinted = (id: string, version: number): PackBytes => {
   const pet = libraryPet(id, (json) => ({ ...json, version }));
   const { width, height } = pet.sheet;
@@ -46,6 +75,65 @@ const tinted = (id: string, version: number): PackBytes => {
     sheet: pngOf(width, height, new Uint8Array(width * height * 4).fill(version)),
   };
 };
+
+describe('adopting into the folder every agent shares', () => {
+  test('an adopted pet is stored once and the strip draws it', async () => {
+    const home = freshHome();
+    const kilo = await agent('kilo', home);
+    expect(await say(kilo, 'adopt cat-2')).toEqual([expect.stringMatching(/^cat-2 is installed/)]);
+    expect(readdirSync(libraryDirFor(home))).toEqual(['cat-2']);
+    expect(readdirSync(join(libraryDirFor(home), 'cat-2')).sort()).toEqual(
+      Object.values(PACK_FILE_NAMES).sort(),
+    );
+    expect(drawn(kilo)).toContain(lib('cat-2'));
+  });
+
+  test('a pet adopted in one agent can be added in another', async () => {
+    const home = freshHome();
+    const kilo = await agent('kilo', home);
+    const pi = await agent('pi', home);
+    await say(kilo, 'adopt cat-2');
+    expect(await say(pi, 'add cat-2 Socks')).toEqual(['Socks joined the strip.']);
+    expect(drawn(pi)).toContain(lib('cat-2'));
+  });
+
+  test('unadopting in one agent takes the pet off every strip', async () => {
+    const home = freshHome();
+    const kilo = await agent('kilo', home);
+    await say(kilo, 'adopt cat-2');
+    const pi = await agent('pi', home);
+    await say(pi, 'add cat-2 Socks');
+    await say(kilo, 'unadopt cat-2');
+    expect(existsSync(join(libraryDirFor(home), 'cat-2'))).toBe(false);
+    await pollOnce(pi);
+    expect(drawn(pi)).not.toContain(lib('cat-2'));
+    expect((await say(pi, 'list')).join('\n')).toContain('Socks · cat-2 (not installed');
+    await say(kilo, 'adopt cat-2');
+    await pollOnce(pi);
+    expect(drawn(pi)).toContain(lib('cat-2'));
+  });
+
+  test('a library that cannot be reached installs nothing', async () => {
+    const home = freshHome();
+    const kilo = await agent('kilo', home, 'http://localhost:1/');
+    expect(await say(kilo, 'adopt cat-2')).toEqual([
+      "Couldn't reach the library. Try again in a moment.",
+    ]);
+    expect(existsSync(libraryDirFor(home))).toBe(false);
+  });
+
+  test('a pet whose files do not match the index is not installed', async () => {
+    const home = freshHome();
+    const good = published.served('cat-3') as PackBytes;
+    published.serve('cat-3', tinted('cat-3', 1));
+    const kilo = await agent('kilo', home);
+    expect(await say(kilo, 'adopt cat-3')).toEqual([
+      'cat-3 is damaged: sheet.png does not match the library index.',
+    ]);
+    published.serve('cat-3', good);
+    expect(existsSync(libraryDirFor(home))).toBe(false);
+  });
+});
 
 describe('the shared folder under several agents at once', () => {
   const id = lib('cat-2');
