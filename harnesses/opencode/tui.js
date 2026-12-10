@@ -2583,11 +2583,10 @@ var listDescription = (surface) => {
   return bracketed(names.slice(0, count));
 };
 
+// src/surface.ts
+var SURFACE2 = { ...SURFACE, adopt: true };
+
 // src/tui.tsx
-var SURFACE2 = {
-  ...SURFACE,
-  adopt: true
-};
 var tui_default = Plugin.define({
   id: "agent-pets",
   async setup(context) {
