@@ -1,4 +1,4 @@
-import { subcommandsOf, type Subcommand } from '@agent-pets/core';
+import { subcommandsOf, usageOf, type Subcommand } from '@agent-pets/core';
 import { SURFACE } from './surface';
 
 export type Row = {
@@ -23,13 +23,18 @@ export type ArgStep =
 const argumentsOf = (sub: Subcommand): readonly string[] =>
   sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
 
-export const rootStep = (): { title: string; options: readonly Row[] } => ({
+const addArgsFor = (kinds: readonly string[]): string =>
+  (usageOf(SURFACE, kinds).split('\n')[0] ?? '').replace('/pet add ', '');
+
+export const rootStep = (kinds: readonly string[]): { title: string; options: readonly Row[] } => ({
   title: '/pet',
-  options: subcommandsOf(SURFACE).map((sub) => ({
-    title: sub.args === '' ? sub.name : `${sub.name} ${sub.args}`,
-    value: sub,
-    description: sub.about,
-  })),
+  options: subcommandsOf(SURFACE)
+    .map((sub) => (sub.name === 'add' ? { ...sub, args: addArgsFor(kinds) } : sub))
+    .map((sub) => ({
+      title: sub.args === '' ? sub.name : `${sub.name} ${sub.args}`,
+      value: sub,
+      description: sub.about,
+    })),
 });
 
 export const argStep = (
