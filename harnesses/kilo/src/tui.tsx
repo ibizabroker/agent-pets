@@ -1,6 +1,6 @@
 import {
   createPetRuntime,
-  PET_DESCRIPTION,
+  petDescription,
   runPet,
   SURFACE,
   TICK_MS,
@@ -43,7 +43,10 @@ const tui = async (api: TuiPluginApi) => {
   }, TICK_MS);
   const typedUsage = () => {
     frame();
-    return usageHint(api.renderer.currentFocusedEditor?.plainText ?? '');
+    return usageHint(
+      api.renderer.currentFocusedEditor?.plainText ?? '',
+      SURFACE,
+    );
   };
   const usageRow = () => (
     <Show when={typedUsage()}>
@@ -92,7 +95,7 @@ const tui = async (api: TuiPluginApi) => {
       {
         name: 'agent-pets.pet',
         title: 'Pet',
-        desc: PET_DESCRIPTION,
+        desc: petDescription(SURFACE),
         category: 'Plugin',
         namespace: 'palette',
         slashName: 'pet',

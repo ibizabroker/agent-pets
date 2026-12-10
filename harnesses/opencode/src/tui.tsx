@@ -1,6 +1,6 @@
 import {
   createPetRuntime,
-  PET_DESCRIPTION,
+  petDescription,
   runPet,
   SURFACE,
   TICK_MS,
@@ -63,7 +63,7 @@ export default Plugin.define({
         {
           id: 'agent-pets.pet',
           title: 'Pet',
-          description: PET_DESCRIPTION,
+          description: petDescription(SURFACE),
           palette: true,
           slash: { name: 'pet', arguments: true },
           async run(input) {

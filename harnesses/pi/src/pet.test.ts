@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createPetRuntime, PET_DESCRIPTION, SURFACE } from '@agent-pets/core';
+import { createPetRuntime, petDescription, SURFACE } from '@agent-pets/core';
 import { fakeIO } from '../../../packages/core/src/testkit';
 import { completionsFor, registerPet, showUsageHints } from './pet';
 
@@ -90,7 +90,7 @@ const register = (runtime: ReturnType<typeof createPetRuntime> | undefined) => {
 
 describe('registerPet', () => {
   test('the description lists the subcommands in brackets', () => {
-    expect(register(undefined).command.description).toBe(PET_DESCRIPTION);
+    expect(register(undefined).command.description).toBe(petDescription(SURFACE));
   });
 
   test('replies go to the screen as info and never to the model', async () => {

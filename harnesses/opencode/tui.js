@@ -1993,7 +1993,7 @@ var runPet = async (runtime, input) => {
   }
   return runtime.command(cmd);
 };
-var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
+var petDescription = (surface) => `Your pets [${subcommandsOf(surface).map((sub) => sub.name).join("|")}]`;
 // ../../packages/core/src/sharedLibrary.ts
 var LIBRARY_TIMEOUT_MS = 15000;
 var LEFTOVER_MS = 10 * 60000;
@@ -2391,7 +2391,7 @@ var tui_default = Plugin.define({
       commands: [{
         id: "agent-pets.pet",
         title: "Pet",
-        description: PET_DESCRIPTION,
+        description: petDescription(SURFACE),
         palette: true,
         slash: {
           name: "pet",

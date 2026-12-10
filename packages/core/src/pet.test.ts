@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { createPetRuntime } from './runtime';
 import { fakeIO } from './testkit';
 import { SURFACE } from './commands';
-import { PET_DESCRIPTION, runPet, usageHint } from './pet';
+import { petDescription, runPet, usageHint as hintOn } from './pet';
 
 const runtime = () => createPetRuntime(fakeIO().io, SURFACE);
 
@@ -32,14 +32,15 @@ describe('runPet', () => {
 });
 
 const COMMAND_LIST_DESCRIPTION_COLUMNS = 57;
+const usageHint = (text: string) => hintOn(text, SURFACE);
 
-describe('PET_DESCRIPTION', () => {
+describe('petDescription', () => {
   test('lists every subcommand in brackets, like /goal and /review, without force-image', () => {
-    expect(PET_DESCRIPTION).toBe('Your pets [add|rename|remove|list|ball|hide|show|help]');
+    expect(petDescription(SURFACE)).toBe('Your pets [add|rename|remove|list|ball|hide|show|help]');
   });
 
   test('fits whole in the description column of OpenCode command list', () => {
-    expect(PET_DESCRIPTION.length).toBeLessThanOrEqual(COMMAND_LIST_DESCRIPTION_COLUMNS);
+    expect(petDescription(SURFACE).length).toBeLessThanOrEqual(COMMAND_LIST_DESCRIPTION_COLUMNS);
   });
 });
 

@@ -1,5 +1,5 @@
 import {
-  PET_DESCRIPTION,
+  petDescription,
   runPet,
   subcommandsOf,
   SURFACE,
@@ -58,7 +58,7 @@ export const registerPet = (
   current: () => PetRuntime | undefined,
 ): void => {
   pi.registerCommand('pet', {
-    description: PET_DESCRIPTION,
+    description: petDescription(SURFACE),
     getArgumentCompletions: (prefix) =>
       completionsFor(prefix, (verb) => current()?.choices(verb) ?? []),
     handler: async (args, ctx) => {
@@ -80,7 +80,7 @@ export const showUsageHints = (
     'agent-pets-usage',
     (_tui, theme) => ({
       render: (width: number) => {
-        const hint = usageHint(ui.getEditorText());
+        const hint = usageHint(ui.getEditorText(), SURFACE);
         return hint === undefined ? [] : [truncateToWidth(` ${theme.fg('dim', hint)}`, width)];
       },
       invalidate: () => {},
