@@ -172,6 +172,21 @@ var cellsOf = (pack, pose, facing, index) => {
   const slot = Math.floor(index * frames.length / Math.max(1, pack.poses[pose].count));
   return frames[Math.min(frames.length - 1, slot)];
 };
+var cropPicture = (rgba, width, height, picture) => {
+  const out = new Uint8Array(picture.width * picture.height * 4);
+  for (let y = 0;y < picture.height; y++) {
+    for (let x = 0;x < picture.width; x++) {
+      const sx = picture.x + (picture.mirror ? picture.width - 1 - x : x);
+      const sy = picture.y + y;
+      if (sx < 0 || sx >= width || sy < 0 || sy >= height) {
+        continue;
+      }
+      const from = (sy * width + sx) * 4;
+      out.set(rgba.subarray(from, from + 4), (y * picture.width + x) * 4);
+    }
+  }
+  return { width: picture.width, height: picture.height, rgba: out };
+};
 
 // ../../packages/core/src/roster.ts
 var EMPTY_ROSTER = { version: 1, hidden: false, pets: [] };
@@ -1982,6 +1997,49 @@ var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name
 // ../../packages/core/src/sharedLibrary.ts
 var LIBRARY_TIMEOUT_MS = 15000;
 var LEFTOVER_MS = 10 * 60000;
+// ../../packages/core/src/pictures.ts
+var SHEETS_MAX = 4;
+var blank = ({ width, height }) => ({
+  width,
+  height,
+  rgba: new Uint8Array(width * height * 4)
+});
+var pictureLoader = (source) => {
+  const bitmaps = new Map;
+  const sheets = new Map;
+  const sheetOf = (handle) => {
+    const known = sheets.get(handle);
+    const bytes = known ? null : source.sheet(handle);
+    if (!bytes) {
+      return known ?? null;
+    }
+    const sheet = decodePng(bytes);
+    sheets.set(handle, sheet);
+    if (sheets.size > SHEETS_MAX) {
+      sheets.delete(sheets.keys().next().value);
+    }
+    return sheet;
+  };
+  return (item) => {
+    const known = bitmaps.get(item.file);
+    if (known) {
+      return known;
+    }
+    const { picture } = item;
+    if (picture.from === "file") {
+      const bitmap = decodePng(source.file(picture.path));
+      bitmaps.set(item.file, bitmap);
+      return bitmap;
+    }
+    const sheet = sheetOf(picture.sheet);
+    if (!sheet) {
+      return blank(picture);
+    }
+    const bitmap = cropPicture(sheet.rgba, sheet.width, sheet.height, picture);
+    bitmaps.set(item.file, bitmap);
+    return bitmap;
+  };
+};
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join2 } from "path";
@@ -2076,17 +2134,9 @@ var underDialogBackdrop = (bitmap) => {
   return { ...bitmap, rgba };
 };
 var rowsOf = (group) => isSingle(group) ? group.items[0].rows : STRIP_ROWS;
-var imageBank = (artDir) => {
-  const bitmaps = new Map;
+var imageBank = (artDir, sheet = () => null) => {
   const images = new Map;
-  const bitmapOf = (file) => {
-    let bitmap = bitmaps.get(file);
-    if (!bitmap) {
-      bitmap = decodePng(readFileSync(join(artDir, file)));
-      bitmaps.set(file, bitmap);
-    }
-    return bitmap;
-  };
+  const bitmapOf = pictureLoader({ file: (path) => readFileSync(join(artDir, path)), sheet });
   const evict = () => {
     for (const [key, image] of images) {
       if (images.size <= CACHE_MAX) {
@@ -2101,7 +2151,7 @@ var imageBank = (artDir) => {
       const key = `${frameKey(group)}#${background?.join(",") ?? ""}#${dimmed}`;
       let image = images.get(key);
       if (!image) {
-        const composed = composeGroup(group, rowsOf(group), (item) => bitmapOf(item.file));
+        const composed = composeGroup(group, rowsOf(group), bitmapOf);
         const flat = background ? flatten(composed, background) : composed;
         const { rgba, width, height } = dimmed ? underDialogBackdrop(flat) : flat;
         image = NativeImage.fromRgba(rgba, width, height);
