@@ -5,32 +5,35 @@ import {
   CLAUDE_CODE_SURFACE,
   composeGroup,
   createPetRuntime,
-  decodePng,
   editForceImage,
   frameKey,
   framePath,
   groupKey,
   isSingle,
   parsePetCommand,
+  pictureLoader,
   POSES,
   rosterPathFor,
+  sharedLibrary,
   STARTER_PACKS,
   STRIP_ROWS,
   supportsImages,
   TICK_MS,
   usageOf,
-  type Bitmap,
   type Group,
+  type PictureLoader,
   type RosterId,
   type PetRuntime,
   type Placed,
   type RuntimeIO,
+  type SheetBytes,
 } from '@agent-pets/core';
+import { base64Of, bytesOf, libraryHost } from './libraryHost';
 
 const newId = () =>
   `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}` as RosterId;
 
-const SURFACE = CLAUDE_CODE_SURFACE;
+const SURFACE = { ...CLAUDE_CODE_SURFACE, adopt: true };
 
 let runtime: PetRuntime | undefined;
 let started: Promise<PetRuntime> | undefined;
@@ -42,13 +45,13 @@ const HINT_LINE_INDENT_COLUMNS = 2;
 const COMPOSED_CACHE_MAX = 300;
 const UPLOAD_DRAIN_MS = 250;
 
-type Assets = { pngs: Map<string, string> };
+type Assets = { pngs: Map<string, string>; bitmapOf: PictureLoader };
 
 type Mode = 'picture' | 'block';
 
 let assetsLoad: Promise<Assets | null> | undefined;
 let assets: Assets | null = null;
-const bitmaps = new Map<string, Bitmap>();
+let sheetOf: SheetBytes = () => null;
 const composed = new Map<
   string,
   { rgba: string; width: number; height: number }
@@ -66,9 +69,9 @@ let sessionStartHooksRunning = 0;
 function registerCommand($: EngineInterface) {
   return $.command.register({
     name: 'pet',
-    description: 'Add, rename and play with your pets',
+    description: 'Add, adopt, rename and play with your pets',
     argumentHint:
-      'add | rename | remove | list | ball | hide | show | force-image | help',
+      'add | adopt | unadopt | rename | remove | list | ball | hide | show | force-image | help',
   });
 }
 
@@ -150,8 +153,10 @@ async function start($: EngineInterface): Promise<PetRuntime> {
   termProgram = await $.env.get('TERM_PROGRAM');
   forceFlagAtStartup =
     (await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')) === '1';
+  const library = sharedLibrary(libraryHost($), String(home));
+  sheetOf = library.sheet;
   const created = createPetRuntime(
-    engineIO($, rosterPathFor(String(home), 'claude-code')),
+    { ...engineIO($, rosterPathFor(String(home), 'claude-code')), library },
     SURFACE,
   );
   await created.start();
@@ -182,26 +187,14 @@ function loadAssets($: EngineInterface): Promise<Assets | null> {
         );
       }),
     );
-    assets = { pngs };
+    const bitmapOf = pictureLoader({
+      file: (path) => bytesOf(pngs.get(path) ?? ''),
+      sheet: (handle) => sheetOf(handle),
+    });
+    assets = { pngs, bitmapOf };
     return assets;
   })().catch(() => null);
   return assetsLoad;
-}
-
-const bytesOf = (base64: string): Uint8Array =>
-  (Uint8Array as unknown as { fromBase64(s: string): Uint8Array }).fromBase64(
-    base64,
-  );
-const base64Of = (bytes: Uint8Array): string =>
-  (bytes as unknown as { toBase64(): string }).toBase64();
-
-function bitmapOf(a: Assets, file: string): Bitmap {
-  let bmp = bitmaps.get(file);
-  if (!bmp) {
-    bmp = decodePng(bytesOf(a.pngs.get(file) ?? ''));
-    bitmaps.set(file, bmp);
-  }
-  return bmp;
 }
 
 function sourceOf(
@@ -209,8 +202,9 @@ function sourceOf(
   group: Group,
 ): { png: string } | { rgba: string; width: number; height: number } {
   const first = group.items[0] as Placed;
-  if (isSingle(group)) {
-    return { png: a.pngs.get(first.file) ?? '' };
+  const single = isSingle(group);
+  if (single && first.picture.from === 'file') {
+    return { png: a.pngs.get(first.picture.path) ?? '' };
   }
   const key = frameKey(group);
   let source = composed.get(key);
@@ -218,9 +212,9 @@ function sourceOf(
     if (composed.size >= COMPOSED_CACHE_MAX) {
       composed.clear();
     }
-    const { rgba, width, height } = composeGroup(group, STRIP_ROWS, (item) =>
-      bitmapOf(a, item.file),
-    );
+    const { rgba, width, height } = single
+      ? a.bitmapOf(first)
+      : composeGroup(group, STRIP_ROWS, a.bitmapOf);
     source = { rgba: base64Of(rgba), width, height };
     composed.set(key, source);
   }
@@ -322,7 +316,7 @@ export function register(on: On) {
 
   on('command.run', { command: 'pet' }, async ($, e) => {
     const runtime = await ensureStarted($);
-    const cmd = parsePetCommand(e.args);
+    const cmd = parsePetCommand(e.args, SURFACE);
     if ('error' in cmd) {
       return shown([cmd.error, ...usageOf(SURFACE).split('\n')]);
     }
