@@ -2,15 +2,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   composeGroup,
-  decodePng,
   flatten,
   frameKey,
   isSingle,
+  pictureLoader,
   STRIP_ROWS,
   type Bitmap,
   type Group,
   type Placed,
   type Rgb,
+  type SheetBytes,
 } from '@agent-pets/core';
 import { NativeImage } from '@opentui/core';
 
@@ -31,18 +32,9 @@ const underDialogBackdrop = (bitmap: Bitmap): Bitmap => {
 export const rowsOf = (group: Group): number =>
   isSingle(group) ? (group.items[0] as Placed).rows : STRIP_ROWS;
 
-export const imageBank = (artDir: string) => {
-  const bitmaps = new Map<string, Bitmap>();
+export const imageBank = (artDir: string, sheet: SheetBytes = () => null) => {
   const images = new Map<string, NativeImage>();
-
-  const bitmapOf = (file: string): Bitmap => {
-    let bitmap = bitmaps.get(file);
-    if (!bitmap) {
-      bitmap = decodePng(readFileSync(join(artDir, file)));
-      bitmaps.set(file, bitmap);
-    }
-    return bitmap;
-  };
+  const bitmapOf = pictureLoader({ file: (path) => readFileSync(join(artDir, path)), sheet });
 
   const evict = () => {
     for (const [key, image] of images) {
@@ -59,7 +51,7 @@ export const imageBank = (artDir: string) => {
       const key = `${frameKey(group)}#${background?.join(',') ?? ''}#${dimmed}`;
       let image = images.get(key);
       if (!image) {
-        const composed = composeGroup(group, rowsOf(group), (item) => bitmapOf(item.file));
+        const composed = composeGroup(group, rowsOf(group), bitmapOf);
         const flat = background ? flatten(composed, background) : composed;
         const { rgba, width, height } = dimmed ? underDialogBackdrop(flat) : flat;
         image = NativeImage.fromRgba(rgba, width, height);
