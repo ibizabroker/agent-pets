@@ -155,15 +155,19 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     }
     const { id } = got;
     const was = shelf.packs.get(id)?.version ?? null;
-    const placed = await library
-      .install(id, got.files)
-      .then(loadShelf)
-      .then(
-        () => true,
-        () => false,
-      );
+    const placed = await library.install(id, got.files).then(
+      () => true,
+      () => false,
+    );
     if (!placed) {
       return { outcome: 'unwritable', id };
+    }
+    const shelved = await loadShelf().then(
+      () => true,
+      () => false,
+    );
+    if (!shelved) {
+      return { outcome: 'unshelved', id };
     }
     const now = shelf.packs.get(id)?.version;
     return now === undefined

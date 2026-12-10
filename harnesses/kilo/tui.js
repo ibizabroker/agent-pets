@@ -448,6 +448,8 @@ var applyAdoption = (roster, adoption, newId, rng) => {
       return say(log(problemLine(adoption.problem)));
     case "unwritable":
       return say(log(`Couldn't save ${adoption.id} in the library folder. Check that it can be written.`));
+    case "unshelved":
+      return say(log(`Saved ${adoption.id}, but couldn't read the library folder back. Try again in a moment.`));
     case "installed": {
       const { id, was, now } = adoption;
       const here = namesFrom(roster, id);
@@ -1887,9 +1889,13 @@ var createPetRuntime = (io, surface) => {
     }
     const { id } = got;
     const was = shelf.packs.get(id)?.version ?? null;
-    const placed = await library.install(id, got.files).then(loadShelf).then(() => true, () => false);
+    const placed = await library.install(id, got.files).then(() => true, () => false);
     if (!placed) {
       return { outcome: "unwritable", id };
+    }
+    const shelved = await loadShelf().then(() => true, () => false);
+    if (!shelved) {
+      return { outcome: "unshelved", id };
     }
     const now = shelf.packs.get(id)?.version;
     return now === undefined ? { outcome: "problem", problem: { id, reason: "unusable", detail: "it did not install" } } : { outcome: "installed", id, was, now };
