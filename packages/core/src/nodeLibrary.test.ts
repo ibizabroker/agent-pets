@@ -91,6 +91,26 @@ describe('adopting into the folder every agent shares', () => {
     expect(drawn(kilo)).toContain(lib('cat-2'));
   });
 
+  test('adopting again repairs a pet whose stamp is missing or empty', async () => {
+    const home = freshHome();
+    const kilo = await agent('kilo', home);
+    await say(kilo, 'adopt cat-2');
+    for (const broken of [null, '']) {
+      const stamp = join(libraryDirFor(home), 'cat-2', '.stamp');
+      if (broken === null) {
+        rmSync(stamp);
+      } else {
+        writeFileSync(stamp, broken);
+      }
+      await pollOnce(kilo);
+      expect(drawn(kilo)).not.toContain(lib('cat-2'));
+      expect(await say(kilo, 'adopt cat-2')).toEqual([
+        expect.stringMatching(/^cat-2 is installed/),
+      ]);
+      expect(drawn(kilo)).toContain(lib('cat-2'));
+    }
+  });
+
   test('a mistyped command in one agent lists a pet another agent just adopted', async () => {
     const home = freshHome();
     const claude = await agent('claude-code', home);
