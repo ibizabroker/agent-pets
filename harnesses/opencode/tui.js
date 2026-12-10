@@ -1914,15 +1914,16 @@ var createPetRuntime = (io, surface) => {
     }
     return { outcome: "returned", id, installed };
   };
-  const absentLine = (id) => {
+  const absentLine = async (id) => {
     const skipped = shelf.skipped.find((problem) => problem.id === id);
     if (skipped) {
       return problemLine(skipped);
     }
-    if (libraryIds === null) {
+    const entries = io.library ? await readIndex(io.library).catch(() => null) : null;
+    if (entries === null) {
       return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
     }
-    return libraryIds.includes(id) ? `${id} is not installed. /pet adopt ${id} brings it in.` : `No pet ${id} in the library.`;
+    return entries.some((entry) => entry.id === id) ? `${id} is not installed. /pet adopt ${id} brings it in.` : `No pet ${id} in the library.`;
   };
   const stepOf = async (cmd) => {
     const run = (applied) => {
@@ -1936,7 +1937,7 @@ var createPetRuntime = (io, surface) => {
         }
         const id = surface.adopt && cmd.what !== null ? parseLibraryId(cmd.what) : null;
         if (id) {
-          return { kind: "log", lines: [absentLine(id)] };
+          return { kind: "log", lines: [await absentLine(id)] };
         }
         const choices = addChoices(shelf);
         const first = choices.length === PET_KINDS.length ? `Pick a kind: ${choices.join(", ")}.` : `No kind ${echoed(cmd.what ?? "")}.`;
