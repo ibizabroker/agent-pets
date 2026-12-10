@@ -1950,7 +1950,10 @@ var createPetRuntime = (io, surface) => {
         await syncRoster().catch(() => {});
       }
     },
-    usage: () => usageOf(surface, addChoices(shelf)),
+    usage: async () => {
+      await syncShelf().catch(() => {});
+      return usageOf(surface, addChoices(shelf));
+    },
     command: async (cmd) => {
       await syncShelf().catch(() => {});
       if (cmd.type === "help") {
