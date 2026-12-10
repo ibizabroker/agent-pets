@@ -17,11 +17,29 @@ var MAX_PETS = 3;
 var IDLE_MS = 3 * 60000;
 // ../../packages/core/src/commands.ts
 var MAX_NAME_LENGTH = 16;
+var MAX_ADD_USAGE = 48;
+var KINDS_WIDTH = 76;
+var addInfo = (kinds) => {
+  const about = "Add a pet. Kind and name are random if left out.";
+  const usage = `/pet add [${kinds.join("|")}] [name]`;
+  return usage.length <= MAX_ADD_USAGE ? { usage, about } : { usage: "/pet add [kind] [name]", about, kinds };
+};
+var kindLines = (kinds) => {
+  const lines = [];
+  let line = "  Kinds:";
+  kinds.forEach((kind, i) => {
+    const word = i === kinds.length - 1 ? kind : `${kind},`;
+    if (line.length + word.length + 1 > KINDS_WIDTH) {
+      lines.push(line);
+      line = `  ${word}`;
+    } else {
+      line += ` ${word}`;
+    }
+  });
+  return [...lines, line];
+};
 var commandsFor = (kinds) => [
-  {
-    usage: `/pet add [${kinds.join("|")}] [name]`,
-    about: "Add a pet. Kind and name are random if left out."
-  },
+  addInfo(kinds),
   { usage: "/pet adopt <id>", about: "Adopt a pet from the library.", needs: "adopt" },
   {
     usage: "/pet unadopt <id>",
@@ -42,7 +60,7 @@ var commandsFor = (kinds) => [
 var SURFACE = { forceImage: false, adopt: false };
 var CLAUDE_CODE_SURFACE = { forceImage: true, adopt: false };
 var offered = (surface, kinds = PET_KINDS) => commandsFor(kinds).filter((c) => c.needs === undefined || surface[c.needs]);
-var usageOf = (surface, kinds = PET_KINDS) => offered(surface, kinds).map((c) => c.usage).join(`
+var usageOf = (surface, kinds = PET_KINDS) => offered(surface, kinds).flatMap((c) => [c.usage, ...c.kinds ? kindLines(c.kinds) : []]).join(`
 `);
 var subcommandsOf = (surface) => [
   ...offered(surface).flatMap((c) => c.usage.replace(/^\/pet /, "").split(" | ").map((part) => {
@@ -54,7 +72,13 @@ var subcommandsOf = (surface) => [
 var helpOf = (surface, kinds = PET_KINDS) => {
   const commands = offered(surface, kinds);
   const width = Math.max(...commands.map((c) => c.usage.length));
-  return ["Pet commands:", ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
+  return [
+    "Pet commands:",
+    ...commands.flatMap((c) => [
+      `${c.usage.padEnd(width)}   ${c.about}`,
+      ...c.kinds ? kindLines(c.kinds) : []
+    ])
+  ];
 };
 var isControlCharacter = (ch) => {
   const code = ch.codePointAt(0);

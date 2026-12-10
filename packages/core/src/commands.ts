@@ -6,13 +6,37 @@ type CommandInfo = {
   readonly usage: string;
   readonly about: string;
   readonly needs?: keyof CommandSurface;
+  readonly kinds?: readonly string[];
+};
+
+const MAX_ADD_USAGE = 48;
+const KINDS_WIDTH = 76;
+
+const addInfo = (kinds: readonly string[]): CommandInfo => {
+  const about = 'Add a pet. Kind and name are random if left out.';
+  const usage = `/pet add [${kinds.join('|')}] [name]`;
+  return usage.length <= MAX_ADD_USAGE
+    ? { usage, about }
+    : { usage: '/pet add [kind] [name]', about, kinds };
+};
+
+const kindLines = (kinds: readonly string[]): readonly string[] => {
+  const lines: string[] = [];
+  let line = '  Kinds:';
+  kinds.forEach((kind, i) => {
+    const word = i === kinds.length - 1 ? kind : `${kind},`;
+    if (line.length + word.length + 1 > KINDS_WIDTH) {
+      lines.push(line);
+      line = `  ${word}`;
+    } else {
+      line += ` ${word}`;
+    }
+  });
+  return [...lines, line];
 };
 
 const commandsFor = (kinds: readonly string[]): readonly CommandInfo[] => [
-  {
-    usage: `/pet add [${kinds.join('|')}] [name]`,
-    about: 'Add a pet. Kind and name are random if left out.',
-  },
+  addInfo(kinds),
   { usage: '/pet adopt <id>', about: 'Adopt a pet from the library.', needs: 'adopt' },
   {
     usage: '/pet unadopt <id>',
@@ -42,7 +66,7 @@ const offered = (surface: CommandSurface, kinds: readonly string[] = PET_KINDS) 
 
 export const usageOf = (surface: CommandSurface, kinds: readonly string[] = PET_KINDS): string =>
   offered(surface, kinds)
-    .map((c) => c.usage)
+    .flatMap((c) => [c.usage, ...(c.kinds ? kindLines(c.kinds) : [])])
     .join('\n');
 
 export type Subcommand = {
@@ -70,7 +94,13 @@ export const helpOf = (
 ): readonly string[] => {
   const commands = offered(surface, kinds);
   const width = Math.max(...commands.map((c) => c.usage.length));
-  return ['Pet commands:', ...commands.map((c) => `${c.usage.padEnd(width)}   ${c.about}`)];
+  return [
+    'Pet commands:',
+    ...commands.flatMap((c) => [
+      `${c.usage.padEnd(width)}   ${c.about}`,
+      ...(c.kinds ? kindLines(c.kinds) : []),
+    ]),
+  ];
 };
 
 const isControlCharacter = (ch: string): boolean => {

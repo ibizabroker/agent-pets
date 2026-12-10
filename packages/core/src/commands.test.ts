@@ -93,6 +93,36 @@ describe.each([
   });
 });
 
+describe('help and usage with many adopted ids', () => {
+  const kinds = [
+    'cat',
+    'duck',
+    'crab',
+    'dog',
+    ...Array.from({ length: 12 }, (_, i) => `cat-${i + 12}`),
+  ];
+  const surface = { forceImage: false, adopt: true };
+
+  test('keep every row narrow and still list every kind', () => {
+    const help = helpOf(surface, kinds);
+    const usage = usageOf(surface, kinds).split('\n');
+    for (const line of [...help, ...usage]) {
+      expect(line.length).toBeLessThanOrEqual(90);
+    }
+    for (const lines of [help, usage]) {
+      const text = lines.join('\n');
+      for (const kind of kinds) {
+        expect(text).toContain(kind);
+      }
+    }
+  });
+
+  test('align the other rows to the widest of them, not to the kinds', () => {
+    const rename = helpOf(surface, kinds).find((line) => line.startsWith('/pet rename'));
+    expect(rename?.indexOf('Give')).toBe('/pet rename <name> <new name>'.length + 3);
+  });
+});
+
 describe('subcommandsOf', () => {
   test('names every verb once, each with its help text, and offers help last', () => {
     const subs = subcommandsOf({ forceImage: false, adopt: false });
