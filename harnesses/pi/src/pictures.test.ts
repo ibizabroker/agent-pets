@@ -46,13 +46,13 @@ const groupOf = (...items: Placed[]): Group => {
 
 describe('pictureBank', () => {
   test('a lone pet is its art frame, pixel for pixel', () => {
-    const picture = pictureBank(ART_DIR).of(groupOf(pet('a', CAT, 12)));
+    const picture = pictureBank(ART_DIR, () => null).of(groupOf(pet('a', CAT, 12)));
     expect([picture.width, picture.height]).toEqual([100, 84]);
     expect(same(rgbaOf(picture), fileRgba(CAT))).toBe(true);
   });
 
   test('a lone ball is drawn two rows tall, in the row it is on', () => {
-    const bank = pictureBank(ART_DIR);
+    const bank = pictureBank(ART_DIR, () => null);
     const art = fileRgba(BALL_PATH);
     const clear = new Uint8Array(art.length);
     for (const top of [0, 1]) {
@@ -65,12 +65,14 @@ describe('pictureBank', () => {
   });
 
   test('overlapping pets become one picture as wide as the cells they span', () => {
-    const picture = pictureBank(ART_DIR).of(groupOf(pet('a', CAT, 10), pet('b', DUCK, 13)));
+    const picture = pictureBank(ART_DIR, () => null).of(
+      groupOf(pet('a', CAT, 10), pet('b', DUCK, 13)),
+    );
     expect([picture.width, picture.height]).toEqual([160, 84]);
   });
 
   test('a frame seen before is not encoded again, wherever the pet has walked to', () => {
-    const bank = pictureBank(ART_DIR);
+    const bank = pictureBank(ART_DIR, () => null);
     expect(bank.of(groupOf(pet('a', CAT, 40)))).toBe(bank.of(groupOf(pet('a', CAT, 12))));
     expect(bank.of(groupOf(ball(3, 1)))).not.toBe(bank.of(groupOf(ball(3, 0))));
   });

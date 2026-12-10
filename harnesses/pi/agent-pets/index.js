@@ -194,6 +194,21 @@ var cellsOf = (pack, pose, facing, index) => {
   const slot = Math.floor(index * frames.length / Math.max(1, pack.poses[pose].count));
   return frames[Math.min(frames.length - 1, slot)];
 };
+var cropPicture = (rgba, width, height, picture) => {
+  const out = new Uint8Array(picture.width * picture.height * 4);
+  for (let y = 0;y < picture.height; y++) {
+    for (let x = 0;x < picture.width; x++) {
+      const sx = picture.x + (picture.mirror ? picture.width - 1 - x : x);
+      const sy = picture.y + y;
+      if (sx < 0 || sx >= width || sy < 0 || sy >= height) {
+        continue;
+      }
+      const from = (sy * width + sx) * 4;
+      out.set(rgba.subarray(from, from + 4), (y * picture.width + x) * 4);
+    }
+  }
+  return { width: picture.width, height: picture.height, rgba: out };
+};
 
 // ../../packages/core/src/roster.ts
 var EMPTY_ROSTER = { version: 1, hidden: false, pets: [] };
@@ -2035,8 +2050,199 @@ var usageHint = (editorText, surface) => {
   return sub && `/pet ${sub.name} ${sub.args}`;
 };
 // ../../packages/core/src/sharedLibrary.ts
+var LIBRARY_URL = "https://ibizabroker.github.io/agent-pets/library/";
 var LIBRARY_TIMEOUT_MS = 15000;
 var LEFTOVER_MS = 10 * 60000;
+var ATTEMPTS = 3;
+var STAMP_FILE = ".stamp";
+var libraryDirFor = (home) => `${home}/.agent-pets/library`;
+var jsonOf2 = (bytes) => {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+};
+var sameBytes = (a, b) => a.byteLength === b.byteLength && a.every((byte, i) => byte === b[i]);
+var sharedLibrary = (host, home, base = LIBRARY_URL) => {
+  const dir = libraryDirFor(home);
+  const folder = (id) => `${dir}/${id}`;
+  const aside = (kind) => `${dir}/.${kind}-${host.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  let held = new Map;
+  let sheets = new Map;
+  const readPack = async (from) => {
+    const read = (file) => host.read(`${from}/${PACK_FILE_NAMES[file]}`);
+    const [pet, blocks, sheet] = await Promise.all([read("pet"), read("blocks"), read("sheet")]);
+    return { pet, blocks, sheet };
+  };
+  const stampOf = (id) => host.read(`${folder(id)}/${STAMP_FILE}`).then((bytes) => new TextDecoder().decode(bytes) || null, () => null);
+  const ids = async () => (await host.list(dir)).map(parseLibraryId).filter((id) => id !== null).sort();
+  const current = async (id) => {
+    for (let attempt = 0;attempt < ATTEMPTS; attempt++) {
+      const at = await stampOf(id);
+      const kept = held.get(id);
+      if (at === null || kept?.at === at) {
+        return at === null ? null : kept ?? null;
+      }
+      const files = await readPack(folder(id)).catch(() => null);
+      if (files && await stampOf(id) === at) {
+        const sheet = `${folder(id)}/${PACK_FILE_NAMES.sheet}#${at}`;
+        const pack = { pet: jsonOf2(files.pet), blocks: jsonOf2(files.blocks), sheet };
+        return { at, pack, sheet: files.sheet };
+      }
+    }
+    return null;
+  };
+  const retire = async (id) => {
+    const old = aside("old");
+    for (let attempt = 1;; attempt++) {
+      try {
+        await host.rename(folder(id), old);
+        return await host.remove(old);
+      } catch (err) {
+        if (await host.mtimeMs(folder(id)) === null) {
+          return;
+        }
+        if (attempt === ATTEMPTS) {
+          throw err;
+        }
+      }
+    }
+  };
+  const place = async (staged, id) => {
+    for (let attempt = 1;; attempt++) {
+      await retire(id);
+      try {
+        return await host.rename(staged, folder(id));
+      } catch (err) {
+        if (attempt === ATTEMPTS) {
+          throw err;
+        }
+      }
+    }
+  };
+  const sweep = async () => {
+    for (const name of await host.list(dir)) {
+      const at = /^\.(new|old)-/.test(name) ? await host.mtimeMs(`${dir}/${name}`) : null;
+      if (at !== null && host.now() - at > LEFTOVER_MS) {
+        await host.remove(`${dir}/${name}`);
+      }
+    }
+  };
+  const isInstalled = async (id, files) => {
+    const there = await readPack(folder(id)).catch(() => null);
+    return there !== null && await stampOf(id) !== null && PACK_FILES.every((file) => sameBytes(there[file], files[file]));
+  };
+  return {
+    index: async () => JSON.parse(new TextDecoder().decode(await host.get(`${base}index.json`))),
+    fetch: async (id) => {
+      const get = (file) => host.get(`${base}pets/${id}/${PACK_FILE_NAMES[file]}`);
+      const [pet, blocks, sheet] = await Promise.all([get("pet"), get("blocks"), get("sheet")]);
+      return { pet, blocks, sheet };
+    },
+    sha256: host.sha256,
+    stamp: async () => {
+      const stamps = (await ids()).map(async (id) => `${id}@${await stampOf(id)}`);
+      return (await Promise.all(stamps)).join(" ");
+    },
+    installed: async () => {
+      const found = await Promise.all((await ids()).map(async (id) => [id, await current(id)]));
+      const next = new Map;
+      for (const [id, entry] of found) {
+        if (entry) {
+          next.set(id, entry);
+        }
+      }
+      const kept = [...held.values(), ...next.values()];
+      sheets = new Map(kept.map((entry) => [entry.pack.sheet, entry.sheet]));
+      held = next;
+      return [...next.values()].map((entry) => entry.pack);
+    },
+    sheet: (handle) => sheets.get(handle) ?? null,
+    install: async (id, files) => {
+      if (await isInstalled(id, files)) {
+        return;
+      }
+      const staged = aside("new");
+      try {
+        for (const file of PACK_FILES) {
+          await host.write(`${staged}/${PACK_FILE_NAMES[file]}`, files[file]);
+        }
+        await host.write(`${staged}/${STAMP_FILE}`, new TextEncoder().encode(staged));
+        await place(staged, id);
+      } catch (err) {
+        await host.remove(staged).catch(() => {});
+        throw err;
+      }
+      await sweep().catch(() => {});
+    },
+    uninstall: async (id) => {
+      await retire(id);
+      await sweep().catch(() => {});
+    }
+  };
+};
+// ../../packages/core/src/pictures.ts
+var SHEETS_MAX = 4;
+var blank = ({ width, height }) => ({
+  width,
+  height,
+  rgba: new Uint8Array(width * height * 4)
+});
+var pictureLoader = (source) => {
+  const bitmaps = new Map;
+  const sheets = new Map;
+  const latest = new Map;
+  const cropped = new Map;
+  const forget = (handle) => {
+    cropped.get(handle)?.forEach((file) => bitmaps.delete(file));
+    cropped.delete(handle);
+    sheets.delete(handle);
+  };
+  const supersede = (handle) => {
+    const at = handle.lastIndexOf("#");
+    const pack = at < 0 ? handle : handle.slice(0, at);
+    const old = latest.get(pack);
+    if (old !== undefined && old !== handle) {
+      forget(old);
+    }
+    latest.set(pack, handle);
+  };
+  const sheetOf = (handle) => {
+    const known = sheets.get(handle);
+    const bytes = known ? null : source.sheet(handle);
+    if (!bytes) {
+      return known ?? null;
+    }
+    const sheet = decodePng(bytes);
+    sheets.set(handle, sheet);
+    if (sheets.size > SHEETS_MAX) {
+      sheets.delete(sheets.keys().next().value);
+    }
+    return sheet;
+  };
+  return (item) => {
+    const known = bitmaps.get(item.file);
+    if (known) {
+      return known;
+    }
+    const { picture } = item;
+    if (picture.from === "file") {
+      const bitmap = decodePng(source.file(picture.path));
+      bitmaps.set(item.file, bitmap);
+      return bitmap;
+    }
+    const sheet = sheetOf(picture.sheet);
+    if (!sheet) {
+      return blank(picture);
+    }
+    supersede(picture.sheet);
+    const bitmap = cropPicture(sheet.rgba, sheet.width, sheet.height, picture);
+    bitmaps.set(item.file, bitmap);
+    cropped.set(picture.sheet, [...cropped.get(picture.sheet) ?? [], item.file]);
+    return bitmap;
+  };
+};
 // ../../packages/core/src/nodeIO.ts
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
@@ -2104,6 +2310,7 @@ var nodeHost = {
   sha256: async (bytes) => createHash("sha256").update(bytes).digest("hex"),
   now: Date.now
 };
+var nodeLibrary = (home = homedir(), base = LIBRARY_URL) => sharedLibrary(nodeHost, home, base);
 
 // src/index.ts
 import { CONFIG_DIR_NAME } from "@earendil-works/pi-coding-agent";
@@ -2132,7 +2339,12 @@ var ART_DIR = fileURLToPath(new URL("../art", import.meta.url));
 
 // src/pet.ts
 import { truncateToWidth } from "@earendil-works/pi-tui";
-var SUBCOMMANDS = subcommandsOf(SURFACE);
+
+// src/surface.ts
+var SURFACE2 = { ...SURFACE, adopt: true };
+
+// src/pet.ts
+var SUBCOMMANDS = subcommandsOf(SURFACE2);
 var offerUnlessFinished = (typed, options, word, item) => {
   const lower = typed.toLowerCase();
   if (options.some((o) => word(o).toLowerCase() === lower)) {
@@ -2157,7 +2369,7 @@ var completionsFor = (prefix, choices) => {
 };
 var registerPet = (pi, current) => {
   pi.registerCommand("pet", {
-    description: petDescription(SURFACE),
+    description: petDescription(SURFACE2),
     getArgumentCompletions: (prefix) => completionsFor(prefix, (verb) => current()?.choices(verb) ?? []),
     handler: async (args, ctx) => {
       const runtime = current();
@@ -2174,7 +2386,7 @@ var registerPet = (pi, current) => {
 var showUsageHints = (ui) => {
   ui.setWidget("agent-pets-usage", (_tui, theme) => ({
     render: (width) => {
-      const hint = usageHint(ui.getEditorText(), SURFACE);
+      const hint = usageHint(ui.getEditorText(), SURFACE2);
       return hint === undefined ? [] : [truncateToWidth(` ${theme.fg("dim", hint)}`, width)];
     },
     invalidate: () => {}
@@ -2207,7 +2419,7 @@ var deletePicture = (id) => apc(`a=d,d=I,i=${id},q=2`);
 
 // src/pictures.ts
 var CACHE_MAX = 300;
-var groupKey2 = (group) => group.items.map((item) => `${item.file}@${item.column - group.column}@${item.top}`).join("|");
+var pictureKeyOf = (group) => group.items.map((item) => `${item.file}@${item.column - group.column}@${item.top}`).join("|");
 var stripTall = (bitmap, { top, rows }) => {
   const rowBytes = bitmap.rgba.length / rows | 0;
   const rgba = new Uint8Array(rowBytes * STRIP_ROWS);
@@ -2216,22 +2428,17 @@ var stripTall = (bitmap, { top, rows }) => {
 };
 var bitmapOfGroup = (group, bitmapOf) => {
   const only = group.items[0];
-  return isSingle(group) && only.rows < STRIP_ROWS ? stripTall(bitmapOf(only.file), only) : composeGroup(group, STRIP_ROWS, (item) => bitmapOf(item.file));
+  return isSingle(group) && only.rows < STRIP_ROWS ? stripTall(bitmapOf(only), only) : composeGroup(group, STRIP_ROWS, bitmapOf);
 };
-var pictureBank = (artDir) => {
-  const bitmaps = new Map;
+var pictureBank = (artDir, sheet) => {
   const pictures = new Map;
-  const bitmapOf = (file) => {
-    let bitmap = bitmaps.get(file);
-    if (!bitmap) {
-      bitmap = decodePng(readFileSync(join(artDir, file)));
-      bitmaps.set(file, bitmap);
-    }
-    return bitmap;
-  };
+  const bitmapOf = pictureLoader({
+    file: (path) => readFileSync(join(artDir, path)),
+    sheet
+  });
   return {
     of: (group) => {
-      const key = groupKey2(group);
+      const key = pictureKeyOf(group);
       let picture = pictures.get(key);
       if (!picture) {
         picture = encodePicture(bitmapOfGroup(group, bitmapOf));
@@ -2358,10 +2565,11 @@ function src_default(pi) {
       return;
     }
     showUsageHints(ctx.ui);
-    const pets = createPetRuntime(nodeIO(CONFIG_DIR_NAME === ".omp" ? "omp" : "pi"), SURFACE);
+    const library = nodeLibrary();
+    const pets = createPetRuntime({ ...nodeIO(CONFIG_DIR_NAME === ".omp" ? "omp" : "pi"), library }, SURFACE2);
     await pets.start();
     runtime = pets;
-    const pictures = getCapabilities().images === "kitty" && process.env.AGENT_PETS_DRAW !== "block" ? pictureBank(ART_DIR) : undefined;
+    const pictures = getCapabilities().images === "kitty" && process.env.AGENT_PETS_DRAW !== "block" ? pictureBank(ART_DIR, library.sheet) : undefined;
     stop = mountStrip(ctx.ui, pets, pictures);
   });
   pi.on("session_shutdown", () => {
