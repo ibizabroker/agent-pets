@@ -110,14 +110,10 @@ export type MenuDeps = {
 
 export const createPetMenu = (deps: MenuDeps): { readonly open: () => void } => {
   let epoch = 0;
-  let shown = 0;
 
   const present = (screen: Screen) => {
-    const id = ++shown;
     deps.show(screen, () => {
-      if (id === shown) {
-        epoch += 1;
-      }
+      epoch += 1;
     });
   };
 
