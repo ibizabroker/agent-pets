@@ -2,18 +2,19 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   composeGroup,
-  decodePng,
   isSingle,
+  pictureLoader,
   STRIP_ROWS,
   type Bitmap,
   type Group,
   type Placed,
+  type SheetBytes,
 } from '@agent-pets/core';
 import { encodePicture, type Picture } from './kitty';
 
 const CACHE_MAX = 300;
 
-const groupKey = (group: Group) =>
+const pictureKeyOf = (group: Group) =>
   group.items.map((item) => `${item.file}@${item.column - group.column}@${item.top}`).join('|');
 
 const stripTall = (bitmap: Bitmap, { top, rows }: Placed): Bitmap => {
@@ -23,29 +24,23 @@ const stripTall = (bitmap: Bitmap, { top, rows }: Placed): Bitmap => {
   return { width: bitmap.width, height: (bitmap.height / rows) * STRIP_ROWS, rgba };
 };
 
-const bitmapOfGroup = (group: Group, bitmapOf: (file: string) => Bitmap): Bitmap => {
+const bitmapOfGroup = (group: Group, bitmapOf: (item: Placed) => Bitmap): Bitmap => {
   const only = group.items[0] as Placed;
   return isSingle(group) && only.rows < STRIP_ROWS
-    ? stripTall(bitmapOf(only.file), only)
-    : composeGroup(group, STRIP_ROWS, (item) => bitmapOf(item.file));
+    ? stripTall(bitmapOf(only), only)
+    : composeGroup(group, STRIP_ROWS, bitmapOf);
 };
 
-export const pictureBank = (artDir: string) => {
-  const bitmaps = new Map<string, Bitmap>();
+export const pictureBank = (artDir: string, sheet: SheetBytes) => {
   const pictures = new Map<string, Picture>();
-
-  const bitmapOf = (file: string): Bitmap => {
-    let bitmap = bitmaps.get(file);
-    if (!bitmap) {
-      bitmap = decodePng(readFileSync(join(artDir, file)));
-      bitmaps.set(file, bitmap);
-    }
-    return bitmap;
-  };
+  const bitmapOf = pictureLoader({
+    file: (path) => readFileSync(join(artDir, path)),
+    sheet,
+  });
 
   return {
     of: (group: Group): Picture => {
-      const key = groupKey(group);
+      const key = pictureKeyOf(group);
       let picture = pictures.get(key);
       if (!picture) {
         picture = encodePicture(bitmapOfGroup(group, bitmapOf));

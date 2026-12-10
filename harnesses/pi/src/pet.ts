@@ -2,12 +2,12 @@ import {
   petDescription,
   runPet,
   subcommandsOf,
-  SURFACE,
   usageHint,
   type PetRuntime,
 } from '@agent-pets/core';
 import type { ExtensionAPI, ExtensionUIContext } from '@earendil-works/pi-coding-agent';
 import { truncateToWidth, type AutocompleteItem } from '@earendil-works/pi-tui';
+import { SURFACE } from './surface';
 
 const SUBCOMMANDS = subcommandsOf(SURFACE);
 

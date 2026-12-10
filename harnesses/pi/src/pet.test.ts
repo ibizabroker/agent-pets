@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { createPetRuntime, petDescription, SURFACE } from '@agent-pets/core';
+import { createPetRuntime, petDescription } from '@agent-pets/core';
+import { SURFACE } from './surface';
 import { fakeIO } from '../../../packages/core/src/testkit';
 import { completionsFor, registerPet, showUsageHints } from './pet';
 
@@ -8,6 +9,8 @@ describe('completionsFor', () => {
     switch (verb) {
       case 'add':
         return ['cat', 'duck', 'crab', 'dog'];
+      case 'adopt':
+        return ['cat-2', 'cat-3'];
       case 'rename':
       case 'remove':
         return ['Biscuit', 'Bo', 'Momo'];
@@ -20,6 +23,8 @@ describe('completionsFor', () => {
     const items = completionsFor('', pets);
     expect(items?.map((i) => i.label)).toEqual([
       'add [cat|duck|crab|dog] [name]',
+      'adopt <id>',
+      'unadopt <id>',
       'rename <name> <new name>',
       'remove <name>',
       'list',
@@ -33,6 +38,13 @@ describe('completionsFor', () => {
       label: 'add [cat|duck|crab|dog] [name]',
       description: 'Add a pet. Kind and name are random if left out.',
     });
+  });
+
+  test('adopt offers the library ids once a space follows it', () => {
+    expect(completionsFor('adopt cat-', pets)?.map((i) => i.value)).toEqual([
+      'adopt cat-2',
+      'adopt cat-3',
+    ]);
   });
 
   test('a partial subcommand narrows the list', () => {
