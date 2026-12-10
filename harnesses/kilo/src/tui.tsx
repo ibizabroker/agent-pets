@@ -2,12 +2,11 @@ import {
   createPetRuntime,
   petDescription,
   runPet,
-  SURFACE,
   TICK_MS,
   usageHint,
   type Rgb,
 } from '@agent-pets/core';
-import { nodeIO } from '@agent-pets/core/node';
+import { nodeIO, nodeLibrary } from '@agent-pets/core/node';
 import { imageBank, PictureStrip, Strip } from '@agent-pets/opentui';
 import type { TuiPluginApi, TuiPluginModule } from '@kilocode/plugin/tui';
 import { join } from 'node:path';
@@ -15,12 +14,15 @@ import { createSignal, Show } from 'solid-js';
 import { watchActivity } from './activity';
 import { rendererBackground } from './background';
 import { openPetMenu } from './menu';
+import { SURFACE } from './surface';
 import { typedPetInput } from './typed';
 
 const tui = async (api: TuiPluginApi) => {
-  const runtime = createPetRuntime(nodeIO('kilo'), SURFACE);
+  const library = nodeLibrary();
+  const runtime = createPetRuntime({ ...nodeIO('kilo'), library }, SURFACE);
   await runtime.start();
-  const images = imageBank(join(import.meta.dirname, 'art'));
+  runtime.choices('adopt');
+  const images = imageBank(join(import.meta.dirname, 'art'), library.sheet);
   const blocksOnly = process.env.AGENT_PETS_DRAW === 'block';
   const [kitty, setKitty] = createSignal(
     !blocksOnly && api.renderer.capabilities?.kitty_graphics === true,
