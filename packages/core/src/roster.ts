@@ -332,6 +332,7 @@ export const applyAdoption = (
 export type Unadoption =
   | { readonly outcome: 'starter'; readonly what: string }
   | { readonly outcome: 'unknown'; readonly what: string }
+  | { readonly outcome: 'stuck'; readonly id: LibraryId }
   | { readonly outcome: 'returned'; readonly id: LibraryId; readonly installed: boolean };
 
 export const applyUnadoption = (
@@ -343,6 +344,9 @@ export const applyUnadoption = (
   }
   if (unadoption.outcome === 'unknown') {
     return { roster, reply: log(`${echoed(unadoption.what)} is not installed.`) };
+  }
+  if (unadoption.outcome === 'stuck') {
+    return { roster, reply: log(`Couldn't remove ${unadoption.id}. Try again in a moment.`) };
   }
   const { id, installed } = unadoption;
   const left = namesFrom(roster, id);

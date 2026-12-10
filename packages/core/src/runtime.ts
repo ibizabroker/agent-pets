@@ -55,6 +55,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
   let rosterMtimeMs = 0;
   let ticks = 0;
   let libraryIds: readonly string[] | null = null;
+  let shelfStamp: string | null = null;
   let indexing = false;
 
   const dispatch = (event: WorldEvent) => {
@@ -97,7 +98,17 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
 
   const loadShelf = async () => {
     if (io.library) {
-      shelf = shelfOf(await io.library.installed().catch(() => []));
+      const stamp = (await io.library.stamp?.()) ?? null;
+      shelf = shelfOf(await io.library.installed());
+      shelfStamp = stamp;
+    }
+  };
+
+  const syncShelf = async () => {
+    const stamp = await io.library?.stamp?.();
+    if (stamp !== undefined && stamp !== shelfStamp) {
+      await loadShelf();
+      dispatch({ type: 'roster', roster: known, shelf, nowMs: io.now() });
     }
   };
 
@@ -143,9 +154,14 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     }
     const { id } = got;
     const was = shelf.packs.get(id)?.version ?? null;
-    await library.install(id, got.files);
-    await loadShelf();
-    const now = shelf.packs.get(id)?.version;
+    const placed = await library
+      .install(id, got.files)
+      .then(loadShelf)
+      .then(
+        () => true,
+        () => false,
+      );
+    const now = placed ? shelf.packs.get(id)?.version : undefined;
     return now === undefined
       ? { outcome: 'problem', problem: { id, reason: 'unusable', detail: 'it did not install' } }
       : { outcome: 'installed', id, was, now };
@@ -160,8 +176,12 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       return { outcome: 'unknown', what };
     }
     const installed = adoptedIds(shelf).includes(id);
-    await io.library.uninstall(id);
-    await loadShelf();
+    try {
+      await io.library.uninstall(id);
+      await loadShelf();
+    } catch {
+      return { outcome: 'stuck', id };
+    }
     return { outcome: 'returned', id, installed };
   };
 
@@ -200,12 +220,13 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
   return {
     surface,
     start: async () => {
-      await loadShelf();
+      await loadShelf().catch(() => {});
       await syncRoster();
     },
     tick: async () => {
       dispatch({ type: 'tick', nowMs: io.now() });
       if (++ticks % ROSTER_POLL_TICKS === 0) {
+        await syncShelf().catch(() => {});
         await syncRoster().catch(() => {});
       }
     },
@@ -213,6 +234,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
       if (cmd.type === 'help') {
         return { kind: 'log', lines: helpOf(surface) };
       }
+      await syncShelf().catch(() => {});
       const step = await stepOf(cmd);
       if (typeof step !== 'function') {
         return step;
