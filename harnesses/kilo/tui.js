@@ -2108,6 +2108,11 @@ var download = async (url) => {
   if (!response.ok) {
     throw new Error(`could not read ${url}`);
   }
+  const declared = Number(response.headers.get("content-length"));
+  if (declared > MAX_PACK_BYTES) {
+    await response.body?.cancel();
+    throw new Error(`${url} is over ${MAX_PACK_BYTES} bytes`);
+  }
   const reader = response.body?.getReader();
   const chunks = [];
   let size = 0;

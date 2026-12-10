@@ -48,6 +48,11 @@ const download = async (url: string): Promise<Uint8Array> => {
   if (!response.ok) {
     throw new Error(`could not read ${url}`);
   }
+  const declared = Number(response.headers.get('content-length'));
+  if (declared > MAX_PACK_BYTES) {
+    await response.body?.cancel();
+    throw new Error(`${url} is over ${MAX_PACK_BYTES} bytes`);
+  }
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
