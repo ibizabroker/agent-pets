@@ -2627,13 +2627,9 @@ var waitForChoices = async (choicesFor, sleep, limitMs = INDEX_WAIT_MS) => {
 };
 var createPetMenu = (deps) => {
   let epoch = 0;
-  let shown = 0;
   const present = (screen) => {
-    const id = ++shown;
     deps.show(screen, () => {
-      if (id === shown) {
-        epoch += 1;
-      }
+      epoch += 1;
     });
   };
   const run = (words) => {
