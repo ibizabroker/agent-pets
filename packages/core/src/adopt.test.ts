@@ -323,9 +323,10 @@ describe('adopted pets in the other commands', () => {
       (await say(runtime, text)).find((line) => line.startsWith('/pet add'));
     expect(await addRow('help')).toStartWith('/pet add [cat|duck|crab|dog] [name] ');
     await say(runtime, 'adopt cat-2');
-    expect(await addRow('help')).toStartWith('/pet add [cat|duck|crab|dog|cat-2] [name] ');
-    expect(await addRow('add frog')).toBe('/pet add [cat|duck|crab|dog|cat-2] [name]');
-    expect(await addRow('rename')).toBe('/pet add [cat|duck|crab|dog|cat-2] [name]');
+    expect(await addRow('help')).toStartWith('/pet add [kind] [name] ');
+    expect(await say(runtime, 'help')).toContain('  Kinds: cat, duck, crab, dog, cat-2');
+    expect(await addRow('add frog')).toBe('/pet add [kind] [name]');
+    expect(await say(runtime, 'rename')).toContain('  Kinds: cat, duck, crab, dog, cat-2');
   });
 
   test('add of a library id the library has points to adopt once the index is known', async () => {

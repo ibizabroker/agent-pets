@@ -117,6 +117,25 @@ describe('help and usage with many adopted ids', () => {
     }
   });
 
+  test('keep help within 80 columns once any id is adopted, and the starters inline', () => {
+    const widest = (lines: readonly string[]) => Math.max(...lines.map((line) => line.length));
+    const kindsWith = (count: number) => [
+      'cat',
+      'duck',
+      'crab',
+      'dog',
+      ...Array.from({ length: count }, (_, i) => `cat-${i + 12}`),
+    ];
+    expect(helpOf(surface, kindsWith(0)).find((line) => line.startsWith('/pet add'))).toContain(
+      '[cat|duck|crab|dog]',
+    );
+    for (const count of [1, 2, 3, 12]) {
+      const help = helpOf(surface, kindsWith(count));
+      expect(widest(help)).toBeLessThanOrEqual(80);
+      expect(help.find((line) => line.startsWith('/pet add'))).toContain('[kind]');
+    }
+  });
+
   test('align the other rows to the widest of them, not to the kinds', () => {
     const rename = helpOf(surface, kinds).find((line) => line.startsWith('/pet rename'));
     expect(rename?.indexOf('Give')).toBe('/pet rename <name> <new name>'.length + 3);

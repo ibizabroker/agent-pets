@@ -9,12 +9,14 @@ type CommandInfo = {
   readonly kinds?: readonly string[];
 };
 
-const MAX_ADD_USAGE = 48;
 const KINDS_WIDTH = 76;
+
+const addUsageOf = (kinds: readonly string[]): string => `/pet add [${kinds.join('|')}] [name]`;
+const MAX_ADD_USAGE = addUsageOf(PET_KINDS).length;
 
 const addInfo = (kinds: readonly string[]): CommandInfo => {
   const about = 'Add a pet. Kind and name are random if left out.';
-  const usage = `/pet add [${kinds.join('|')}] [name]`;
+  const usage = addUsageOf(kinds);
   return usage.length <= MAX_ADD_USAGE
     ? { usage, about }
     : { usage: '/pet add [kind] [name]', about, kinds };

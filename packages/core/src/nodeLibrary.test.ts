@@ -96,7 +96,7 @@ describe('adopting into the folder every agent shares', () => {
     const claude = await agent('claude-code', home);
     const kilo = await agent('kilo', home);
     await say(kilo, 'adopt cat-2');
-    expect((await say(claude, 'frobnicate'))[1]).toBe('/pet add [cat|duck|crab|dog|cat-2] [name]');
+    expect(await say(claude, 'frobnicate')).toContain('  Kinds: cat, duck, crab, dog, cat-2');
   });
 
   test('a pet adopted in one agent can be added in another', async () => {
