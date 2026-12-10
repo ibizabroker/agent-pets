@@ -2257,7 +2257,7 @@ var pictureLoader = (source) => {
 // harnesses/claude-code/src/libraryHost.ts
 var DOWNLOAD = `t=$(mktemp) || exit 1; trap 'rm -f "$t"' EXIT; curl -fsSL --max-time ${LIBRARY_TIMEOUT_MS / 1000} --max-filesize ${MAX_PACK_BYTES} -o "$t" "$1" && base64 < "$t"`;
 var WRITE = 'mkdir -p "$(dirname "$1")" && base64 -d > "$1"';
-var RENAME = "rename($ARGV[0], $ARGV[1]) or exit 1";
+var RENAME = `if command -v perl >/dev/null 2>&1; then exec perl -e 'rename($ARGV[0], $ARGV[1]) or exit 1' "$1" "$2"; fi; exec mv -T -- "$1" "$2"`;
 var PROCESS_TIMEOUT_MS = LIBRARY_TIMEOUT_MS + 5000;
 var bytesOf = (base64) => Uint8Array.fromBase64(base64);
 var base64Of = (bytes) => bytes.toBase64();
@@ -2293,7 +2293,7 @@ function libraryHost($) {
     }),
     mtimeMs: (path) => $.fs.stat(path).then((stat) => stat.mtimeMs, () => null),
     rename: async (from, to) => {
-      await run(["perl", "-e", RENAME, from, to]);
+      await run(["sh", "-c", RENAME, "sh", from, to]);
     },
     remove: async (path) => {
       await run(["rm", "-rf", path]);
