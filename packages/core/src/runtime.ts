@@ -120,6 +120,18 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     return entries;
   };
 
+  const refreshIndex = () => {
+    if (!io.library || indexing) {
+      return;
+    }
+    indexing = true;
+    void readIndex(io.library)
+      .catch(() => null)
+      .finally(() => {
+        indexing = false;
+      });
+  };
+
   const download = async (library: LibraryIO, what: string) => {
     const id = parseLibraryId(what);
     if (!id) {
@@ -202,9 +214,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     if (libraryIds?.includes(id)) {
       return `${id} is not installed. /pet adopt ${id} brings it in.`;
     }
-    if (io.library) {
-      void readIndex(io.library).catch(() => null);
-    }
+    refreshIndex();
     return `${id} is not installed. If it is a library pet, /pet adopt ${id} brings it in.`;
   };
 
@@ -299,13 +309,8 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         case 'add':
           return addChoices(shelf);
         case 'adopt':
-          if (libraryIds === null && io.library && surface.adopt && !indexing) {
-            indexing = true;
-            void readIndex(io.library)
-              .catch(() => null)
-              .finally(() => {
-                indexing = false;
-              });
+          if (libraryIds === null && surface.adopt) {
+            refreshIndex();
           }
           return libraryIds ?? [];
         case 'unadopt':

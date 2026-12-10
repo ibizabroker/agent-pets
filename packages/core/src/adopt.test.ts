@@ -392,6 +392,20 @@ describe('adopted pets in the other commands', () => {
     ]);
   });
 
+  test('repeated adds while the index is slow ask the library once', async () => {
+    const library = fakeLibrary();
+    let calls = 0;
+    const index = () => {
+      calls++;
+      return new Promise<never>(() => {});
+    };
+    const { runtime } = await open(mo, { ...library, io: { ...library.io, index } });
+    for (let i = 0; i < 5; i++) {
+      await runPet(runtime, 'add cat-2');
+    }
+    expect(calls).toBe(1);
+  });
+
   test('add of a library id the library lacks never promises it', async () => {
     const { runtime } = await open();
     runtime.choices('adopt');
