@@ -67,7 +67,7 @@ const download = async (url: string): Promise<Uint8Array> => {
   return Buffer.concat(chunks);
 };
 
-const nodeHost: LibraryHost = {
+export const nodeHost: LibraryHost = {
   get: download,
   read: (path) => readFile(path),
   write: async (path, bytes) => {

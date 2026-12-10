@@ -12,6 +12,7 @@ export const LIBRARY_URL = 'https://ibizabroker.github.io/agent-pets/library/';
 export const LIBRARY_TIMEOUT_MS = 15_000;
 const LEFTOVER_MS = 10 * 60_000;
 const ATTEMPTS = 3;
+const STAMP_FILE = '.stamp';
 
 export const libraryDirFor = (home: string) => `${home}/.agent-pets/library`;
 
@@ -34,7 +35,7 @@ export type SharedLibrary = LibraryIO & {
   sheet: SheetBytes;
 };
 
-type Held = { readonly at: number; readonly pack: InstalledPack; readonly sheet: Uint8Array };
+type Held = { readonly at: string; readonly pack: InstalledPack; readonly sheet: Uint8Array };
 
 const jsonOf = (bytes: Uint8Array): unknown => {
   try {
@@ -65,6 +66,12 @@ export const sharedLibrary = (
     return { pet, blocks, sheet };
   };
 
+  const stampOf = (id: LibraryId) =>
+    host.read(`${folder(id)}/${STAMP_FILE}`).then(
+      (bytes) => new TextDecoder().decode(bytes),
+      () => null,
+    );
+
   const ids = async (): Promise<LibraryId[]> =>
     (await host.list(dir))
       .map(parseLibraryId)
@@ -73,13 +80,13 @@ export const sharedLibrary = (
 
   const current = async (id: LibraryId): Promise<Held | null> => {
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-      const at = await host.mtimeMs(folder(id));
+      const at = await stampOf(id);
       const kept = held.get(id);
       if (at === null || kept?.at === at) {
         return at === null ? null : (kept ?? null);
       }
       const files = await readPack(folder(id)).catch(() => null);
-      if (files && (await host.mtimeMs(folder(id))) === at) {
+      if (files && (await stampOf(id)) === at) {
         const sheet = `${folder(id)}/${PACK_FILE_NAMES.sheet}#${at}` as SheetHandle;
         const pack = { pet: jsonOf(files.pet), blocks: jsonOf(files.blocks), sheet };
         return { at, pack, sheet: files.sheet };
@@ -141,7 +148,7 @@ export const sharedLibrary = (
     },
     sha256: host.sha256,
     stamp: async () => {
-      const stamps = (await ids()).map(async (id) => `${id}@${await host.mtimeMs(folder(id))}`);
+      const stamps = (await ids()).map(async (id) => `${id}@${await stampOf(id)}`);
       return (await Promise.all(stamps)).join(' ');
     },
     installed: async () => {
@@ -169,6 +176,7 @@ export const sharedLibrary = (
         for (const file of PACK_FILES) {
           await host.write(`${staged}/${PACK_FILE_NAMES[file]}`, files[file]);
         }
+        await host.write(`${staged}/${STAMP_FILE}`, new TextEncoder().encode(staged));
         await place(staged, id);
       } catch (err) {
         await host.remove(staged).catch(() => {});
