@@ -194,8 +194,14 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
     switch (cmd.type) {
       case 'add': {
         const from = resolveAdd(shelf, cmd.what);
-        return from
-          ? run({ type: 'add', from, name: cmd.name })
+        if (from) {
+          return run({ type: 'add', from, name: cmd.name });
+        }
+        return surface.adopt && cmd.what !== null && parseLibraryId(cmd.what) !== null
+          ? {
+              kind: 'log',
+              lines: [`${cmd.what} is not installed. /pet adopt ${cmd.what} brings it in.`],
+            }
           : {
               kind: 'log',
               lines: [

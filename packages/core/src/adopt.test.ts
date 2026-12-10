@@ -302,7 +302,28 @@ describe('adopted pets in the other commands', () => {
     expect(await packsFrom('add', 80)).toEqual([...PET_KINDS, 'cat-3'].sort());
     expect(await packsFrom('add cat', 30)).toEqual(['cat', 'cat-3']);
     expect(await packsFrom('add cat-3', 5)).toEqual(['cat-3']);
-    expect((await say(runtime, 'add cat-2'))[1]).toBe('Pick a kind: cat, duck, crab, dog, cat-3.');
+    expect((await say(runtime, 'add frog'))[1]).toBe('Pick a kind: cat, duck, crab, dog, cat-3.');
+  });
+
+  test('add of a library id that is not installed points to adopt', async () => {
+    const { runtime } = await open();
+    expect(await say(runtime, 'add cat-2 Mittens')).toEqual([
+      'log',
+      'cat-2 is not installed. /pet adopt cat-2 brings it in.',
+    ]);
+  });
+
+  test('a roster full of pets that are not installed names them and how to make room', async () => {
+    const away = roster(
+      ['a', 'cat', 'Mo'],
+      ['f', lib('frog-1'), 'Pip'],
+      ['g', lib('frog-2'), 'Hop'],
+    );
+    const { runtime } = await open(away);
+    expect(await say(runtime, 'add duck')).toEqual([
+      'log',
+      'You already have 3 pets. Pip and Hop are not installed, so /pet remove Pip makes room.',
+    ]);
   });
 
   test('list shows an adopted pet with its own emoji and its id', async () => {
