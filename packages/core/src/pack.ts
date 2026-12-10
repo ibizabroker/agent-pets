@@ -82,7 +82,7 @@ export const pictureOf = (pack: Pack, pose: Pose, facing: Facing, index: number)
 
 export const pictureKey = (pack: Pack, pose: Pose, facing: Facing, index: number): string => {
   const path = framePath(pack.id, pose, facing, index);
-  return pack.pictures.from === 'files' ? path : `${path}@${pack.version}`;
+  return pack.pictures.from === 'files' ? path : `${path}@${pack.pictures.sheet}`;
 };
 
 export const cellsOf = (pack: Pack, pose: Pose, facing: Facing, index: number): CellFrame => {

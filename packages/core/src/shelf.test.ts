@@ -113,7 +113,7 @@ describe('shelfOf', () => {
     expect(shelf.packs.get(lib('cat-2'))).toMatchObject({
       name: 'Socks',
       species: 'cat',
-      pictures: { from: 'sheet', sheet: 'store/cat-2/sheet.png' },
+      pictures: { from: 'sheet', sheet: 'store/cat-2/sheet.png#1' },
     });
     expect(shelf.skipped).toEqual([]);
   });

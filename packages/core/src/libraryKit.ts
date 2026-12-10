@@ -82,6 +82,7 @@ export const fakeLibrary = (ids: readonly string[] = ['cat-1', 'cat-2', 'cat-3']
   const listed = new Map<string, ReturnType<typeof listing>>();
   const served = new Map<string, PackBytes>();
   const store = new Map<string, PackBytes>();
+  const sheets = new Map<string, SheetHandle>();
   const state = { online: true, format: 1, fetches: 0 };
   const serve = (id: string, files: PackBytes) => served.set(id, files);
   const publish = (id: string, pet = libraryPet(id)) => {
@@ -113,10 +114,11 @@ export const fakeLibrary = (ids: readonly string[] = ['cat-1', 'cat-2', 'cat-3']
       [...store].map(([id, files]): InstalledPack => ({
         pet: parsed(files.pet),
         blocks: parsed(files.blocks),
-        sheet: `store/${id}/sheet.png` as SheetHandle,
+        sheet: sheets.get(id) ?? (`store/${id}/sheet.png` as SheetHandle),
       })),
     install: async (id, files) => {
       store.set(id, files);
+      sheets.set(id, `store/${id}/sheet.png#${sheets.size + 1}` as SheetHandle);
     },
     uninstall: async (id) => {
       store.delete(id);

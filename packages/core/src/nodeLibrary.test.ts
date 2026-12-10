@@ -15,6 +15,7 @@ import { MAX_PACK_BYTES, PACK_FILE_NAMES, PACK_FILES, type PackBytes } from './l
 import { fakeLibrary, lib, libraryPet, pngOf, sha256 } from './libraryKit';
 import { nodeIO, nodeLibrary } from './nodeIO';
 import { runPet } from './pet';
+import { pictureLoader } from './pictures';
 import { createPetRuntime, type Harness, type PetRuntime } from './runtime';
 import { libraryDirFor } from './sharedLibrary';
 
@@ -67,12 +68,12 @@ const pollOnce = async (runtime: PetRuntime) => {
   }
 };
 
-const tinted = (id: string, version: number): PackBytes => {
+const tinted = (id: string, version: number, fill = version): PackBytes => {
   const pet = libraryPet(id, (json) => ({ ...json, version }));
   const { width, height } = pet.sheet;
   return {
     ...pet.files,
-    sheet: pngOf(width, height, new Uint8Array(width * height * 4).fill(version)),
+    sheet: pngOf(width, height, new Uint8Array(width * height * 4).fill(fill)),
   };
 };
 
@@ -111,6 +112,25 @@ describe('adopting into the folder every agent shares', () => {
     await say(kilo, 'adopt cat-2');
     await pollOnce(pi);
     expect(drawn(pi)).toContain(lib('cat-2'));
+  });
+
+  test('a pet reinstalled at the same version with new art draws the new art', async () => {
+    const home = freshHome();
+    const library = nodeLibrary(home, BASE);
+    const kilo = createPetRuntime({ ...nodeIO('kilo', home), library }, SITE_SURFACE);
+    await kilo.start();
+    const load = pictureLoader({ file: () => new Uint8Array(), sheet: library.sheet });
+    const redOf = async (fill: number) => {
+      await library.install(lib('cat-2'), tinted('cat-2', 1, fill));
+      await pollOnce(kilo);
+      const item = kilo.plan().groups.flatMap((g) => g.items.filter((i) => i.pack?.id === 'cat-2'));
+      return item[0] ? load(item[0]).rgba[0] : null;
+    };
+    await library.install(lib('cat-2'), tinted('cat-2', 1, 10));
+    await pollOnce(kilo);
+    await say(kilo, 'add cat-2 Socks');
+    expect(await redOf(10)).toBe(10);
+    expect(await redOf(20)).toBe(20);
   });
 
   test('a library that cannot be reached installs nothing', async () => {
