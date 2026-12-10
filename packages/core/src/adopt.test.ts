@@ -314,7 +314,30 @@ describe('adopted pets in the other commands', () => {
     expect(await packsFrom('add', 80)).toEqual([...PET_KINDS, 'cat-3'].sort());
     expect(await packsFrom('add cat', 30)).toEqual(['cat', 'cat-3']);
     expect(await packsFrom('add cat-3', 5)).toEqual(['cat-3']);
-    expect((await say(runtime, 'add frog'))[1]).toBe('Pick a kind: cat, duck, crab, dog, cat-3.');
+    expect(await say(runtime, 'add frog')).toEqual([
+      'log',
+      'No kind frog.',
+      ...usageOf(SITE_SURFACE, [...PET_KINDS, 'cat-3']).split('\n'),
+    ]);
+  });
+
+  test('add of an unknown word with twelve adopted ids stays narrow and lists the kinds once', async () => {
+    const library = fakeLibrary([]);
+    const ids = Array.from({ length: 12 }, (_, i) => `cat-${i + 12}`);
+    for (const id of ids) {
+      library.publish(
+        id,
+        libraryPet('cat-2', (pet) => ({ ...pet, id })),
+      );
+    }
+    const { runtime } = await open(mo, library);
+    for (const id of ids) {
+      await say(runtime, `adopt ${id}`);
+    }
+    const reply = await say(runtime, 'add frog');
+    expect(reply[1]).toBe('No kind frog.');
+    expect(reply.filter((line) => line.includes('cat-12'))).toHaveLength(1);
+    expect(Math.max(...reply.map((line) => line.length))).toBeLessThanOrEqual(80);
   });
 
   test('help and usage offer the adopted ids next to the starter kinds', async () => {

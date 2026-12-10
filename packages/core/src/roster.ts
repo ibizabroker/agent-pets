@@ -154,7 +154,7 @@ const findByName = (roster: Roster, name: string): RosterPet | undefined =>
 
 const MAX_ECHO = 40;
 
-const echoed = (typed: string): string =>
+export const echoed = (typed: string): string =>
   typed.length > MAX_ECHO ? `${typed.slice(0, MAX_ECHO)}...` : typed;
 
 export type Reply = { readonly kind: 'toast' | 'log'; readonly lines: readonly string[] };

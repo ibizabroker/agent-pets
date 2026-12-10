@@ -3,6 +3,7 @@ import {
   applyAdoption,
   applyCommand,
   applyUnadoption,
+  echoed,
   EMPTY_ROSTER,
   firstRunRoster,
   parseRoster,
@@ -222,13 +223,12 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         if (id) {
           return { kind: 'log', lines: [absentLine(id)] };
         }
-        return {
-          kind: 'log',
-          lines: [
-            `Pick a kind: ${addChoices(shelf).join(', ')}.`,
-            ...usageOf(surface, addChoices(shelf)).split('\n'),
-          ],
-        };
+        const choices = addChoices(shelf);
+        const first =
+          choices.length === PET_KINDS.length
+            ? `Pick a kind: ${choices.join(', ')}.`
+            : `No kind ${echoed(cmd.what ?? '')}.`;
+        return { kind: 'log', lines: [first, ...usageOf(surface, choices).split('\n')] };
       }
       case 'adopt': {
         const adoption = await adopt(cmd.what);
