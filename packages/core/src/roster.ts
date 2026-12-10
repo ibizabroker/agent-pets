@@ -282,6 +282,7 @@ export type Adoption =
   | { readonly outcome: 'unreachable' }
   | { readonly outcome: 'unreadable'; readonly what: string }
   | { readonly outcome: 'problem'; readonly problem: PackProblem }
+  | { readonly outcome: 'unwritable'; readonly id: LibraryId }
   | {
       readonly outcome: 'installed';
       readonly id: LibraryId;
@@ -307,6 +308,10 @@ export const applyAdoption = (
       return say(log("Couldn't read the library's list. It may need a newer agent-pets."));
     case 'problem':
       return say(log(problemLine(adoption.problem)));
+    case 'unwritable':
+      return say(
+        log(`Couldn't save ${adoption.id} in the library folder. Check that it can be written.`),
+      );
     case 'installed': {
       const { id, was, now } = adoption;
       const here = namesFrom(roster, id);

@@ -161,7 +161,10 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
         () => true,
         () => false,
       );
-    const now = placed ? shelf.packs.get(id)?.version : undefined;
+    if (!placed) {
+      return { outcome: 'unwritable', id };
+    }
+    const now = shelf.packs.get(id)?.version;
     return now === undefined
       ? { outcome: 'problem', problem: { id, reason: 'unusable', detail: 'it did not install' } }
       : { outcome: 'installed', id, was, now };
