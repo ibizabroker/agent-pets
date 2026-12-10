@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { argStep, rootStep } from './flow';
+import { argStep, rootStep, waitForChoices } from './flow';
 
 const STARTERS = ['cat', 'duck', 'crab', 'dog'];
 
@@ -65,5 +65,35 @@ describe('kilo /pet menu', () => {
     expect(argStep(row!.value, ['add'], kinds)).toMatchObject({
       title: '/pet add [kind]',
     });
+  });
+
+  test('says the list is loading when it asks for an id early', () => {
+    expect(argStep(sub('adopt'), ['adopt'], [], true)).toMatchObject({
+      kind: 'prompt',
+      placeholder: 'the library list is still loading, type an id',
+    });
+  });
+});
+
+describe('waiting for the library ids', () => {
+  const clock = () => {
+    let waited = 0;
+    return {
+      sleep: async (ms: number) => void (waited += ms),
+      now: () => waited,
+    };
+  };
+
+  test('returns the ids as soon as they arrive', async () => {
+    const { sleep, now } = clock();
+    const ids = await waitForChoices(() => (now() >= 3000 ? ['cat-2'] : []), sleep);
+    expect(ids).toEqual(['cat-2']);
+    expect(now()).toBe(3000);
+  });
+
+  test('gives up after the limit when they never arrive', async () => {
+    const { sleep, now } = clock();
+    expect(await waitForChoices(() => [], sleep, 5000)).toEqual([]);
+    expect(now()).toBe(5000);
   });
 });
