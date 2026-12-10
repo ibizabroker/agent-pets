@@ -1,6 +1,6 @@
 import type { Subcommand } from '@agent-pets/core';
 import type { TuiPluginApi } from '@kilocode/plugin/tui';
-import { argStep, rootStep } from './flow';
+import { argStep, rootStep, waitForChoices } from './flow';
 
 export const openPetMenu = (
   ui: TuiPluginApi['ui'],
@@ -13,14 +13,22 @@ export const openPetMenu = (
     pet(words.join(' '));
   };
 
-  const ask = (sub: Subcommand, words: readonly string[]) => {
+  const sleep = (ms: number) =>
+    new Promise<void>((done) => setTimeout(done, ms));
+
+  const ask = async (sub: Subcommand, words: readonly string[]) => {
     const next = (word: string) =>
       word === '' ? run(words) : ask(sub, [...words, word]);
-    const step = argStep(
-      sub,
-      words,
-      words.length === 1 ? choicesFor(sub.name) : [],
-    );
+    const known = words.length === 1 ? choicesFor(sub.name) : [];
+    const waits =
+      sub.name === 'adopt' && words.length === 1 && known.length === 0;
+    if (waits) {
+      ui.toast({ message: 'Loading the pet library...', variant: 'info' });
+    }
+    const choices = waits
+      ? await waitForChoices(() => choicesFor(sub.name), sleep)
+      : known;
+    const step = argStep(sub, words, choices, waits);
     if (step.kind === 'run') {
       run(step.words);
     } else if (step.kind === 'prompt') {
@@ -48,7 +56,7 @@ export const openPetMenu = (
     <ui.DialogSelect
       title={root.title}
       options={[...root.options]}
-      onSelect={(option) => ask(option.value, [option.value.name])}
+      onSelect={(option) => void ask(option.value, [option.value.name])}
     />
   ));
 };
