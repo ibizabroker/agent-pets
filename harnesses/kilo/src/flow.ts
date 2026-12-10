@@ -109,7 +109,17 @@ export type MenuDeps = {
 };
 
 export const createPetMenu = (deps: MenuDeps): { readonly open: () => void } => {
-  const present = (screen: Screen) => deps.show(screen, () => undefined);
+  let epoch = 0;
+  let shown = 0;
+
+  const present = (screen: Screen) => {
+    const id = ++shown;
+    deps.show(screen, () => {
+      if (id === shown) {
+        epoch += 1;
+      }
+    });
+  };
 
   const run = (words: readonly string[]) => {
     deps.clear();
@@ -117,6 +127,7 @@ export const createPetMenu = (deps: MenuDeps): { readonly open: () => void } => 
   };
 
   const ask = async (sub: Subcommand, words: readonly string[]) => {
+    const ticket = ++epoch;
     const next = (word: string) => (word === '' ? run(words) : ask(sub, [...words, word]));
     const known = words.length === 1 ? deps.choicesFor(sub.name) : [];
     const waits = sub.name === 'adopt' && words.length === 1 && known.length === 0;
@@ -126,6 +137,9 @@ export const createPetMenu = (deps: MenuDeps): { readonly open: () => void } => 
     const choices = waits
       ? await waitForChoices(() => deps.choicesFor(sub.name), deps.sleep)
       : known;
+    if (ticket !== epoch) {
+      return;
+    }
     const step = argStep(sub, words, choices, waits);
     if (step.kind === 'run') {
       run(step.words);

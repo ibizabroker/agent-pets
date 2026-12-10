@@ -99,19 +99,27 @@ describe('waiting for the library ids', () => {
 });
 
 describe('the menu steps', () => {
-  const harness = (ids: () => readonly string[] = () => [], kinds = STARTERS) => {
+  const harness = (
+    ids: () => readonly string[] = () => [],
+    kinds = STARTERS,
+    sleep: (ms: number) => Promise<void> = async () => undefined,
+  ) => {
     const screens: Screen[] = [];
     const sent: string[] = [];
+    const closers: (() => void)[] = [];
     const menu = createPetMenu({
       choicesFor: (verb) => (verb === 'add' ? kinds : verb === 'adopt' ? ids() : []),
-      sleep: async () => undefined,
+      sleep,
       pet: (input) => void sent.push(input),
       notify: () => undefined,
-      show: (screen) => void screens.push(screen),
+      show: (screen, onClose) => {
+        screens.push(screen);
+        closers.push(onClose);
+      },
       clear: () => undefined,
     });
     menu.open();
-    return { screens, sent };
+    return { screens, sent, dismiss: () => closers.at(-1)?.() };
   };
 
   const titles = (screen: Screen | undefined) =>
@@ -134,6 +142,45 @@ describe('the menu steps', () => {
     expect(titles(screens[1])).toEqual(['cat-2', 'owl']);
   });
 
+  const slowLibrary = () => {
+    let waited = 0;
+    const events: Record<number, () => void> = {};
+    return {
+      ids: () => (waited >= 3000 ? ['cat-2'] : []),
+      sleep: async (ms: number) => {
+        waited += ms;
+        events[waited]?.();
+      },
+      at: (ms: number, act: () => void) => void (events[ms] = act),
+    };
+  };
+
+  test('shows the id list after a slow library finishes loading', async () => {
+    const lib = slowLibrary();
+    const { screens, sent } = harness(lib.ids, STARTERS, lib.sleep);
+    await pickAsync(screens[0], 'adopt');
+    expect(titles(screens[1])).toEqual(['cat-2']);
+    pick(screens[1], 'cat-2');
+    expect(sent).toEqual(['adopt cat-2']);
+  });
+
+  test('opens nothing when the menu is dismissed during the wait', async () => {
+    const lib = slowLibrary();
+    const { screens, dismiss } = harness(lib.ids, STARTERS, lib.sleep);
+    lib.at(1000, dismiss);
+    await pickAsync(screens[0], 'adopt');
+    expect(screens).toHaveLength(1);
+  });
+
+  test('shows only the row picked after the wait started', async () => {
+    const lib = slowLibrary();
+    const { screens } = harness(lib.ids, STARTERS, lib.sleep);
+    lib.at(1000, () => pick(screens[0], 'add'));
+    await pickAsync(screens[0], 'adopt');
+    expect(screens).toHaveLength(2);
+    expect(screens[1]).toMatchObject({ title: '/pet add [cat|duck|crab|dog]' });
+  });
+
   test('sends the picked words once the last argument is chosen', () => {
     const { screens, sent } = harness(() => ['cat-2']);
     pick(screens[0], 'adopt');
@@ -141,6 +188,12 @@ describe('the menu steps', () => {
     expect(sent).toEqual(['adopt cat-2']);
   });
 });
+
+const pickAsync = async (screen: Screen | undefined, value: string) => {
+  pick(screen, value);
+  await Promise.resolve();
+  await new Promise((done) => setTimeout(done, 0));
+};
 
 const pick = (screen: Screen | undefined, value: string) => {
   if (screen?.kind !== 'select') {
