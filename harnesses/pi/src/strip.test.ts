@@ -1,17 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  createPetRuntime,
-  runPet,
-  SURFACE,
-  TICK_MS,
-  type Cell,
-  type PetRuntime,
-} from '@agent-pets/core';
+import { createPetRuntime, runPet, TICK_MS, type Cell, type PetRuntime } from '@agent-pets/core';
 import { fakeIO } from '../../../packages/core/src/testkit';
 import { FooterComponent } from '@earendil-works/pi-coding-agent';
 import { visibleWidth, type Component } from '@earendil-works/pi-tui';
 import { ART_DIR } from './art';
 import { pictureBank } from './pictures';
+import { SURFACE } from './surface';
 import { ansiRow, mountStrip, WIDGET_KEY } from './strip';
 
 const cell = (ch: string, fg: string | null, bg: string | null): Cell => ({
@@ -84,7 +78,11 @@ const mounted = (runtime: PetRuntime, pictures = false, footer = false, setFoote
       }
     },
   };
-  const stop = mountStrip(ui as never, runtime, pictures ? pictureBank(ART_DIR) : undefined);
+  const stop = mountStrip(
+    ui as never,
+    runtime,
+    pictures ? pictureBank(ART_DIR, () => null) : undefined,
+  );
   return { calls, screen, widget: widget!, stop };
 };
 
