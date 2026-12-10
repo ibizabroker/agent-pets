@@ -2071,8 +2071,138 @@ var usageHint = (editorText, surface) => {
   return sub && `/pet ${sub.name} ${sub.args}`;
 };
 // ../../packages/core/src/sharedLibrary.ts
+var LIBRARY_URL = "https://ibizabroker.github.io/agent-pets/library/";
 var LIBRARY_TIMEOUT_MS = 15000;
 var LEFTOVER_MS = 10 * 60000;
+var ATTEMPTS = 3;
+var STAMP_FILE = ".stamp";
+var libraryDirFor = (home) => `${home}/.agent-pets/library`;
+var jsonOf2 = (bytes) => {
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+};
+var sameBytes = (a, b) => a.byteLength === b.byteLength && a.every((byte, i) => byte === b[i]);
+var sharedLibrary = (host, home, base = LIBRARY_URL) => {
+  const dir = libraryDirFor(home);
+  const folder = (id) => `${dir}/${id}`;
+  const aside = (kind) => `${dir}/.${kind}-${host.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  let held = new Map;
+  let sheets = new Map;
+  const readPack = async (from) => {
+    const read = (file) => host.read(`${from}/${PACK_FILE_NAMES[file]}`);
+    const [pet, blocks, sheet] = await Promise.all([read("pet"), read("blocks"), read("sheet")]);
+    return { pet, blocks, sheet };
+  };
+  const stampOf = (id) => host.read(`${folder(id)}/${STAMP_FILE}`).then((bytes) => new TextDecoder().decode(bytes) || null, () => null);
+  const ids = async () => (await host.list(dir)).map(parseLibraryId).filter((id) => id !== null).sort();
+  const current = async (id) => {
+    for (let attempt = 0;attempt < ATTEMPTS; attempt++) {
+      const at = await stampOf(id);
+      const kept = held.get(id);
+      if (at === null || kept?.at === at) {
+        return at === null ? null : kept ?? null;
+      }
+      const files = await readPack(folder(id)).catch(() => null);
+      if (files && await stampOf(id) === at) {
+        const sheet = `${folder(id)}/${PACK_FILE_NAMES.sheet}#${at}`;
+        const pack = { pet: jsonOf2(files.pet), blocks: jsonOf2(files.blocks), sheet };
+        return { at, pack, sheet: files.sheet };
+      }
+    }
+    return null;
+  };
+  const retire = async (id) => {
+    const old = aside("old");
+    for (let attempt = 1;; attempt++) {
+      try {
+        await host.rename(folder(id), old);
+        return await host.remove(old);
+      } catch (err) {
+        if (await host.mtimeMs(folder(id)) === null) {
+          return;
+        }
+        if (attempt === ATTEMPTS) {
+          throw err;
+        }
+      }
+    }
+  };
+  const place = async (staged, id) => {
+    for (let attempt = 1;; attempt++) {
+      await retire(id);
+      try {
+        return await host.rename(staged, folder(id));
+      } catch (err) {
+        if (attempt === ATTEMPTS) {
+          throw err;
+        }
+      }
+    }
+  };
+  const sweep = async () => {
+    for (const name of await host.list(dir)) {
+      const at = /^\.(new|old)-/.test(name) ? await host.mtimeMs(`${dir}/${name}`) : null;
+      if (at !== null && host.now() - at > LEFTOVER_MS) {
+        await host.remove(`${dir}/${name}`);
+      }
+    }
+  };
+  const isInstalled = async (id, files) => {
+    const there = await readPack(folder(id)).catch(() => null);
+    return there !== null && await stampOf(id) !== null && PACK_FILES.every((file) => sameBytes(there[file], files[file]));
+  };
+  return {
+    index: async () => JSON.parse(new TextDecoder().decode(await host.get(`${base}index.json`))),
+    fetch: async (id) => {
+      const get = (file) => host.get(`${base}pets/${id}/${PACK_FILE_NAMES[file]}`);
+      const [pet, blocks, sheet] = await Promise.all([get("pet"), get("blocks"), get("sheet")]);
+      return { pet, blocks, sheet };
+    },
+    sha256: host.sha256,
+    stamp: async () => {
+      const stamps = (await ids()).map(async (id) => `${id}@${await stampOf(id)}`);
+      return (await Promise.all(stamps)).join(" ");
+    },
+    installed: async () => {
+      const found = await Promise.all((await ids()).map(async (id) => [id, await current(id)]));
+      const next = new Map;
+      for (const [id, entry] of found) {
+        if (entry) {
+          next.set(id, entry);
+        }
+      }
+      const kept = [...held.values(), ...next.values()];
+      sheets = new Map(kept.map((entry) => [entry.pack.sheet, entry.sheet]));
+      held = next;
+      return [...next.values()].map((entry) => entry.pack);
+    },
+    sheet: (handle) => sheets.get(handle) ?? null,
+    install: async (id, files) => {
+      if (await isInstalled(id, files)) {
+        return;
+      }
+      const staged = aside("new");
+      try {
+        for (const file of PACK_FILES) {
+          await host.write(`${staged}/${PACK_FILE_NAMES[file]}`, files[file]);
+        }
+        await host.write(`${staged}/${STAMP_FILE}`, new TextEncoder().encode(staged));
+        await place(staged, id);
+      } catch (err) {
+        await host.remove(staged).catch(() => {});
+        throw err;
+      }
+      await sweep().catch(() => {});
+    },
+    uninstall: async (id) => {
+      await retire(id);
+      await sweep().catch(() => {});
+    }
+  };
+};
 // ../../packages/core/src/pictures.ts
 var SHEETS_MAX = 4;
 var blank = ({ width, height }) => ({
@@ -2201,6 +2331,7 @@ var nodeHost = {
   sha256: async (bytes) => createHash("sha256").update(bytes).digest("hex"),
   now: Date.now
 };
+var nodeLibrary = (home = homedir(), base = LIBRARY_URL) => sharedLibrary(nodeHost, home, base);
 
 // ../../packages/opentui/src/images.ts
 import { readFileSync } from "fs";
@@ -2448,6 +2579,11 @@ var rendererBackground = (renderer) => terminalBackground((text) => renderer.isD
 // src/menu.tsx
 import { createComponent as _$createComponent3 } from "@opentui/solid";
 import { memo as _$memo } from "@opentui/solid";
+
+// src/surface.ts
+var SURFACE2 = { ...SURFACE, adopt: true };
+
+// src/menu.tsx
 var argumentsOf = (sub) => sub.args.match(/[<[][^>\]]*[>\]]/g) ?? [];
 var openPetMenu = (ui, choicesFor, pet) => {
   const run = (words) => {
@@ -2493,7 +2629,7 @@ var openPetMenu = (ui, choicesFor, pet) => {
   ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
     title: "/pet",
     get options() {
-      return subcommandsOf(SURFACE).map((sub) => ({
+      return subcommandsOf(SURFACE2).map((sub) => ({
         title: sub.args === "" ? sub.name : `${sub.name} ${sub.args}`,
         value: sub,
         description: sub.about
@@ -2511,9 +2647,14 @@ var typedPetInput = (promptText) => {
 
 // src/tui.tsx
 var tui = async (api) => {
-  const runtime = createPetRuntime(nodeIO("kilo"), SURFACE);
+  const library = nodeLibrary();
+  const runtime = createPetRuntime({
+    ...nodeIO("kilo"),
+    library
+  }, SURFACE2);
   await runtime.start();
-  const images = imageBank(join2(import.meta.dirname, "art"));
+  runtime.choices("adopt");
+  const images = imageBank(join2(import.meta.dirname, "art"), library.sheet);
   const blocksOnly = process.env.AGENT_PETS_DRAW === "block";
   const [kitty, setKitty] = createSignal(!blocksOnly && api.renderer.capabilities?.kitty_graphics === true);
   const onCapabilities = (caps) => setKitty(!blocksOnly && caps.kitty_graphics);
@@ -2533,7 +2674,7 @@ var tui = async (api) => {
   }, TICK_MS);
   const typedUsage = () => {
     frame();
-    return usageHint(api.renderer.currentFocusedEditor?.plainText ?? "", SURFACE);
+    return usageHint(api.renderer.currentFocusedEditor?.plainText ?? "", SURFACE2);
   };
   const usageRow = () => _$createComponent4(Show, {
     get when() {
@@ -2594,7 +2735,7 @@ var tui = async (api) => {
     commands: [{
       name: "agent-pets.pet",
       title: "Pet",
-      desc: petDescription(SURFACE),
+      desc: petDescription(SURFACE2),
       category: "Plugin",
       namespace: "palette",
       slashName: "pet",
