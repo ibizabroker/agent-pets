@@ -1938,14 +1938,10 @@ var createPetRuntime = (io, surface) => {
         if (id) {
           return { kind: "log", lines: [absentLine(id)] };
         }
-        return {
-          kind: "log",
-          lines: [
-            `Pick a kind: ${addChoices(shelf).join(", ")}.`,
-            ...usageOf(surface, addChoices(shelf)).split(`
-`)
-          ]
-        };
+        const choices = addChoices(shelf);
+        const first = choices.length === PET_KINDS.length ? `Pick a kind: ${choices.join(", ")}.` : `No kind ${echoed(cmd.what ?? "")}.`;
+        return { kind: "log", lines: [first, ...usageOf(surface, choices).split(`
+`)] };
       }
       case "adopt": {
         const adoption = await adopt(cmd.what);
