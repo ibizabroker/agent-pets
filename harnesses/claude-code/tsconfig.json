@@ -14,5 +14,6 @@
     "typeRoots": [".claude-plugin/types"],
     "types": ["claude-code"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
 }
