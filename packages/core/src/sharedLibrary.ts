@@ -68,7 +68,7 @@ export const sharedLibrary = (
 
   const stampOf = (id: LibraryId) =>
     host.read(`${folder(id)}/${STAMP_FILE}`).then(
-      (bytes) => new TextDecoder().decode(bytes),
+      (bytes) => new TextDecoder().decode(bytes) || null,
       () => null,
     );
 
@@ -136,7 +136,11 @@ export const sharedLibrary = (
 
   const isInstalled = async (id: LibraryId, files: PackBytes) => {
     const there = await readPack(folder(id)).catch(() => null);
-    return there !== null && PACK_FILES.every((file) => sameBytes(there[file], files[file]));
+    return (
+      there !== null &&
+      (await stampOf(id)) !== null &&
+      PACK_FILES.every((file) => sameBytes(there[file], files[file]))
+    );
   };
 
   return {
