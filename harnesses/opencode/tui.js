@@ -348,6 +348,7 @@ var toast = (message) => ({ kind: "toast", lines: [message] });
 var log = (...lines) => ({ kind: "log", lines });
 var namesOf = (roster) => roster.pets.length === 0 ? "You have no pets." : `Your pets: ${roster.pets.map((p) => p.name).join(", ")}.`;
 var problemLine = (problem) => problem.reason === "too-new" ? `${problem.id} needs a newer agent-pets.` : `${problem.id} is damaged: ${problem.detail}.`;
+var skippedLine = (problem) => problem.reason === "unusable" && problem.id !== "" ? `${problemLine(problem)} /pet adopt ${problem.id} reinstalls it.` : problemLine(problem);
 var applyCommand = (roster, cmd, shelf, newId, rng, surface) => {
   const fail = (message) => ({ roster, reply: log(message) });
   const noPet = (name) => ({
@@ -397,7 +398,7 @@ var applyCommand = (roster, cmd, shelf, newId, rng, surface) => {
       };
     }
     case "list": {
-      const skipped = shelf.skipped.map(problemLine);
+      const skipped = shelf.skipped.map(skippedLine);
       if (roster.pets.length === 0) {
         return { roster, reply: log("No pets yet. Try /pet add cat", ...skipped) };
       }
@@ -446,7 +447,7 @@ var applyAdoption = (roster, adoption, newId, rng) => {
     case "unwritable":
       return say(log(`Couldn't save ${adoption.id} in the library folder. Check that it can be written.`));
     case "unshelved":
-      return say(log(`Saved ${adoption.id}, but couldn't read the library folder back. Try again in a moment.`));
+      return say(log(`Saved ${adoption.id}, but couldn't read the library folder back. Run /pet adopt ${adoption.id} again in a moment.`));
     case "installed": {
       const { id, was, now } = adoption;
       const here = namesFrom(roster, id);
@@ -1917,7 +1918,7 @@ var createPetRuntime = (io, surface) => {
   const absentLine = async (id) => {
     const skipped = shelf.skipped.find((problem) => problem.id === id);
     if (skipped) {
-      return problemLine(skipped);
+      return skippedLine(skipped);
     }
     const entries = io.library ? await readIndex(io.library).catch(() => null) : null;
     if (entries === null) {

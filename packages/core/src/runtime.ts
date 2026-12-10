@@ -7,7 +7,7 @@ import {
   EMPTY_ROSTER,
   firstRunRoster,
   parseRoster,
-  problemLine,
+  skippedLine,
   serializeRoster,
   type Adoption,
   type Reply,
@@ -197,7 +197,7 @@ export const createPetRuntime = (io: RuntimeIO, surface: CommandSurface) => {
   const absentLine = async (id: LibraryId): Promise<string> => {
     const skipped = shelf.skipped.find((problem) => problem.id === id);
     if (skipped) {
-      return problemLine(skipped);
+      return skippedLine(skipped);
     }
     const entries = io.library ? await readIndex(io.library).catch(() => null) : null;
     if (entries === null) {

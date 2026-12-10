@@ -268,7 +268,7 @@ describe('a store that cannot be written', () => {
     library.io.installed = refuse;
     expect(await say(runtime, 'adopt cat-2')).toEqual([
       'log',
-      "Saved cat-2, but couldn't read the library folder back. Try again in a moment.",
+      "Saved cat-2, but couldn't read the library folder back. Run /pet adopt cat-2 again in a moment.",
     ]);
     expect(library.store.has('cat-2')).toBe(true);
     expect(pets()).toEqual([['Mo', 'cat']]);
@@ -398,6 +398,20 @@ describe('adopted pets in the other commands', () => {
     );
     const { runtime } = await open(mo, library);
     expect(await say(runtime, 'add cat-3')).toEqual(['log', 'cat-3 needs a newer agent-pets.']);
+  });
+
+  test('add of an installed pack the shelf found damaged says how to reinstall it', async () => {
+    const library = fakeLibrary();
+    const broken = libraryPet('cat-3');
+    await library.io.install(lib('cat-3'), {
+      ...broken.files,
+      pet: new TextEncoder().encode('{"id":"cat-3"}'),
+    });
+    const { runtime } = await open(mo, library);
+    const reply = await say(runtime, 'add cat-3');
+    expect(reply[1]).toStartWith('cat-3 is damaged: ');
+    expect(reply[1]).toEndWith(' /pet adopt cat-3 reinstalls it.');
+    expect((await say(runtime, 'list')).at(-1)).toEndWith(' /pet adopt cat-3 reinstalls it.');
   });
 
   test('a roster full of pets that are not installed names them and how to make room', async () => {
