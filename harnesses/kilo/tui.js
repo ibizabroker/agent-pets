@@ -2625,62 +2625,101 @@ var waitForChoices = async (choicesFor, sleep, limitMs = INDEX_WAIT_MS) => {
   }
   return choices;
 };
-
-// src/menu.tsx
-var openPetMenu = (ui, choicesFor, pet) => {
-  choicesFor("adopt");
+var createPetMenu = (deps) => {
+  const present = (screen) => deps.show(screen, () => {
+    return;
+  });
   const run = (words) => {
-    ui.dialog.clear();
-    pet(words.join(" "));
+    deps.clear();
+    deps.pet(words.join(" "));
   };
-  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
   const ask = async (sub, words) => {
     const next = (word) => word === "" ? run(words) : ask(sub, [...words, word]);
-    const known = words.length === 1 ? choicesFor(sub.name) : [];
+    const known = words.length === 1 ? deps.choicesFor(sub.name) : [];
     const waits = sub.name === "adopt" && words.length === 1 && known.length === 0;
     if (waits) {
-      ui.toast({
-        message: "Loading the pet library...",
-        variant: "info"
-      });
+      deps.notify("Loading the pet library...");
     }
-    const choices = waits ? await waitForChoices(() => choicesFor(sub.name), sleep) : known;
+    const choices = waits ? await waitForChoices(() => deps.choicesFor(sub.name), deps.sleep) : known;
     const step = argStep(sub, words, choices, waits);
     if (step.kind === "run") {
       run(step.words);
     } else if (step.kind === "prompt") {
-      ui.dialog.replace(() => _$createComponent3(ui.DialogPrompt, {
-        get title() {
-          return step.title;
-        },
-        get placeholder() {
-          return step.placeholder;
-        },
-        onConfirm: (value) => next(value.trim()),
-        onCancel: () => ui.dialog.clear()
-      }));
+      present({
+        kind: "prompt",
+        title: step.title,
+        placeholder: step.placeholder,
+        confirm: (value) => void next(value.trim()),
+        cancel: deps.clear
+      });
     } else {
-      ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
-        get title() {
-          return step.title;
-        },
-        get options() {
-          return [...step.options];
-        },
-        onSelect: (option) => next(option.value)
-      }));
+      present({
+        kind: "select",
+        title: step.title,
+        options: step.options,
+        pick: (value) => void next(value)
+      });
     }
   };
-  const root = rootStep(choicesFor("add"));
-  ui.dialog.replace(() => _$createComponent3(ui.DialogSelect, {
+  const open = () => {
+    deps.choicesFor("adopt");
+    const root = rootStep(deps.choicesFor("add"));
+    present({
+      kind: "select",
+      title: root.title,
+      options: root.options.map((row) => ({
+        title: row.title,
+        value: row.value.name,
+        description: row.description
+      })),
+      pick: (name) => {
+        const sub = root.options.find((row) => row.value.name === name)?.value;
+        if (sub !== undefined) {
+          ask(sub, [sub.name]);
+        }
+      }
+    });
+  };
+  return { open };
+};
+
+// src/menu.tsx
+var openPetMenu = (ui, choicesFor, pet) => {
+  const render = (screen) => screen.kind === "prompt" ? _$createComponent3(ui.DialogPrompt, {
     get title() {
-      return root.title;
+      return screen.title;
+    },
+    get placeholder() {
+      return screen.placeholder;
+    },
+    get onConfirm() {
+      return screen.confirm;
+    },
+    get onCancel() {
+      return screen.cancel;
+    }
+  }) : _$createComponent3(ui.DialogSelect, {
+    get title() {
+      return screen.title;
     },
     get options() {
-      return [...root.options];
+      return screen.options.map((option) => ({
+        ...option
+      }));
     },
-    onSelect: (option) => void ask(option.value, [option.value.name])
-  }));
+    onSelect: (option) => screen.pick(option.value)
+  });
+  createPetMenu({
+    choicesFor,
+    pet,
+    sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+    notify: (message) => ui.toast({
+      message,
+      variant: "info"
+    }),
+    clear: () => ui.dialog.clear(),
+    show: (screen, onClose) => ui.dialog.replace(() => render(screen), onClose)
+  }).open();
 };
 
 // src/typed.ts
