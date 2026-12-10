@@ -15,3 +15,4 @@ export * from './starters';
 export * from './shelf';
 export * from './parsePack';
 export * from './library';
+export * from './sharedLibrary';

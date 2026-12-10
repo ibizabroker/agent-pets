@@ -1611,7 +1611,7 @@ var parsePack = (petJson, blocksJson, sheet) => {
 
 // ../../packages/core/src/library.ts
 var PACK_FILES = ["pet", "blocks", "sheet"];
-var FILE_NAMES = {
+var PACK_FILE_NAMES = {
   pet: "pet.json",
   blocks: "blocks.json",
   sheet: "sheet.png"
@@ -1666,7 +1666,7 @@ var checkDownload = (entry, files, hashes) => {
   for (const file of PACK_FILES) {
     const listed = entry.files[file];
     if (files[file].byteLength !== listed.bytes || hashes[file] !== listed.sha256) {
-      return damaged(`${FILE_NAMES[file]} does not match the library index`);
+      return damaged(`${PACK_FILE_NAMES[file]} does not match the library index`);
     }
   }
   const size = pngSize(files.sheet);
@@ -1961,6 +1961,8 @@ var runPet = async (runtime, input) => {
   return runtime.command(cmd);
 };
 var PET_DESCRIPTION = `Your pets [${subcommandsOf(SURFACE).map((sub) => sub.name).join("|")}]`;
+// ../../packages/core/src/sharedLibrary.ts
+var LEFTOVER_MS = 10 * 60000;
 // src/tui.tsx
 import { Plugin } from "@opencode/plugin/tui";
 import { join as join2 } from "path";
