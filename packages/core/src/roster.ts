@@ -194,7 +194,12 @@ export const applyCommand = (
   switch (cmd.type) {
     case 'add': {
       if (roster.pets.length >= MAX_PETS) {
-        return fail(`You already have ${MAX_PETS} pets. Remove one first.`);
+        const away = roster.pets.filter((p) => !shelf.packs.has(p.pack)).map((p) => p.name);
+        return fail(
+          away.length === 0
+            ? `You already have ${MAX_PETS} pets. Remove one first.`
+            : `You already have ${MAX_PETS} pets. ${listOf(away)} ${away.length === 1 ? 'is' : 'are'} not installed, so /pet remove ${away[0]} makes room.`,
+        );
       }
       const name = cmd.name ?? randomName(roster, rng);
       if (takenNames(roster).has(name.toLowerCase())) {
