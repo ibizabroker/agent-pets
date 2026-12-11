@@ -5,6 +5,8 @@ const MODE_LABELS: Readonly<Record<DrawMode, string>> = { pictures: 'Pictures', 
 export const CHIPS: readonly { readonly verb: string; readonly command: string }[] = [
   { verb: 'add', command: '/pet add ' },
   { verb: 'ball', command: '/pet ball' },
+  { verb: 'adopt', command: '/pet adopt ' },
+  { verb: 'unadopt', command: '/pet unadopt ' },
   { verb: 'rename', command: '/pet rename ' },
   { verb: 'remove', command: '/pet remove ' },
   { verb: 'list', command: '/pet list' },
