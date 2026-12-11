@@ -25,5 +25,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change code. It covers setup,
 
 - Tell Pi and omp apart with `CONFIG_DIR_NAME === '.omp'`, as `harnesses/pi/src/index.ts` does. They share one package, `@agent-pets/pi`, and each keeps its own pets file.
 - Look for each agent's pets in `~/.agent-pets/<agent>/pets.json`, where `<agent>` is `claude-code`, `opencode`, `kilo`, `pi` or `omp`. `rosterPathFor` in `packages/core/src/runtime.ts` builds the path.
+- Look for adopted pets in `~/.agent-pets/library/<id>/`, shared by every agent. `sharedLibrary` in `packages/core/src/sharedLibrary.ts` reads and writes it, and a folder without its `.stamp` file is ignored.
 - Start site work from `site/PRODUCT.md` and `site/DESIGN.md`.
 - Read [library/AGENTS.md](library/AGENTS.md) before you change anything in `library/`, the pets people adopt. It has its own checks, CI and `verify-library` skill.
