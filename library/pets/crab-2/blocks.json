@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "sheetSha256": "a5a85f4c18a4da468c68908018efb358e7d492bdcb1c1e45252d3f159865148d",
+  "palette": {
+    ".": null,
+    "r": "#f1dcae",
+    "m": "#8a6e3e",
+    "c": "#f1dcae",
+    "e": "#fff4d6",
+    "k": "#18140c",
+    "z": "#7c9ff2"
+  },
+  "right": {
+    "walk": [
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▛ʘ ʘ▜", "▚ ‿ ▞"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] }
+    ],
+    "sit": [
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▛ʘ ʘ▜", "▚ ‿ ▞"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▛ʘ ʘ▜", "▚ ‿ ▞"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙- -▟", "▞ ‿ ▚"], "fg": ["cr.rc", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▟", "▞ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] }
+    ],
+    "sleep": [
+      { "glyphs": [" ▖ ▗z", "▟ᴗ‿ᴗ▙"], "fg": [".c.cz", "rkmkr"], "bg": [".....", ".rrr."] },
+      { "glyphs": [" ▖ ▗Z", "▟ᴗ‿ᴗ▙"], "fg": [".c.cz", "rkmkr"], "bg": [".....", ".rrr."] },
+      { "glyphs": [" ▖ ▗ ", "▟ᴗ‿ᴗ▙"], "fg": [".c.cz", "rkmkr"], "bg": [".....", ".rrr."] },
+      { "glyphs": [" ▖ ▗z", "▟ᴗ‿ᴗ▙"], "fg": [".c.cz", "rkmkr"], "bg": [".....", ".rrr."] },
+      { "glyphs": [" ▖ ▗Z", "▟ᴗ‿ᴗ▙"], "fg": [".c.cz", "rkmkr"], "bg": [".....", ".rrr."] },
+      { "glyphs": [" ▖ ▗ ", "▟ᴗ‿ᴗ▙"], "fg": [".c.cz", "rkmkr"], "bg": [".....", ".rrr."] }
+    ],
+    "play": [
+      { "glyphs": ["▙ʘ ʘ▗", "▞ ‿ ▜"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▖ʘ ʘ▟", "▛ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▙ʘ ʘ▗", "▞ ‿ ▜"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] },
+      { "glyphs": ["▖ʘ ʘ▟", "▛ ‿ ▚"], "fg": ["ce.ec", "rmmmr"], "bg": [".....", ".rrr."] }
+    ]
+  }
+}
