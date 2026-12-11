@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "sheetSha256": "965260dc977f01fa68af8d38d7cee980ecb7809eebb83b4ec538d5c5cf390c85",
+  "palette": {
+    ".": null,
+    "y": "#ffe15a",
+    "d": "#f0b82a",
+    "b": "#ff9a2e",
+    "k": "#2a2210",
+    "g": "#6cc24a",
+    "z": "#7c9ff2"
+  },
+  "right": {
+    "walk": [
+      { "glyphs": ["▖▂▀•▄", "▜▂█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] }
+    ],
+    "sit": [
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▖▂▀•▄", "▜▂█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▖▂▀•▄", "▜▂█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀˘▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▂▂▀•▄", "▜▄█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] }
+    ],
+    "sleep": [
+      { "glyphs": ["z ▗▄ ", "▜▂█˘▀"], "fg": ["zzyy.", "yyykb"], "bg": [".....", ".d.y."] },
+      { "glyphs": ["zZ▗▄ ", "▜▂█˘▀"], "fg": ["zzyy.", "yyykb"], "bg": [".....", ".d.y."] },
+      { "glyphs": [" Z▗▄ ", "▜▂█˘▀"], "fg": ["zzyy.", "yyykb"], "bg": [".....", ".d.y."] },
+      { "glyphs": ["z ▗▄ ", "▜▃█˘▀"], "fg": ["zzyy.", "yyykb"], "bg": [".....", ".d.y."] },
+      { "glyphs": ["zZ▗▄ ", "▜▃█˘▀"], "fg": ["zzyy.", "yyykb"], "bg": [".....", ".d.y."] },
+      { "glyphs": [" Z▗▄ ", "▜▃█˘▀"], "fg": ["zzyy.", "yyykb"], "bg": [".....", ".d.y."] }
+    ],
+    "play": [
+      { "glyphs": ["▖▂▀•▄", "▜▂█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▖▂▗  ", "▜▂█•▀"], "fg": ["yyy..", "yyykb"], "bg": [".....", ".d.y."] },
+      { "glyphs": ["▖▂▀•▄", "▜▂█▛ "], "fg": ["yygkb", "yyyy."], "bg": ["..yy.", ".d..."] },
+      { "glyphs": ["▖▂▗  ", "▜▂█•▀"], "fg": ["yyy..", "yyykb"], "bg": [".....", ".d.y."] }
+    ]
+  }
+}
