@@ -1,6 +1,6 @@
 {
   "name": "@agent-pets/pi",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Pixel pets that walk along the bottom of Pi and omp while you code.",
   "keywords": [
     "oh-my-pi",
