@@ -14,14 +14,14 @@
     },
     "harnesses/claude-code": {
       "name": "@agent-pets/claude-code",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@agent-pets/core": "workspace:*",
       },
     },
     "harnesses/kilo": {
       "name": "@agent-pets/kilo",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "devDependencies": {
         "@agent-pets/core": "workspace:*",
         "@agent-pets/opentui": "workspace:*",
@@ -34,7 +34,7 @@
     },
     "harnesses/opencode": {
       "name": "@agent-pets/opencode",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "devDependencies": {
         "@agent-pets/core": "workspace:*",
         "@agent-pets/opentui": "workspace:*",
@@ -47,7 +47,7 @@
     },
     "harnesses/pi": {
       "name": "@agent-pets/pi",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "devDependencies": {
         "@agent-pets/core": "workspace:*",
         "@earendil-works/pi-coding-agent": "1.6.0",
@@ -70,11 +70,11 @@
     },
     "packages/core": {
       "name": "@agent-pets/core",
-      "version": "0.1.1",
+      "version": "0.2.0",
     },
     "packages/opentui": {
       "name": "@agent-pets/opentui",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@agent-pets/core": "workspace:*",
       },
