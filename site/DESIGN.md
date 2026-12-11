@@ -262,7 +262,7 @@ The shipped pictures at their shipped size (100 by 84 PNG drawn at 50 by 42 CSS 
 
 ### Fabric-tag chips
 
-Pill-shaped tags in tag linen under the terminal, one per `/pet` verb (add, ball, rename, remove, list, hide, show, help), in a wrapping row 8px apart. Each is JetBrains Mono at the label size on a 28px line with 4px by 16px padding (36px tall), tag-linen ink, and the tag shadow. Hover swaps to tag-hover; press nudges it down 1px. The label is the bare verb; the accessible name is "Type /pet <verb>". Clicking one types the command into the prompt (with a trailing space when it takes an argument), focuses the prompt and never runs it. Chips are commands, so the mono is within the Mono Means Terminal Rule.
+Pill-shaped tags in tag linen under the terminal, one per `/pet` verb (add, ball, adopt, unadopt, rename, remove, list, hide, show, help), in a wrapping row 8px apart. Each is JetBrains Mono at the label size on a 28px line with 4px by 16px padding (36px tall), tag-linen ink, and the tag shadow. Hover swaps to tag-hover; press nudges it down 1px. The label is the bare verb; the accessible name is "Type /pet <verb>". Clicking one types the command into the prompt (with a trailing space when it takes an argument), focuses the prompt and never runs it. Chips are commands, so the mono is within the Mono Means Terminal Rule.
 
 ### Harness chromes
 
